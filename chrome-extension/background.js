@@ -1,17 +1,58 @@
 const LISTENHUB_TAB_PATTERNS = [
   'https://harmoniq-app-fawn.vercel.app/*',
-  'http://localhost:*/*',
+  'http://localhost/*',
   'https://*.listenhub.app/*',
   'https://*.run.app/*',
 ];
 
 const YOUTUBE_TAB_PATTERNS = [
   'https://music.youtube.com/*',
-  'https://www.youtube.com/watch*',
+  'https://www.youtube.com/*',
 ];
+
+const SESSION_PLAYBACK_KEY = 'listenhub_last_playback_payload';
+const SESSION_YT_TAB_KEY = 'listenhub_last_youtube_tab_id';
 
 let lastPlaybackPayload = null;
 let lastYoutubeTabId = null;
+
+function persistSessionState(payload, tabId) {
+  try {
+    if (chrome.storage && chrome.storage.session) {
+      const data = {};
+      if (payload !== undefined) data[SESSION_PLAYBACK_KEY] = payload;
+      if (typeof tabId === 'number') data[SESSION_YT_TAB_KEY] = tabId;
+      chrome.storage.session.set(data).catch(() => {
+        // Ignore transient session storage errors
+      });
+    }
+  } catch {
+    // chrome.storage.session unavailable
+  }
+}
+
+async function restoreSessionState() {
+  if (lastPlaybackPayload !== null && typeof lastYoutubeTabId === 'number') {
+    return { payload: lastPlaybackPayload, tabId: lastYoutubeTabId };
+  }
+  try {
+    if (chrome.storage && chrome.storage.session) {
+      const stored = await chrome.storage.session.get([
+        SESSION_PLAYBACK_KEY,
+        SESSION_YT_TAB_KEY,
+      ]);
+      if (lastPlaybackPayload === null && stored && stored[SESSION_PLAYBACK_KEY]) {
+        lastPlaybackPayload = stored[SESSION_PLAYBACK_KEY];
+      }
+      if (typeof lastYoutubeTabId !== 'number' && stored && typeof stored[SESSION_YT_TAB_KEY] === 'number') {
+        lastYoutubeTabId = stored[SESSION_YT_TAB_KEY];
+      }
+    }
+  } catch {
+    // Ignore session restore errors
+  }
+  return { payload: lastPlaybackPayload, tabId: lastYoutubeTabId };
+}
 
 function broadcastToListenHubTabs(message) {
   chrome.tabs.query({ url: LISTENHUB_TAB_PATTERNS }, (tabs) => {
@@ -41,17 +82,24 @@ function broadcastControlToYouTubeTabs(action) {
       });
   };
 
-  if (typeof lastYoutubeTabId === 'number') {
-    sendToTab(lastYoutubeTabId);
-  }
-
-  chrome.tabs.query({ url: YOUTUBE_TAB_PATTERNS }, (tabs) => {
-    if (chrome.runtime.lastError || !Array.isArray(tabs)) return;
-    for (const tab of tabs) {
-      sendToTab(tab.id);
-    }
-  });
+  restoreSessionState()
+    .then(({ tabId }) => {
+      if (typeof tabId === 'number') {
+        sendToTab(tabId);
+      }
+    })
+    .finally(() => {
+      chrome.tabs.query({ url: YOUTUBE_TAB_PATTERNS }, (tabs) => {
+        if (chrome.runtime.lastError || !Array.isArray(tabs)) return;
+        for (const tab of tabs) {
+          sendToTab(tab.id);
+        }
+      });
+    });
 }
+
+// Warm RAM cache on service worker wake-up
+void restoreSessionState();
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message || typeof message !== 'object') return false;
@@ -61,6 +109,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (sender && sender.tab && typeof sender.tab.id === 'number') {
       lastYoutubeTabId = sender.tab.id;
     }
+    persistSessionState(lastPlaybackPayload, lastYoutubeTabId);
     broadcastToListenHubTabs({
       type: 'LISTENHUB_EXT_PLAYBACK',
       payload: message.payload,
@@ -79,12 +128,30 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.type === 'LISTENHUB_EXT_HELLO') {
-    sendResponse({
-      ok: true,
-      connected: true,
-      lastPayload: lastPlaybackPayload,
-    });
-    return false;
+    if (lastPlaybackPayload !== null) {
+      sendResponse({
+        ok: true,
+        connected: true,
+        lastPayload: lastPlaybackPayload,
+      });
+      return false;
+    }
+    restoreSessionState()
+      .then(({ payload }) => {
+        sendResponse({
+          ok: true,
+          connected: true,
+          lastPayload: payload,
+        });
+      })
+      .catch(() => {
+        sendResponse({
+          ok: true,
+          connected: true,
+          lastPayload: lastPlaybackPayload,
+        });
+      });
+    return true;
   }
 
   return false;
