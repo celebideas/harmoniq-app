@@ -983,6 +983,7 @@ export default function App() {
   const audioOutputModeRef = useRef<AudioOutputMode>('external');
   const lastListenHubSyncedTrackSigRef = useRef<string>('');
   const lastListenHubSyncedPlayingRef = useRef<boolean | null>(null);
+  const lastLocalExternalControlAtRef = useRef<number>(0);
 
   const playExternalTrackInListenHub = useCallback(async (ext: ExternalPlaybackState) => {
     const startSec = Math.max(0, Math.floor(ext.currentSecond || 0));
@@ -1008,9 +1009,11 @@ export default function App() {
         ? Math.max(0, Math.floor(latestExt.currentSecond || startSec))
         : startSec;
 
+    const now = Date.now();
     pendingStartSecondRef.current = syncedSecond > 0 ? syncedSecond : null;
-    pendingStartTimestampRef.current = Date.now();
-    lastPlayIntentRef.current = { playing: true, time: Date.now() };
+    pendingStartTimestampRef.current = now;
+    lastPlayIntentRef.current = { playing: true, time: now };
+    lastLocalExternalControlAtRef.current = now;
 
     setCurrentSong(playableSong);
     resetPlaybackTime(syncedSecond, playableSong.durationSeconds || ext.durationSec || 210);
@@ -1023,21 +1026,51 @@ export default function App() {
   const stableHandlePullAudioToListenHub = useCallback(() => {
     const ext = externalSyncService.pullAudioToListenHub() || externalPlaybackStateRef.current;
     if (!ext) return;
+    lastLocalExternalControlAtRef.current = Date.now();
     audioOutputModeRef.current = 'listenhub';
     setAudioOutputMode('listenhub');
     void playExternalTrackInListenHub(ext);
   }, [playExternalTrackInListenHub]);
 
   const stableHandleReleaseAudioToExternal = useCallback(() => {
+    const now = Date.now();
+    const liveSec = Math.max(0, Math.floor(getPlaybackTime().currentTime));
+    const wasPlaying =
+      lastListenHubSyncedPlayingRef.current !== null
+        ? lastListenHubSyncedPlayingRef.current
+        : soundEngine.getIsPlaying();
+    const isExtActive =
+      externalPlaybackActiveRef.current || externalSyncService.isExternalPlaybackActive();
+
+    lastLocalExternalControlAtRef.current = now;
     audioOutputModeRef.current = 'external';
     setAudioOutputMode('external');
     lastListenHubSyncedTrackSigRef.current = '';
     lastListenHubSyncedPlayingRef.current = null;
+
+    if (isExtActive) {
+      externalSyncService.sendExternalSeek(liveSec);
+      if (wasPlaying) {
+        externalSyncService.sendExternalPlay();
+      } else {
+        externalSyncService.sendExternalPause();
+      }
+    }
+
     externalSyncService.releaseAudioToExternal();
+
     const ext = externalPlaybackStateRef.current;
     if (ext) {
-      resetPlaybackTime(ext.currentSecond, ext.durationSec || 210);
-      setIsPlaying(ext.isPlaying);
+      const updatedExt: ExternalPlaybackState = {
+        ...ext,
+        currentSecond: liveSec,
+        isPlaying: wasPlaying,
+        updatedAt: now,
+      };
+      externalPlaybackStateRef.current = updatedExt;
+      setExternalSyncState(updatedExt);
+      resetPlaybackTime(liveSec, ext.durationSec || 210);
+      setIsPlaying(wasPlaying);
     }
   }, []);
 
@@ -1128,12 +1161,15 @@ export default function App() {
           return;
         }
 
-        // Sync play/pause transitions coming from the external player
+        // Sync play/pause transitions coming from the external player (guarded against local-control echoes)
+        const sinceLocalControl = Date.now() - lastLocalExternalControlAtRef.current;
         if (
+          sinceLocalControl > 1500 &&
           lastListenHubSyncedPlayingRef.current !== null &&
           lastListenHubSyncedPlayingRef.current !== ext.isPlaying
         ) {
           lastListenHubSyncedPlayingRef.current = ext.isPlaying;
+          lastPlayIntentRef.current = { playing: ext.isPlaying, time: Date.now() };
           if (ext.isPlaying) {
             if (!soundEngine.getIsPlaying()) {
               soundEngine.resume();
@@ -1147,11 +1183,13 @@ export default function App() {
           }
         }
 
-        // Sync significant external seeks (> 4s drift) without causing micro-stutters
-        const localSec = soundEngine.getCurrentTime();
-        if (Math.abs(localSec - ext.currentSecond) > 4) {
-          soundEngine.seek(ext.currentSecond);
-          resetPlaybackTime(ext.currentSecond, ext.durationSec);
+        // Sync significant external seeks (> 4s drift) only when no local seek/control is settling
+        if (sinceLocalControl > 2000 && pendingStartSecondRef.current === null) {
+          const localSec = getPlaybackTime().currentTime;
+          if (Math.abs(localSec - ext.currentSecond) > 4) {
+            soundEngine.seek(ext.currentSecond);
+            resetPlaybackTime(ext.currentSecond, ext.durationSec);
+          }
         }
       }
     });
@@ -1193,13 +1231,44 @@ export default function App() {
     });
     const unsubState = soundEngine.onStateChange((playing) => {
       if (isExternalOwningAudio()) return;
-      const elapsed = Date.now() - lastPlayIntentRef.current.time;
+      const now = Date.now();
+      const elapsed = now - lastPlayIntentRef.current.time;
       if (playing === lastPlayIntentRef.current.playing) {
         lastPlayIntentRef.current.time = 0;
       } else if (elapsed < 900) {
         return;
       }
       setIsPlaying((prev) => (prev === playing ? prev : playing));
+
+      // If Play/Pause was toggled directly via the embedded YouTube iframe or OS audio focus in 'listenhub' mode,
+      // mirror the state change to the muted external player so both stay in exact lockstep.
+      const isExtActive =
+        externalPlaybackActiveRef.current || externalSyncService.isExternalPlaybackActive();
+      if (
+        isExtActive &&
+        audioOutputModeRef.current === 'listenhub' &&
+        lastListenHubSyncedPlayingRef.current !== playing &&
+        now - lastLocalExternalControlAtRef.current > 600
+      ) {
+        lastListenHubSyncedPlayingRef.current = playing;
+        lastLocalExternalControlAtRef.current = now;
+        const liveSec = Math.max(0, Math.floor(getPlaybackTime().currentTime));
+        if (externalPlaybackStateRef.current) {
+          const updatedExt: ExternalPlaybackState = {
+            ...externalPlaybackStateRef.current,
+            isPlaying: playing,
+            currentSecond: liveSec,
+            updatedAt: now,
+          };
+          externalPlaybackStateRef.current = updatedExt;
+          setExternalSyncState(updatedExt);
+        }
+        if (playing) {
+          externalSyncService.sendExternalPlay();
+        } else {
+          externalSyncService.sendExternalPause();
+        }
+      }
     });
     const unsubDuration = soundEngine.onDurationChange((realDuration) => {
       if (isExternalOwningAudio()) return;
@@ -1440,16 +1509,21 @@ export default function App() {
       onNextTrack: () => handleNextSong(),
       onTogglePlay: () => handleTogglePlay(),
       onPlayPause: (play) => {
-        lastPlayIntentRef.current = { playing: play, time: Date.now() };
-        const isExtActive = externalPlaybackActiveRef.current;
+        const now = Date.now();
+        const liveSec = Math.max(0, Math.floor(getPlaybackTime().currentTime));
+        lastPlayIntentRef.current = { playing: play, time: now };
+        const isExtActive =
+          externalPlaybackActiveRef.current || externalSyncService.isExternalPlaybackActive();
         const isExtAudioOutput = isExtActive && audioOutputModeRef.current === 'external';
 
         if (isExtActive) {
+          lastLocalExternalControlAtRef.current = now;
           if (externalPlaybackStateRef.current) {
-            const updatedExt = {
+            const updatedExt: ExternalPlaybackState = {
               ...externalPlaybackStateRef.current,
               isPlaying: play,
-              updatedAt: Date.now(),
+              currentSecond: liveSec,
+              updatedAt: now,
             };
             externalPlaybackStateRef.current = updatedExt;
             setExternalSyncState(updatedExt);
@@ -1467,7 +1541,6 @@ export default function App() {
         if (play) {
           setIsPlaying(true);
           if (!isExtAudioOutput) {
-            const liveSec = Math.floor(getPlaybackTime().currentTime);
             if (soundEngine.isCurrentSongLoaded(currentSong.id)) {
               soundEngine.resume();
             } else {
@@ -2489,18 +2562,22 @@ export default function App() {
     }
     lastToggleClickRef.current = now;
 
-    const isExternalActive = externalPlaybackActiveRef.current;
+    const isExternalActive =
+      externalPlaybackActiveRef.current || externalSyncService.isExternalPlaybackActive();
     const isExternalOwningAudio = isExternalActive && audioOutputModeRef.current === 'external';
     const nextPlaying = !isPlaying;
+    const liveSec = Math.max(0, Math.floor(getPlaybackTime().currentTime));
 
     lastPlayIntentRef.current = { playing: nextPlaying, time: now };
     setIsPlaying(nextPlaying);
 
     if (isExternalActive) {
+      lastLocalExternalControlAtRef.current = now;
       if (externalPlaybackStateRef.current) {
-        const updatedExt = {
+        const updatedExt: ExternalPlaybackState = {
           ...externalPlaybackStateRef.current,
           isPlaying: nextPlaying,
+          currentSecond: liveSec,
           updatedAt: now,
         };
         externalPlaybackStateRef.current = updatedExt;
@@ -2516,7 +2593,6 @@ export default function App() {
       }
     }
 
-    const liveSec = Math.floor(getPlaybackTime().currentTime);
     if (nextPlaying) {
       if (!isExternalOwningAudio) {
         if (soundEngine.isCurrentSongLoaded(currentSong.id)) {
@@ -2556,6 +2632,7 @@ export default function App() {
 
   const handleSeekSecond = (sec: number) => {
     const safeSec = Math.max(0, Math.floor(sec));
+    const now = Date.now();
     resetPlaybackTime(safeSec, currentSong?.durationSeconds || 210);
     if (typeof window !== 'undefined' && currentSong) {
       lastPersistedSecRef.current = safeSec;
@@ -2564,16 +2641,22 @@ export default function App() {
       } catch {}
     }
 
-    if (!externalPlaybackActiveRef.current || audioOutputModeRef.current === 'listenhub') {
+    const isExternalActive =
+      externalPlaybackActiveRef.current || externalSyncService.isExternalPlaybackActive();
+
+    if (!isExternalActive || audioOutputModeRef.current === 'listenhub') {
+      pendingStartSecondRef.current = safeSec > 0 ? safeSec : null;
+      pendingStartTimestampRef.current = now;
       soundEngine.seek(safeSec);
     }
 
-    if (externalPlaybackActiveRef.current) {
+    if (isExternalActive) {
+      lastLocalExternalControlAtRef.current = now;
       if (externalPlaybackStateRef.current) {
-        const updatedExt = {
+        const updatedExt: ExternalPlaybackState = {
           ...externalPlaybackStateRef.current,
           currentSecond: safeSec,
-          updatedAt: Date.now(),
+          updatedAt: now,
         };
         externalPlaybackStateRef.current = updatedExt;
         setExternalSyncState(updatedExt);
@@ -3165,8 +3248,9 @@ export default function App() {
 
   const handlePlayMoment = (track: Song, second: number) => {
     const targetSecond = Math.max(0, Math.floor(Number(second) || 0));
+    const now = Date.now();
     pendingStartSecondRef.current = targetSecond > 0 ? targetSecond : null;
-    pendingStartTimestampRef.current = Date.now();
+    pendingStartTimestampRef.current = now;
     resetPlaybackTime(targetSecond, track.durationSeconds || 210);
 
     const isSameTrack = Boolean(
@@ -3176,17 +3260,56 @@ export default function App() {
             currentSong.artist.trim().toLowerCase() === track.artist.trim().toLowerCase()))
     );
 
-    if (isSameTrack && currentSong && soundEngine.isCurrentSongLoaded(currentSong.id)) {
+    const isExternalActive =
+      externalPlaybackActiveRef.current || externalSyncService.isExternalPlaybackActive();
+    const isExternalOwningAudio = isExternalActive && audioOutputModeRef.current === 'external';
+
+    if (isSameTrack && isExternalActive) {
+      lastLocalExternalControlAtRef.current = now;
+      lastPlayIntentRef.current = { playing: true, time: now };
+      setIsPlaying(true);
+
+      if (externalPlaybackStateRef.current) {
+        const updatedExt: ExternalPlaybackState = {
+          ...externalPlaybackStateRef.current,
+          currentSecond: targetSecond,
+          isPlaying: true,
+          updatedAt: now,
+        };
+        externalPlaybackStateRef.current = updatedExt;
+        setExternalSyncState(updatedExt);
+      }
+      if (audioOutputModeRef.current === 'listenhub') {
+        lastListenHubSyncedPlayingRef.current = true;
+      }
+
+      externalSyncService.sendExternalSeek(targetSecond);
+      externalSyncService.sendExternalPlay();
+
+      if (!isExternalOwningAudio) {
+        if (
+          (currentSong && soundEngine.isCurrentSongLoaded(currentSong.id)) ||
+          soundEngine.isCurrentSongLoaded(track.id)
+        ) {
+          soundEngine.seekTo(targetSecond);
+          if (!soundEngine.getIsPlaying()) {
+            soundEngine.resume();
+          }
+        } else {
+          void soundEngine.playSong(currentSong || track, targetSecond);
+        }
+      }
+    } else if (isSameTrack && currentSong && soundEngine.isCurrentSongLoaded(currentSong.id)) {
       soundEngine.seekTo(targetSecond);
       if (!isPlaying || !soundEngine.getIsPlaying()) {
-        lastPlayIntentRef.current = { playing: true, time: Date.now() };
+        lastPlayIntentRef.current = { playing: true, time: now };
         setIsPlaying(true);
         soundEngine.resume();
       }
     } else if (isSameTrack && soundEngine.isCurrentSongLoaded(track.id)) {
       soundEngine.seekTo(targetSecond);
       if (!isPlaying || !soundEngine.getIsPlaying()) {
-        lastPlayIntentRef.current = { playing: true, time: Date.now() };
+        lastPlayIntentRef.current = { playing: true, time: now };
         setIsPlaying(true);
         soundEngine.resume();
       }
