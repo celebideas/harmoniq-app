@@ -1444,16 +1444,43 @@ export default function App() {
       onTogglePlay: () => handleTogglePlay(),
       onPlayPause: (play) => {
         lastPlayIntentRef.current = { playing: play, time: Date.now() };
+        const isExtActive = externalPlaybackActiveRef.current;
+        const isExtAudioOutput = isExtActive && audioOutputModeRef.current === 'external';
+
+        if (isExtActive) {
+          if (externalPlaybackStateRef.current) {
+            const updatedExt = {
+              ...externalPlaybackStateRef.current,
+              isPlaying: play,
+              updatedAt: Date.now(),
+            };
+            externalPlaybackStateRef.current = updatedExt;
+            setExternalSyncState(updatedExt);
+          }
+          if (audioOutputModeRef.current === 'listenhub') {
+            lastListenHubSyncedPlayingRef.current = play;
+          }
+          if (play) {
+            externalSyncService.sendExternalPlay();
+          } else {
+            externalSyncService.sendExternalPause();
+          }
+        }
+
         if (play) {
           setIsPlaying(true);
-          if (soundEngine.getCurrentSongId() === currentSong.id) {
-            soundEngine.resume();
-          } else {
-            soundEngine.playSong(currentSong, mySecond);
+          if (!isExtAudioOutput) {
+            if (soundEngine.getCurrentSongId() === currentSong.id) {
+              soundEngine.resume();
+            } else {
+              soundEngine.playSong(currentSong, mySecond);
+            }
           }
         } else {
           setIsPlaying(false);
-          soundEngine.pause();
+          if (!isExtAudioOutput) {
+            soundEngine.pause();
+          }
         }
       },
       onSeek: (sec) => handleSeekSecond(sec),
@@ -2464,39 +2491,40 @@ export default function App() {
     }
     lastToggleClickRef.current = now;
 
-    // If user manually taps Play/Pause inside ListenHub while in external output mode, release external lock cleanly
-    if (externalPlaybackActiveRef.current && audioOutputModeRef.current === 'external') {
-      externalPlaybackActiveRef.current = false;
-      externalPlaybackStateRef.current = null;
-      audioOutputModeRef.current = 'external';
-      setExternalSyncSource(null);
-      setExternalSyncState(null);
-      setAudioOutputMode('external');
-      externalSyncService.releaseExternalControl();
+    const isExternalActive = externalPlaybackActiveRef.current;
+    const isExternalOwningAudio = isExternalActive && audioOutputModeRef.current === 'external';
+    const nextPlaying = !isPlaying;
+
+    lastPlayIntentRef.current = { playing: nextPlaying, time: now };
+    setIsPlaying(nextPlaying);
+
+    if (isExternalActive) {
+      if (externalPlaybackStateRef.current) {
+        const updatedExt = {
+          ...externalPlaybackStateRef.current,
+          isPlaying: nextPlaying,
+          updatedAt: now,
+        };
+        externalPlaybackStateRef.current = updatedExt;
+        setExternalSyncState(updatedExt);
+      }
+      if (audioOutputModeRef.current === 'listenhub') {
+        lastListenHubSyncedPlayingRef.current = nextPlaying;
+      }
+      if (nextPlaying) {
+        externalSyncService.sendExternalPlay();
+      } else {
+        externalSyncService.sendExternalPause();
+      }
     }
 
-    if (isPlaying) {
-      lastPlayIntentRef.current = { playing: false, time: now };
-      setIsPlaying(false);
-      soundEngine.pause();
-      if (activeCoListenRef.current && !isApplyingRemoteCoListenRef.current) {
-        realtimePresence.broadcastCoListenEvent({
-          type: 'pause',
-          sessionId: `colisten_${activeCoListenRef.current.partnerId}`,
-          senderId: currentUserIdRef.current,
-          partnerId: activeCoListenRef.current.partnerId,
-          song: currentSong,
-          second: mySecond,
-          isPlaying: false,
-        });
-      }
-    } else {
-      lastPlayIntentRef.current = { playing: true, time: now };
-      setIsPlaying(true);
-      if (soundEngine.getCurrentSongId() === currentSong.id) {
-        soundEngine.resume();
-      } else {
-        soundEngine.playSong(currentSong, mySecond);
+    if (nextPlaying) {
+      if (!isExternalOwningAudio) {
+        if (soundEngine.getCurrentSongId() === currentSong.id) {
+          soundEngine.resume();
+        } else {
+          soundEngine.playSong(currentSong, mySecond);
+        }
       }
       if (activeCoListenRef.current && !isApplyingRemoteCoListenRef.current) {
         realtimePresence.broadcastCoListenEvent({
@@ -2507,6 +2535,21 @@ export default function App() {
           song: currentSong,
           second: mySecond,
           isPlaying: true,
+        });
+      }
+    } else {
+      if (!isExternalOwningAudio) {
+        soundEngine.pause();
+      }
+      if (activeCoListenRef.current && !isApplyingRemoteCoListenRef.current) {
+        realtimePresence.broadcastCoListenEvent({
+          type: 'pause',
+          sessionId: `colisten_${activeCoListenRef.current.partnerId}`,
+          senderId: currentUserIdRef.current,
+          partnerId: activeCoListenRef.current.partnerId,
+          song: currentSong,
+          second: mySecond,
+          isPlaying: false,
         });
       }
     }
@@ -2521,7 +2564,24 @@ export default function App() {
         localStorage.setItem(LAST_PLAYED_SECOND_KEY, String(safeSec));
       } catch {}
     }
-    soundEngine.seek(safeSec);
+
+    if (!externalPlaybackActiveRef.current || audioOutputModeRef.current === 'listenhub') {
+      soundEngine.seek(safeSec);
+    }
+
+    if (externalPlaybackActiveRef.current) {
+      if (externalPlaybackStateRef.current) {
+        const updatedExt = {
+          ...externalPlaybackStateRef.current,
+          currentSecond: safeSec,
+          updatedAt: Date.now(),
+        };
+        externalPlaybackStateRef.current = updatedExt;
+        setExternalSyncState(updatedExt);
+      }
+      externalSyncService.sendExternalSeek(safeSec);
+    }
+
     if (activeCoListenRef.current && !isApplyingRemoteCoListenRef.current) {
       realtimePresence.broadcastCoListenEvent({
         type: 'seek',

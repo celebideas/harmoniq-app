@@ -1,8 +1,10 @@
 (() => {
   const POLL_INTERVAL_MS = 1500;
+  const OUTGOING_SUPPRESS_MS = 900;
   let lastSentSignature = '';
   let boundVideoEl = null;
   let listenHubMutedLock = false;
+  let suppressOutgoingUntil = 0;
 
   function cleanTitle(raw) {
     return (raw || '')
@@ -37,6 +39,75 @@
     });
   }
 
+  function triggerPlayFallbackButton() {
+    const playBtn =
+      document.querySelector('#play-pause-button') ||
+      document.querySelector('.ytp-play-button');
+    if (playBtn && typeof playBtn.click === 'function') {
+      try {
+        playBtn.click();
+      } catch {
+        // ignore UI click error
+      }
+    }
+  }
+
+  function handleExternalPlay() {
+    suppressOutgoingUntil = Date.now() + OUTGOING_SUPPRESS_MS;
+    const video = document.querySelector('video');
+    if (!video) {
+      triggerPlayFallbackButton();
+      return;
+    }
+
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        if (video.paused) {
+          triggerPlayFallbackButton();
+        }
+      });
+    }
+
+    // Fallback check in case browser/YT Music intercepted video.play() silently
+    setTimeout(() => {
+      if (video.paused) {
+        triggerPlayFallbackButton();
+      }
+    }, 80);
+  }
+
+  function handleExternalPause() {
+    suppressOutgoingUntil = Date.now() + OUTGOING_SUPPRESS_MS;
+    const video = document.querySelector('video');
+    if (video) {
+      try {
+        video.pause();
+      } catch {
+        // ignore pause error
+      }
+    }
+  }
+
+  function handleExternalSeek(rawTime) {
+    const numericTime = Number(rawTime);
+    if (!Number.isFinite(numericTime)) return;
+
+    suppressOutgoingUntil = Date.now() + OUTGOING_SUPPRESS_MS;
+    const video = document.querySelector('video');
+    if (!video) return;
+
+    const maxDuration =
+      Number.isFinite(video.duration) && video.duration > 0 ? video.duration : Math.max(0, numericTime);
+    const clampedTime = Math.min(maxDuration, Math.max(0, numericTime));
+
+    try {
+      video.currentTime = clampedTime;
+    } catch {
+      // ignore seek error
+    }
+  }
+
   function readPlaybackState() {
     const video = document.querySelector('video');
     if (!video) return null;
@@ -48,6 +119,16 @@
     let artist = mediaMeta && mediaMeta.artist ? String(mediaMeta.artist) : '';
     let album = mediaMeta && mediaMeta.album ? String(mediaMeta.album) : '';
     let coverUrl = pickLargestArtwork(mediaMeta && mediaMeta.artwork);
+    let videoId = undefined;
+
+    try {
+      const vid = new URLSearchParams(location.search).get('v');
+      if (vid && /^[a-zA-Z0-9_-]{11}$/.test(vid)) {
+        videoId = vid;
+      }
+    } catch {
+      // ignore URL parse errors
+    }
 
     if (isYtMusic) {
       const playerBar = document.querySelector('ytmusic-player-bar');
@@ -81,11 +162,8 @@
           document.querySelector('#owner #channel-name a');
         artist = channelEl && channelEl.textContent ? channelEl.textContent.trim() : '';
       }
-      if (!coverUrl) {
-        const vid = new URLSearchParams(location.search).get('v');
-        if (vid && /^[a-zA-Z0-9_-]{11}$/.test(vid)) {
-          coverUrl = `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`;
-        }
+      if (!coverUrl && videoId) {
+        coverUrl = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
       }
     }
 
@@ -105,6 +183,7 @@
       artist,
       album: album || undefined,
       coverUrl,
+      videoId,
       currentSecond,
       durationSec,
       isPlaying,
@@ -113,6 +192,9 @@
   }
 
   function pushUpdate(force = false) {
+    // Echo / infinite-loop guard while applying incoming ListenHub play/pause/seek command
+    if (Date.now() < suppressOutgoingUntil) return;
+
     const payload = readPlaybackState();
     if (!payload) return;
 
@@ -149,6 +231,7 @@
           if (listenHubMutedLock && !video.muted) {
             video.muted = true;
           }
+          if (Date.now() < suppressOutgoingUntil) return;
           pushUpdate(true);
         },
         { passive: true }
@@ -156,16 +239,27 @@
     });
   }
 
-  // Listen for mute / unmute commands from ListenHub via background.js
+  // Listen for play / pause / seek / mute / unmute commands from ListenHub via background.js
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (!message || message.type !== 'LISTENHUB_CONTROL_EXTERNAL') return false;
+
     if (message.action === 'mute') {
       applyVideoMuteState(true);
       sendResponse({ ok: true, muted: true });
     } else if (message.action === 'unmute') {
       applyVideoMuteState(false);
       sendResponse({ ok: true, muted: false });
+    } else if (message.action === 'play') {
+      handleExternalPlay();
+      sendResponse({ ok: true, action: 'play' });
+    } else if (message.action === 'pause') {
+      handleExternalPause();
+      sendResponse({ ok: true, action: 'pause' });
+    } else if (message.action === 'seek') {
+      handleExternalSeek(message.time);
+      sendResponse({ ok: true, action: 'seek' });
     }
+
     return false;
   });
 

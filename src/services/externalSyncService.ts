@@ -11,12 +11,15 @@ export type ExternalSyncSource = ExternalPlaybackSource;
 
 export type AudioOutputMode = 'external' | 'listenhub';
 
+export type ExternalControlAction = 'play' | 'pause' | 'seek' | 'mute' | 'unmute';
+
 export interface ExternalPlaybackState {
   source: ExternalPlaybackSource;
   title: string;
   artist: string;
   album?: string;
   coverUrl?: string;
+  videoId?: string;
   durationSec: number;
   currentSecond: number;
   isPlaying: boolean;
@@ -53,6 +56,7 @@ declare global {
     ListenHubNative?: {
       onPlaybackUpdate: (state: Partial<ExternalPlaybackState>) => void;
       setExternalMuted?: (muted: boolean) => void;
+      controlPlayback?: (action: 'play' | 'pause' | 'seek', time?: number) => void;
     };
     webkit?: {
       messageHandlers?: {
@@ -70,10 +74,20 @@ declare global {
 
 const EXTENSION_ACTIVE_TTL_MS = 180_000; // 3 minutes freshness after ping/playback
 const MOBILE_ACTIVE_TTL_MS = 180_000;
+const LOCAL_CONTROL_GRACE_MS = 1200;
+const SEEK_THROTTLE_MS = 150;
+
+let lastLocalControlAt = 0;
 
 function sanitizeText(val: unknown, maxLen = 180): string {
   if (typeof val !== 'string') return '';
   return val.replace(/\s+/g, ' ').trim().slice(0, maxLen);
+}
+
+function sanitizeVideoId(val: unknown): string | undefined {
+  if (typeof val !== 'string') return undefined;
+  const trimmed = val.trim();
+  return /^[a-zA-Z0-9_-]{11}$/.test(trimmed) ? trimmed : undefined;
 }
 
 function sanitizeImageUrl(val: unknown): string | undefined {
@@ -101,6 +115,16 @@ function normalizeSource(source: ExternalPlaybackSource): ExternalPlaybackSource
 
 function normalizeTrackSignature(source: ExternalPlaybackSource, title: string, artist: string): string {
   return `${normalizeSource(source)}::${title.toLowerCase().trim()}::${artist.toLowerCase().trim()}`;
+}
+
+function isSameTrack(a: ExternalPlaybackState, b: ExternalPlaybackState): boolean {
+  if (a.videoId && b.videoId) {
+    return a.videoId === b.videoId;
+  }
+  return (
+    a.title.toLowerCase().trim() === b.title.toLowerCase().trim() &&
+    a.artist.toLowerCase().trim() === b.artist.toLowerCase().trim()
+  );
 }
 
 function slugifyId(input: string): string {
@@ -191,7 +215,7 @@ export function externalStateToSong(
     releaseYear: new Date().getFullYear(),
     soundType: sameAsExisting && existingSong?.soundType ? existingSong.soundType : 'rock',
     audioUrl: sameAsExisting ? existingSong?.audioUrl : undefined,
-    youtubeVideoId: sameAsExisting ? existingSong?.youtubeVideoId : undefined,
+    youtubeVideoId: state.videoId || (sameAsExisting ? existingSong?.youtubeVideoId : undefined),
     timelineMarkers:
       sameAsExisting && existingSong?.timelineMarkers?.length
         ? existingSong.timelineMarkers
@@ -218,6 +242,10 @@ class ExternalSyncService {
 
   private mobileBridgeLive = false;
   private mobileBridgeLastSyncAt: number | null = null;
+
+  private lastSeekDispatchedAt = 0;
+  private pendingSeekTime: number | null = null;
+  private pendingSeekTimer: ReturnType<typeof setTimeout> | null = null;
 
   private stateSubscribers = new Set<(snapshot: ExternalPlaybackSnapshot) => void>();
   private initialized = false;
@@ -271,7 +299,7 @@ class ExternalSyncService {
           type: 'LISTENHUB_CONTROL_EXTERNAL',
           action,
         },
-        '*'
+        window.location.origin
       );
     } catch {
       // ignore postMessage errors
@@ -284,12 +312,119 @@ class ExternalSyncService {
     });
   }
 
+  private dispatchPlaybackControl(action: 'play' | 'pause' | 'seek', time?: number): void {
+    if (typeof window === 'undefined') return;
+    const targetOrigin = window.location.origin;
+
+    const extMsg: { type: 'LISTENHUB_CONTROL_EXTERNAL'; action: 'play' | 'pause' | 'seek'; time?: number } =
+      action === 'seek'
+        ? { type: 'LISTENHUB_CONTROL_EXTERNAL', action: 'seek', time }
+        : { type: 'LISTENHUB_CONTROL_EXTERNAL', action };
+
+    try {
+      window.postMessage(extMsg, targetOrigin);
+    } catch {
+      // ignore postMessage errors
+    }
+
+    try {
+      if (action === 'seek') {
+        window.ListenHubNative?.controlPlayback?.('seek', time);
+      } else {
+        window.ListenHubNative?.controlPlayback?.(action);
+      }
+    } catch {
+      // ignore Android/Capacitor bridge errors
+    }
+
+    try {
+      const iosPayload =
+        action === 'seek'
+          ? { type: 'control', action: 'seek', time }
+          : { type: 'control', action };
+      window.webkit?.messageHandlers?.listenhub?.postMessage(iosPayload);
+    } catch {
+      // ignore iOS WKWebView errors
+    }
+  }
+
+  public sendExternalPlay(): void {
+    lastLocalControlAt = Date.now();
+    if (this.currentState) {
+      this.currentState = {
+        ...this.currentState,
+        isPlaying: true,
+        updatedAt: lastLocalControlAt,
+      };
+    }
+    this.dispatchPlaybackControl('play');
+  }
+
+  public sendExternalPause(): void {
+    lastLocalControlAt = Date.now();
+    if (this.currentState) {
+      this.currentState = {
+        ...this.currentState,
+        isPlaying: false,
+        updatedAt: lastLocalControlAt,
+      };
+    }
+    this.dispatchPlaybackControl('pause');
+  }
+
+  public sendExternalSeek(seconds: number): void {
+    const safeTime = Math.max(0, Number(seconds) || 0);
+    const now = Date.now();
+    lastLocalControlAt = now;
+
+    if (this.currentState) {
+      const clampedSec = Math.min(
+        Math.max(1, this.currentState.durationSec || Math.ceil(safeTime) || 210),
+        Math.floor(safeTime)
+      );
+      this.currentState = {
+        ...this.currentState,
+        currentSecond: clampedSec,
+        updatedAt: now,
+      };
+    }
+
+    const elapsed = now - this.lastSeekDispatchedAt;
+    if (elapsed >= SEEK_THROTTLE_MS) {
+      if (this.pendingSeekTimer) {
+        clearTimeout(this.pendingSeekTimer);
+        this.pendingSeekTimer = null;
+      }
+      this.pendingSeekTime = null;
+      this.lastSeekDispatchedAt = now;
+      this.dispatchPlaybackControl('seek', safeTime);
+      return;
+    }
+
+    // Throttle while guaranteeing the final target second is always sent
+    this.pendingSeekTime = safeTime;
+    if (!this.pendingSeekTimer) {
+      const waitMs = Math.max(10, SEEK_THROTTLE_MS - elapsed);
+      this.pendingSeekTimer = setTimeout(() => {
+        this.pendingSeekTimer = null;
+        if (this.pendingSeekTime !== null) {
+          const finalTime = this.pendingSeekTime;
+          this.pendingSeekTime = null;
+          this.lastSeekDispatchedAt = Date.now();
+          lastLocalControlAt = this.lastSeekDispatchedAt;
+          this.dispatchPlaybackControl('seek', finalTime);
+        }
+      }, waitMs);
+    }
+  }
+
   private initBridges() {
     if (this.initialized || typeof window === 'undefined') return;
     this.initialized = true;
 
     // 1. Register Global Cross-Platform Mobile Native Bridge (iOS Swift WKWebView + Android Kotlin/Capacitor)
     const existingSetExternalMuted = window.ListenHubNative?.setExternalMuted;
+    const existingControlPlayback = window.ListenHubNative?.controlPlayback;
     window.ListenHubNative = {
       ...(window.ListenHubNative || {}),
       setExternalMuted:
@@ -305,6 +440,19 @@ class ExternalSyncService {
             // ignore WKWebView errors
           }
         }),
+      controlPlayback:
+        existingControlPlayback ||
+        ((action: 'play' | 'pause' | 'seek', time?: number) => {
+          try {
+            window.webkit?.messageHandlers?.listenhub?.postMessage(
+              action === 'seek'
+                ? { type: 'control', action: 'seek', time }
+                : { type: 'control', action }
+            );
+          } catch {
+            // ignore WKWebView errors
+          }
+        }),
       onPlaybackUpdate: (rawState: Partial<ExternalPlaybackState>) => {
         if (!rawState || typeof rawState !== 'object') return;
         const title = sanitizeText(rawState.title);
@@ -316,6 +464,7 @@ class ExternalSyncService {
           artist,
           album: sanitizeText(rawState.album) || undefined,
           coverUrl: sanitizeImageUrl(rawState.coverUrl),
+          videoId: sanitizeVideoId(rawState.videoId),
           durationSec: sanitizePositiveNumber(rawState.durationSec, 210),
           currentSecond: sanitizePositiveNumber(rawState.currentSecond, 0),
           isPlaying: Boolean(rawState.isPlaying),
@@ -346,7 +495,7 @@ class ExternalSyncService {
         return;
       }
 
-      if (data.type === 'LISTENHUB_EXT_PLAYBACK') {
+      if (data.type === 'LISTENHUB_EXT_PLAYBACK' || data.type === 'YT_PLAYBACK_UPDATE') {
         const payload = (data.payload && typeof data.payload === 'object' ? data.payload : data) as Record<
           string,
           unknown
@@ -365,6 +514,7 @@ class ExternalSyncService {
           artist,
           album: sanitizeText(payload.album) || undefined,
           coverUrl: sanitizeImageUrl(payload.coverUrl),
+          videoId: sanitizeVideoId(payload.videoId),
           durationSec: sanitizePositiveNumber(payload.durationSec, 210),
           currentSecond: sanitizePositiveNumber(payload.currentSecond, 0),
           isPlaying: Boolean(payload.isPlaying),
@@ -414,6 +564,7 @@ class ExternalSyncService {
       artist,
       album: sanitizeText(rawState.album) || undefined,
       coverUrl: sanitizeImageUrl(rawState.coverUrl),
+      videoId: sanitizeVideoId(rawState.videoId),
       durationSec,
       currentSecond,
       isPlaying: Boolean(rawState.isPlaying),
@@ -430,6 +581,17 @@ class ExternalSyncService {
     } else if (sanitized.source === 'mobile_native') {
       this.mobileBridgeLive = true;
       this.mobileBridgeLastSyncAt = now;
+    }
+
+    // ListenHub-side Echo Protection:
+    // Within 1200ms after a local Play/Pause/Seek command, ignore stale polling packets for the SAME song.
+    // If the external player switched to a DIFFERENT song, accept it immediately!
+    if (
+      this.currentState &&
+      now - lastLocalControlAt < LOCAL_CONTROL_GRACE_MS &&
+      isSameTrack(this.currentState, sanitized)
+    ) {
+      return;
     }
 
     const incomingSig = normalizeTrackSignature(sanitized.source, sanitized.title, sanitized.artist);
@@ -610,3 +772,15 @@ class ExternalSyncService {
 }
 
 export const externalSyncService = new ExternalSyncService();
+
+export function sendExternalPlay(): void {
+  externalSyncService.sendExternalPlay();
+}
+
+export function sendExternalPause(): void {
+  externalSyncService.sendExternalPause();
+}
+
+export function sendExternalSeek(seconds: number): void {
+  externalSyncService.sendExternalSeek(seconds);
+}

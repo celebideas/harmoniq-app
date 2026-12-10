@@ -10,6 +10,8 @@ const YOUTUBE_TAB_PATTERNS = [
   'https://www.youtube.com/*',
 ];
 
+const ALLOWED_CONTROL_ACTIONS = new Set(['play', 'pause', 'seek', 'mute', 'unmute']);
+
 const SESSION_PLAYBACK_KEY = 'listenhub_last_playback_payload';
 const SESSION_YT_TAB_KEY = 'listenhub_last_youtube_tab_id';
 
@@ -66,20 +68,20 @@ function broadcastToListenHubTabs(message) {
   });
 }
 
-function broadcastControlToYouTubeTabs(action) {
+function broadcastControlToYouTubeTabs(action, time) {
   const sentIds = new Set();
+  const payload = {
+    type: 'LISTENHUB_CONTROL_EXTERNAL',
+    action,
+    ...(typeof time === 'number' && Number.isFinite(time) ? { time } : {}),
+  };
 
   const sendToTab = (tabId) => {
     if (typeof tabId !== 'number' || sentIds.has(tabId)) return;
     sentIds.add(tabId);
-    chrome.tabs
-      .sendMessage(tabId, {
-        type: 'LISTENHUB_CONTROL_EXTERNAL',
-        action,
-      })
-      .catch(() => {
-        // Ignore tabs that were closed or navigated away
-      });
+    chrome.tabs.sendMessage(tabId, payload).catch(() => {
+      // Ignore tabs that were closed or navigated away
+    });
   };
 
   restoreSessionState()
@@ -120,9 +122,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (
     message.type === 'LISTENHUB_CONTROL_EXTERNAL' &&
-    (message.action === 'mute' || message.action === 'unmute')
+    ALLOWED_CONTROL_ACTIONS.has(message.action)
   ) {
-    broadcastControlToYouTubeTabs(message.action);
+    const safeTime =
+      message.action === 'seek' && typeof message.time === 'number' && Number.isFinite(message.time)
+        ? Math.max(0, message.time)
+        : undefined;
+    broadcastControlToYouTubeTabs(message.action, safeTime);
     sendResponse({ ok: true });
     return false;
   }
