@@ -1,11 +1,48 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
-import { getFirestore, doc, getDocFromServer } from 'firebase/firestore';
+import {
+  getFirestore,
+  initializeFirestore,
+  doc,
+  getDocFromServer,
+  Firestore,
+} from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 
 export const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 export const auth = getAuth(app);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+
+function createFirestoreInstance(): Firestore {
+  try {
+    return initializeFirestore(
+      app,
+      {
+        experimentalForceLongPolling: true,
+      },
+      firebaseConfig.firestoreDatabaseId
+    );
+  } catch {
+    return getFirestore(app, firebaseConfig.firestoreDatabaseId);
+  }
+}
+
+export const db = createFirestoreInstance();
+
+export function isFirestoreOfflineError(error: unknown): boolean {
+  if (!error) return false;
+  const code =
+    typeof (error as { code?: unknown }).code === 'string'
+      ? (error as { code: string }).code.toLowerCase()
+      : '';
+  const message =
+    error instanceof Error ? error.message.toLowerCase() : String(error).toLowerCase();
+  return (
+    code === 'unavailable' ||
+    message.includes('the client is offline') ||
+    message.includes('could not reach cloud firestore backend') ||
+    message.includes('network-request-failed')
+  );
+}
 
 export enum OperationType {
   CREATE = 'create',
@@ -68,11 +105,27 @@ let connectionTested = false;
 export async function testFirestoreConnection(): Promise<void> {
   if (connectionTested) return;
   connectionTested = true;
-  try {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return;
+  }
+  const probe = async () => {
     await getDocFromServer(doc(db, 'test', 'connection'));
+  };
+  try {
+    await probe();
   } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Please check your Firebase configuration. Firestore client is offline.');
+    if (isFirestoreOfflineError(error)) {
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        return;
+      }
+      try {
+        await probe();
+      } catch (retryError) {
+        if (isFirestoreOfflineError(retryError)) {
+          console.error('Please check your Firebase configuration. Firestore client is offline.');
+        }
+      }
     }
     // Permission-denied or not-found confirms the server connection is healthy.
   }

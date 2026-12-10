@@ -8,6 +8,7 @@ import {
   onSnapshot,
   query,
   where,
+  limit,
   writeBatch,
   serverTimestamp,
   increment,
@@ -15,7 +16,7 @@ import {
   Unsubscribe,
 } from 'firebase/firestore';
 import { User } from 'firebase/auth';
-import { db, handleFirestoreError, OperationType } from '../firebase';
+import { db, handleFirestoreError, isFirestoreOfflineError, OperationType } from '../firebase';
 import {
   ChatMessage,
   FriendStatus,
@@ -448,6 +449,9 @@ async function runSerializedProfileSync(params: {
       }
     }
   } catch (error) {
+    if (isFirestoreOfflineError(error)) {
+      return;
+    }
     handleFirestoreError(error, OperationType.WRITE, profilePath);
   }
 
@@ -485,6 +489,9 @@ async function runSerializedProfileSync(params: {
       }
     }
   } catch (error) {
+    if (isFirestoreOfflineError(error)) {
+      return;
+    }
     handleFirestoreError(error, OperationType.WRITE, privatePath);
   }
 }
@@ -531,7 +538,7 @@ export function subscribeDiscoverableProfiles(
   myUid: string,
   onUpdate: (profiles: PublicProfileDoc[]) => void
 ): Unsubscribe {
-  const q = query(collection(db, 'publicProfiles'), where('isDiscoverable', '==', true));
+  const q = query(collection(db, 'publicProfiles'), where('isDiscoverable', '==', true), limit(60));
   return onSnapshot(
     q,
     (snapshot) => {
@@ -564,7 +571,10 @@ export function subscribeDiscoverableProfiles(
       list.sort((a, b) => b.lastSeenAtMs - a.lastSeenAtMs);
       onUpdate(list);
     },
-    (error) => handleFirestoreError(error, OperationType.LIST, 'publicProfiles')
+    (error) => {
+      if (isFirestoreOfflineError(error)) return;
+      handleFirestoreError(error, OperationType.LIST, 'publicProfiles');
+    }
   );
 }
 
@@ -599,8 +609,8 @@ export function subscribeFriendRequests(
     updatedAtMs: tsToMs(d.updatedAt),
   });
 
-  const qIn = query(collection(db, 'friendRequests'), where('toUid', '==', myUid));
-  const qOut = query(collection(db, 'friendRequests'), where('fromUid', '==', myUid));
+  const qIn = query(collection(db, 'friendRequests'), where('toUid', '==', myUid), limit(50));
+  const qOut = query(collection(db, 'friendRequests'), where('fromUid', '==', myUid), limit(50));
 
   const unsubIn = onSnapshot(
     qIn,
@@ -612,7 +622,10 @@ export function subscribeFriendRequests(
       });
       emit();
     },
-    (error) => handleFirestoreError(error, OperationType.LIST, 'friendRequests')
+    (error) => {
+      if (isFirestoreOfflineError(error)) return;
+      handleFirestoreError(error, OperationType.LIST, 'friendRequests');
+    }
   );
 
   const unsubOut = onSnapshot(
@@ -625,7 +638,10 @@ export function subscribeFriendRequests(
       });
       emit();
     },
-    (error) => handleFirestoreError(error, OperationType.LIST, 'friendRequests')
+    (error) => {
+      if (isFirestoreOfflineError(error)) return;
+      handleFirestoreError(error, OperationType.LIST, 'friendRequests');
+    }
   );
 
   return () => {
@@ -657,8 +673,8 @@ export function subscribeFriendships(
     createdAtMs: tsToMs(d.createdAt),
   });
 
-  const qA = query(collection(db, 'friendships'), where('uidA', '==', myUid));
-  const qB = query(collection(db, 'friendships'), where('uidB', '==', myUid));
+  const qA = query(collection(db, 'friendships'), where('uidA', '==', myUid), limit(100));
+  const qB = query(collection(db, 'friendships'), where('uidB', '==', myUid), limit(100));
 
   const unsubA = onSnapshot(
     qA,
@@ -667,7 +683,10 @@ export function subscribeFriendships(
       snap.forEach((docSnap) => mapA.set(docSnap.id, mapDoc(docSnap.id, docSnap.data())));
       emit();
     },
-    (error) => handleFirestoreError(error, OperationType.LIST, 'friendships')
+    (error) => {
+      if (isFirestoreOfflineError(error)) return;
+      handleFirestoreError(error, OperationType.LIST, 'friendships');
+    }
   );
 
   const unsubB = onSnapshot(
@@ -677,7 +696,10 @@ export function subscribeFriendships(
       snap.forEach((docSnap) => mapB.set(docSnap.id, mapDoc(docSnap.id, docSnap.data())));
       emit();
     },
-    (error) => handleFirestoreError(error, OperationType.LIST, 'friendships')
+    (error) => {
+      if (isFirestoreOfflineError(error)) return;
+      handleFirestoreError(error, OperationType.LIST, 'friendships');
+    }
   );
 
   return () => {
@@ -721,8 +743,8 @@ export function subscribeConversations(
     unreadCountB: typeof d.unreadCountB === 'number' ? d.unreadCountB : 0,
   });
 
-  const qA = query(collection(db, 'conversations'), where('uidA', '==', myUid));
-  const qB = query(collection(db, 'conversations'), where('uidB', '==', myUid));
+  const qA = query(collection(db, 'conversations'), where('uidA', '==', myUid), limit(50));
+  const qB = query(collection(db, 'conversations'), where('uidB', '==', myUid), limit(50));
 
   const unsubA = onSnapshot(
     qA,
@@ -731,7 +753,10 @@ export function subscribeConversations(
       snap.forEach((docSnap) => mapA.set(docSnap.id, mapDoc(docSnap.id, docSnap.data())));
       emit();
     },
-    (error) => handleFirestoreError(error, OperationType.LIST, 'conversations')
+    (error) => {
+      if (isFirestoreOfflineError(error)) return;
+      handleFirestoreError(error, OperationType.LIST, 'conversations');
+    }
   );
 
   const unsubB = onSnapshot(
@@ -741,7 +766,10 @@ export function subscribeConversations(
       snap.forEach((docSnap) => mapB.set(docSnap.id, mapDoc(docSnap.id, docSnap.data())));
       emit();
     },
-    (error) => handleFirestoreError(error, OperationType.LIST, 'conversations')
+    (error) => {
+      if (isFirestoreOfflineError(error)) return;
+      handleFirestoreError(error, OperationType.LIST, 'conversations');
+    }
   );
 
   return () => {
@@ -759,7 +787,11 @@ export function subscribeConversationMessages(
 ): Unsubscribe {
   const path = `conversations/${pairId}/messages`;
   const filterField = myUid === uidA ? 'uidA' : 'uidB';
-  const q = query(collection(db, 'conversations', pairId, 'messages'), where(filterField, '==', myUid));
+  const q = query(
+    collection(db, 'conversations', pairId, 'messages'),
+    where(filterField, '==', myUid),
+    limit(150)
+  );
 
   return onSnapshot(
     q,
@@ -809,7 +841,10 @@ export function subscribeConversationMessages(
       items.sort((a, b) => a.createdAtMs - b.createdAtMs);
       onUpdate(items.map((i) => i.msg));
     },
-    (error) => handleFirestoreError(error, OperationType.LIST, path)
+    (error) => {
+      if (isFirestoreOfflineError(error)) return;
+      handleFirestoreError(error, OperationType.LIST, path);
+    }
   );
 }
 

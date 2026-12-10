@@ -1020,6 +1020,9 @@ export default function App() {
     setIsPlaying(true);
     lastListenHubSyncedTrackSigRef.current = `${ext.title.toLowerCase().trim()}::${ext.artist.toLowerCase().trim()}`;
     lastListenHubSyncedPlayingRef.current = true;
+    if (!ext.isPlaying && (externalPlaybackActiveRef.current || externalSyncService.isExternalPlaybackActive())) {
+      externalSyncService.sendExternalPlay();
+    }
     await soundEngine.playSong(playableSong, syncedSecond);
   }, []);
 
@@ -3405,23 +3408,61 @@ export default function App() {
           setToastMessage(`${currentSession.partnerName} birlikte dinleme oturumundan ayrıldı.`);
           setTimeout(() => setToastMessage(null), 2800);
         } else if (ev.type === 'pause') {
+          const isExtActive =
+            externalPlaybackActiveRef.current || externalSyncService.isExternalPlaybackActive();
+          const isExtOwningAudio = isExtActive && audioOutputModeRef.current === 'external';
           setIsPlaying(false);
-          soundEngine.pause();
+          if (!isExtOwningAudio) {
+            soundEngine.pause();
+          }
           if (typeof ev.second === 'number') {
             resetPlaybackTime(Math.max(0, Math.floor(ev.second)));
           }
+          if (isExtActive) {
+            lastLocalExternalControlAtRef.current = Date.now();
+            if (audioOutputModeRef.current === 'listenhub') {
+              lastListenHubSyncedPlayingRef.current = false;
+            }
+            externalSyncService.sendExternalPause();
+          }
         } else if (ev.type === 'play') {
-          if (typeof ev.second === 'number') {
-            const safeSec = Math.max(0, Math.floor(ev.second));
+          const isExtActive =
+            externalPlaybackActiveRef.current || externalSyncService.isExternalPlaybackActive();
+          const isExtOwningAudio = isExtActive && audioOutputModeRef.current === 'external';
+          const safeSec = typeof ev.second === 'number' ? Math.max(0, Math.floor(ev.second)) : null;
+          if (safeSec !== null) {
             resetPlaybackTime(safeSec);
-            soundEngine.seek(safeSec);
+            if (!isExtOwningAudio) {
+              soundEngine.seek(safeSec);
+            }
           }
           setIsPlaying(true);
-          soundEngine.resume();
+          if (!isExtOwningAudio) {
+            soundEngine.resume();
+          }
+          if (isExtActive) {
+            lastLocalExternalControlAtRef.current = Date.now();
+            if (audioOutputModeRef.current === 'listenhub') {
+              lastListenHubSyncedPlayingRef.current = true;
+            }
+            if (safeSec !== null) {
+              externalSyncService.sendExternalSeek(safeSec);
+            }
+            externalSyncService.sendExternalPlay();
+          }
         } else if (ev.type === 'seek' && typeof ev.second === 'number') {
+          const isExtActive =
+            externalPlaybackActiveRef.current || externalSyncService.isExternalPlaybackActive();
+          const isExtOwningAudio = isExtActive && audioOutputModeRef.current === 'external';
           const safeSec = Math.max(0, Math.floor(ev.second));
           resetPlaybackTime(safeSec);
-          soundEngine.seek(safeSec);
+          if (!isExtOwningAudio) {
+            soundEngine.seek(safeSec);
+          }
+          if (isExtActive) {
+            lastLocalExternalControlAtRef.current = Date.now();
+            externalSyncService.sendExternalSeek(safeSec);
+          }
         } else if (ev.type === 'songChange' && ev.song) {
           void handleSelectSong(ev.song, ev.isPlaying !== false, ev.second || 0);
         }
@@ -3560,21 +3601,26 @@ export default function App() {
     if (!firebaseUser) return;
     const myUid = firebaseUser.uid;
 
-    void syncUserProfileToFirestore({
-      firebaseUser,
-      displayName: currentUserProfile.name,
-      handle: youtubeAccount.handle || (firebaseUser.email ? `@${firebaseUser.email.split('@')[0]}` : undefined),
-      avatarUrl: currentUserProfile.avatarUrl,
-      avatarSeed: currentUserProfile.avatarSeed,
-      avatarGradient: currentUserProfile.avatarGradient,
-      city: currentUserProfile.city,
-      bio: currentUserProfile.bio,
-      topGenres: currentUserProfile.topGenres,
-      currentSong,
-      currentSecond: Math.floor(getPlaybackTime().currentTime),
-      statusBubble: currentSong ? `${currentSong.title} dinliyor` : 'ListenHub ağında aktif',
-      privacyMode,
-    }).catch(() => {});
+    const runProfileSync = () => {
+      void syncUserProfileToFirestore({
+        firebaseUser,
+        displayName: currentUserProfile.name,
+        handle: youtubeAccount.handle || (firebaseUser.email ? `@${firebaseUser.email.split('@')[0]}` : undefined),
+        avatarUrl: currentUserProfile.avatarUrl,
+        avatarSeed: currentUserProfile.avatarSeed,
+        avatarGradient: currentUserProfile.avatarGradient,
+        city: currentUserProfile.city,
+        bio: currentUserProfile.bio,
+        topGenres: currentUserProfile.topGenres,
+        currentSong,
+        currentSecond: Math.floor(getPlaybackTime().currentTime),
+        statusBubble: currentSong ? `${currentSong.title} dinliyor` : 'ListenHub ağında aktif',
+        privacyMode,
+      }).catch(() => {});
+    };
+
+    runProfileSync();
+    window.addEventListener('online', runProfileSync);
 
     const unsubProfiles = subscribeDiscoverableProfiles(myUid, setCloudProfiles);
     const unsubReqs = subscribeFriendRequests(myUid, ({ incoming, outgoing }) => {
@@ -3585,6 +3631,7 @@ export default function App() {
     const unsubConvs = subscribeConversations(myUid, setCloudConversations);
 
     return () => {
+      window.removeEventListener('online', runProfileSync);
       unsubProfiles();
       unsubReqs();
       unsubFriends();
