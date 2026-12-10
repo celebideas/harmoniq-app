@@ -353,7 +353,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               role="tab"
               aria-selected={mode === 'login'}
               onClick={() => handleModeSwitch('login')}
-              className={`min-h-[42px] rounded-lg text-sm font-semibold transition-all cursor-pointer whitespace-nowrap border ${
+              className={`min-h-[42px] rounded-lg text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap border ${
                 mode === 'login'
                   ? 'bg-white/[0.10] text-white border-white/15'
                   : 'text-[#8E8E98] hover:text-[#F5F5F7] border-transparent'
@@ -366,7 +366,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               role="tab"
               aria-selected={mode === 'signup'}
               onClick={() => handleModeSwitch('signup')}
-              className={`min-h-[42px] rounded-lg text-sm font-semibold transition-all cursor-pointer whitespace-nowrap border ${
+              className={`min-h-[42px] rounded-lg text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap border ${
                 mode === 'signup'
                   ? 'bg-white/[0.10] text-white border-white/15'
                   : 'text-[#8E8E98] hover:text-[#F5F5F7] border-transparent'
@@ -466,7 +466,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             <button
               type="submit"
               disabled={isSubmitting || isGoogleLoading}
-              className="w-full min-h-[48px] mt-1 px-4 rounded-xl bg-white hover:bg-zinc-200 text-[#0B0B0D] font-semibold text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-60 cursor-pointer shadow-sm"
+              className="w-full min-h-[48px] mt-1 px-4 rounded-xl bg-white hover:bg-zinc-200 text-[#0B0B0D] font-semibold text-sm flex items-center justify-center gap-2 transition-colors active:scale-[0.98] disabled:opacity-60 cursor-pointer shadow-sm"
             >
               {isSubmitting ? (
                 <>
@@ -495,7 +495,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               type="button"
               onClick={handleGoogleClick}
               disabled={isGoogleLoading || isSubmitting}
-              className="w-full min-h-[46px] px-4 rounded-xl bg-[#1C1C22] hover:bg-white/[0.08] border border-white/[0.1] text-[#F5F5F7] font-semibold text-sm flex items-center justify-center gap-2.5 transition-all active:scale-[0.98] disabled:opacity-60 cursor-pointer"
+              className="w-full min-h-[46px] px-4 rounded-xl bg-[#1C1C22] hover:bg-white/[0.08] border border-white/[0.1] text-[#F5F5F7] font-semibold text-sm flex items-center justify-center gap-2.5 transition-colors active:scale-[0.98] disabled:opacity-60 cursor-pointer"
             >
               {isGoogleLoading ? (
                 <>
@@ -531,7 +531,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               type="button"
               onClick={handleGuestContinue}
               disabled={isSubmitting || isGoogleLoading}
-              className="w-full min-h-[42px] px-4 rounded-xl bg-transparent hover:bg-white/[0.05] text-[#8E8E98] hover:text-[#F5F5F7] font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer"
+              className="w-full min-h-[42px] px-4 rounded-xl bg-transparent hover:bg-white/[0.05] text-[#8E8E98] hover:text-[#F5F5F7] font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors active:scale-[0.98] cursor-pointer"
             >
               <Compass className="w-4 h-4" strokeWidth={1.75} />
               <span>Misafir Olarak Keşfet</span>

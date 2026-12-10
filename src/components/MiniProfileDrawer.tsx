@@ -534,10 +534,10 @@ export const MiniProfileDrawer: React.FC<Props> = ({
             }`}
           >
             <div
-              className={`h-full rounded-full transition-all duration-500 ${
+              className={`h-full w-full rounded-full origin-left transition-transform duration-300 ${
                 isLight ? 'bg-[#111113]' : 'bg-white'
               }`}
-              style={{ width: `${user.compatibilityScore || 94}%` }}
+              style={{ transform: `scaleX(${Math.min(1, Math.max(0, (user.compatibilityScore || 94) / 100))})` }}
             />
           </div>
 

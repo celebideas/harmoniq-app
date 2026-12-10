@@ -11,8 +11,47 @@ import {
 } from 'lucide-react';
 import { Song } from '../types';
 import { triggerHaptic } from '../services/themeService';
+import { usePlaybackTime } from '../services/playbackTimeStore';
 
 export type NavTab = 'lounge' | 'rooms' | 'chat' | 'profile';
+
+interface MiniPlayerProgressBarProps {
+  durationSeconds: number;
+  isLight: boolean;
+  onSeekSecond?: (sec: number) => void;
+}
+
+const MiniPlayerProgressBar: React.FC<MiniPlayerProgressBarProps> = React.memo(
+  ({ durationSeconds, isLight, onSeekSecond }) => {
+    const { currentTime, duration: storeDuration } = usePlaybackTime();
+    const safeDuration = Math.max(1, durationSeconds || storeDuration || 1);
+    const progressRatio = Math.min(1, Math.max(0, currentTime / safeDuration));
+
+    return (
+      <div
+        onClick={(e) => {
+          if (!onSeekSecond) return;
+          const rect = e.currentTarget.getBoundingClientRect();
+          const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+          onSeekSecond(Math.round(ratio * safeDuration));
+        }}
+        className={`h-[2px] w-full cursor-pointer overflow-hidden ${
+          isLight ? 'bg-[#E6E4DF]' : 'bg-white/10'
+        }`}
+        title="Şarkıda sar"
+      >
+        <div
+          className="h-full w-full origin-left will-change-transform"
+          style={{
+            transform: `scaleX(${progressRatio})`,
+            backgroundColor: 'var(--dynamic-track-color, #F5F5F7)',
+          }}
+        />
+      </div>
+    );
+  }
+);
+MiniPlayerProgressBar.displayName = 'MiniPlayerProgressBar';
 
 interface Props {
   activeTab: NavTab;
@@ -37,7 +76,6 @@ export const BottomNav: React.FC<Props> = React.memo(({
   liveCount = 12,
   currentSong,
   isPlaying = false,
-  currentSecond = 0,
   isAudioLoading = false,
   themeMode = 'dark',
   onTogglePlay,
@@ -83,9 +121,6 @@ export const BottomNav: React.FC<Props> = React.memo(({
   );
 
   const showMiniPlayerStrip = activeTab !== 'lounge' && Boolean(currentSong);
-  const progressPct = currentSong
-    ? Math.min(100, Math.max(0, (currentSecond / (currentSong.durationSeconds || 1)) * 100))
-    : 0;
 
   return (
     <nav
@@ -192,26 +227,11 @@ export const BottomNav: React.FC<Props> = React.memo(({
           </div>
 
           {/* 2px Monochrome Progress Line */}
-          <div
-            onClick={(e) => {
-              if (!onSeekSecond || !currentSong) return;
-              const rect = e.currentTarget.getBoundingClientRect();
-              const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-              onSeekSecond(Math.round(ratio * (currentSong.durationSeconds || 1)));
-            }}
-            className={`h-[2px] w-full cursor-pointer overflow-hidden ${
-              isLight ? 'bg-[#E6E4DF]' : 'bg-white/10'
-            }`}
-            title="Şarkıda sar"
-          >
-            <div
-              className="h-full transition-[width,background-color] duration-700 ease-in-out"
-              style={{
-                width: `${progressPct}%`,
-                backgroundColor: 'var(--dynamic-track-color, #F5F5F7)',
-              }}
-            />
-          </div>
+          <MiniPlayerProgressBar
+            durationSeconds={currentSong.durationSeconds || 1}
+            isLight={isLight}
+            onSeekSecond={onSeekSecond}
+          />
         </div>
       )}
 

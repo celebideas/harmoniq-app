@@ -14,6 +14,7 @@ import { NowPlayingModal } from './components/NowPlayingModal';
 import { LiveRoomListenersModal } from './components/LiveRoomListenersModal';
 import { YouTubeMusicConnectModal } from './components/YouTubeMusicConnectModal';
 import { OnboardingModal } from './components/OnboardingModal';
+import { AmbientBackdrop } from './components/AmbientBackdrop';
 import {
   AuthScreen,
   AuthSession,
@@ -44,6 +45,12 @@ import {
   ActiveCoListenSession,
 } from './types';
 import { soundEngine } from './services/soundEngine';
+import {
+  setPlaybackTime,
+  resetPlaybackTime,
+  getPlaybackTime,
+  subscribePlaybackTime,
+} from './services/playbackTimeStore';
 import {
   AudioOutputMode,
   externalSyncService,
@@ -279,47 +286,6 @@ export default function App() {
     applyThemeToDocument(activeTheme, effectiveTheme);
   }, [activeTheme, effectiveTheme]);
 
-  // Calm 1.4s crossfade state for full-bleed blurred album cover ambient glow
-  const [ambientCover, setAmbientCover] = useState<{
-    activeUrl: string | null;
-    prevUrl: string | null;
-    activeId: string;
-    isVisible: boolean;
-  }>(() => ({
-    activeUrl: initialPlaybackRef.current?.song?.coverUrl || null,
-    prevUrl: null,
-    activeId: initialPlaybackRef.current?.song?.id || '',
-    isVisible: Boolean(initialPlaybackRef.current?.song?.coverUrl),
-  }));
-
-  useEffect(() => {
-    const nextUrl = currentSong?.coverUrl || null;
-    const nextId = currentSong?.id || '';
-
-    setAmbientCover((prev) => {
-      if (prev.activeUrl === nextUrl && prev.activeId === nextId) return prev;
-      return {
-        prevUrl: prev.activeUrl,
-        activeUrl: nextUrl,
-        activeId: nextId,
-        isVisible: false,
-      };
-    });
-
-    if (!nextUrl) return;
-    const raf = window.requestAnimationFrame(() => {
-      setAmbientCover((prev) => ({ ...prev, isVisible: true }));
-    });
-    const clearPrevTimer = window.setTimeout(() => {
-      setAmbientCover((prev) => ({ ...prev, prevUrl: null }));
-    }, 750);
-
-    return () => {
-      window.cancelAnimationFrame(raf);
-      window.clearTimeout(clearPrevTimer);
-    };
-  }, [currentSong?.id, currentSong?.coverUrl]);
-
   // Real-time "Birlikte Dinle" (Co-Listen) live sync session state
   const [activeCoListen, setActiveCoListen] = useState<ActiveCoListenSession | null>(null);
   const [coListenSuggestMode, setCoListenSuggestMode] = useState<boolean>(false);
@@ -330,7 +296,15 @@ export default function App() {
     activeCoListenRef.current = activeCoListen;
   }, [activeCoListen]);
 
-  const [mySecond, setMySecond] = useState<number>(initialPlaybackRef.current.second);
+  // Synchronously hydrate external playback clock store once on boot (zero App re-renders per second)
+  const hasHydratedClockRef = useRef<boolean>(false);
+  if (!hasHydratedClockRef.current) {
+    hasHydratedClockRef.current = true;
+    resetPlaybackTime(
+      initialPlaybackRef.current.second,
+      initialPlaybackRef.current.song?.durationSeconds || 210
+    );
+  }
   const [deepLinkInvite, setDeepLinkInvite] = useState<{
     song: Song;
     second: number;
@@ -691,7 +665,7 @@ export default function App() {
     }
 
     setCurrentSong(null);
-    setMySecond(0);
+    resetPlaybackTime(0, 210);
     setActiveQueue([]);
     setNextRadioSong(null);
     setYoutubeAccount({
@@ -1039,7 +1013,7 @@ export default function App() {
     lastPlayIntentRef.current = { playing: true, time: Date.now() };
 
     setCurrentSong(playableSong);
-    setMySecond(syncedSecond);
+    resetPlaybackTime(syncedSecond, playableSong.durationSeconds || ext.durationSec || 210);
     setIsPlaying(true);
     lastListenHubSyncedTrackSigRef.current = `${ext.title.toLowerCase().trim()}::${ext.artist.toLowerCase().trim()}`;
     lastListenHubSyncedPlayingRef.current = true;
@@ -1062,7 +1036,7 @@ export default function App() {
     externalSyncService.releaseAudioToExternal();
     const ext = externalPlaybackStateRef.current;
     if (ext) {
-      setMySecond(ext.currentSecond);
+      resetPlaybackTime(ext.currentSecond, ext.durationSec || 210);
       setIsPlaying(ext.isPlaying);
     }
   }, []);
@@ -1085,24 +1059,40 @@ export default function App() {
       externalPlaybackActiveRef.current = snapshot.active;
       externalPlaybackStateRef.current = snapshot.state;
       audioOutputModeRef.current = snapshot.audioOutputMode;
-      setAudioOutputMode(snapshot.audioOutputMode);
+      setAudioOutputMode((prev) =>
+        prev === snapshot.audioOutputMode ? prev : snapshot.audioOutputMode
+      );
 
       if (!snapshot.active || !snapshot.state) {
-        setExternalSyncSource(null);
-        setExternalSyncState(null);
+        setExternalSyncSource((prev) => (prev === null ? prev : null));
+        setExternalSyncState((prev) => (prev === null ? prev : null));
         lastListenHubSyncedTrackSigRef.current = '';
         lastListenHubSyncedPlayingRef.current = null;
         return;
       }
 
       const ext = snapshot.state;
-      setExternalSyncSource(ext.source);
-      setExternalSyncState(ext);
+      setExternalSyncSource((prev) => (prev === ext.source ? prev : ext.source));
+      setExternalSyncState((prev) => {
+        if (
+          prev &&
+          prev.source === ext.source &&
+          prev.title === ext.title &&
+          prev.artist === ext.artist &&
+          prev.videoId === ext.videoId &&
+          prev.coverUrl === ext.coverUrl &&
+          prev.durationSec === ext.durationSec &&
+          prev.isPlaying === ext.isPlaying
+        ) {
+          return prev;
+        }
+        return ext;
+      });
 
       if (ext.source === 'spotify_api') {
-        setActivePlatform('spotify');
+        setActivePlatform((prev) => (prev === 'spotify' ? prev : 'spotify'));
       } else if (ext.source === 'chrome_extension') {
-        setActivePlatform('youtube_music');
+        setActivePlatform((prev) => (prev === 'youtube_music' ? prev : 'youtube_music'));
       }
 
       if (snapshot.audioOutputMode === 'external') {
@@ -1110,7 +1100,7 @@ export default function App() {
         if (soundEngine.getIsPlaying()) {
           soundEngine.pause();
         }
-        setIsAudioLoading(false);
+        setIsAudioLoading((prev) => (prev ? false : prev));
 
         setCurrentSong((prev) => {
           const mapped = externalStateToSong(ext, prev);
@@ -1127,7 +1117,7 @@ export default function App() {
           return mapped;
         });
 
-        setMySecond(ext.currentSecond);
+        setPlaybackTime(ext.currentSecond, ext.durationSec);
         setIsPlaying((prev) => (prev === ext.isPlaying ? prev : ext.isPlaying));
       } else {
         // audioOutputMode === 'listenhub': ListenHub owns audio output while external player stays muted & synced
@@ -1161,7 +1151,7 @@ export default function App() {
         const localSec = soundEngine.getCurrentTime();
         if (Math.abs(localSec - ext.currentSecond) > 4) {
           soundEngine.seek(ext.currentSecond);
-          setMySecond(ext.currentSecond);
+          resetPlaybackTime(ext.currentSecond, ext.durationSec);
         }
       }
     });
@@ -1178,7 +1168,8 @@ export default function App() {
         return;
       }
       const maxDur = Math.max(1, ext.durationSec || 210);
-      setMySecond((prev) => (prev < maxDur ? prev + 1 : maxDur));
+      const prev = getPlaybackTime().currentTime;
+      setPlaybackTime(prev < maxDur ? prev + 1 : maxDur, maxDur);
     }, 1000);
     return () => window.clearInterval(timer);
   }, [externalSyncSource, audioOutputMode, isPlaying]);
@@ -1198,7 +1189,7 @@ export default function App() {
           return;
         }
       }
-      setMySecond(sec);
+      setPlaybackTime(sec);
     });
     const unsubState = soundEngine.onStateChange((playing) => {
       if (isExternalOwningAudio()) return;
@@ -1214,6 +1205,7 @@ export default function App() {
       if (isExternalOwningAudio()) return;
       if (!Number.isFinite(realDuration) || realDuration <= 30) return;
       const rounded = Math.round(realDuration);
+      setPlaybackTime(getPlaybackTime().currentTime, rounded);
       setCurrentSong((prev) => {
         if (!prev) return prev;
         if (Math.abs((prev.durationSeconds || 0) - rounded) < 2) return prev;
@@ -1264,8 +1256,8 @@ export default function App() {
         if (cancelled || !resolvedSong) return;
 
         setCurrentSong(resolvedSong);
-        setMySecond(targetSecond);
-        soundEngine.primeSong(resolvedSong);
+        resetPlaybackTime(targetSecond, resolvedSong.durationSeconds || 210);
+        soundEngine.primeSong(resolvedSong, targetSecond);
         setDeepLinkInvite({ song: resolvedSong, second: targetSecond });
       } catch {
         // Ignore transient search errors on deep link boot
@@ -1319,7 +1311,8 @@ export default function App() {
   // Persist currentSong & playback second to localStorage and keep soundEngine primed
   const lastPersistedSecRef = useRef<number>(-1);
   useEffect(() => {
-    soundEngine.primeSong(currentSong);
+    const liveSec = Math.floor(getPlaybackTime().currentTime);
+    soundEngine.primeSong(currentSong, liveSec);
     if (typeof window === 'undefined' || !currentSong) return;
     try {
       localStorage.setItem(LAST_PLAYED_SONG_KEY, JSON.stringify(currentSong));
@@ -1330,16 +1323,20 @@ export default function App() {
 
   useEffect(() => {
     if (typeof window === 'undefined' || !currentSong) return;
-    const rounded = Math.max(0, Math.floor(mySecond));
-    if (Math.abs(rounded - lastPersistedSecRef.current) >= 2 || rounded === 0) {
-      lastPersistedSecRef.current = rounded;
-      try {
-        localStorage.setItem(LAST_PLAYED_SECOND_KEY, String(rounded));
-      } catch {
-        // ignore storage errors
+    const persistSecond = () => {
+      const rounded = Math.max(0, Math.floor(getPlaybackTime().currentTime));
+      if (Math.abs(rounded - lastPersistedSecRef.current) >= 2 || rounded === 0) {
+        lastPersistedSecRef.current = rounded;
+        try {
+          localStorage.setItem(LAST_PLAYED_SECOND_KEY, String(rounded));
+        } catch {
+          // ignore storage errors
+        }
       }
-    }
-  }, [mySecond, currentSong?.id]);
+    };
+    persistSecond();
+    return subscribePlaybackTime(persistSecond);
+  }, [currentSong?.id]);
 
   // If user connects YouTube Music / syncs playlists while stage is empty, stage their first real track automatically
   useEffect(() => {
@@ -1470,10 +1467,11 @@ export default function App() {
         if (play) {
           setIsPlaying(true);
           if (!isExtAudioOutput) {
-            if (soundEngine.getCurrentSongId() === currentSong.id) {
+            const liveSec = Math.floor(getPlaybackTime().currentTime);
+            if (soundEngine.isCurrentSongLoaded(currentSong.id)) {
               soundEngine.resume();
             } else {
-              soundEngine.playSong(currentSong, mySecond);
+              soundEngine.playSong(currentSong, liveSec);
             }
           }
         } else {
@@ -2112,7 +2110,7 @@ export default function App() {
         autoSyncUserData();
         const currentSec = soundEngine.getCurrentTime();
         if (currentSec >= 0 && pendingStartSecondRef.current === null) {
-          setMySecond(currentSec);
+          setPlaybackTime(currentSec);
         }
         startSyncInterval();
       } else {
@@ -2518,12 +2516,13 @@ export default function App() {
       }
     }
 
+    const liveSec = Math.floor(getPlaybackTime().currentTime);
     if (nextPlaying) {
       if (!isExternalOwningAudio) {
-        if (soundEngine.getCurrentSongId() === currentSong.id) {
+        if (soundEngine.isCurrentSongLoaded(currentSong.id)) {
           soundEngine.resume();
         } else {
-          soundEngine.playSong(currentSong, mySecond);
+          soundEngine.playSong(currentSong, liveSec);
         }
       }
       if (activeCoListenRef.current && !isApplyingRemoteCoListenRef.current) {
@@ -2533,7 +2532,7 @@ export default function App() {
           senderId: currentUserIdRef.current,
           partnerId: activeCoListenRef.current.partnerId,
           song: currentSong,
-          second: mySecond,
+          second: liveSec,
           isPlaying: true,
         });
       }
@@ -2548,7 +2547,7 @@ export default function App() {
           senderId: currentUserIdRef.current,
           partnerId: activeCoListenRef.current.partnerId,
           song: currentSong,
-          second: mySecond,
+          second: liveSec,
           isPlaying: false,
         });
       }
@@ -2557,7 +2556,7 @@ export default function App() {
 
   const handleSeekSecond = (sec: number) => {
     const safeSec = Math.max(0, Math.floor(sec));
-    setMySecond(safeSec);
+    resetPlaybackTime(safeSec, currentSong?.durationSeconds || 210);
     if (typeof window !== 'undefined' && currentSong) {
       lastPersistedSecRef.current = safeSec;
       try {
@@ -2683,7 +2682,7 @@ export default function App() {
     setCurrentSong(playableSong);
     currentRadioSeedRef.current = playableSong;
     playedSongTitlesRef.current.add(playableSong.title.toLowerCase());
-    setMySecond(safeStart);
+    resetPlaybackTime(safeStart, playableSong.durationSeconds || 210);
 
     if (activeCoListenRef.current && !isApplyingRemoteCoListenRef.current) {
       realtimePresence.broadcastCoListenEvent({
@@ -2956,7 +2955,7 @@ export default function App() {
             targetUser: user,
             text: initialText,
             currentSong,
-            currentSecond: mySecond,
+            currentSecond: Math.floor(getPlaybackTime().currentTime),
             isIcebreaker: Boolean(icebreakerText),
           });
         } catch {
@@ -2998,7 +2997,7 @@ export default function App() {
         matchId: `conv-${user.id}-${Date.now()}`,
         user,
         matchedTrack: fallbackTrack,
-        matchedSecond: mySecond || 0,
+        matchedSecond: Math.floor(getPlaybackTime().currentTime) || 0,
         matchedPlatform: activePlatform,
         contextBanner: currentSong ? `${currentSong.artist} - ${currentSong.title}` : 'ListenHub Ağı',
         lastMessage: initialText,
@@ -3033,7 +3032,7 @@ export default function App() {
           targetUser,
           text,
           currentSong,
-          currentSecond: mySecond,
+          currentSecond: Math.floor(getPlaybackTime().currentTime),
           isIcebreaker,
         });
       } catch {
@@ -3095,7 +3094,7 @@ export default function App() {
           targetUser,
           text,
           currentSong,
-          currentSecond: mySecond,
+          currentSecond: Math.floor(getPlaybackTime().currentTime),
           sharedSong: song,
           sharedTimestampSecond: timestampSecond,
         });
@@ -3142,7 +3141,7 @@ export default function App() {
         matchId: `conv-${user.id}-${Date.now()}`,
         user,
         matchedTrack: currentSong || track,
-        matchedSecond: mySecond,
+        matchedSecond: Math.floor(getPlaybackTime().currentTime),
         matchedPlatform: activePlatform,
         contextBanner: currentSong ? `${currentSong.artist} - ${currentSong.title}` : `${track.artist} - ${track.title}`,
         lastMessage: fullText,
@@ -3168,7 +3167,7 @@ export default function App() {
     const targetSecond = Math.max(0, Math.floor(Number(second) || 0));
     pendingStartSecondRef.current = targetSecond > 0 ? targetSecond : null;
     pendingStartTimestampRef.current = Date.now();
-    setMySecond(targetSecond);
+    resetPlaybackTime(targetSecond, track.durationSeconds || 210);
 
     const isSameTrack = Boolean(
       currentSong &&
@@ -3177,14 +3176,14 @@ export default function App() {
             currentSong.artist.trim().toLowerCase() === track.artist.trim().toLowerCase()))
     );
 
-    if (isSameTrack && currentSong && soundEngine.getCurrentSongId() === currentSong.id) {
+    if (isSameTrack && currentSong && soundEngine.isCurrentSongLoaded(currentSong.id)) {
       soundEngine.seekTo(targetSecond);
       if (!isPlaying || !soundEngine.getIsPlaying()) {
         lastPlayIntentRef.current = { playing: true, time: Date.now() };
         setIsPlaying(true);
         soundEngine.resume();
       }
-    } else if (isSameTrack && soundEngine.getCurrentSongId() === track.id) {
+    } else if (isSameTrack && soundEngine.isCurrentSongLoaded(track.id)) {
       soundEngine.seekTo(targetSecond);
       if (!isPlaying || !soundEngine.getIsPlaying()) {
         lastPlayIntentRef.current = { playing: true, time: Date.now() };
@@ -3286,19 +3285,19 @@ export default function App() {
           setIsPlaying(false);
           soundEngine.pause();
           if (typeof ev.second === 'number') {
-            setMySecond(Math.max(0, Math.floor(ev.second)));
+            resetPlaybackTime(Math.max(0, Math.floor(ev.second)));
           }
         } else if (ev.type === 'play') {
           if (typeof ev.second === 'number') {
             const safeSec = Math.max(0, Math.floor(ev.second));
-            setMySecond(safeSec);
+            resetPlaybackTime(safeSec);
             soundEngine.seek(safeSec);
           }
           setIsPlaying(true);
           soundEngine.resume();
         } else if (ev.type === 'seek' && typeof ev.second === 'number') {
           const safeSec = Math.max(0, Math.floor(ev.second));
-          setMySecond(safeSec);
+          resetPlaybackTime(safeSec);
           soundEngine.seek(safeSec);
         } else if (ev.type === 'songChange' && ev.song) {
           void handleSelectSong(ev.song, ev.isPlaying !== false, ev.second || 0);
@@ -3449,7 +3448,7 @@ export default function App() {
       bio: currentUserProfile.bio,
       topGenres: currentUserProfile.topGenres,
       currentSong,
-      currentSecond: mySecond,
+      currentSecond: Math.floor(getPlaybackTime().currentTime),
       statusBubble: currentSong ? `${currentSong.title} dinliyor` : 'ListenHub ağında aktif',
       privacyMode,
     }).catch(() => {});
@@ -3478,13 +3477,14 @@ export default function App() {
   ]);
 
   // Periodic live listening heartbeat to /publicProfiles/{uid}
-  const latestPlaybackRef = useRef({ song: currentSong, sec: mySecond });
-  latestPlaybackRef.current = { song: currentSong, sec: mySecond };
+  const latestSongRef = useRef<Song | null>(currentSong);
+  latestSongRef.current = currentSong;
 
   useEffect(() => {
     if (!firebaseUser) return;
     const sendPulse = () => {
-      const { song, sec } = latestPlaybackRef.current;
+      const song = latestSongRef.current;
+      const sec = Math.floor(getPlaybackTime().currentTime);
       void updateLiveListeningPresence({
         uid: firebaseUser.uid,
         currentSong: song,
@@ -3556,19 +3556,28 @@ export default function App() {
           })()
         : 'user_me');
 
-    realtimePresence.updateLocalUserPresence({
-      userId: clientUid,
-      name: currentUserProfile.name,
-      avatarUrl: currentUserProfile.avatarUrl,
-      avatarGradient: currentUserProfile.avatarGradient,
-      avatarSeed: currentUserProfile.avatarSeed,
-      city: currentUserProfile.city,
-      currentSong,
-      currentSecond: mySecond,
-      trustScore: currentUserProfile.trustScore,
-      statusBubble: `${Math.floor(mySecond / 60)}:${Math.floor(mySecond % 60).toString().padStart(2, '0')} anında aynı frekansta`,
-    });
-  }, [firebaseUser?.uid, currentSong?.id, currentSong?.title, mySecond, currentUserProfile.name, currentUserProfile.city]);
+    let lastBroadcastSec = -10;
+    const pushPresence = (force = false) => {
+      const sec = Math.floor(getPlaybackTime().currentTime);
+      if (!force && Math.abs(sec - lastBroadcastSec) < 5) return;
+      lastBroadcastSec = sec;
+      realtimePresence.updateLocalUserPresence({
+        userId: clientUid,
+        name: currentUserProfile.name,
+        avatarUrl: currentUserProfile.avatarUrl,
+        avatarGradient: currentUserProfile.avatarGradient,
+        avatarSeed: currentUserProfile.avatarSeed,
+        city: currentUserProfile.city,
+        currentSong,
+        currentSecond: sec,
+        trustScore: currentUserProfile.trustScore,
+        statusBubble: `${Math.floor(sec / 60)}:${Math.floor(sec % 60).toString().padStart(2, '0')} anında aynı frekansta`,
+      });
+    };
+
+    pushPresence(true);
+    return subscribePlaybackTime(() => pushPresence(false));
+  }, [firebaseUser?.uid, currentSong?.id, currentSong?.title, currentUserProfile.name, currentUserProfile.city]);
 
   // Unified Cloud + Local Derived Social Models
   const cloudProfileMap = useMemo(() => {
@@ -3855,10 +3864,8 @@ export default function App() {
     [currentSong, favoriteSongs]
   );
 
-  // Ref-backed stable callbacks so mySecond ticks NEVER invalidate React.memo on Sidebar, BottomNav, RoomsTab, ChatTab, ProfileTab
-  const mySecondRef = useRef(mySecond);
-  mySecondRef.current = mySecond;
-  const getCurrentSecond = useCallback(() => mySecondRef.current, []);
+  // Direct store reader so playback ticks NEVER re-render App or invalidate React.memo tabs
+  const getCurrentSecond = useCallback(() => Math.floor(getPlaybackTime().currentTime), []);
 
   const latestHandlersRef = useRef({
     currentSong,
@@ -4193,40 +4200,12 @@ export default function App() {
   return (
     <>
     <div className="min-h-screen bg-[#0B0B0D] text-[#F5F5F7] flex flex-col font-sans selection:bg-white/20 selection:text-[#F5F5F7] relative overflow-x-clip">
-      {/* GPU-Friendly Multi-Tone Blurred Album Cover Ambient Glow */}
-      {currentSong && (ambientCover.activeUrl || ambientCover.prevUrl) && (
-        <div
-          className="pointer-events-none fixed inset-x-0 top-0 h-72 overflow-hidden z-0"
-          aria-hidden="true"
-        >
-          <div className="relative max-w-2xl mx-auto h-72">
-            {ambientCover.prevUrl && (
-              <img
-                src={ambientCover.prevUrl}
-                alt=""
-                referrerPolicy="no-referrer"
-                decoding="async"
-                className={`absolute inset-0 w-full h-full object-cover blur-3xl transform-gpu will-change-[opacity] transition-opacity duration-700 ease-in-out ${
-                  ambientCover.isVisible ? 'opacity-0' : 'opacity-[0.18]'
-                }`}
-              />
-            )}
-            {ambientCover.activeUrl && (
-              <img
-                key={ambientCover.activeId || ambientCover.activeUrl}
-                src={ambientCover.activeUrl}
-                alt=""
-                referrerPolicy="no-referrer"
-                decoding="async"
-                className={`absolute inset-0 w-full h-full object-cover blur-3xl transform-gpu will-change-[opacity] transition-opacity duration-700 ease-in-out ${
-                  ambientCover.isVisible ? 'opacity-[0.18]' : 'opacity-0'
-                }`}
-              />
-            )}
-          </div>
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#0B0B0D]/60 to-[#0B0B0D]" />
-        </div>
-      )}
+      {/* GPU-Contained Memoized Blurred Album Cover Ambient Glow */}
+      <AmbientBackdrop
+        coverUrl={currentSong?.coverUrl}
+        songId={currentSong?.id}
+        extractedColor={activeTheme.hex}
+      />
 
       {/* Desktop Left Sidebar (>= 1024px) */}
       <DesktopSidebar
@@ -4258,7 +4237,7 @@ export default function App() {
           liveListenersCount={liveListenersCount}
         />
 
-        <main className="flex-1 flex flex-col transition-all duration-300 pb-36 lg:pb-28">
+        <main className="flex-1 flex flex-col transition-colors duration-200 pb-36 lg:pb-28">
           {/* Single-Line Monochrome Deep Link Moment Invite Strip */}
           {deepLinkInvite && (() => {
             const mins = Math.floor(deepLinkInvite.second / 60);
@@ -4306,7 +4285,6 @@ export default function App() {
           <div className={activeTab === 'lounge' ? 'flex-1 flex flex-col' : 'hidden'}>
             <LiveLoungeTab
               currentSong={currentSong}
-              mySecond={activeTab === 'lounge' ? mySecond : 0}
               users={activeSongListeners}
               nearbyFrequencyUsers={combinedLoungeUsers}
               activePlatform={activePlatform}
@@ -4626,7 +4604,6 @@ export default function App() {
           liveCount={liveListenersCount}
           currentSong={currentSong}
           isPlaying={isPlaying}
-          currentSecond={activeTab === 'lounge' ? 0 : mySecond}
           isAudioLoading={isAudioLoading}
           themeMode={effectiveTheme}
           onTogglePlay={stableHandleTogglePlay}
@@ -4639,7 +4616,6 @@ export default function App() {
           currentSong={currentSong}
           isPlaying={isPlaying}
           isAudioLoading={isAudioLoading}
-          currentSecond={mySecond}
           isFavorite={isCurrentSongFavorite}
           themeMode={effectiveTheme}
           externalSyncSource={externalSyncSource}
@@ -4765,7 +4741,6 @@ export default function App() {
           song={currentSong}
           isPlaying={isPlaying}
           onTogglePlay={handleTogglePlay}
-          progressSeconds={mySecond}
           onSeek={handleSeekSecond}
           onNextSong={handleNextSong}
           onPrevSong={handlePrevSong}

@@ -2092,7 +2092,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                               key={idx}
                               style={{ width: `${item.percentage}%` }}
                               title={`${item.genre}: %${item.percentage}`}
-                              className={`h-full first:rounded-l-full last:rounded-r-full transition-all duration-500 ${tone.bar}`}
+                              className={`h-full first:rounded-l-full last:rounded-r-full transition-opacity duration-300 ${tone.bar}`}
                             />
                           );
                         })}
@@ -2279,7 +2279,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                           setTop4SearchQuery('');
                         }
                       }}
-                      className="aspect-[3/4] rounded-xl border-2 border-dashed border-[#8E8E98]/45 dark:border-white/20 hover:border-[#111113]/40 dark:hover:border-white/40 bg-[#FAF9F6] dark:bg-[#141418]/70 hover:bg-[#F1EFEA] dark:hover:bg-[#1C1C22] flex flex-col items-center justify-center gap-1.5 p-2 text-center cursor-pointer active:scale-[0.96] transition-all group"
+                      className="aspect-[3/4] rounded-xl border-2 border-dashed border-[#8E8E98]/45 dark:border-white/20 hover:border-[#111113]/40 dark:hover:border-white/40 bg-[#FAF9F6] dark:bg-[#141418]/70 hover:bg-[#F1EFEA] dark:hover:bg-[#1C1C22] flex flex-col items-center justify-center gap-1.5 p-2 text-center cursor-pointer active:scale-[0.96] transition-colors group"
                       title={`#${rank} İmza Parçanı Ekle`}
                       aria-label={`#${rank} imza parçası ekle`}
                     >
@@ -2301,7 +2301,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                       triggerHaptic(15);
                       if (onPlaySong) onPlaySong(track);
                     }}
-                    className={`keep-white-on-media aspect-[3/4] rounded-xl overflow-hidden relative border group cursor-pointer transition-all active:scale-95 ${
+                    className={`keep-white-on-media aspect-[3/4] rounded-xl overflow-hidden relative border group cursor-pointer transition-transform duration-150 active:scale-95 ${
                       isCurrentlyPlaying
                         ? 'border-[#16A34A] dark:border-[#22C55E] ring-1 ring-[#16A34A]/40 dark:ring-[#22C55E]/40'
                         : 'border-[#E8E6E1] dark:border-white/[0.08]'

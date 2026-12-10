@@ -28,6 +28,7 @@ import {
   ExternalPlaybackState,
   getExternalSourceShortName,
 } from '../services/externalSyncService';
+import { usePlaybackTime, getPlaybackTime } from '../services/playbackTimeStore';
 
 interface VibeNote {
   id: string;
@@ -42,9 +43,251 @@ interface VibeNote {
 
 const VIBE_NOTES_STORAGE_KEY = 'listenhub_vibe_notes_by_song';
 
+const formatTimeShort = (secs: number) => {
+  const safe = Math.max(0, Math.floor(secs || 0));
+  const m = Math.floor(safe / 60);
+  const s = safe % 60;
+  return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+};
+
+interface KlipControlStripProps {
+  currentSong: Song;
+  themeMode: 'dark' | 'light';
+  isPlaying: boolean;
+  isAudioLoading: boolean;
+  onSeekSecond: (sec: number) => void;
+  onTogglePlay: () => void;
+  onCloseKlip: () => void;
+}
+
+const KlipControlStrip: React.FC<KlipControlStripProps> = React.memo(
+  ({
+    currentSong,
+    themeMode,
+    isPlaying,
+    isAudioLoading,
+    onSeekSecond,
+    onTogglePlay,
+    onCloseKlip,
+  }) => {
+    const { currentTime } = usePlaybackTime();
+    const totalDur = Math.max(1, Math.round(currentSong.durationSeconds || 240));
+    const clampedSec = Math.min(totalDur, Math.max(0, Math.floor(currentTime)));
+    const progressPct = Math.min(100, Math.max(0, (clampedSec / totalDur) * 100));
+
+    const handleVideoSeek = (nextSec: number) => {
+      const target = Math.min(totalDur, Math.max(0, Math.floor(nextSec)));
+      soundEngine.primeSong(currentSong, target);
+      onSeekSecond(target);
+    };
+
+    return (
+      <div
+        onTouchStart={(e) => e.stopPropagation()}
+        onTouchEnd={(e) => e.stopPropagation()}
+        className="mb-3.5 rounded-xl p-2.5 sm:p-3 bg-[#FAF9F6] dark:bg-[#1C1C22] border border-[#E6E4DF] dark:border-white/[0.08] space-y-2.5"
+      >
+        <div className="flex items-center gap-2.5">
+          <input
+            type="range"
+            min={0}
+            max={totalDur}
+            step={1}
+            value={clampedSec}
+            onChange={(e) => handleVideoSeek(Number(e.target.value))}
+            aria-label="Video ilerleme çubuğu"
+            style={{
+              background: `linear-gradient(to right, ${
+                themeMode === 'light' ? '#111113' : '#FFFFFF'
+              } 0%, ${
+                themeMode === 'light' ? '#111113' : '#FFFFFF'
+              } ${progressPct}%, ${
+                themeMode === 'light' ? '#E2DFD9' : 'rgba(255,255,255,0.16)'
+              } ${progressPct}%, ${
+                themeMode === 'light' ? '#E2DFD9' : 'rgba(255,255,255,0.16)'
+              } 100%)`,
+            }}
+            className="flex-1 h-1.5 rounded-full appearance-none cursor-pointer accent-[#111113] dark:accent-white focus:outline-none"
+          />
+          <span className="text-xs tabular-nums font-semibold text-[#63636B] dark:text-[#8E8E98] shrink-0">
+            {formatTimeShort(clampedSec)} / {formatTimeShort(totalDur)}
+          </span>
+        </div>
+
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(12);
+                handleVideoSeek(clampedSec - 10);
+              }}
+              className="h-9 px-2.5 rounded-xl bg-white dark:bg-[#141418] hover:bg-[#F1EFEA] dark:hover:bg-white/10 border border-[#E6E4DF] dark:border-white/[0.08] text-[#111113] dark:text-[#F5F5F7] text-xs font-semibold active:scale-[0.96] transition cursor-pointer flex items-center gap-1"
+              title="10 saniye geri sar"
+              aria-label="10 saniye geri sar"
+            >
+              <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.85} />
+              <span className="tabular-nums">-10 sn</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(18);
+                onTogglePlay();
+              }}
+              className="studio-btn-primary h-9 px-3.5 rounded-xl bg-[#111113] dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-[#0B0B0D] shadow-sm text-xs font-semibold active:scale-[0.96] transition cursor-pointer flex items-center gap-1.5"
+              title={isPlaying ? 'Videoyu duraklat' : 'Videoyu oynat'}
+              aria-label={isPlaying ? 'Videoyu duraklat' : 'Videoyu oynat'}
+            >
+              {isAudioLoading ? (
+                <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2} />
+              ) : isPlaying ? (
+                <Pause className="w-4 h-4 fill-current" strokeWidth={1.85} />
+              ) : (
+                <Play className="w-4 h-4 fill-current ml-0.5" strokeWidth={1.85} />
+              )}
+              <span>{isPlaying ? 'Duraklat' : 'Oynat'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(12);
+                handleVideoSeek(clampedSec + 10);
+              }}
+              className="h-9 px-2.5 rounded-xl bg-white dark:bg-[#141418] hover:bg-[#F1EFEA] dark:hover:bg-white/10 border border-[#E6E4DF] dark:border-white/[0.08] text-[#111113] dark:text-[#F5F5F7] text-xs font-semibold active:scale-[0.96] transition cursor-pointer flex items-center gap-1"
+              title="10 saniye ileri sar"
+              aria-label="10 saniye ileri sar"
+            >
+              <RotateCw className="w-3.5 h-3.5" strokeWidth={1.85} />
+              <span className="tabular-nums">+10 sn</span>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic(12);
+              onCloseKlip();
+            }}
+            className="h-9 px-3 rounded-xl bg-white dark:bg-[#141418] hover:bg-[#F1EFEA] dark:hover:bg-white/10 border border-[#E6E4DF] dark:border-white/[0.08] text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-[#F5F5F7] text-xs font-semibold active:scale-[0.96] transition cursor-pointer flex items-center gap-1.5 shrink-0"
+            title="Sadece ses moduna dön"
+            aria-label="Sadece ses moduna dön"
+          >
+            <Headphones className="w-3.5 h-3.5 text-[#111113] dark:text-[#F5F5F7]" strokeWidth={1.85} />
+            <span>Sese Dön</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
+);
+KlipControlStrip.displayName = 'KlipControlStrip';
+
+interface VibeNotesListAndFormProps {
+  activeSongNotes: VibeNote[];
+  customNoteText: string;
+  onChangeCustomNoteText: (val: string) => void;
+  onSubmitNote: (e: React.FormEvent) => void;
+  onVibeUserOpen: (vibe: VibeNote) => void;
+  onVibeRowSeek: (vibe: { id: string; userName: string; second: number }) => void;
+}
+
+const VibeNotesListAndForm: React.FC<VibeNotesListAndFormProps> = React.memo(
+  ({
+    activeSongNotes,
+    customNoteText,
+    onChangeCustomNoteText,
+    onSubmitNote,
+    onVibeUserOpen,
+    onVibeRowSeek,
+  }) => {
+    const { currentTime } = usePlaybackTime();
+    const activeSec = Math.floor(currentTime);
+
+    return (
+      <>
+        {activeSongNotes.length === 0 ? (
+          <div className="py-4 px-3 rounded-xl bg-[#FAF9F6] dark:bg-[#1C1C22]/70 border border-[#E6E4DF] dark:border-white/[0.06] text-center">
+            <p className="text-xs text-[#63636B] dark:text-[#8E8E98]">
+              Bu parçada ilk saniye anısını sen bırak
+            </p>
+          </div>
+        ) : (
+          <div className="divide-y divide-[#E6E4DF] dark:divide-white/[0.06]">
+            {activeSongNotes.slice(0, 5).map((vibe) => {
+              const isNearCurrent = Math.abs(activeSec - vibe.second) <= 5;
+              return (
+                <div
+                  key={vibe.id}
+                  className={`py-2.5 first:pt-0.5 last:pb-0.5 flex items-start justify-between gap-3 transition-colors ${
+                    isNearCurrent ? 'opacity-100' : 'opacity-90 hover:opacity-100'
+                  }`}
+                >
+                  <div
+                    onClick={() => onVibeUserOpen(vibe)}
+                    className={`min-w-0 flex-1 space-y-0.5 ${
+                      vibe.isMine ? '' : 'cursor-pointer group/vibe'
+                    }`}
+                  >
+                    <p className="text-xs sm:text-[13px] text-[#111113] dark:text-[#F5F5F7] leading-relaxed">
+                      "{vibe.note}"
+                    </p>
+                    <span className="text-xs text-[#63636B] dark:text-[#8E8E98] group-hover/vibe:text-[#111113] dark:group-hover/vibe:text-[#F5F5F7] transition-colors block truncate">
+                      {vibe.userName}
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => onVibeRowSeek(vibe)}
+                    className={`px-2.5 py-1 rounded-lg tabular-nums text-xs font-semibold shrink-0 active:scale-[0.96] transition-transform duration-100 ease-out cursor-pointer ${
+                      isNearCurrent
+                        ? 'bg-[#16A34A]/15 dark:bg-[#22C55E]/15 text-[#16A34A] dark:text-[#22C55E] border border-[#16A34A]/30 dark:border-[#22C55E]/30'
+                        : 'bg-[#F1EFEA] dark:bg-[#1C1C22] text-[#111113] dark:text-[#F5F5F7] hover:bg-[#E5E2DC] dark:hover:bg-white/10 border border-[#E2DFD9] dark:border-white/[0.08]'
+                    }`}
+                    title={`${formatTimeShort(vibe.second)} anına sar`}
+                  >
+                    {formatTimeShort(vibe.second)}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        <form
+          onSubmit={onSubmitNote}
+          className="pt-2 border-t border-[#E6E4DF] dark:border-white/[0.06] flex items-center gap-2"
+        >
+          <input
+            type="text"
+            value={customNoteText}
+            onChange={(e) => onChangeCustomNoteText(e.target.value)}
+            placeholder={`${formatTimeShort(activeSec)} anına kısa bir not bırak...`}
+            maxLength={100}
+            className="flex-1 min-w-0 h-10 px-3 rounded-xl bg-[#F1EFEA] dark:bg-[#1C1C22] border border-[#E2DFD9] dark:border-white/[0.08] focus:border-[#111113]/40 dark:focus:border-white/30 text-xs text-[#111113] dark:text-[#F5F5F7] placeholder:text-[#63636B] dark:placeholder:text-[#8E8E98] focus:outline-none transition"
+          />
+          <button
+            type="submit"
+            disabled={!customNoteText.trim()}
+            className="studio-btn-primary w-10 h-10 rounded-xl bg-[#111113] dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-[#0B0B0D] flex items-center justify-center shrink-0 active:scale-[0.96] transition-transform duration-100 ease-out cursor-pointer shadow-sm disabled:opacity-35 disabled:cursor-not-allowed"
+            title="Not bırak"
+            aria-label="Not bırak"
+          >
+            <Send className="w-4 h-4" strokeWidth={1.75} />
+          </button>
+        </form>
+      </>
+    );
+  }
+);
+VibeNotesListAndForm.displayName = 'VibeNotesListAndForm';
+
 interface Props {
   currentSong: Song | null;
-  mySecond: number;
+  mySecond?: number;
   users: LoungeUser[];
   activePlatform: PlatformType;
   privacyMode: PrivacyMode;
@@ -91,7 +334,6 @@ interface Props {
 
 export const LiveLoungeTab: React.FC<Props> = React.memo(({
   currentSong,
-  mySecond,
   users,
   privacyMode,
   onChangePrivacyMode,
@@ -295,7 +537,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
     if (!trimmed) return;
 
     triggerHaptic(22);
-    const sec = Math.round(mySecond);
+    const sec = Math.round(getPlaybackTime().currentTime);
     const newVibe: VibeNote = {
       id: `vibe-${Date.now()}`,
       userInitials: 'SN',
@@ -503,119 +745,17 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                 </div>
 
                 {/* Single-Tap Video Control Strip (100% Synced with soundEngine & YouTube IFrame) */}
-                {showKlipMode && (() => {
-                  const totalDur = Math.max(1, Math.round(currentSong.durationSeconds || 240));
-                  const clampedSec = Math.min(totalDur, Math.max(0, Math.floor(mySecond)));
-                  const progressPct = Math.min(100, Math.max(0, (clampedSec / totalDur) * 100));
-                  const handleVideoSeek = (nextSec: number) => {
-                    const target = Math.min(totalDur, Math.max(0, Math.floor(nextSec)));
-                    soundEngine.primeSong(currentSong);
-                    onSeekSecond(target);
-                  };
-
-                  return (
-                    <div
-                      onTouchStart={(e) => e.stopPropagation()}
-                      onTouchEnd={(e) => e.stopPropagation()}
-                      className="mb-3.5 rounded-xl p-2.5 sm:p-3 bg-[#FAF9F6] dark:bg-[#1C1C22] border border-[#E6E4DF] dark:border-white/[0.08] space-y-2.5"
-                    >
-                      {/* Draggable Progress Bar + Live Monospace Timestamp */}
-                      <div className="flex items-center gap-2.5">
-                        <input
-                          type="range"
-                          min={0}
-                          max={totalDur}
-                          step={1}
-                          value={clampedSec}
-                          onChange={(e) => handleVideoSeek(Number(e.target.value))}
-                          aria-label="Video ilerleme çubuğu"
-                          style={{
-                            background: `linear-gradient(to right, ${
-                              themeMode === 'light' ? '#111113' : '#FFFFFF'
-                            } 0%, ${
-                              themeMode === 'light' ? '#111113' : '#FFFFFF'
-                            } ${progressPct}%, ${
-                              themeMode === 'light' ? '#E2DFD9' : 'rgba(255,255,255,0.16)'
-                            } ${progressPct}%, ${
-                              themeMode === 'light' ? '#E2DFD9' : 'rgba(255,255,255,0.16)'
-                            } 100%)`,
-                          }}
-                          className="flex-1 h-1.5 rounded-full appearance-none cursor-pointer accent-[#111113] dark:accent-white focus:outline-none"
-                        />
-                        <span className="text-xs tabular-nums font-semibold text-[#63636B] dark:text-[#8E8E98] shrink-0">
-                          {formatTime(clampedSec)} / {formatTime(totalDur)}
-                        </span>
-                      </div>
-
-                      {/* Transport Controls: -10 sn · Play/Pause · +10 sn · Sese Dön */}
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              triggerHaptic(12);
-                              handleVideoSeek(clampedSec - 10);
-                            }}
-                            className="h-9 px-2.5 rounded-xl bg-white dark:bg-[#141418] hover:bg-[#F1EFEA] dark:hover:bg-white/10 border border-[#E6E4DF] dark:border-white/[0.08] text-[#111113] dark:text-[#F5F5F7] text-xs font-semibold active:scale-[0.96] transition cursor-pointer flex items-center gap-1"
-                            title="10 saniye geri sar"
-                            aria-label="10 saniye geri sar"
-                          >
-                            <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.85} />
-                            <span className="tabular-nums">-10 sn</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => {
-                              triggerHaptic(18);
-                              onTogglePlay();
-                            }}
-                            className="studio-btn-primary h-9 px-3.5 rounded-xl bg-[#111113] dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-[#0B0B0D] shadow-sm text-xs font-semibold active:scale-[0.96] transition cursor-pointer flex items-center gap-1.5"
-                            title={isPlaying ? 'Videoyu duraklat' : 'Videoyu oynat'}
-                            aria-label={isPlaying ? 'Videoyu duraklat' : 'Videoyu oynat'}
-                          >
-                            {isAudioLoading ? (
-                              <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2} />
-                            ) : isPlaying ? (
-                              <Pause className="w-4 h-4 fill-current" strokeWidth={1.85} />
-                            ) : (
-                              <Play className="w-4 h-4 fill-current ml-0.5" strokeWidth={1.85} />
-                            )}
-                            <span>{isPlaying ? 'Duraklat' : 'Oynat'}</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => {
-                              triggerHaptic(12);
-                              handleVideoSeek(clampedSec + 10);
-                            }}
-                            className="h-9 px-2.5 rounded-xl bg-white dark:bg-[#141418] hover:bg-[#F1EFEA] dark:hover:bg-white/10 border border-[#E6E4DF] dark:border-white/[0.08] text-[#111113] dark:text-[#F5F5F7] text-xs font-semibold active:scale-[0.96] transition cursor-pointer flex items-center gap-1"
-                            title="10 saniye ileri sar"
-                            aria-label="10 saniye ileri sar"
-                          >
-                            <RotateCw className="w-3.5 h-3.5" strokeWidth={1.85} />
-                            <span className="tabular-nums">+10 sn</span>
-                          </button>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            triggerHaptic(12);
-                            setShowKlipMode(false);
-                          }}
-                          className="h-9 px-3 rounded-xl bg-white dark:bg-[#141418] hover:bg-[#F1EFEA] dark:hover:bg-white/10 border border-[#E6E4DF] dark:border-white/[0.08] text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-[#F5F5F7] text-xs font-semibold active:scale-[0.96] transition cursor-pointer flex items-center gap-1.5 shrink-0"
-                          title="Sadece ses moduna dön"
-                          aria-label="Sadece ses moduna dön"
-                        >
-                          <Headphones className="w-3.5 h-3.5 text-[#111113] dark:text-[#F5F5F7]" strokeWidth={1.85} />
-                          <span>Sese Dön</span>
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })()}
+                {showKlipMode && (
+                  <KlipControlStrip
+                    currentSong={currentSong}
+                    themeMode={themeMode}
+                    isPlaying={isPlaying}
+                    isAudioLoading={isAudioLoading}
+                    onSeekSecond={onSeekSecond}
+                    onTogglePlay={onTogglePlay}
+                    onCloseKlip={() => setShowKlipMode(false)}
+                  />
+                )}
               </>
             )}
 
@@ -779,7 +919,6 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
           <section aria-label="Şarkı Zaman Rayı" className="space-y-4">
             <TimelineTrack
               song={currentSong}
-              mySecond={mySecond}
               users={displayUsers}
               privacyMode={privacyMode}
               onSelectUser={onSelectUser}
@@ -889,79 +1028,14 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
               </span>
             </div>
 
-            {activeSongNotes.length === 0 ? (
-              <div className="py-4 px-3 rounded-xl bg-[#FAF9F6] dark:bg-[#1C1C22]/70 border border-[#E6E4DF] dark:border-white/[0.06] text-center">
-                <p className="text-xs text-[#63636B] dark:text-[#8E8E98]">
-                  Bu parçada ilk saniye anısını sen bırak
-                </p>
-              </div>
-            ) : (
-              /* Clean Editorial Quote Rows (Comment left, clickable mono timestamp right) */
-              <div className="divide-y divide-[#E6E4DF] dark:divide-white/[0.06]">
-                {activeSongNotes.slice(0, 5).map((vibe) => {
-                  const isNearCurrent = Math.abs(mySecond - vibe.second) <= 5;
-                  return (
-                    <div
-                      key={vibe.id}
-                      className={`py-2.5 first:pt-0.5 last:pb-0.5 flex items-start justify-between gap-3 transition-colors ${
-                        isNearCurrent ? 'opacity-100' : 'opacity-90 hover:opacity-100'
-                      }`}
-                    >
-                      <div
-                        onClick={() => handleVibeUserOpen(vibe)}
-                        className={`min-w-0 flex-1 space-y-0.5 ${
-                          vibe.isMine ? '' : 'cursor-pointer group/vibe'
-                        }`}
-                      >
-                        <p className="text-xs sm:text-[13px] text-[#111113] dark:text-[#F5F5F7] leading-relaxed">
-                          "{vibe.note}"
-                        </p>
-                        <span className="text-xs text-[#63636B] dark:text-[#8E8E98] group-hover/vibe:text-[#111113] dark:group-hover/vibe:text-[#F5F5F7] transition-colors block truncate">
-                          {vibe.userName}
-                        </span>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => handleVibeRowSeek(vibe)}
-                        className={`px-2.5 py-1 rounded-lg tabular-nums text-xs font-semibold shrink-0 active:scale-[0.96] transition-transform duration-100 ease-out cursor-pointer ${
-                          isNearCurrent
-                            ? 'bg-[#16A34A]/15 dark:bg-[#22C55E]/15 text-[#16A34A] dark:text-[#22C55E] border border-[#16A34A]/30 dark:border-[#22C55E]/30'
-                            : 'bg-[#F1EFEA] dark:bg-[#1C1C22] text-[#111113] dark:text-[#F5F5F7] hover:bg-[#E5E2DC] dark:hover:bg-white/10 border border-[#E2DFD9] dark:border-white/[0.08]'
-                        }`}
-                        title={`${formatTime(vibe.second)} anına sar`}
-                      >
-                        {formatTime(vibe.second)}
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* Single-line Calm Note Input */}
-            <form
-              onSubmit={handleSendCustomNote}
-              className="pt-2 border-t border-[#E6E4DF] dark:border-white/[0.06] flex items-center gap-2"
-            >
-              <input
-                type="text"
-                value={customNoteText}
-                onChange={(e) => setCustomNoteText(e.target.value)}
-                placeholder={`${formatTime(mySecond)} anına kısa bir not bırak...`}
-                maxLength={100}
-                className="flex-1 min-w-0 h-10 px-3 rounded-xl bg-[#F1EFEA] dark:bg-[#1C1C22] border border-[#E2DFD9] dark:border-white/[0.08] focus:border-[#111113]/40 dark:focus:border-white/30 text-xs text-[#111113] dark:text-[#F5F5F7] placeholder:text-[#63636B] dark:placeholder:text-[#8E8E98] focus:outline-none transition"
-              />
-              <button
-                type="submit"
-                disabled={!customNoteText.trim()}
-                className="studio-btn-primary w-10 h-10 rounded-xl bg-[#111113] dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-[#0B0B0D] flex items-center justify-center shrink-0 active:scale-[0.96] transition-transform duration-100 ease-out cursor-pointer shadow-sm disabled:opacity-35 disabled:cursor-not-allowed"
-                title="Not bırak"
-                aria-label="Not bırak"
-              >
-                <Send className="w-4 h-4" strokeWidth={1.75} />
-              </button>
-            </form>
+            <VibeNotesListAndForm
+              activeSongNotes={activeSongNotes}
+              customNoteText={customNoteText}
+              onChangeCustomNoteText={setCustomNoteText}
+              onSubmitNote={handleSendCustomNote}
+              onVibeUserOpen={handleVibeUserOpen}
+              onVibeRowSeek={handleVibeRowSeek}
+            />
             {/* Quiet Single-Line Continuous Radio Footer */}
             <div className="pt-2.5 border-t border-[#E6E4DF] dark:border-white/[0.06] flex items-center justify-between gap-2 text-xs">
               <span className="text-[#63636B] dark:text-[#8E8E98] truncate">

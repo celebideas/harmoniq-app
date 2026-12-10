@@ -16,6 +16,7 @@ import {
 class RealMusicEngine {
   private audio: HTMLAudioElement | null = null;
   private currentSong: Song | null = null;
+  private hasLoadedCurrentSong: boolean = false;
   private isPlaying: boolean = false;
   private isLoading: boolean = false;
   private currentRequestId: number = 0;
@@ -123,20 +124,29 @@ class RealMusicEngine {
     });
   }
 
-  public primeSong(song: Song | null) {
+  public primeSong(song: Song | null, initialSecond?: number) {
     if (!song) {
       if (!this.isPlaying) {
         this.currentSong = null;
+        this.hasLoadedCurrentSong = false;
         ytController.setActiveVideoId(null);
       }
       return;
     }
     if (!this.currentSong || (!this.isPlaying && this.currentSong.id !== song.id)) {
       this.currentSong = song;
+      this.hasLoadedCurrentSong = false;
+      if (initialSecond !== undefined && Number.isFinite(initialSecond) && initialSecond >= 0) {
+        this.simulatedSecond = Math.floor(initialSecond);
+      }
       if (song.youtubeVideoId) {
         ytController.setActiveVideoId(song.youtubeVideoId);
       }
     }
+  }
+
+  public isCurrentSongLoaded(songId: string): boolean {
+    return this.hasLoadedCurrentSong && this.currentSong?.id === songId;
   }
 
   private startTrackLoadingLock() {
@@ -569,6 +579,7 @@ class RealMusicEngine {
 
     // Rule 1: If the same track is ALREADY loaded, NEVER reload audio.src or re-send loadVideoById!
     const isSameLoadedSong =
+      this.hasLoadedCurrentSong &&
       this.currentSong !== null &&
       (this.currentSong.id === song.id ||
         (Boolean(song.youtubeVideoId) &&
@@ -618,6 +629,7 @@ class RealMusicEngine {
     this.stopSimulatedTimer();
 
     this.currentSong = song;
+    this.hasLoadedCurrentSong = true;
     this.updateMediaSession(song, true);
     if (safeStart > 0) {
       this.notifyTimeUpdate(safeStart);
@@ -855,6 +867,7 @@ class RealMusicEngine {
     this.clearTrackLoadingLock();
     this.lastUserActionTime = Date.now();
     this.expectedPlayingState = false;
+    this.hasLoadedCurrentSong = false;
     this.activePlaybackId = '';
     this.setIsLoading(false);
     if (this.audio) {

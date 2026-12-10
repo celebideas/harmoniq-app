@@ -33,6 +33,7 @@ import {
   getGoogleLyricsSearchUrl,
   LyricsResult,
 } from '../services/lyricsService';
+import { usePlaybackTime } from '../services/playbackTimeStore';
 
 interface Props {
   isOpen: boolean;
@@ -40,7 +41,7 @@ interface Props {
   song: Song;
   isPlaying: boolean;
   onTogglePlay: () => void;
-  progressSeconds: number;
+  progressSeconds?: number;
   onSeek: (seconds: number) => void;
   onNextSong: () => void;
   onPrevSong: () => void;
@@ -150,14 +151,14 @@ const ModernSeekBar: React.FC<ModernSeekBarProps> = ({
     >
       <div className="h-1.5 w-full rounded-full bg-white/15 cursor-pointer relative group">
         <div
-          className="h-full rounded-full transition-[width,background-color] duration-700 ease-in-out"
+          className="h-full w-full rounded-full origin-left will-change-transform"
           style={{
-            width: `${activePercent}%`,
+            transform: `scaleX(${activePercent / 100})`,
             backgroundColor: 'var(--dynamic-track-color, #F5F5F7)',
           }}
         />
         <div
-          className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full shadow-sm border-2 border-[#0B0B0D] pointer-events-none transition-[left,background-color,transform] duration-700 ease-in-out ${
+          className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full shadow-sm border-2 border-[#0B0B0D] pointer-events-none transition-transform duration-150 ${
             isDragging ? 'scale-125' : 'group-hover:scale-110'
           }`}
           style={{
@@ -170,13 +171,13 @@ const ModernSeekBar: React.FC<ModernSeekBarProps> = ({
   );
 };
 
-export const NowPlayingModal: React.FC<Props> = ({
+const NowPlayingModalInner: React.FC<Props> = ({
   isOpen,
   onClose,
   song,
   isPlaying,
   onTogglePlay,
-  progressSeconds,
+  progressSeconds: propProgressSeconds,
   onSeek,
   onNextSong,
   onPrevSong,
@@ -194,6 +195,8 @@ export const NowPlayingModal: React.FC<Props> = ({
   onStartCoListen,
   isAudioLoading = false,
 }) => {
+  const { currentTime: storeTime } = usePlaybackTime();
+  const progressSeconds = propProgressSeconds ?? Math.floor(storeTime);
   // Desktop right-column panel tab (Sözler | Sıradaki | Radyo | Odadakiler)
   const [desktopTab, setDesktopTab] = useState<DesktopPanelTab>('lyrics');
   // Mobile hero mode (Kapak | Sözler) & bottom list tab (Sıradaki | Radyo | Odadakiler)
@@ -824,7 +827,7 @@ export const NowPlayingModal: React.FC<Props> = ({
                   triggerHaptic(10);
                   onSeek(Math.floor(line.second));
                 }}
-                className={`cursor-pointer transition-all duration-300 py-1 select-none ${
+                className={`cursor-pointer transition-colors duration-200 py-1 select-none ${
                   isActive
                     ? `active-lyric-line text-[#111113] dark:text-[#F5F5F7] ${
                         compact ? 'text-lg justify-center' : 'text-xl lg:text-2xl justify-start'
@@ -923,7 +926,7 @@ export const NowPlayingModal: React.FC<Props> = ({
                 onSelectSong(nextSong);
                 onShowToast(`Şimdi çalıyor: ${nextSong.title} - ${nextSong.artist}`);
               }}
-              className="w-full p-2.5 rounded-xl bg-white dark:bg-[#1C1C22]/75 hover:bg-[#F1EFEA] dark:hover:bg-[#1C1C22] border border-[#E6E4DF] dark:border-white/[0.06] active:scale-[0.98] transition-all flex items-center justify-between text-left group cursor-pointer"
+              className="w-full p-2.5 rounded-xl bg-white dark:bg-[#1C1C22]/75 hover:bg-[#F1EFEA] dark:hover:bg-[#1C1C22] border border-[#E6E4DF] dark:border-white/[0.06] active:scale-[0.98] transition-colors flex items-center justify-between text-left group cursor-pointer"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <span className="text-xs text-[#63636B] dark:text-[#8E8E98] w-5 text-center tabular-nums shrink-0">
@@ -1013,7 +1016,7 @@ export const NowPlayingModal: React.FC<Props> = ({
                     onSelectSong(rTrack);
                     onShowToast(`Radyo: ${rTrack.title} çalınıyor`);
                   }}
-                  className={`w-full p-2.5 rounded-xl border active:scale-[0.98] transition-all flex items-center justify-between text-left group min-h-[44px] cursor-pointer ${
+                  className={`w-full p-2.5 rounded-xl border active:scale-[0.98] transition-colors flex items-center justify-between text-left group min-h-[44px] cursor-pointer ${
                     isCurrent
                       ? 'bg-[#F1EFEA] dark:bg-[#1C1C22] border-[#16A34A]/40 dark:border-[#22C55E]/40'
                       : 'bg-white dark:bg-[#1C1C22]/60 border-[#E6E4DF] dark:border-white/[0.06] hover:bg-[#F1EFEA] dark:hover:bg-[#1C1C22]'
@@ -1546,7 +1549,7 @@ export const NowPlayingModal: React.FC<Props> = ({
                   triggerHaptic(12);
                   setDesktopTab('lyrics');
                 }}
-                className={`whitespace-nowrap text-xs px-2 py-2 rounded-lg font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`whitespace-nowrap text-xs px-2 py-2 rounded-lg font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                   desktopTab === 'lyrics'
                     ? 'studio-btn-primary bg-[#111113] dark:bg-white text-white dark:text-[#0B0B0D] shadow-sm'
                     : 'text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-[#F5F5F7]'
@@ -1564,7 +1567,7 @@ export const NowPlayingModal: React.FC<Props> = ({
                   triggerHaptic(12);
                   setDesktopTab('queue');
                 }}
-                className={`whitespace-nowrap text-xs px-2 py-2 rounded-lg font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`whitespace-nowrap text-xs px-2 py-2 rounded-lg font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                   desktopTab === 'queue'
                     ? 'studio-btn-primary bg-[#111113] dark:bg-white text-white dark:text-[#0B0B0D] shadow-sm'
                     : 'text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-[#F5F5F7]'
@@ -1582,7 +1585,7 @@ export const NowPlayingModal: React.FC<Props> = ({
                   triggerHaptic(12);
                   setDesktopTab('radio');
                 }}
-                className={`whitespace-nowrap text-xs px-2 py-2 rounded-lg font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`whitespace-nowrap text-xs px-2 py-2 rounded-lg font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                   desktopTab === 'radio'
                     ? 'studio-btn-primary bg-[#111113] dark:bg-white text-white dark:text-[#0B0B0D] shadow-sm'
                     : 'text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-[#F5F5F7]'
@@ -1600,7 +1603,7 @@ export const NowPlayingModal: React.FC<Props> = ({
                   triggerHaptic(12);
                   setDesktopTab('listeners');
                 }}
-                className={`whitespace-nowrap text-xs px-2 py-2 rounded-lg font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`whitespace-nowrap text-xs px-2 py-2 rounded-lg font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                   desktopTab === 'listeners'
                     ? 'studio-btn-primary bg-[#111113] dark:bg-white text-white dark:text-[#0B0B0D] shadow-sm'
                     : 'text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-[#F5F5F7]'
@@ -1642,7 +1645,7 @@ export const NowPlayingModal: React.FC<Props> = ({
                   triggerHaptic(12);
                   setMobileHeroMode('cover');
                 }}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
                   mobileHeroMode === 'cover'
                     ? 'studio-btn-primary bg-[#111113] dark:bg-white text-white dark:text-[#0B0B0D] shadow-sm'
                     : 'text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-[#F5F5F7]'
@@ -1657,7 +1660,7 @@ export const NowPlayingModal: React.FC<Props> = ({
                   triggerHaptic(12);
                   setMobileHeroMode('lyrics');
                 }}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
                   mobileHeroMode === 'lyrics'
                     ? 'studio-btn-primary bg-[#111113] dark:bg-white text-white dark:text-[#0B0B0D] shadow-sm'
                     : 'text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-[#F5F5F7]'
@@ -1721,7 +1724,7 @@ export const NowPlayingModal: React.FC<Props> = ({
                   triggerHaptic(12);
                   setMobileBottomTab('queue');
                 }}
-                className={`whitespace-nowrap text-xs px-2 py-2 rounded-lg font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`whitespace-nowrap text-xs px-2 py-2 rounded-lg font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                   mobileBottomTab === 'queue'
                     ? 'studio-btn-primary bg-[#111113] dark:bg-white text-white dark:text-[#0B0B0D] shadow-sm'
                     : 'text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-[#F5F5F7]'
@@ -1739,7 +1742,7 @@ export const NowPlayingModal: React.FC<Props> = ({
                   triggerHaptic(12);
                   setMobileBottomTab('radio');
                 }}
-                className={`whitespace-nowrap text-xs px-2 py-2 rounded-lg font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`whitespace-nowrap text-xs px-2 py-2 rounded-lg font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                   mobileBottomTab === 'radio'
                     ? 'studio-btn-primary bg-[#111113] dark:bg-white text-white dark:text-[#0B0B0D] shadow-sm'
                     : 'text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-[#F5F5F7]'
@@ -1757,7 +1760,7 @@ export const NowPlayingModal: React.FC<Props> = ({
                   triggerHaptic(12);
                   setMobileBottomTab('listeners');
                 }}
-                className={`whitespace-nowrap text-xs px-2 py-2 rounded-lg font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`whitespace-nowrap text-xs px-2 py-2 rounded-lg font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                   mobileBottomTab === 'listeners'
                     ? 'studio-btn-primary bg-[#111113] dark:bg-white text-white dark:text-[#0B0B0D] shadow-sm'
                     : 'text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-[#F5F5F7]'
@@ -1781,3 +1784,9 @@ export const NowPlayingModal: React.FC<Props> = ({
 
   return typeof document !== 'undefined' ? createPortal(modalContent, document.body) : modalContent;
 };
+
+export const NowPlayingModal: React.FC<Props> = React.memo((props) => {
+  if (!props.isOpen) return null;
+  return <NowPlayingModalInner {...props} />;
+});
+NowPlayingModal.displayName = 'NowPlayingModal';

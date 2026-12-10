@@ -21,12 +21,13 @@ import {
   ExternalPlaybackState,
   getExternalSourceShortName,
 } from '../services/externalSyncService';
+import { usePlaybackTime } from '../services/playbackTimeStore';
 
 interface Props {
   currentSong: Song | null;
   isPlaying: boolean;
   isAudioLoading?: boolean;
-  currentSecond: number;
+  currentSecond?: number;
   isFavorite: boolean;
   themeMode?: 'dark' | 'light';
   externalSyncSource?: ExternalPlaybackSource | null;
@@ -53,7 +54,7 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
   currentSong,
   isPlaying,
   isAudioLoading = false,
-  currentSecond,
+  currentSecond: propCurrentSecond,
   isFavorite,
   themeMode = 'dark',
   externalSyncSource = null,
@@ -68,6 +69,9 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
   onToggleFavorite,
   onOpenNowPlaying,
 }) => {
+  const { currentTime: storeTime, duration: storeDuration } = usePlaybackTime();
+  const currentSecond = propCurrentSecond ?? Math.floor(storeTime);
+
   const [volume, setVolume] = useState<number>(() =>
     Math.round(soundEngine.getVolume() * 100)
   );
@@ -81,9 +85,10 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
   const trackRef = useRef<HTMLDivElement>(null);
 
   const isLight = themeMode === 'light';
-  const duration = Math.max(1, currentSong?.durationSeconds || 210);
+  const duration = Math.max(1, currentSong?.durationSeconds || storeDuration || 210);
   const displaySecond = isDragging ? dragSecond : currentSecond;
-  const progressPct = Math.min(100, Math.max(0, (displaySecond / duration) * 100));
+  const progressRatio = Math.min(1, Math.max(0, displaySecond / duration));
+  const progressPct = progressRatio * 100;
 
   if (!currentSong) return null;
 
@@ -343,15 +348,15 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
           >
             <div className="h-1 w-full rounded-full cursor-pointer relative bg-white/15">
               <div
-                className="h-full rounded-full transition-[width,background-color] duration-700 ease-in-out"
+                className="h-full w-full rounded-full origin-left will-change-transform"
                 style={{
-                  width: `${progressPct}%`,
+                  transform: `scaleX(${progressRatio})`,
                   backgroundColor: 'var(--dynamic-track-color, #F5F5F7)',
                 }}
               />
               <div
-                className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-full ring-2 ring-[#141418] shadow-sm pointer-events-none transition-[left,background-color,transform,opacity] duration-700 ease-in-out ${
-                  isDragging ? 'scale-125' : 'opacity-0 group-hover:opacity-100'
+                className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-full ring-2 ring-[#141418] shadow-sm pointer-events-none transition-opacity duration-150 ${
+                  isDragging ? 'scale-125 opacity-100' : 'opacity-0 group-hover:opacity-100'
                 }`}
                 style={{
                   left: `${progressPct}%`,

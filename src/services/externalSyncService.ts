@@ -74,7 +74,7 @@ declare global {
 
 const EXTENSION_ACTIVE_TTL_MS = 180_000; // 3 minutes freshness after ping/playback
 const MOBILE_ACTIVE_TTL_MS = 180_000;
-const LOCAL_CONTROL_GRACE_MS = 1200;
+const LOCAL_CONTROL_GRACE_MS = 500;
 const SEEK_THROTTLE_MS = 150;
 
 let lastLocalControlAt = 0;
@@ -249,6 +249,7 @@ class ExternalSyncService {
 
   private stateSubscribers = new Set<(snapshot: ExternalPlaybackSnapshot) => void>();
   private initialized = false;
+  private lastNotifiedSignature = '';
 
   constructor() {
     this.initBridges();
@@ -500,11 +501,14 @@ class ExternalSyncService {
           string,
           unknown
         >;
+        const wasConnected = this.chromeExtensionConnected;
         this.markChromeExtensionConnected(false);
 
         const title = sanitizeText(payload.title);
         if (!title) {
-          this.notify();
+          if (!wasConnected) {
+            this.notify();
+          }
           return;
         }
         const artist = sanitizeText(payload.artist) || 'YouTube Music';
@@ -525,9 +529,10 @@ class ExternalSyncService {
   }
 
   public markChromeExtensionConnected(shouldNotify = true): void {
+    const changed = !this.chromeExtensionConnected;
     this.chromeExtensionConnected = true;
     this.chromeExtensionLastPingAt = Date.now();
-    if (shouldNotify) {
+    if (shouldNotify && changed) {
       this.notify();
     }
   }
@@ -572,19 +577,23 @@ class ExternalSyncService {
     };
 
     // Update source connectivity timestamps
+    let connectivityFlipped = false;
     if (sanitized.source === 'spotify_api') {
+      connectivityFlipped = !this.spotifyConnected;
       this.spotifyConnected = true;
       this.spotifyLastSyncAt = now;
     } else if (sanitized.source === 'chrome_extension') {
+      connectivityFlipped = !this.chromeExtensionConnected;
       this.chromeExtensionConnected = true;
       this.chromeExtensionLastPingAt = now;
     } else if (sanitized.source === 'mobile_native') {
+      connectivityFlipped = !this.mobileBridgeLive;
       this.mobileBridgeLive = true;
       this.mobileBridgeLastSyncAt = now;
     }
 
     // ListenHub-side Echo Protection:
-    // Within 1200ms after a local Play/Pause/Seek command, ignore stale polling packets for the SAME song.
+    // Within 500ms after a local Play/Pause/Seek command, ignore stale polling packets for the SAME song.
     // If the external player switched to a DIFFERENT song, accept it immediately!
     if (
       this.currentState &&
@@ -599,11 +608,11 @@ class ExternalSyncService {
     // If user manually took over ListenHub with an unrelated song, don't hijack on repeated polls of the same external song
     if (this.suppressedTrackSignature) {
       if (this.suppressedTrackSignature === incomingSig) {
-        this.notify();
+        if (connectivityFlipped) this.notify();
         return;
       }
       if (!sanitized.isPlaying) {
-        this.notify();
+        if (connectivityFlipped) this.notify();
         return;
       }
       this.suppressedTrackSignature = null;
@@ -611,7 +620,7 @@ class ExternalSyncService {
 
     // Ignore idle/paused initial poll if we weren't already tracking this source
     if (!this.externalPlaybackActive && !sanitized.isPlaying) {
-      this.notify();
+      if (connectivityFlipped) this.notify();
       return;
     }
 
@@ -759,7 +768,32 @@ class ExternalSyncService {
     };
   }
 
+  private computeNotificationSignature(): string {
+    const s = this.currentState;
+    return [
+      this.externalPlaybackActive ? '1' : '0',
+      this.audioOutputMode,
+      this.chromeExtensionConnected ? '1' : '0',
+      this.spotifyConnected ? '1' : '0',
+      this.spotifyDisplayName || '',
+      this.mobileBridgeLive ? '1' : '0',
+      s?.source || '',
+      s?.title || '',
+      s?.artist || '',
+      s?.videoId || '',
+      s?.coverUrl || '',
+      s?.isPlaying ? '1' : '0',
+      s ? String(Math.floor(s.currentSecond)) : '-1',
+      s ? String(Math.floor(s.durationSec)) : '-1',
+    ].join('|');
+  }
+
   private notify(): void {
+    const nextSignature = this.computeNotificationSignature();
+    if (nextSignature === this.lastNotifiedSignature) {
+      return;
+    }
+    this.lastNotifiedSignature = nextSignature;
     const snapshot = this.getSnapshot();
     this.stateSubscribers.forEach((cb) => {
       try {

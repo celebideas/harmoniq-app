@@ -15,10 +15,11 @@ import {
 } from 'lucide-react';
 import { triggerHaptic } from '../services/themeService';
 import { SAMPLE_SONGS } from '../data/mockData';
+import { usePlaybackTime } from '../services/playbackTimeStore';
 
 interface Props {
   song: Song;
-  mySecond: number;
+  mySecond?: number;
   users: LoungeUser[];
   privacyMode?: PrivacyMode;
   onSelectUser: (user: LoungeUser) => void;
@@ -39,9 +40,9 @@ interface TimelineCluster {
   users: LoungeUser[];
 }
 
-export const TimelineTrack: React.FC<Props> = ({
+export const TimelineTrack: React.FC<Props> = React.memo(({
   song,
-  mySecond,
+  mySecond: propMySecond,
   users,
   privacyMode = 'public',
   onSelectUser,
@@ -53,6 +54,8 @@ export const TimelineTrack: React.FC<Props> = ({
   onOpenRoomListeners,
   onStartCoListen,
 }) => {
+  const { currentTime: storeTime } = usePlaybackTime();
+  const mySecond = propMySecond ?? Math.floor(storeTime);
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeClusterId, setActiveClusterId] = useState<string | null>(null);
   const [syncedUser, setSyncedUser] = useState<LoungeUser | null>(null);
@@ -275,11 +278,11 @@ export const TimelineTrack: React.FC<Props> = ({
         >
           {/* Thin Unobstructed Monochrome Progress Rail */}
           <div className="relative h-1 w-full rounded-full bg-white/15">
-            {/* Played Progress Fill (Dynamic Album Color with Monochrome Fallback) */}
+            {/* Played Progress Fill (GPU scaleX transform with Dynamic Album Color) */}
             <div
-              className="h-full rounded-full transition-[width,background-color] duration-700 ease-in-out"
+              className="h-full w-full rounded-full origin-left will-change-transform"
               style={{
-                width: `${getPercent(mySecond)}%`,
+                transform: `scaleX(${Math.min(1, Math.max(0, mySecond / Math.max(1, duration)))})`,
                 backgroundColor: 'var(--dynamic-track-color, #F5F5F7)',
               }}
             />
@@ -287,7 +290,7 @@ export const TimelineTrack: React.FC<Props> = ({
             {/* Sync Connector Line */}
             {syncedUser && (
               <div
-                className="absolute top-1/2 -translate-y-1/2 h-1 pointer-events-none z-10 flex items-center transition-all duration-300"
+                className="absolute top-1/2 -translate-y-1/2 h-1 pointer-events-none z-10 flex items-center"
                 style={{
                   left: `${Math.min(getPercent(mySecond), getPercent(syncedUser.currentSecond))}%`,
                   width: `${Math.max(2, Math.abs(getPercent(mySecond) - getPercent(syncedUser.currentSecond)))}%`,
@@ -453,7 +456,7 @@ export const TimelineTrack: React.FC<Props> = ({
           className="relative rounded-2xl p-3.5 sm:p-4 space-y-3 bg-[#F1EFEA] dark:bg-[#1C1C22] border border-[#E2DFD9] dark:border-white/[0.08] max-w-full"
         >
           <div
-            className="absolute -top-1.5 w-3 h-3 bg-[#F1EFEA] dark:bg-[#1C1C22] border-t border-l border-[#E2DFD9] dark:border-white/[0.08] rotate-45 -translate-x-1/2 pointer-events-none transition-all duration-200"
+            className="absolute -top-1.5 w-3 h-3 bg-[#F1EFEA] dark:bg-[#1C1C22] border-t border-l border-[#E2DFD9] dark:border-white/[0.08] rotate-45 -translate-x-1/2 pointer-events-none transition-transform duration-150"
             style={{ left: `${Math.min(92, Math.max(8, getPercent(activeCluster.centerSecond)))}%` }}
           />
 
@@ -659,4 +662,5 @@ export const TimelineTrack: React.FC<Props> = ({
       )}
     </div>
   );
-};
+});
+TimelineTrack.displayName = 'TimelineTrack';
