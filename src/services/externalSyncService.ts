@@ -129,7 +129,10 @@ function isSameTrack(a: ExternalPlaybackState, b: ExternalPlaybackState): boolea
 
 function slugifyId(input: string): string {
   return input
+    .replace(/İ/g, 'i')
+    .replace(/I/g, 'i')
     .toLowerCase()
+    .replace(/ı/g, 'i')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, '-')

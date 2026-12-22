@@ -4,6 +4,8 @@
   "framework": "vite",
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/$1" },
+    { "source": "/auth/spotify/callback", "destination": "/auth/spotify/callback/index.html" },
+    { "source": "/auth/spotify/callback/", "destination": "/auth/spotify/callback/index.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

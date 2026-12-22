@@ -17,8 +17,20 @@ export class FirebaseErrorBoundary extends React.Component<
 
   static getDerivedStateFromError(error: Error): State {
     let friendly = 'Beklenmeyen bir bağlantı hatası oluştu. Lütfen tekrar deneyin.';
+    const rawMsg = String(error?.message || '');
+    if (
+      rawMsg.includes('Failed to fetch dynamically imported module') ||
+      rawMsg.includes('Importing a module script failed') ||
+      rawMsg.includes('Unable to preload CSS')
+    ) {
+      return {
+        hasError: true,
+        errorMessage:
+          'Uygulama modülü yüklenirken ağ kesintisi veya sürüm güncellemesi algılandı. Sayfayı yenileyerek en güncel sürümle devam edebilirsiniz.',
+      };
+    }
     try {
-      const parsed = JSON.parse(error.message);
+      const parsed = JSON.parse(rawMsg);
       if (parsed && parsed.operationType) {
         if (String(parsed.error || '').toLowerCase().includes('permission')) {
           friendly =
@@ -28,8 +40,8 @@ export class FirebaseErrorBoundary extends React.Component<
         }
       }
     } catch {
-      if (error?.message) {
-        friendly = error.message;
+      if (rawMsg) {
+        friendly = rawMsg;
       }
     }
     return { hasError: true, errorMessage: friendly };

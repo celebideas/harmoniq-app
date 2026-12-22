@@ -1,0 +1,305 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import {
+  buildSafeYouTubeChannelUrls,
+  extractPlaylistId,
+  getQueryParam,
+  parseTrackFromYouTubeItem,
+} from '../api/_lib/youtubeServerResolver';
+import {
+  getPlaybackTime,
+  resetPlaybackTime,
+  setPlaybackTime,
+  subscribePlaybackTime,
+} from '../src/services/playbackTimeStore';
+import {
+  STORAGE_KEYS,
+  compactChannel,
+  compactPlaylist,
+  compactSong,
+  safeLocalStorageGet,
+  safeLocalStorageSet,
+} from '../src/services/storageService';
+import { extractYouTubeVideoId } from '../src/services/musicResolver';
+import { externalStateToSong } from '../src/services/externalSyncService';
+import { Song, UserPlaylist } from '../src/types';
+
+function createSampleSong(overrides: Partial<Song> = {}): Song {
+  return {
+    id: 'song-1',
+    title: 'Kırmış Kalbini',
+    artist: 'Duman',
+    album: 'Darmaduman',
+    genre: 'Türkçe Rock',
+    rawMediaTitle: 'Duman - Kırmış Kalbini (Official Audio)',
+    coverGradient: 'from-zinc-800 to-black',
+    durationSeconds: 245,
+    bpm: 118,
+    keyNote: 'Am',
+    catalogNumber: 'DMN-01',
+    releaseYear: 2013,
+    soundType: 'rock',
+    timelineMarkers: [
+      { second: 15, label: 'Giriş', emoji: '⚡' },
+      { second: 60, label: 'Nakarat', emoji: '🔥' },
+    ],
+    ...overrides,
+  };
+}
+
+test('extractPlaylistId parses URLs and raw playlist IDs while rejecting invalid inputs', () => {
+  assert.equal(
+    extractPlaylistId('https://music.youtube.com/playlist?list=PL1234567890abcdef'),
+    'PL1234567890abcdef'
+  );
+  assert.equal(
+    extractPlaylistId('https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=OLAK5uy_1234567890'),
+    'OLAK5uy_1234567890'
+  );
+  assert.equal(extractPlaylistId('PL_valid_raw_playlist_id_123'), 'PL_valid_raw_playlist_id_123');
+  assert.equal(extractPlaylistId('short'), null);
+  assert.equal(extractPlaylistId(''), null);
+});
+
+test('buildSafeYouTubeChannelUrls normalizes legitimate handles/URLs and blocks SSRF targets', () => {
+  const fromHandle = buildSafeYouTubeChannelUrls('@dumanofficial');
+  assert.equal(fromHandle.cleanHandle, 'dumanofficial');
+  assert.deepEqual(fromHandle.urls, [
+    'https://www.youtube.com/@dumanofficial/playlists',
+    'https://www.youtube.com/@dumanofficial',
+  ]);
+
+  const fromMusicUrl = buildSafeYouTubeChannelUrls(
+    'https://music.youtube.com/@morveotesi/playlists'
+  );
+  assert.deepEqual(fromMusicUrl.urls, [
+    'https://www.youtube.com/@morveotesi/playlists',
+    'https://www.youtube.com/@morveotesi',
+  ]);
+
+  const fromChannelId = buildSafeYouTubeChannelUrls('UC1234567890abcdefghijkl');
+  assert.deepEqual(fromChannelId.urls, [
+    'https://www.youtube.com/channel/UC1234567890abcdefghijkl/playlists',
+    'https://www.youtube.com/channel/UC1234567890abcdefghijkl',
+  ]);
+
+  // SSRF attack vectors must all throw
+  const ssrfPayloads = [
+    'http://169.254.169.254/latest/meta-data/',
+    'http://127.0.0.1:3000/api/youtube-search',
+    'http://localhost:8080/internal',
+    'https://evil.example.com/@youtube',
+    'https://admin:secret@www.youtube.com/@duman',
+    'https://www.youtube.com:8443/@duman',
+    'https://www.youtube.com/',
+    '../../etc/passwd',
+  ];
+
+  for (const payload of ssrfPayloads) {
+    assert.throws(
+      () => buildSafeYouTubeChannelUrls(payload),
+      /Geçersiz|Yalnızca resmi YouTube|Geçerli bir YouTube/
+    );
+  }
+});
+
+test('parseTrackFromYouTubeItem extracts clean metadata and filters deleted/private videos', () => {
+  const validRenderer = {
+    playlistVideoRenderer: {
+      videoId: 'dQw4w9WgXcQ',
+      title: {
+        runs: [{ text: 'Mor ve Ötesi - Bir Derdim Var (Official Video) [4K]' }],
+      },
+      shortBylineText: {
+        runs: [{ text: 'Mor ve Ötesi - Topic' }],
+      },
+      lengthSeconds: '214',
+      thumbnail: {
+        thumbnails: [{ url: 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg' }],
+      },
+    },
+  };
+
+  const track = parseTrackFromYouTubeItem(
+    validRenderer,
+    'PL12345',
+    0,
+    'Rock Klasikleri',
+    'https://example.com/default.jpg'
+  );
+  assert.ok(track);
+  assert.equal(track.artist, 'Mor ve Ötesi');
+  assert.equal(track.title, 'Bir Derdim Var');
+  assert.equal(track.durationSeconds, 214);
+  assert.equal(track.youtubeVideoId, 'dQw4w9WgXcQ');
+
+  const deletedRenderer = {
+    playlistVideoRenderer: {
+      videoId: 'dQw4w9WgXcQ',
+      title: { simpleText: '[Deleted video]' },
+    },
+  };
+  assert.equal(
+    parseTrackFromYouTubeItem(deletedRenderer, 'PL12345', 1, 'List', 'https://example.com/c.jpg'),
+    null
+  );
+});
+
+test('getQueryParam extracts parameters from Express query object or raw URL', () => {
+  assert.equal(getQueryParam({ query: { q: '  Duman  ' } }, 'q'), 'Duman');
+  assert.equal(getQueryParam({ url: '/api/youtube-search?q=Jakuzi' }, 'q'), 'Jakuzi');
+  assert.equal(getQueryParam({}, 'q'), '');
+});
+
+test('playbackTimeStore throttles sub-0.25s jitter and clamps bounds cleanly', () => {
+  resetPlaybackTime(0, 200);
+  assert.deepEqual(getPlaybackTime(), { currentTime: 0, duration: 200 });
+
+  let notifications = 0;
+  const unsubscribe = subscribePlaybackTime(() => {
+    notifications += 1;
+  });
+
+  try {
+    // Sub-threshold jitter (< 0.25s) should not trigger subscriber re-renders
+    setPlaybackTime(0.1);
+    assert.equal(notifications, 0);
+    assert.equal(getPlaybackTime().currentTime, 0);
+
+    // >= 0.25s jump notifies subscribers
+    setPlaybackTime(1.5);
+    assert.equal(notifications, 1);
+    assert.equal(getPlaybackTime().currentTime, 1.5);
+
+    // Clamps to track duration
+    setPlaybackTime(999, 180);
+    assert.equal(getPlaybackTime().currentTime, 180);
+    assert.equal(getPlaybackTime().duration, 180);
+
+    // Negative / NaN values fall back safely
+    setPlaybackTime(Number.NaN);
+    assert.equal(getPlaybackTime().currentTime, 180);
+  } finally {
+    unsubscribe();
+  }
+});
+
+test('storageService compacts oversized schemas and recovers from QuotaExceededError', () => {
+  const oversizedSong = createSampleSong({
+    title: 'A'.repeat(250),
+    artist: 'B'.repeat(200),
+    timelineMarkers: Array.from({ length: 20 }, (_, i) => ({
+      second: i * 10,
+      label: `M${i}`,
+      emoji: '🔥',
+    })),
+    lyrics: Array.from({ length: 250 }, (_, i) => ({ second: i, text: `Line ${i}` })),
+  });
+
+  const compacted = compactSong(oversizedSong);
+  assert.equal(compacted.title.length, 100);
+  assert.equal(compacted.artist.length, 80);
+  assert.equal(compacted.timelineMarkers.length, 6);
+  assert.equal(compacted.lyrics?.length, 100);
+
+  const oversizedPlaylist: UserPlaylist = {
+    id: 'pl-big',
+    title: 'P'.repeat(160),
+    description: 'Desc',
+    coverUrl: 'https://example.com/c.jpg',
+    trackCount: 150,
+    duration: '90 dk',
+    genre: 'Rock',
+    source: 'youtube_music',
+    tracks: Array.from({ length: 150 }, (_, i) => createSampleSong({ id: `s-${i}` })),
+  };
+  const compactedPl = compactPlaylist(oversizedPlaylist);
+  assert.equal(compactedPl.title.length, 100);
+  assert.equal(compactedPl.tracks.length, 100);
+
+  const compactedCh = compactChannel({
+    channelId: 'ch-1',
+    name: 'C'.repeat(140),
+    rawTitle: 'R'.repeat(140),
+    isMusicArtist: true,
+    reason: 'Reason'.repeat(20),
+  });
+  assert.equal(compactedCh.name.length, 80);
+  assert.equal(compactedCh.reason.length, 60);
+
+  // Mock window.localStorage with simulated QuotaExceededError on first write
+  const backing = new Map<string, string>();
+  let failNextSet = true;
+  const mockStorage = {
+    getItem: (k: string) => backing.get(k) ?? null,
+    setItem: (k: string, v: string) => {
+      if (failNextSet) {
+        failNextSet = false;
+        const quotaErr = new Error('QuotaExceededError');
+        quotaErr.name = 'QuotaExceededError';
+        throw quotaErr;
+      }
+      backing.set(k, v);
+    },
+    removeItem: (k: string) => {
+      backing.delete(k);
+    },
+  };
+
+  const prevWindow = (globalThis as any).window;
+  (globalThis as any).window = { localStorage: mockStorage };
+  (globalThis as any).localStorage = mockStorage;
+  try {
+    const songs = Array.from({ length: 80 }, (_, i) => createSampleSong({ id: `q-${i}` }));
+    const ok = safeLocalStorageSet(STORAGE_KEYS.FAVORITE_SONGS, songs);
+    assert.equal(ok, true);
+    const restored = safeLocalStorageGet<Song[]>(STORAGE_KEYS.FAVORITE_SONGS, []);
+    assert.equal(restored.length, 50);
+  } finally {
+    (globalThis as any).window = prevWindow;
+    delete (globalThis as any).localStorage;
+  }
+});
+
+test('extractYouTubeVideoId and externalStateToSong handle edge cases deterministically', () => {
+  assert.equal(extractYouTubeVideoId('https://youtu.be/dQw4w9WgXcQ?t=42'), 'dQw4w9WgXcQ');
+  assert.equal(
+    extractYouTubeVideoId('https://www.youtube.com/watch?v=dQw4w9WgXcQ&feature=share'),
+    'dQw4w9WgXcQ'
+  );
+  assert.equal(extractYouTubeVideoId('https://www.youtube.com/shorts/dQw4w9WgXcQ'), 'dQw4w9WgXcQ');
+  assert.equal(extractYouTubeVideoId('not-a-valid-video-id'), null);
+
+  const existing = createSampleSong({
+    id: 'catalog-duman',
+    title: 'Kırmış Kalbini',
+    artist: 'Duman',
+    audioUrl: 'https://example.com/preview.m4a',
+  });
+  const matched = externalStateToSong(
+    {
+      source: 'android_bridge',
+      title: 'Kırmış Kalbini',
+      artist: 'Duman',
+      durationSec: 245,
+      currentSecond: 32,
+      isPlaying: true,
+      updatedAt: Date.now(),
+    },
+    existing
+  );
+  assert.equal(matched.id, 'catalog-duman');
+  assert.equal(matched.audioUrl, 'https://example.com/preview.m4a');
+
+  const fresh = externalStateToSong({
+    source: 'spotify_api',
+    title: 'Yalnızlık Senfonisi',
+    artist: 'Sezen Aksu',
+    durationSec: 260,
+    currentSecond: 10,
+    isPlaying: true,
+    updatedAt: Date.now(),
+  });
+  assert.equal(fresh.id, 'ext-spotify_api-sezen-aksu-yalnizlik-senfonisi');
+});

@@ -8,6 +8,7 @@ import {
 import { auth } from '../firebase';
 import { UserPlaylist, Song, SubscribedChannelDetail } from '../types';
 import { isMusicArtistOrChannel, cleanNonMusicArtists } from './artistFilterService';
+import { compactPlaylist, compactSong, safeLocalStorageSet } from './storageService';
 
 export { auth };
 
@@ -251,13 +252,16 @@ export function savePersistentYouTubeLibrary(library: {
   if (typeof window === 'undefined') return;
   try {
     const existing = getPersistentYouTubeLibrary();
+    const rawPlaylists = library.playlists ?? existing?.playlists ?? [];
+    const rawSongs = library.favoriteSongs ?? existing?.favoriteSongs ?? [];
+    const rawArtists = library.favoriteArtists ?? existing?.favoriteArtists ?? [];
     const next: PersistentYouTubeLibrary = {
-      playlists: library.playlists ?? existing?.playlists ?? [],
-      favoriteSongs: library.favoriteSongs ?? existing?.favoriteSongs ?? [],
-      favoriteArtists: library.favoriteArtists ?? existing?.favoriteArtists ?? [],
+      playlists: rawPlaylists.slice(0, 30).map(compactPlaylist),
+      favoriteSongs: rawSongs.slice(0, 300).map(compactSong),
+      favoriteArtists: rawArtists.slice(0, 200),
       lastSyncedAt: new Date().toISOString(),
     };
-    localStorage.setItem(YT_LIBRARY_STORAGE_KEY, JSON.stringify(next));
+    safeLocalStorageSet(YT_LIBRARY_STORAGE_KEY, next);
   } catch {
     // ignore quota errors
   }

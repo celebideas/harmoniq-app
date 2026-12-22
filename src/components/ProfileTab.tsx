@@ -1363,7 +1363,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
         [avatarImg, artistImg, ...top4Imgs] = await Promise.all([
           loadSafeImage(userProfile.avatarUrl || googleUser?.photoUrl),
           loadSafeImage(topArtistImgUrl),
-          ...displayedTop4Tracks.map((t) => loadSafeImage(t.coverUrl)),
+          ...displayedTop4Tracks.map((t) => loadSafeImage(t?.coverUrl)),
         ]);
       } catch {
         // Fallback gracefully without external images
@@ -1566,7 +1566,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
       ctx.font = 'bold 17px system-ui, -apple-system, sans-serif';
       ctx.fillStyle = '#ffffff';
       const maxTitleW = cardW - 20;
-      let tName = t.title || 'Şarkı';
+      let tName = t?.title || (t === null ? 'Boş Vitrin' : 'Şarkı');
       if (ctx.measureText(tName).width > maxTitleW) {
         while (tName.length > 3 && ctx.measureText(tName + '...').width > maxTitleW) {
           tName = tName.slice(0, -1);
@@ -1577,7 +1577,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
 
       ctx.font = '400 15px system-ui, -apple-system, sans-serif';
       ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
-      let aName = t.artist || 'Sanatçı';
+      let aName = t?.artist || (t === null ? 'Seçilmedi' : 'Sanatçı');
       if (ctx.measureText(aName).width > maxTitleW) {
         aName = aName.slice(0, 12) + '...';
       }

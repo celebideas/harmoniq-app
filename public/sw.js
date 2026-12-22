@@ -1,5 +1,5 @@
 // ListenHub PWA Service Worker with Safe Production-Only Caching
-const APP_VERSION = 'listenhub-v2.0.0';
+const APP_VERSION = 'listenhub-v2.1.0';
 const CACHE_NAME = `listenhub-cache-${APP_VERSION}`;
 
 const CORE_ASSETS = [
@@ -12,7 +12,7 @@ const CORE_ASSETS = [
   '/covers/arctic.jpg',
   '/covers/jakuzi.jpg',
   '/covers/teoman.jpg',
-  '/covers/shepastaway.jpg'
+  '/covers/shepastaway.jpg',
 ];
 
 // 1. Install Event: Cache static icons/covers and immediately skip waiting
@@ -27,19 +27,22 @@ self.addEventListener('install', (event) => {
   );
 });
 
-// 2. Activate Event: Clean up ALL legacy caches (including stale Vite module caches)
+// 2. Activate Event: Clean up ALL legacy caches
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames.map((name) => {
-          if (name !== CACHE_NAME) {
-            return caches.delete(name);
-          }
-          return Promise.resolve(false);
-        })
-      );
-    }).then(() => self.clients.claim())
+    caches
+      .keys()
+      .then((cacheNames) => {
+        return Promise.all(
+          cacheNames.map((name) => {
+            if (name !== CACHE_NAME) {
+              return caches.delete(name);
+            }
+            return Promise.resolve(false);
+          })
+        );
+      })
+      .then(() => self.clients.claim())
   );
 });
 
@@ -51,9 +54,10 @@ self.addEventListener('message', (event) => {
 });
 
 // 4. Fetch Event:
-// - NEVER intercept Vite dev modules (/src/, /node_modules/, /@vite/, /@fs/, ?v=, ?t=), API routes, or cross-origin requests.
-// - Navigation requests: Network-first.
-// - Production static assets only: Stale-While-Revalidate.
+// - Bypass Vite dev modules, API routes, cross-origin requests, and content-hashed /assets/ JS/CSS chunks
+//   (hashed /assets/ chunks use native HTTP immutable caching without Service Worker IPC overhead or WebView/proxy restrictions).
+// - Navigation requests: Network-first with proper async cache fallback chain.
+// - Static media/icons/manifest: Stale-While-Revalidate with safe Response fallback.
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET' || !event.request.url.startsWith('http')) {
     return;
@@ -61,50 +65,74 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(event.request.url);
 
-  // Never intercept cross-origin requests (APIs, YouTube, Google Fonts, tiles, etc.)
   if (url.origin !== self.location.origin) {
     return;
   }
 
-  // Never cache Vite dev server modules, source TS/TSX files, HMR endpoints, or backend API routes
   const pathname = url.pathname;
   if (
+    pathname.startsWith('/assets/') ||
     pathname.startsWith('/src/') ||
     pathname.startsWith('/node_modules/') ||
     pathname.startsWith('/@') ||
     pathname.startsWith('/api/') ||
+    pathname.startsWith('/auth/') ||
     pathname === '/sw.js' ||
     url.searchParams.has('v') ||
     url.searchParams.has('t') ||
+    url.searchParams.has('_t') ||
     pathname.endsWith('.ts') ||
-    pathname.endsWith('.tsx')
+    pathname.endsWith('.tsx') ||
+    pathname.endsWith('.js') ||
+    pathname.endsWith('.css')
   ) {
     return;
   }
 
-  // HTML / Page Navigation: Network First with Cache Fallback
+  // HTML / Page Navigation: Network First with Proper Async Cache Fallback
   if (event.request.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request, { cache: 'no-cache' })
-        .then((networkResponse) => {
+      (async () => {
+        try {
+          const networkResponse = await fetch(event.request, { cache: 'no-cache' });
           if (networkResponse && networkResponse.status === 200) {
             const responseClone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, responseClone);
-            });
+            caches
+              .open(CACHE_NAME)
+              .then((cache) => cache.put('/', responseClone))
+              .catch(() => {});
           }
-          return networkResponse;
-        })
-        .catch(() => {
-          return caches.match('/index.html') || caches.match('/');
-        })
+          if (networkResponse && networkResponse.status < 400) {
+            return networkResponse;
+          }
+          const fallbackForError =
+            (await caches.match(event.request)) ||
+            (await caches.match('/')) ||
+            (await caches.match('/index.html'));
+          return fallbackForError || networkResponse;
+        } catch {
+          const cachedPage =
+            (await caches.match(event.request)) ||
+            (await caches.match('/')) ||
+            (await caches.match('/index.html'));
+          return (
+            cachedPage ||
+            new Response(
+              '<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>ListenHub</title></head><body style="background:#0B0B0D;color:#F5F5F7;font-family:sans-serif;padding:24px;">Çevrimdışı görünüyorsunuz. Bağlantınızı kontrol edip sayfayı yenileyin.</body></html>',
+              {
+                status: 503,
+                headers: { 'Content-Type': 'text/html; charset=utf-8' },
+              }
+            )
+          );
+        }
+      })()
     );
     return;
   }
 
-  // Only cache static production assets (images, icons, manifest, built /assets/ chunks)
+  // Cache static icons, album covers, fonts, and manifest only
   const isCacheableStatic =
-    pathname.startsWith('/assets/') ||
     pathname.startsWith('/covers/') ||
     pathname === '/manifest.json' ||
     /\.(?:png|jpg|jpeg|webp|svg|ico|woff2?)$/i.test(pathname);
@@ -114,20 +142,22 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      const fetchPromise = fetch(event.request)
+    (async () => {
+      const cachedResponse = await caches.match(event.request);
+      const networkFetch = fetch(event.request)
         .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
             const clone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, clone);
-            });
+            caches
+              .open(CACHE_NAME)
+              .then((cache) => cache.put(event.request, clone))
+              .catch(() => {});
           }
           return networkResponse;
         })
-        .catch(() => cachedResponse);
+        .catch(() => cachedResponse || Response.error());
 
-      return cachedResponse || fetchPromise;
-    })
+      return cachedResponse || networkFetch;
+    })()
   );
 });
