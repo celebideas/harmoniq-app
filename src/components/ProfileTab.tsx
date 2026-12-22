@@ -2066,7 +2066,10 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                       <div className="text-xs text-[#63636B] dark:text-[#8E8E98]">
                         Baskın Tür
                       </div>
-                      <div className="text-sm font-bold text-[#141416] dark:text-[#F5F5F7] truncate">
+                      <div
+                        title={topGenreName}
+                        className="text-xs sm:text-sm leading-snug font-bold text-[#141416] dark:text-[#F5F5F7] line-clamp-2"
+                      >
                         {topGenreName}
                       </div>
                     </div>
@@ -2098,7 +2101,11 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                         })}
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div
+                        className={`grid gap-2 ${
+                          sortedWeeklyGenres.length > 1 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'
+                        }`}
+                      >
                         {sortedWeeklyGenres.map((item, idx) => {
                           const tone = STUDIO_GENRE_BARS[idx % STUDIO_GENRE_BARS.length];
                           return (

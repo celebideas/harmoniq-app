@@ -1060,23 +1060,23 @@ export const ChatTab: React.FC<Props> = React.memo(({
           {activeConv && activeChatUser ? (
             <>
               {/* Chat Header */}
-              <div className="px-4 py-3 border-b border-[#E6E4DF] dark:border-white/[0.08] flex items-center justify-between bg-[#FAF9F6] dark:bg-[#141418] shrink-0">
-                <div className="flex items-center gap-2.5 min-w-0">
+              <div className="px-3 sm:px-4 py-2.5 sm:py-3 border-b border-[#E6E4DF] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-[#FAF9F6] dark:bg-[#141418] shrink-0">
+                <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
                   <button
                     type="button"
                     onClick={onBackToList}
-                    className="lg:hidden px-2.5 py-2 text-[#111113] dark:text-[#F5F5F7] rounded-xl bg-[#F1EFEA] dark:bg-[#1C1C22] hover:bg-[#E6E4DF] dark:hover:bg-white/10 transition cursor-pointer min-h-[44px] flex items-center gap-1 text-xs font-semibold shrink-0"
+                    className="lg:hidden px-2.5 sm:px-3 py-2 text-[#111113] dark:text-[#F5F5F7] rounded-xl bg-[#F1EFEA] dark:bg-[#1C1C22] hover:bg-[#E6E4DF] dark:hover:bg-white/10 transition cursor-pointer min-h-[40px] flex items-center gap-1 text-xs font-semibold shrink-0"
                     aria-label="Geri Dön"
                   >
                     <ArrowLeft className="w-4 h-4" strokeWidth={1.75} />
-                    <span>Geri</span>
+                    <span className="hidden sm:inline">Geri</span>
                   </button>
 
                   <div
                     onClick={() => onOpenUserProfile && onOpenUserProfile(activeChatUser)}
-                    className="flex items-center gap-2.5 min-w-0 cursor-pointer group"
+                    className="flex items-center gap-2 sm:gap-2.5 min-w-0 cursor-pointer group"
                   >
-                    {renderUserAvatar(activeChatUser, 'w-10 h-10')}
+                    {renderUserAvatar(activeChatUser, 'w-9 h-9 sm:w-10 sm:h-10')}
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-bold text-[#111113] dark:text-[#F5F5F7] truncate">
@@ -1098,7 +1098,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                     <button
                       type="button"
                       onClick={() => onOpenUserProfile(activeChatUser)}
-                      className="px-3 py-2 rounded-xl bg-[#F1EFEA] hover:bg-[#E5E2DC] dark:bg-[#1C1C22] dark:hover:bg-white/10 border border-[#E2DFD9] dark:border-white/[0.06] text-xs font-semibold text-[#111113] dark:text-[#F5F5F7] transition cursor-pointer min-h-[38px]"
+                      className="hidden sm:inline-flex items-center px-3 py-2 rounded-xl bg-[#F1EFEA] hover:bg-[#E5E2DC] dark:bg-[#1C1C22] dark:hover:bg-white/10 border border-[#E2DFD9] dark:border-white/[0.06] text-xs font-semibold text-[#111113] dark:text-[#F5F5F7] transition cursor-pointer min-h-[38px]"
                     >
                       Profil
                     </button>
@@ -1119,6 +1119,19 @@ export const ChatTab: React.FC<Props> = React.memo(({
 
                     {showSafetyMenu && (
                       <div className="absolute right-0 mt-1.5 w-56 rounded-xl bg-white dark:bg-[#1C1C22] border border-[#E6E4DF] dark:border-white/[0.1] shadow-xl p-1.5 z-50 space-y-1">
+                        {onOpenUserProfile && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowSafetyMenu(false);
+                              onOpenUserProfile(activeChatUser);
+                            }}
+                            className="sm:hidden w-full px-3 py-2.5 rounded-lg text-left text-xs font-semibold text-[#111113] dark:text-[#F5F5F7] hover:bg-[#F1EFEA] dark:hover:bg-white/10 transition cursor-pointer flex items-center gap-2.5"
+                          >
+                            <Users className="w-3.5 h-3.5 shrink-0" strokeWidth={1.85} />
+                            <span>Profili Gör</span>
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => handleBlockActiveUser(activeChatUser)}

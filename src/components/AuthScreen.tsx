@@ -310,7 +310,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   };
 
   return (
-    <div className="keep-dark fixed inset-0 z-[100] min-h-screen w-full overflow-y-auto bg-[#0B0B0D] text-[#F5F5F7] flex flex-col items-center justify-center px-4 py-8 sm:px-6 selection:bg-white/25">
+    <div className="keep-dark fixed inset-0 z-[100] min-h-screen w-full overflow-y-auto bg-[#0B0B0D] text-[#F5F5F7] flex flex-col items-center px-4 py-6 sm:py-8 sm:px-6 selection:bg-white/25">
       {/* Subtle Monochrome Studio Spotlight */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
         <div
@@ -323,7 +323,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       </div>
 
       {/* Main Content Container */}
-      <div className="relative z-10 w-full max-w-md space-y-6 my-auto">
+      <div className="relative z-10 w-full max-w-md space-y-5 my-auto">
         {/* Top Brand & Editorial Value Proposition */}
         <div className="flex flex-col items-center text-center space-y-3.5">
           <div className="w-14 h-14 rounded-2xl bg-white text-[#0B0B0D] flex items-center justify-center shadow-sm border border-white/15">
@@ -341,7 +341,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         </div>
 
         {/* Warm Matte Studio Card */}
-        <div className="rounded-2xl bg-[#141418] border border-white/[0.08] shadow-[0_24px_70px_rgba(0,0,0,0.65)] p-5 sm:p-7 space-y-5">
+        <div className="rounded-2xl bg-[#141418] border border-white/[0.08] shadow-[0_24px_70px_rgba(0,0,0,0.65)] p-5 sm:p-6 space-y-4">
           {/* Segmented Tab Switcher */}
           <div
             role="tablist"
@@ -531,7 +531,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               type="button"
               onClick={handleGuestContinue}
               disabled={isSubmitting || isGoogleLoading}
-              className="w-full min-h-[42px] px-4 rounded-xl bg-transparent hover:bg-white/[0.05] text-[#8E8E98] hover:text-[#F5F5F7] font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors active:scale-[0.98] cursor-pointer"
+              className="w-full min-h-[42px] px-4 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-[#D1D1D6] hover:text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors active:scale-[0.98] cursor-pointer"
             >
               <Compass className="w-4 h-4" strokeWidth={1.75} />
               <span>Misafir Olarak Keşfet</span>

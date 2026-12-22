@@ -145,7 +145,7 @@ export function HighCompatibilityToastBanner({
         transform: dragOffsetY ? `translateY(${dragOffsetY}px)` : undefined,
         transition: dragOffsetY ? 'none' : 'transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1)',
       }}
-      className="fixed top-[68px] left-4 right-4 z-[130] max-w-md mx-auto pointer-events-auto animate-in fade-in slide-in-from-top-3 duration-300"
+      className="fixed top-[64px] left-3 right-3 lg:top-auto lg:bottom-[100px] lg:left-auto lg:right-6 z-[130] max-w-md lg:w-[390px] mx-auto lg:mx-0 pointer-events-auto animate-in fade-in slide-in-from-top-3 lg:slide-in-from-bottom-3 duration-300"
     >
       <div className="relative rounded-2xl bg-white dark:bg-[#141418] text-[#111113] dark:text-[#F5F5F7] border border-[#E6E4DF] dark:border-white/10 shadow-2xl backdrop-blur-md p-3 sm:p-3.5 flex items-center justify-between gap-3 overflow-hidden">
         <div className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[#16A34A]/15 dark:bg-[#22C55E]/15 overflow-hidden">

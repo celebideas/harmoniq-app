@@ -194,7 +194,7 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
         <div className="w-1/4 min-w-0 flex items-center gap-3.5">
           <div
             onClick={onOpenNowPlaying}
-            className={`relative w-13 h-13 rounded-xl overflow-hidden bg-[#1C1C22] shrink-0 ring-1 cursor-pointer group ${
+            className={`relative w-12 h-12 aspect-square rounded-xl overflow-hidden bg-[#1C1C22] shrink-0 ring-1 cursor-pointer group ${
               isLight ? 'ring-black/5' : 'ring-white/10'
             }`}
             title="Tam Ekran Oynatıcıyı Aç"
@@ -214,7 +214,7 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
             )}
           </div>
 
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 max-w-[180px] xl:max-w-[220px]">
             <button
               type="button"
               onClick={onOpenNowPlaying}

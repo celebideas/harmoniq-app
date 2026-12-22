@@ -100,8 +100,8 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
     return pool.filter((s) => s.id !== song.id && s.title !== song.title).slice(0, 3);
   }, [candidateSongs, song]);
 
-  // Proximity Clustering Algorithm (12s window)
-  const thresholdSeconds = 12;
+  // Proximity Clustering Algorithm (scales with track duration to stay legible on mobile)
+  const thresholdSeconds = Math.max(12, Math.round(duration * 0.09));
 
   const clusters: TimelineCluster[] = useMemo(() => {
     const result: TimelineCluster[] = [];
@@ -123,7 +123,30 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
       }
     }
     return result;
-  }, [visibleUsers]);
+  }, [visibleUsers, thresholdSeconds]);
+
+  // Separate pin render percentages horizontally so adjacent avatars never overlap at 390px width
+  const positionedClusters = useMemo(() => {
+    const minGapPct = 10;
+    const minBound = 5;
+    const maxBound = 95;
+    const items = clusters.map((cluster) => ({
+      cluster,
+      displayLeftPct: Math.min(maxBound, Math.max(minBound, getPercent(cluster.centerSecond))),
+    }));
+
+    for (let i = 1; i < items.length; i++) {
+      if (items[i].displayLeftPct - items[i - 1].displayLeftPct < minGapPct) {
+        items[i].displayLeftPct = Math.min(maxBound, items[i - 1].displayLeftPct + minGapPct);
+      }
+    }
+    for (let i = items.length - 2; i >= 0; i--) {
+      if (items[i + 1].displayLeftPct - items[i].displayLeftPct < minGapPct) {
+        items[i].displayLeftPct = Math.max(minBound, items[i + 1].displayLeftPct - minGapPct);
+      }
+    }
+    return items;
+  }, [clusters, duration]);
 
   // Signature "Live Pulse Echo": detect cluster or listener within ±3 seconds of mySecond
   const coincidingCluster = useMemo(() => {
@@ -340,10 +363,10 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
         </div>
 
         {/* Listener Avatars & +X Cluster Pins Positioned Cleanly BELOW the Rail */}
-        {clusters.length > 0 && (
+        {positionedClusters.length > 0 && (
           <div className="relative mt-3 h-9 w-full">
-            {clusters.map((cluster) => {
-              const leftPct = Math.min(96, Math.max(4, getPercent(cluster.centerSecond)));
+            {positionedClusters.map(({ cluster, displayLeftPct }) => {
+              const leftPct = displayLeftPct;
               const isClusterActive = activeClusterId === cluster.id;
               const isCoinciding = coincidingCluster?.id === cluster.id;
               const isMultiUser = cluster.users.length > 1;
@@ -390,7 +413,7 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
                         ) : (
                           primaryUser.avatarSeed
                         )}
-                        <span className="studio-btn-primary absolute -top-2 -right-2.5 px-1.5 py-0.2 rounded-full bg-[#111113] dark:bg-white text-white dark:text-[#0B0B0D] font-bold text-xs border border-white dark:border-[#141418] tabular-nums shadow-xs">
+                        <span className="studio-btn-primary absolute -top-2 -right-2.5 px-1 py-0.5 rounded-full bg-[#111113] dark:bg-white text-white dark:text-[#0B0B0D] font-bold text-[10px] leading-none border border-white dark:border-[#141418] tabular-nums shadow-xs">
                           +{cluster.users.length - 1}
                         </span>
                       </div>

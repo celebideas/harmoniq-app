@@ -575,10 +575,52 @@ export const ProximityDensityMap: React.FC<Props> = ({
     return buildCityClusters(users, myCity);
   }, [users, myCity]);
 
-  // Compute deterministic real coordinates for every listener
+  // Compute deterministic real coordinates for every listener with golden-angle radial separation
+  // so pins never stack directly underneath the "Sen" center badge or each other.
   const mappedListeners = useMemo(() => {
+    const placed: [number, number][] = [];
+    const GOLDEN_ANGLE = 2.399963229728653;
+
     return users.map((u, idx) => {
-      const coords = resolveListenerLatLng(u, idx, activeCityKey, cityCenter);
+      const base = resolveListenerLatLng(u, idx, activeCityKey, cityCenter);
+      let coords: [number, number] = isValidLatLng(base) ? [base[0], base[1]] : [cityCenter[0], cityCenter[1]];
+
+      if (isValidLatLng(cityCenter) && isValidLatLng(coords)) {
+        const distSq = (a: [number, number], b: [number, number]) => {
+          const dLat = a[0] - b[0];
+          const dLng = a[1] - b[1];
+          return Math.sqrt(dLat * dLat + dLng * dLng);
+        };
+
+        const tooCloseToCenter = distSq(coords, cityCenter) < 0.004;
+        const tooCloseToPeer = placed.some((p) => distSq(coords, p) < 0.003);
+
+        if (tooCloseToCenter || tooCloseToPeer) {
+          let attempt = 1;
+          let candidate: [number, number] = coords;
+          while (attempt <= 16) {
+            const angle = (idx + attempt) * GOLDEN_ANGLE;
+            const ringStep = Math.min(0.009, 0.0045 + Math.floor((attempt - 1) / 3) * 0.0018);
+            const nextLat = base[0] + Math.cos(angle) * ringStep;
+            const nextLng = base[1] + Math.sin(angle) * ringStep;
+            if (Number.isFinite(nextLat) && Number.isFinite(nextLng)) {
+              candidate = [nextLat, nextLng];
+              const clearCenter = distSq(candidate, cityCenter) >= 0.004;
+              const clearPeers = placed.every((p) => distSq(candidate, p) >= 0.003);
+              if (clearCenter && clearPeers) {
+                break;
+              }
+            }
+            attempt += 1;
+          }
+          coords = candidate;
+        }
+      }
+
+      if (isValidLatLng(coords)) {
+        placed.push(coords);
+      }
+
       const inActiveRange =
         radiusKm >= ALL_TURKEY_RADIUS ? true : u.distanceKm <= radiusKm;
       return {
@@ -598,6 +640,7 @@ export const ProximityDensityMap: React.FC<Props> = ({
       center: initialCfg.center,
       zoom: initialCfg.zoom,
       zoomControl: false,
+      scrollWheelZoom: false,
       zoomSnap: 0.5,
       zoomDelta: 0.5,
       minZoom: 4,

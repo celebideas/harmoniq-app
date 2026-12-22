@@ -2903,6 +2903,11 @@ export default function App() {
   );
   const stableHandleSelectConversation = useCallback((conv: LoungeConversation) => {
     setActiveChatUser(conv.user);
+    if (!conv.isCloudConversation && conv.unreadCount > 0) {
+      setConversations((prev) =>
+        prev.map((c) => (c.matchId === conv.matchId ? { ...c, unreadCount: 0 } : c))
+      );
+    }
     const fbUser = latestHandlersRef.current.firebaseUser;
     if (
       conv.isCloudConversation &&
@@ -3077,7 +3082,7 @@ export default function App() {
           themeMode={effectiveTheme}
         />
 
-        <div className="w-full flex-1 flex flex-col lg:pl-72 bg-[#0B0B0D]/82 relative z-10 transition-colors duration-300">
+        <div className="w-full flex-1 flex flex-col lg:pl-72 bg-[#0B0B0D]/55 relative z-10 transition-colors duration-300">
           <TopHeader
             currentSong={currentSong}
             onOpenSongPicker={stableHandleOpenSongPicker}

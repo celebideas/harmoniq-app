@@ -123,14 +123,21 @@ export const BottomNav: React.FC<Props> = React.memo(({
   const showMiniPlayerStrip = activeTab !== 'lounge' && Boolean(currentSong);
 
   return (
-    <nav
-      aria-label="Birleşik Medya ve Navigasyon Konsolu"
-      className={`lg:hidden fixed bottom-[max(0.625rem,env(safe-area-inset-bottom))] left-2.5 right-2.5 z-40 max-w-md mx-auto rounded-2xl backdrop-blur-md border overflow-hidden select-none transition-colors duration-150 ${
-        isLight
-          ? 'bg-white/95 border-[#E6E4DF] shadow-[0_8px_30px_rgba(17,17,19,0.08)] text-[#111113]'
-          : 'bg-[#0B0B0D]/95 border-white/[0.08] shadow-[0_12px_36px_rgba(0,0,0,0.6)] text-[#F5F5F7]'
-      }`}
-    >
+    <>
+      <div
+        aria-hidden="true"
+        className={`lg:hidden fixed inset-x-0 bottom-0 h-7 z-30 pointer-events-none bg-gradient-to-t ${
+          isLight ? 'from-[#FAF9F6] via-[#FAF9F6]/90' : 'from-[#0B0B0D] via-[#0B0B0D]/90'
+        } to-transparent`}
+      />
+      <nav
+        aria-label="Birleşik Medya ve Navigasyon Konsolu"
+        className={`lg:hidden fixed bottom-[max(0.625rem,env(safe-area-inset-bottom))] left-2.5 right-2.5 z-40 max-w-md mx-auto rounded-2xl backdrop-blur-md border overflow-hidden select-none transition-colors duration-150 ${
+          isLight
+            ? 'bg-white/95 border-[#E6E4DF] shadow-[0_8px_30px_rgba(17,17,19,0.08)] text-[#111113]'
+            : 'bg-[#0B0B0D]/95 border-white/[0.08] shadow-[0_12px_36px_rgba(0,0,0,0.6)] text-[#F5F5F7]'
+        }`}
+      >
       {/* UPPER TIER: MINI PLAYER STRIP */}
       {showMiniPlayerStrip && currentSong && (
         <div className="relative">
@@ -264,11 +271,13 @@ export const BottomNav: React.FC<Props> = React.memo(({
 
                 {item.badge !== undefined && (
                   <span
-                    className={`absolute -top-1.5 -right-3.5 px-1.5 py-0.5 rounded-full text-xs font-semibold leading-none tabular-nums ${
+                    className={`absolute -top-2 -right-3 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold leading-none tabular-nums flex items-center justify-center ring-2 ${
+                      isLight ? 'ring-white' : 'ring-[#0B0B0D]'
+                    } ${
                       item.isLiveBadge
                         ? isLight
-                          ? 'bg-[#16A34A]/15 text-[#16A34A]'
-                          : 'bg-[#22C55E]/20 text-[#22C55E]'
+                          ? 'bg-[#16A34A] text-white'
+                          : 'bg-[#22C55E] text-[#0B0B0D]'
                         : isLight
                         ? 'studio-btn-primary bg-[#111113] text-white'
                         : 'bg-white text-[#0B0B0D]'
@@ -286,6 +295,7 @@ export const BottomNav: React.FC<Props> = React.memo(({
           );
         })}
       </div>
-    </nav>
+      </nav>
+    </>
   );
 });

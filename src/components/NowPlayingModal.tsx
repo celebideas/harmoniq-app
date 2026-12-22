@@ -1389,14 +1389,14 @@ const NowPlayingModalInner: React.FC<Props> = ({
       {/* GPU-Friendly Blurred Album Cover Ambient Glow */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-72 z-0 overflow-hidden" aria-hidden="true">
         <div className="relative max-w-2xl mx-auto h-72">
-          {song.coverUrl && !coverError && (
+          {song.coverUrl?.trim() && !coverError && (
             <img
               key={song.id}
               src={song.coverUrl}
               alt=""
               referrerPolicy="no-referrer"
               decoding="async"
-              className="w-full h-full object-cover blur-3xl opacity-[0.18] transform-gpu will-change-[opacity] select-none transition-opacity duration-700 ease-in-out"
+              className="w-full h-full object-cover blur-3xl opacity-[0.26] transform-gpu will-change-[opacity] select-none transition-opacity duration-700 ease-in-out"
             />
           )}
         </div>
