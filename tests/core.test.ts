@@ -18,9 +18,16 @@ import {
   compactChannel,
   compactPlaylist,
   compactSong,
+  migrateLegacyStorageKeys,
   safeLocalStorageGet,
   safeLocalStorageSet,
 } from '../src/services/storageService';
+import {
+  DEFAULT_PALETTE,
+  STUDIO_FALLBACK_SEEDS,
+  getHarmonicPaletteFromSeed,
+  rgbToHsl,
+} from '../src/services/colorExtractor';
 import { extractYouTubeVideoId } from '../src/services/musicResolver';
 import { externalStateToSong } from '../src/services/externalSyncService';
 import { Song, UserPlaylist } from '../src/types';
@@ -302,4 +309,69 @@ test('extractYouTubeVideoId and externalStateToSong handle edge cases determinis
     updatedAt: Date.now(),
   });
   assert.equal(fresh.id, 'ext-spotify_api-sezen-aksu-yalnizlik-senfonisi');
+});
+
+test('storageService uses listenhub_* keys and migrates legacy harmoniq_* keys without overwriting', () => {
+  assert.equal(STORAGE_KEYS.FAVORITE_SONGS, 'listenhub_user_favorite_songs');
+  const defaultSong = compactSong(createSampleSong({ catalogNumber: '' }));
+  assert.equal(defaultSong.catalogNumber, 'LHB-001');
+
+  const backing = new Map<string, string>([
+    ['harmoniq_user_city', '"İzmir"'],
+    ['harmoniq_user_bio', '"eski bio"'],
+    ['listenhub_user_bio', '"yeni bio"'],
+  ]);
+  const mockStorage = {
+    get length() {
+      return backing.size;
+    },
+    key: (i: number) => Array.from(backing.keys())[i] ?? null,
+    getItem: (k: string) => backing.get(k) ?? null,
+    setItem: (k: string, v: string) => {
+      backing.set(k, v);
+    },
+    removeItem: (k: string) => {
+      backing.delete(k);
+    },
+  };
+
+  const prevWindow = (globalThis as any).window;
+  (globalThis as any).window = { localStorage: mockStorage };
+  (globalThis as any).localStorage = mockStorage;
+  try {
+    const migrated = migrateLegacyStorageKeys();
+    assert.equal(migrated, 1);
+    assert.equal(backing.get('listenhub_user_city'), '"İzmir"');
+    assert.equal(backing.get('listenhub_user_bio'), '"yeni bio"');
+    assert.equal(backing.has('harmoniq_user_city'), false);
+    assert.equal(backing.has('harmoniq_user_bio'), false);
+  } finally {
+    (globalThis as any).window = prevWindow;
+    delete (globalThis as any).localStorage;
+  }
+});
+
+test('colorExtractor returns WCAG-safe non-purple studio tonal palettes for active seeds', () => {
+  assert.equal(getHarmonicPaletteFromSeed(''), DEFAULT_PALETTE);
+  assert.equal(DEFAULT_PALETTE.tonalPrimary, '#F5F5F7');
+  assert.equal(DEFAULT_PALETTE.onTonalPrimary, '#0B0B0D');
+
+  // Verify every fallback seed avoids harsh violet/purple (268..308 deg)
+  for (const [r, g, b] of STUDIO_FALLBACK_SEEDS) {
+    const [h] = rgbToHsl(r, g, b);
+    assert.equal(h >= 268 && h <= 308, false, `Unexpected purple fallback hue ${h}`);
+  }
+
+  for (const seed of ['Duman', 'Mor ve Ötesi', 'Jakuzi', 'She Past Away', 'Sezen Aksu']) {
+    const p = getHarmonicPaletteFromSeed(seed);
+    assert.equal(p.onTonalPrimary, '#0B0B0D');
+    assert.match(p.tonalPrimary, /^#[0-9a-f]{6}$/i);
+    const pr = parseInt(p.tonalPrimary.slice(1, 3), 16);
+    const pg = parseInt(p.tonalPrimary.slice(3, 5), 16);
+    const pb = parseInt(p.tonalPrimary.slice(5, 7), 16);
+    const lum = (0.299 * pr + 0.587 * pg + 0.114 * pb) / 255;
+    assert.ok(lum >= 0.52, `Expected tonalPrimary ${p.tonalPrimary} luminance >= 0.52, got ${lum}`);
+    const [ph] = rgbToHsl(pr, pg, pb);
+    assert.equal(ph >= 268 && ph <= 308, false, `Expected non-purple tonalPrimary hue, got ${ph}`);
+  }
 });

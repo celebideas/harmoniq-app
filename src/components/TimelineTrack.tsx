@@ -299,14 +299,14 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
           className="relative py-2 -my-2 cursor-pointer group/rail"
           title="Şarkıda istediğin saniyeye atlamak için dokun"
         >
-          {/* Thin Unobstructed Monochrome Progress Rail */}
-          <div className="relative h-1 w-full rounded-full bg-white/15">
-            {/* Played Progress Fill (GPU scaleX transform with Dynamic Album Color) */}
+          {/* Expressive Tonal Progress Rail (expands smoothly on hover) */}
+          <div className="relative h-1.5 group-hover/rail:h-2 w-full rounded-full bg-white/15 transition-all duration-200">
+            {/* Played Progress Fill (GPU scaleX transform with Dynamic M3 Tonal Color) */}
             <div
-              className="h-full w-full rounded-full origin-left will-change-transform"
+              className="h-full w-full rounded-full origin-left will-change-transform transition-colors duration-300"
               style={{
                 transform: `scaleX(${Math.min(1, Math.max(0, mySecond / Math.max(1, duration)))})`,
-                backgroundColor: 'var(--dynamic-track-color, #F5F5F7)',
+                backgroundColor: 'var(--m3-tonal-primary, #F5F5F7)',
               }}
             />
 
@@ -555,7 +555,7 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
                           </span>
                         )}
 
-                        <span className="px-1.5 py-0.5 rounded-md bg-[#1C1C22] text-[#F5F5F7] text-xs font-semibold flex items-center gap-0.5 shrink-0 tabular-nums">
+                        <span className="m3-aura-metric px-1.5 py-0.5 rounded-md bg-[#1C1C22] text-[#F5F5F7] text-xs font-semibold flex items-center gap-0.5 shrink-0">
                           <Zap className="w-2.5 h-2.5 text-[#63636B] dark:text-[#8E8E98]" strokeWidth={1.75} />
                           <span>%{user.compatibilityScore || 94}</span>
                         </span>
@@ -595,7 +595,7 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
                     <button
                       type="button"
                       onClick={() => handleSyncWithUser(user)}
-                      className="studio-btn-primary py-2 px-2.5 rounded-xl bg-[#111113] dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-[#0B0B0D] font-semibold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95 shadow-sm"
+                      className="m3-tonal-cta py-2 px-2.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95 shadow-sm"
                     >
                       <Link2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
                       <span className="truncate tabular-nums">

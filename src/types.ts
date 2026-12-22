@@ -217,7 +217,7 @@ export interface ComplaintSolution {
   id: string;
   problemTitle: string;
   makroProblem: string;
-  harmoniqSolution: string;
+  listenhubSolution: string;
   category: 'ban' | 'bots' | 'intent' | 'chat' | 'matching' | 'paywall';
   badgeText: string;
 }

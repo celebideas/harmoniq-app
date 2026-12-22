@@ -189,7 +189,7 @@ export function HighCompatibilityToastBanner({
               <span className="text-xs font-bold text-[#111113] dark:text-[#F5F5F7] truncate">
                 {match.user.name}
               </span>
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#16A34A]/12 dark:bg-[#22C55E]/15 text-[#16A34A] dark:text-[#22C55E] border border-[#16A34A]/25 dark:border-[#22C55E]/30 flex items-center gap-1 shrink-0">
+              <span className="m3-aura-metric text-xs font-semibold px-2 py-0.5 rounded-full bg-[#16A34A]/12 dark:bg-[#22C55E]/15 text-[#16A34A] dark:text-[#22C55E] border border-[#16A34A]/25 dark:border-[#22C55E]/30 flex items-center gap-1 shrink-0">
                 <Zap className="w-2.5 h-2.5 fill-current" />
                 <span>%{match.score} Uyum</span>
               </span>

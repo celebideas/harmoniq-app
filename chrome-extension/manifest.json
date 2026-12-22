@@ -8,6 +8,7 @@
     "https://music.youtube.com/*",
     "https://www.youtube.com/*",
     "https://harmoniq-app-fawn.vercel.app/*",
+    "https://listenhub*.vercel.app/*",
     "https://*.listenhub.app/*",
     "https://*.run.app/*",
     "http://localhost/*"
@@ -27,6 +28,7 @@
     {
       "matches": [
         "https://harmoniq-app-fawn.vercel.app/*",
+        "https://listenhub*.vercel.app/*",
         "http://localhost/*",
         "https://*.listenhub.app/*",
         "https://*.run.app/*"

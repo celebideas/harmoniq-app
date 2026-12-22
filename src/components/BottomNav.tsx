@@ -4,14 +4,12 @@ import {
   Compass,
   MessageCircle,
   User,
-  Play,
-  Pause,
   SkipForward,
-  Loader2,
 } from 'lucide-react';
 import { Song } from '../types';
 import { triggerHaptic } from '../services/themeService';
 import { usePlaybackTime } from '../services/playbackTimeStore';
+import { MorphPlayButton } from './MorphPlayButton';
 
 export type NavTab = 'lounge' | 'rooms' | 'chat' | 'profile';
 
@@ -187,29 +185,16 @@ export const BottomNav: React.FC<Props> = React.memo(({
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
+              <MorphPlayButton
+                size="sm"
+                isPlaying={isPlaying}
+                isLoading={isAudioLoading}
                 onClick={(e) => {
                   e.stopPropagation();
                   triggerHaptic(20);
                   onTogglePlay?.();
                 }}
-                className={`w-9 h-9 rounded-full shadow-sm flex items-center justify-center active:scale-[0.96] transition-transform duration-100 ease-out cursor-pointer ${
-                  isLight
-                    ? 'studio-btn-primary bg-[#111113] hover:bg-zinc-800 text-white'
-                    : 'bg-white hover:bg-zinc-200 text-[#0B0B0D]'
-                }`}
-                aria-label={isPlaying ? 'Duraklat' : 'Oynat'}
-                title={isPlaying ? 'Duraklat' : 'Oynat'}
-              >
-                {isAudioLoading ? (
-                  <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.75} />
-                ) : isPlaying ? (
-                  <Pause className="w-4 h-4 fill-current" strokeWidth={1.75} />
-                ) : (
-                  <Play className="w-4 h-4 fill-current ml-0.5" strokeWidth={1.75} />
-                )}
-              </button>
+              />
 
               {onNextSong && (
                 <button
@@ -260,7 +245,7 @@ export const BottomNav: React.FC<Props> = React.memo(({
                 isActive
                   ? isLight
                     ? 'bg-[#111113]/[0.08] text-[#111113] font-semibold'
-                    : 'bg-white/[0.10] text-white font-semibold'
+                    : 'm3-tonal-pill-active font-semibold'
                   : isLight
                   ? 'text-[#63636B] hover:text-[#111113] font-medium'
                   : 'text-[#8E8E98] hover:text-[#F5F5F7] font-medium'

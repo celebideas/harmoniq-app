@@ -111,7 +111,7 @@ export const DesktopSidebar: React.FC<Props> = React.memo(({
                 aria-current={isActive ? 'page' : undefined}
                 className={`w-full px-4 py-3.5 rounded-xl text-sm flex items-center justify-between gap-3.5 active:scale-[0.96] transition-transform duration-100 ease-out cursor-pointer ${
                   isActive
-                    ? 'bg-white/[0.10] text-[#F5F5F7] font-semibold border border-white/[0.12]'
+                    ? 'm3-tonal-pill-active font-semibold border border-white/[0.10]'
                     : 'text-[#8E8E98] hover:text-[#F5F5F7] hover:bg-[#141418] font-medium border border-transparent'
                 }`}
               >

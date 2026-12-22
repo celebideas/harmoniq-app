@@ -1,5 +1,6 @@
 const LISTENHUB_TAB_PATTERNS = [
   'https://harmoniq-app-fawn.vercel.app/*',
+  'https://listenhub*.vercel.app/*',
   'http://localhost/*',
   'https://*.listenhub.app/*',
   'https://*.run.app/*',

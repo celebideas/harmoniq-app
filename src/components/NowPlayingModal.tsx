@@ -34,6 +34,7 @@ import {
   LyricsResult,
 } from '../services/lyricsService';
 import { usePlaybackTime } from '../services/playbackTimeStore';
+import { MorphPlayButton } from './MorphPlayButton';
 
 interface Props {
   isOpen: boolean;
@@ -1204,7 +1205,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
                       );
                     }
                   }}
-                  className="studio-btn-primary h-8 px-3 rounded-lg bg-white hover:bg-zinc-200 text-[#0B0B0D] text-xs font-semibold transition active:scale-95 cursor-pointer"
+                  className="m3-tonal-cta h-8 px-3 rounded-lg text-xs font-semibold transition active:scale-95 cursor-pointer"
                   title={`${user.name} ile birlikte dinle`}
                 >
                   Katıl
@@ -1233,7 +1234,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
   const renderTrackMeta = () => (
     <div className="flex items-center justify-between gap-3 w-full">
       <div className="min-w-0 flex-1">
-        <h2 className="text-xl sm:text-2xl font-bold text-[#111113] dark:text-[#F5F5F7] tracking-tight truncate">
+        <h2 className="m3-display-title text-xl sm:text-2xl text-[#111113] dark:text-[#F5F5F7] truncate">
           {song.title}
         </h2>
         <div className="flex flex-wrap items-center gap-1.5 text-xs sm:text-[13px] text-[#63636B] dark:text-[#8E8E98] mt-1">
@@ -1327,24 +1328,16 @@ const NowPlayingModalInner: React.FC<Props> = ({
         <SkipBack className="w-6 h-6 fill-current" />
       </button>
 
-      <button
-        type="button"
+      <MorphPlayButton
+        size="xl"
+        isPlaying={isPlaying}
+        isLoading={isAudioLoading}
         onClick={() => {
           triggerHaptic(18);
           onTogglePlay();
         }}
-        className="studio-btn-primary w-16 h-16 min-h-[64px] min-w-[64px] rounded-full bg-[#111113] dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-[#0B0B0D] shadow-lg flex items-center justify-center transition-transform duration-100 ease-out active:scale-[0.96] cursor-pointer"
-        title={isPlaying ? 'Duraklat' : 'Oynat'}
-        aria-label={isPlaying ? 'Duraklat' : 'Oynat'}
-      >
-        {isAudioLoading ? (
-          <Loader2 className="w-6 h-6 animate-spin" />
-        ) : isPlaying ? (
-          <Pause className="w-6 h-6 fill-current" />
-        ) : (
-          <Play className="w-6 h-6 fill-current ml-0.5" />
-        )}
-      </button>
+        className="shadow-lg"
+      />
 
       <button
         type="button"

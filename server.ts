@@ -138,7 +138,7 @@ async function startServer() {
           res
             .status(200)
             .send(
-              '<!doctype html><html lang="tr"><head><title>Harmoniq</title></head><body>Harmoniq yükleniyor...</body></html>'
+              '<!doctype html><html lang="tr"><head><title>ListenHub</title></head><body>ListenHub yükleniyor...</body></html>'
             );
         }
       });
@@ -147,7 +147,7 @@ async function startServer() {
 
   if (process.env.NODE_ENV !== 'test') {
     app.listen(port, '0.0.0.0', () => {
-      console.log(`Harmoniq server listening on port ${port}`);
+      console.log(`ListenHub server listening on port ${port}`);
     });
   }
 }

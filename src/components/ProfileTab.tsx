@@ -601,8 +601,8 @@ export const ProfileTab: React.FC<Props> = React.memo(({
       },
     ];
     if (typeof localStorage !== 'undefined') {
-      localStorage.setItem('harmoniq_user_playlists', JSON.stringify(samplePls));
-      localStorage.setItem('harmoniq_user_favorite_songs', JSON.stringify(SAMPLE_SONGS.slice(0, 4)));
+      localStorage.setItem('listenhub_user_playlists', JSON.stringify(samplePls));
+      localStorage.setItem('listenhub_user_favorite_songs', JSON.stringify(SAMPLE_SONGS.slice(0, 4)));
     }
     setToastNotice('Popüler Rock & Indie koleksiyonu kütüphanene eklendi.');
     setTimeout(() => setToastNotice(null), 3500);
@@ -688,7 +688,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
   const [draftAvatar, setDraftAvatar] = useState<string | null>(() => {
     if (userProfile.avatarUrl) return userProfile.avatarUrl;
     if (typeof window !== 'undefined') {
-      return localStorage.getItem('harmoniq_user_avatar') || null;
+      return localStorage.getItem('listenhub_user_avatar') || null;
     }
     return null;
   });
@@ -703,9 +703,9 @@ export const ProfileTab: React.FC<Props> = React.memo(({
     userProfile.avatarUrl = newUrl || undefined;
     if (typeof window !== 'undefined') {
       if (newUrl) {
-        localStorage.setItem('harmoniq_user_avatar', newUrl);
+        localStorage.setItem('listenhub_user_avatar', newUrl);
       } else {
-        localStorage.removeItem('harmoniq_user_avatar');
+        localStorage.removeItem('listenhub_user_avatar');
       }
     }
     if (onUpdateAvatar) {
@@ -1184,7 +1184,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
   // User-customized Top 4 Vitrin Tracks (persisted to LocalStorage)
   const [customTop4Tracks, setCustomTop4Tracks] = useState<(Song | null)[]>(() => {
     try {
-      const saved = localStorage.getItem('harmoniq_custom_top4_vitrin');
+      const saved = localStorage.getItem('listenhub_custom_top4_vitrin');
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length === 4) {
@@ -1200,7 +1200,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
   // Sync customTop4Tracks whenever updated via global SongPickerModal
   React.useEffect(() => {
     try {
-      const saved = localStorage.getItem('harmoniq_custom_top4_vitrin');
+      const saved = localStorage.getItem('listenhub_custom_top4_vitrin');
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length === 4) {
@@ -1271,7 +1271,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
     updated[slotIndex] = song;
     setCustomTop4Tracks(updated);
     try {
-      localStorage.setItem('harmoniq_custom_top4_vitrin', JSON.stringify(updated));
+      localStorage.setItem('listenhub_custom_top4_vitrin', JSON.stringify(updated));
     } catch {}
     setEditingTop4Slot(null);
     setTop4SearchQuery('');
@@ -1765,7 +1765,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
     setTempCity(userProfile.city);
     setDraftAvatar(
       userProfile.avatarUrl ||
-        (typeof window !== 'undefined' ? localStorage.getItem('harmoniq_user_avatar') : null) ||
+        (typeof window !== 'undefined' ? localStorage.getItem('listenhub_user_avatar') : null) ||
         null
     );
     setSettingsTab(initialTab);
@@ -1995,7 +1995,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                       <div className="tabular-nums text-xs uppercase tracking-wider text-[#63636B] dark:text-[#8E8E98]">
                         Haftalık Dinleme Özeti
                       </div>
-                      <div className="text-3xl font-semibold tracking-tight text-[#111113] dark:text-[#F5F5F7] tabular-nums inline-flex items-baseline gap-1.5">
+                      <div className="m3-aura-metric text-3xl text-[#111113] dark:text-[#F5F5F7] inline-flex items-baseline gap-1.5">
                         {weeklyHours > 0 ? (
                           <>
                             <span>{weeklyHours}s</span>

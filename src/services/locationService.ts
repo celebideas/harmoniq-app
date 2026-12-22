@@ -11,11 +11,11 @@ export interface UserLocation {
   updatedAt: number;
 }
 
-const STORAGE_KEY_CITY = 'harmoniq_user_city';
-const STORAGE_KEY_MODE = 'harmoniq_location_mode'; // 'auto' | 'manual'
-const STORAGE_KEY_SOURCE = 'harmoniq_location_source'; // 'gps' | 'network_ip' | 'manual'
-const STORAGE_KEY_LAT = 'harmoniq_location_lat';
-const STORAGE_KEY_LON = 'harmoniq_location_lon';
+const STORAGE_KEY_CITY = 'listenhub_user_city';
+const STORAGE_KEY_MODE = 'listenhub_location_mode'; // 'auto' | 'manual'
+const STORAGE_KEY_SOURCE = 'listenhub_location_source'; // 'gps' | 'network_ip' | 'manual'
+const STORAGE_KEY_LAT = 'listenhub_location_lat';
+const STORAGE_KEY_LON = 'listenhub_location_lon';
 
 function saveLocationToStorage(loc: UserLocation) {
   if (typeof localStorage !== 'undefined') {
@@ -263,7 +263,7 @@ export async function detectLocationByIP(): Promise<UserLocation> {
         // VPN / Cloudflare / Foreign IP guard: Never display San Jose or foreign datacenters
         if (isForeignOrVpnLocation(countryCode, rawCity, isVpn)) {
           console.info(
-            `[Harmoniq Location] VPN / Cloudflare WARP detected (${rawCity}, ${countryCode}). Guarding Turkish frequency anchor.`
+            `[ListenHub Location] VPN / Cloudflare WARP detected (${rawCity}, ${countryCode}). Guarding Turkish frequency anchor.`
           );
           return getSafeTurkishFallbackLocation();
         }
@@ -306,7 +306,7 @@ export async function detectLocationByIP(): Promise<UserLocation> {
 
         if (isForeignOrVpnLocation(countryCode, rawCity, false)) {
           console.info(
-            `[Harmoniq Location] VPN / Datacenter IP detected (${rawCity}, ${countryCode}). Guarding Turkish frequency anchor.`
+            `[ListenHub Location] VPN / Datacenter IP detected (${rawCity}, ${countryCode}). Guarding Turkish frequency anchor.`
           );
           return getSafeTurkishFallbackLocation();
         }

@@ -132,8 +132,8 @@ export interface PersistentYouTubeLibrary {
   lastSyncedAt: string;
 }
 
-export const YT_ACCOUNT_STORAGE_KEY = 'harmoniq_yt_connected_account';
-export const YT_LIBRARY_STORAGE_KEY = 'harmoniq_yt_synced_library';
+export const YT_ACCOUNT_STORAGE_KEY = 'listenhub_yt_connected_account';
+export const YT_LIBRARY_STORAGE_KEY = 'listenhub_yt_synced_library';
 
 export function extractYouTubePlaylistId(input: string): string | null {
   if (!input) return null;
@@ -194,9 +194,9 @@ export function savePersistentYouTubeAccount(
   if (typeof window !== 'undefined') {
     try {
       localStorage.setItem(YT_ACCOUNT_STORAGE_KEY, JSON.stringify(next));
-      localStorage.setItem('harmoniq_youtube_connected', 'true');
+      localStorage.setItem('listenhub_youtube_connected', 'true');
       localStorage.setItem(
-        'harmoniq_user_account',
+        'listenhub_user_account',
         JSON.stringify({ name: next.name, email: next.email, handle: next.handle })
       );
     } catch {
@@ -220,7 +220,7 @@ export function clearPersistentYouTubeAccount(): void {
   if (typeof window === 'undefined') return;
   try {
     localStorage.removeItem(YT_ACCOUNT_STORAGE_KEY);
-    localStorage.removeItem('harmoniq_youtube_connected');
+    localStorage.removeItem('listenhub_youtube_connected');
   } catch {
     // ignore
   }
@@ -420,7 +420,7 @@ export const signInWithGoogle = async (
     if (!cachedAccessToken && includeYouTubeScope) {
       const msg =
         'Google girişi başarılı oldu ancak YouTube erişim anahtarı (Access Token) alınamadı. Lütfen izin ekranında YouTube erişimini onaylayın.';
-      console.info('[Harmoniq Auth Diagnostic] Missing accessToken in credential result:', {
+      console.info('[ListenHub Auth Diagnostic] Missing accessToken in credential result:', {
         uid: result.user?.uid,
         email: result.user?.email,
       });
@@ -441,7 +441,7 @@ export const signInWithGoogle = async (
       undefined,
       error
     );
-    console.info('[Harmoniq Auth Diagnostic] signInWithGoogle caught exception:', {
+    console.info('[ListenHub Auth Diagnostic] signInWithGoogle caught exception:', {
       timestamp: new Date().toISOString(),
       code,
       message: error?.message,
@@ -466,7 +466,7 @@ export const logoutGoogle = async () => {
     await signOut(auth);
     cachedAccessToken = null;
   } catch (error: any) {
-    console.info('[Harmoniq Auth Diagnostic] logoutGoogle exception:', {
+    console.info('[ListenHub Auth Diagnostic] logoutGoogle exception:', {
       timestamp: new Date().toISOString(),
       message: error?.message,
     });
@@ -716,7 +716,7 @@ function parseYouTubeItemToSong(
       ],
     };
   } catch (err: any) {
-    console.info('[Harmoniq Sync Diagnostic] parseYouTubeItemToSong error:', {
+    console.info('[ListenHub Sync Diagnostic] parseYouTubeItemToSong error:', {
       idx,
       prefix,
       message: err?.message,
@@ -760,7 +760,7 @@ async function fetchAllPlaylistTracksWithToken(
           res.status,
           errData
         );
-        console.info('[Harmoniq Sync Diagnostic] playlistItems API failed:', {
+        console.info('[ListenHub Sync Diagnostic] playlistItems API failed:', {
           timestamp: new Date().toISOString(),
           playlistId,
           playlistTitle,
@@ -802,7 +802,7 @@ async function fetchAllPlaylistTracksWithToken(
       undefined,
       error
     );
-    console.info('[Harmoniq Sync Diagnostic] Exception in fetchAllPlaylistTracksWithToken:', {
+    console.info('[ListenHub Sync Diagnostic] Exception in fetchAllPlaylistTracksWithToken:', {
       timestamp: new Date().toISOString(),
       playlistId,
       playlistTitle,
@@ -847,7 +847,7 @@ export async function fetchUserYouTubePlaylists(
           res.status,
           errData
         );
-        console.info('[Harmoniq Sync Diagnostic] YouTube Playlists API error:', {
+        console.info('[ListenHub Sync Diagnostic] YouTube Playlists API error:', {
           timestamp: new Date().toISOString(),
           endpoint: 'youtube/v3/playlists?mine=true',
           status: res.status,
@@ -900,7 +900,7 @@ export async function fetchUserYouTubePlaylists(
         );
       } catch (trackErr: any) {
         const msg = `"${title}" listesinin parçaları alınırken hata oluştu: ${trackErr?.message || 'Bilinmeyen hata'}`;
-        console.info('[Harmoniq Sync Diagnostic] Playlist tracks fetch exception:', {
+        console.info('[ListenHub Sync Diagnostic] Playlist tracks fetch exception:', {
           playlistId,
           title,
           error: trackErr?.message,
@@ -921,7 +921,7 @@ export async function fetchUserYouTubePlaylists(
             }
           }
         } catch (fbErr: any) {
-          console.info('[Harmoniq Sync Diagnostic] Fallback playlist resolver exception:', {
+          console.info('[ListenHub Sync Diagnostic] Fallback playlist resolver exception:', {
             playlistId,
             message: fbErr?.message,
           });
@@ -952,7 +952,7 @@ export async function fetchUserYouTubePlaylists(
       undefined,
       error
     );
-    console.info('[Harmoniq Sync Diagnostic] Fatal error in fetchUserYouTubePlaylists:', {
+    console.info('[ListenHub Sync Diagnostic] Fatal error in fetchUserYouTubePlaylists:', {
       timestamp: new Date().toISOString(),
       message: error?.message,
       stack: error?.stack,
@@ -1015,7 +1015,7 @@ export async function fetchUserLikedSongs(
           res.status,
           errData
         );
-        console.info('[Harmoniq Sync Diagnostic] videos?myRating=like failed:', {
+        console.info('[ListenHub Sync Diagnostic] videos?myRating=like failed:', {
           timestamp: new Date().toISOString(),
           status: res.status,
           errorDetails: errData,
@@ -1056,13 +1056,13 @@ export async function fetchUserLikedSongs(
           }
         } else {
           const errData = await chRes.json().catch(() => ({}));
-          console.info('[Harmoniq Sync Diagnostic] channels?mine=true status:', {
+          console.info('[ListenHub Sync Diagnostic] channels?mine=true status:', {
             status: chRes.status,
             errorDetails: errData,
           });
         }
       } catch (chErr: any) {
-        console.info('[Harmoniq Sync Diagnostic] channels?mine=true exception:', {
+        console.info('[ListenHub Sync Diagnostic] channels?mine=true exception:', {
           message: chErr?.message,
         });
       }
@@ -1091,7 +1091,7 @@ export async function fetchUserLikedSongs(
       undefined,
       err
     );
-    console.info('[Harmoniq Sync Diagnostic] Fatal error in fetchUserLikedSongs:', {
+    console.info('[ListenHub Sync Diagnostic] Fatal error in fetchUserLikedSongs:', {
       timestamp: new Date().toISOString(),
       message: err?.message,
       stack: err?.stack,
@@ -1184,7 +1184,7 @@ export async function fetchUserSubscribedArtists(
           res.status,
           errData
         );
-        console.info('[Harmoniq Sync Diagnostic] Subscriptions API error:', {
+        console.info('[ListenHub Sync Diagnostic] Subscriptions API error:', {
           timestamp: new Date().toISOString(),
           status: res.status,
           errorDetails: errData,
@@ -1253,7 +1253,7 @@ export async function fetchUserSubscribedArtists(
           }
         }
       } catch (chErr: any) {
-        console.info('[Harmoniq Sync Diagnostic] Channel topicDetails query skipped:', chErr?.message);
+        console.info('[ListenHub Sync Diagnostic] Channel topicDetails query skipped:', chErr?.message);
       }
     }
 
@@ -1345,7 +1345,7 @@ export async function fetchUserSubscribedArtists(
       undefined,
       err
     );
-    console.info('[Harmoniq Sync Diagnostic] Fatal error in fetchUserSubscribedArtists:', {
+    console.info('[ListenHub Sync Diagnostic] Fatal error in fetchUserSubscribedArtists:', {
       timestamp: new Date().toISOString(),
       message: err?.message,
       stack: err?.stack,
@@ -1436,7 +1436,7 @@ export async function fetchAllUserYouTubeMusicData(accessToken: string): Promise
     // Apply strict multi-layer filter to strip Marques Brownlee, tech review & vlog channels
     const allUniqueArtists = cleanNonMusicArtists(rawUniqueArtists, finalFavoriteSongs);
 
-    console.info('[Harmoniq Sync Diagnostic] fetchAllUserYouTubeMusicData completed:', {
+    console.info('[ListenHub Sync Diagnostic] fetchAllUserYouTubeMusicData completed:', {
       timestamp: new Date().toISOString(),
       playlistsCount: playlists.length,
       favoriteSongsCount: finalFavoriteSongs.length,
@@ -1461,7 +1461,7 @@ export async function fetchAllUserYouTubeMusicData(accessToken: string): Promise
       err
     );
     recordError(fatalMsg);
-    console.info('[Harmoniq Sync Diagnostic] Fatal exception in fetchAllUserYouTubeMusicData:', {
+    console.info('[ListenHub Sync Diagnostic] Fatal exception in fetchAllUserYouTubeMusicData:', {
       timestamp: new Date().toISOString(),
       message: err?.message,
       stack: err?.stack,

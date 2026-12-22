@@ -743,13 +743,13 @@ export const ProximityDensityMap: React.FC<Props> = ({
 
     // Update or create "Sen" pulsing emerald center pin
     const userIcon = L.divIcon({
-      className: 'harmoniq-user-marker',
+      className: 'listenhub-user-marker',
       iconSize: [44, 52],
       iconAnchor: [22, 22],
       html: `
         <div class="keep-dark" style="position:relative;width:44px;height:52px;display:flex;flex-direction:column;align-items:center;pointer-events:none;">
           <div style="position:relative;width:36px;height:36px;display:flex;align-items:center;justify-content:center;">
-            <span class="harmoniq-user-pulse-ring" style="position:absolute;top:50%;left:50%;width:24px;height:24px;border-radius:9999px;background:rgba(16,185,129,0.55);border:1.5px solid rgba(52,211,153,0.85);"></span>
+            <span class="listenhub-user-pulse-ring" style="position:absolute;top:50%;left:50%;width:24px;height:24px;border-radius:9999px;background:rgba(16,185,129,0.55);border:1.5px solid rgba(52,211,153,0.85);"></span>
             <div style="position:relative;width:16px;height:16px;border-radius:9999px;background:#10b981;border:2.5px solid #ffffff;box-shadow:0 0 14px rgba(16,185,129,0.9);display:flex;align-items:center;justify-content:center;">
               <div style="width:5px;height:5px;border-radius:9999px;background:#052e16;"></div>
             </div>
@@ -841,7 +841,7 @@ export const ProximityDensityMap: React.FC<Props> = ({
         : `<div style="width:100%;height:100%;border-radius:9999px;background:${gradientCss};display:flex;align-items:center;justify-content:center;color:#ffffff;font-weight:700;font-size:${isSelected ? '12px' : '11px'};letter-spacing:-0.02em;">${safeSeed}</div>`;
 
       const icon = L.divIcon({
-        className: 'harmoniq-leaflet-marker',
+        className: 'listenhub-leaflet-marker',
         iconSize: [size, size],
         iconAnchor: [size / 2, size / 2],
         html: `
@@ -1006,7 +1006,7 @@ export const ProximityDensityMap: React.FC<Props> = ({
 
         {/* Real Interactive Leaflet Map Canvas */}
         <div
-          className={`harmoniq-leaflet-map ${
+          className={`listenhub-leaflet-map ${
             mapStyle === 'satellite' ? 'map-satellite-mode' : ''
           } h-[340px] sm:h-[380px] rounded-xl overflow-hidden border relative z-10 ${
             isLight

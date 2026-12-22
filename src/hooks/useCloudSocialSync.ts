@@ -233,11 +233,11 @@ export function useCloudSocialSync({
     const clientUid =
       firebaseUser?.uid ||
       (typeof window !== 'undefined'
-        ? localStorage.getItem('harmoniq_client_uid') ||
+        ? localStorage.getItem('listenhub_client_uid') ||
           (() => {
             const id = 'u_' + Math.random().toString(36).substring(2, 9);
             try {
-              localStorage.setItem('harmoniq_client_uid', id);
+              localStorage.setItem('listenhub_client_uid', id);
             } catch {
               // ignore storage errors
             }

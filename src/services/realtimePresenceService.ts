@@ -31,8 +31,20 @@ export interface CoListenSyncEvent {
   timestamp: number;
 }
 
+export type ReactionEmoji = '🔥' | '🎸' | '💔' | '⚡';
+
+export interface ReactionBroadcastEvent {
+  id: string;
+  songId: string;
+  emoji: ReactionEmoji;
+  second: number;
+  senderName: string;
+  senderTabId: string;
+  timestamp: number;
+}
+
 const PRESENCE_TTL_MS = 45000; // 45 seconds timeout
-const CHANNEL_NAME = 'harmoniq_live_presence';
+const CHANNEL_NAME = 'listenhub_live_presence';
 
 /**
  * Local multi-tab real-time heartbeat channel (BroadcastChannel).
@@ -45,6 +57,7 @@ class RealtimePresenceService {
   private listeners: Map<string, PresencePayload> = new Map();
   private subscribers: Set<(realUsers: LoungeUser[]) => void> = new Set();
   private coListenSubscribers: Set<(event: CoListenSyncEvent) => void> = new Set();
+  private reactionSubscribers: Set<(event: ReactionBroadcastEvent) => void> = new Set();
   private broadcastIntervalId: ReturnType<typeof setInterval> | null = null;
   private pruneIntervalId: ReturnType<typeof setInterval> | null = null;
   private currentPayload: PresencePayload | null = null;
@@ -70,6 +83,16 @@ class RealtimePresenceService {
             this.coListenSubscribers.forEach((cb) => {
               try {
                 cb(syncEvent);
+              } catch {
+                // ignore subscriber errors
+              }
+            });
+          } else if (event.data.type === 'reaction_event' && event.data.payload) {
+            const rxEvent = event.data.payload as ReactionBroadcastEvent;
+            if (rxEvent.senderTabId === this.tabId) return;
+            this.reactionSubscribers.forEach((cb) => {
+              try {
+                cb(rxEvent);
               } catch {
                 // ignore subscriber errors
               }
@@ -252,6 +275,35 @@ class RealtimePresenceService {
     this.coListenSubscribers.add(callback);
     return () => {
       this.coListenSubscribers.delete(callback);
+    };
+  }
+
+  public broadcastReaction(
+    event: Omit<ReactionBroadcastEvent, 'id' | 'senderTabId' | 'timestamp'>
+  ) {
+    if (!this.broadcastChannel) return;
+    const payload: ReactionBroadcastEvent = {
+      ...event,
+      id: `rx_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      senderTabId: this.tabId,
+      timestamp: Date.now(),
+    };
+    try {
+      this.broadcastChannel.postMessage({
+        type: 'reaction_event',
+        payload,
+      });
+    } catch {
+      // ignore channel closed errors
+    }
+  }
+
+  public subscribeReactions(
+    callback: (event: ReactionBroadcastEvent) => void
+  ): () => void {
+    this.reactionSubscribers.add(callback);
+    return () => {
+      this.reactionSubscribers.delete(callback);
     };
   }
 

@@ -205,7 +205,7 @@ export const MiniProfileDrawer: React.FC<Props> = ({
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h3
-                  className={`text-lg font-heading font-bold tracking-tight truncate ${
+                  className={`m3-display-title text-lg truncate ${
                     isLight ? 'text-[#111113]' : 'text-[#F5F5F7]'
                   }`}
                 >

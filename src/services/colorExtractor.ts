@@ -8,9 +8,14 @@ export interface ExtractedPalette {
   border: string;
   subtleBg: string;
   isExtracted?: boolean;
+  tonalPrimary: string;
+  onTonalPrimary: '#0B0B0D';
+  tonalContainer: string;
+  onTonalContainer: string;
+  tonalSurfaceTint: string;
 }
 
-// Pure Studio Monochrome fallback (#F5F5F7) — NEVER falls back to orange/amber on CORS or loading
+// Pure Studio Monochrome fallback (#F5F5F7) — used when no track is active or no seed is provided
 export const DEFAULT_PALETTE: ExtractedPalette = {
   hex: '#F5F5F7',
   rgb: [245, 245, 247],
@@ -21,7 +26,21 @@ export const DEFAULT_PALETTE: ExtractedPalette = {
   border: 'rgba(245, 245, 247, 0.28)',
   subtleBg: 'rgba(245, 245, 247, 0.06)',
   isExtracted: false,
+  tonalPrimary: '#F5F5F7',
+  onTonalPrimary: '#0B0B0D',
+  tonalContainer: 'rgba(255, 255, 255, 0.10)',
+  onTonalContainer: '#F5F5F7',
+  tonalSurfaceTint: 'rgba(255, 255, 255, 0.03)',
 };
+
+// Curated non-purple studio acoustic fallback tones used when an active track's artwork is missing or CORS-tainted
+export const STUDIO_FALLBACK_SEEDS: ReadonlyArray<[number, number, number]> = [
+  [235, 203, 139], // Warm Studio Gold (#EBCB8B)
+  [136, 212, 171], // Acoustic Sage Mint (#88D4AB)
+  [136, 192, 208], // Horizon Sky Slate (#88C0D0)
+  [232, 153, 141], // Terracotta Coral (#E8998D)
+  [229, 217, 197], // Warm Champagne Ivory (#E5D9C5)
+];
 
 // In-Memory LRU Cache for dynamic canvas color extraction (capped at 60 items)
 const MAX_CACHE_SIZE = 60;
@@ -45,12 +64,13 @@ function getCachedPalette(key: string): ExtractedPalette | undefined {
   return val;
 }
 
-/**
- * Legacy helper kept exported for compatibility — returns clean studio monochrome (#F5F5F7)
- * instead of inventing random orange/amber fallback hues.
- */
-export function getHarmonicPaletteFromSeed(_seed: string): ExtractedPalette {
-  return DEFAULT_PALETTE;
+function hashSeed(seed: string): number {
+  let hash = 2166136261;
+  for (let i = 0; i < seed.length; i++) {
+    hash ^= seed.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
 }
 
 function rgbToHex(r: number, g: number, b: number): string {
@@ -60,12 +80,81 @@ function rgbToHex(r: number, g: number, b: number): string {
     .slice(1)}`;
 }
 
+function calcRelativeLuminance(r: number, g: number, b: number): number {
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+}
+
+export function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const l = (max + min) / 2;
+  let h = 0;
+  let s = 0;
+
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case rn:
+        h = (gn - bn) / d + (gn < bn ? 6 : 0);
+        break;
+      case gn:
+        h = (bn - rn) / d + 2;
+        break;
+      default:
+        h = (rn - gn) / d + 4;
+        break;
+    }
+    h *= 60;
+  }
+
+  return [h, s, l];
+}
+
+export function hslToRgb(h: number, s: number, l: number): [number, number, number] {
+  const hn = ((h % 360) + 360) % 360 / 360;
+  if (s === 0) {
+    const v = Math.round(l * 255);
+    return [v, v, v];
+  }
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  const hue2rgb = (t: number) => {
+    let tt = t;
+    if (tt < 0) tt += 1;
+    if (tt > 1) tt -= 1;
+    if (tt < 1 / 6) return p + (q - p) * 6 * tt;
+    if (tt < 1 / 2) return q;
+    if (tt < 2 / 3) return p + (q - p) * (2 / 3 - tt) * 6;
+    return p;
+  };
+  return [
+    Math.round(hue2rgb(hn + 1 / 3) * 255),
+    Math.round(hue2rgb(hn) * 255),
+    Math.round(hue2rgb(hn - 1 / 3) * 255),
+  ];
+}
+
+/**
+ * Guard against harsh violet/purple-on-dark defaults by gently shifting saturated
+ * hues in 268°..308° toward refined slate-blue or warm rose.
+ */
+function guardNonPurpleHue(h: number, s: number): [number, number] {
+  if (h >= 268 && h <= 308 && s > 0.25) {
+    const shiftedHue = h < 288 ? 222 : 344;
+    return [shiftedHue, Math.min(s, 0.42)];
+  }
+  return [h, s];
+}
+
 /**
  * Softens raw extracted RGB into a refined, low-glare studio tone (never harsh neon).
  */
 function softenToStudioTone(r: number, g: number, b: number): [number, number, number] {
   const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-  // Blend 24% toward neutral gray of matching luminance to tame excessive saturation
   const blend = 0.24;
   const sr = Math.round(r * (1 - blend) + lum * blend);
   const sg = Math.round(g * (1 - blend) + lum * blend);
@@ -77,12 +166,58 @@ function softenToStudioTone(r: number, g: number, b: number): [number, number, n
   ];
 }
 
+function buildTonalRoles(r: number, g: number, b: number): {
+  tonalPrimary: string;
+  onTonalPrimary: '#0B0B0D';
+  tonalContainer: string;
+  onTonalContainer: string;
+  tonalSurfaceTint: string;
+} {
+  const [rawH, rawS, rawL] = rgbToHsl(r, g, b);
+  const [h, guardedS] = guardNonPurpleHue(rawH, rawS);
+  const primaryS = Math.max(0.36, Math.min(0.68, guardedS));
+  let primaryL = Math.max(0.68, Math.min(0.82, rawL < 0.68 ? 0.74 : rawL));
+  let [pr, pg, pb] = hslToRgb(h, primaryS, primaryL);
+
+  // Guarantee high contrast against Obsidian Ink (#0B0B0D) and dark ink on tonalPrimary
+  let guard = 0;
+  while (calcRelativeLuminance(pr, pg, pb) < 0.54 && guard < 16) {
+    primaryL = Math.min(0.88, primaryL + 0.025);
+    [pr, pg, pb] = hslToRgb(h, primaryS, primaryL);
+    guard += 1;
+  }
+
+  const [cr, cg, cb] = hslToRgb(h, Math.max(0.28, primaryS * 0.65), 0.91);
+
+  return {
+    tonalPrimary: rgbToHex(pr, pg, pb),
+    onTonalPrimary: '#0B0B0D',
+    tonalContainer: `rgba(${pr}, ${pg}, ${pb}, 0.16)`,
+    onTonalContainer: rgbToHex(cr, cg, cb),
+    tonalSurfaceTint: `rgba(${pr}, ${pg}, ${pb}, 0.09)`,
+  };
+}
+
 function buildPalette(r: number, g: number, b: number, isExtracted = true): ExtractedPalette {
-  const [sr, sg, sb] = isExtracted ? softenToStudioTone(r, g, b) : [r, g, b];
+  const [rawH, rawS, rawL] = rgbToHsl(r, g, b);
+  const [safeH, safeS] = guardNonPurpleHue(rawH, rawS);
+  const baseRgb = isExtracted ? hslToRgb(safeH, safeS, rawL) : [r, g, b];
+  const [sr, sg, sb] = isExtracted
+    ? softenToStudioTone(baseRgb[0], baseRgb[1], baseRgb[2])
+    : [r, g, b];
   const hex = rgbToHex(sr, sg, sb);
   const rgbString = `${sr}, ${sg}, ${sb}`;
   const luminance = 0.299 * sr + 0.587 * sg + 0.114 * sb;
   const onAccent = luminance > 155 ? '#09090b' : '#ffffff';
+  const tonal = isExtracted
+    ? buildTonalRoles(sr, sg, sb)
+    : {
+        tonalPrimary: '#F5F5F7',
+        onTonalPrimary: '#0B0B0D' as const,
+        tonalContainer: 'rgba(255, 255, 255, 0.10)',
+        onTonalContainer: '#F5F5F7',
+        tonalSurfaceTint: 'rgba(255, 255, 255, 0.03)',
+      };
 
   return {
     hex,
@@ -94,31 +229,48 @@ function buildPalette(r: number, g: number, b: number, isExtracted = true): Extr
     border: `rgba(${rgbString}, 0.32)`,
     subtleBg: `rgba(${rgbString}, 0.06)`,
     isExtracted,
+    ...tonal,
   };
 }
 
 /**
- * Extracts a calm, studio-toned dominant color from an album cover image URL.
- * If extraction fails (missing cover, timeout, CORS taint, monochrome cover),
- * cleanly falls back to pure studio monochrome #F5F5F7 — never orange/amber.
+ * Deterministically picks one of 5 curated non-purple studio acoustic tones for a seed.
+ * Returns pure monochrome DEFAULT_PALETTE when seed is empty.
+ */
+export function getHarmonicPaletteFromSeed(seed: string): ExtractedPalette {
+  const normalized = (seed || '').trim();
+  if (!normalized) return DEFAULT_PALETTE;
+  const idx = hashSeed(normalized) % STUDIO_FALLBACK_SEEDS.length;
+  const [r, g, b] = STUDIO_FALLBACK_SEEDS[idx];
+  return buildPalette(r, g, b, true);
+}
+
+/**
+ * Extracts a calm, WCAG-safe studio tonal palette from an album cover image URL.
+ * Uses center-weighted sampling (skipping top/bottom 14% letterbox bars).
+ * If extraction fails (missing cover, timeout, CORS taint), returns a curated
+ * non-purple studio acoustic fallback derived from `fallbackSeed`, or DEFAULT_PALETTE when empty.
  */
 export async function extractPaletteFromImage(
   imageUrl?: string | null,
-  _fallbackSeed: string = 'ListenHub'
+  fallbackSeed: string = ''
 ): Promise<ExtractedPalette> {
-  if (!imageUrl) {
-    return DEFAULT_PALETTE;
+  const fallback = getHarmonicPaletteFromSeed(fallbackSeed);
+  const cleanUrl = imageUrl?.trim();
+  if (!cleanUrl) {
+    return fallback;
   }
 
-  const cached = getCachedPalette(imageUrl);
+  const cacheKey = `${cleanUrl}::${fallbackSeed.trim()}`;
+  const cached = getCachedPalette(cacheKey);
   if (cached) {
     return cached;
   }
 
   return new Promise<ExtractedPalette>((resolve) => {
     const timer = setTimeout(() => {
-      setCachedPalette(imageUrl, DEFAULT_PALETTE);
-      resolve(DEFAULT_PALETTE);
+      setCachedPalette(cacheKey, fallback);
+      resolve(fallback);
     }, 1200);
 
     const img = new Image();
@@ -130,8 +282,8 @@ export async function extractPaletteFromImage(
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d');
         if (!ctx) {
-          setCachedPalette(imageUrl, DEFAULT_PALETTE);
-          resolve(DEFAULT_PALETTE);
+          setCachedPalette(cacheKey, fallback);
+          resolve(fallback);
           return;
         }
 
@@ -143,64 +295,75 @@ export async function extractPaletteFromImage(
         ctx.drawImage(img, 0, 0, width, height);
         const imageData = ctx.getImageData(0, 0, width, height).data;
 
+        // Skip top & bottom 14% rows to avoid YouTube 16:9 letterbox bars
+        const minRow = Math.floor(height * 0.14);
+        const maxRow = Math.ceil(height * 0.86);
+
         let bestScore = -1;
         let bestR = 245;
         let bestG = 245;
         let bestB = 247;
 
-        for (let i = 0; i < imageData.length; i += 16) {
-          const r = imageData[i];
-          const g = imageData[i + 1];
-          const b = imageData[i + 2];
-          const a = imageData[i + 3];
+        for (let row = minRow; row < maxRow; row++) {
+          for (let col = 0; col < width; col += 2) {
+            const i = (row * width + col) * 4;
+            const r = imageData[i];
+            const g = imageData[i + 1];
+            const b = imageData[i + 2];
+            const a = imageData[i + 3];
 
-          if (a < 128) continue;
+            if (a < 128) continue;
 
-          const max = Math.max(r, g, b);
-          const min = Math.min(r, g, b);
-          const delta = max - min;
-          const lightness = (max + min) / 2;
+            const max = Math.max(r, g, b);
+            const min = Math.min(r, g, b);
+            const delta = max - min;
+            const lightness = (max + min) / 2;
 
-          if (lightness < 32 || lightness > 232) continue;
+            if (lightness < 32 || lightness > 232) continue;
 
-          const saturation = delta === 0 ? 0 : delta / (255 - Math.abs(2 * lightness - 255));
-          if (saturation < 0.22) continue;
+            const saturation = delta === 0 ? 0 : delta / (255 - Math.abs(2 * lightness - 255));
+            if (saturation < 0.22) continue;
 
-          // Prefer balanced, natural mid-tone album hues over harsh neons
-          const score =
-            Math.min(saturation, 0.78) * 1.4 + (lightness > 64 && lightness < 192 ? 1 : 0.45);
+            const centerWeight =
+              row >= height * 0.28 && row <= height * 0.72 && col >= width * 0.2 && col <= width * 0.8
+                ? 1.15
+                : 0.95;
 
-          if (score > bestScore) {
-            bestScore = score;
-            bestR = r;
-            bestG = g;
-            bestB = b;
+            const score =
+              (Math.min(saturation, 0.78) * 1.4 + (lightness > 64 && lightness < 192 ? 1 : 0.45)) *
+              centerWeight;
+
+            if (score > bestScore) {
+              bestScore = score;
+              bestR = r;
+              bestG = g;
+              bestB = b;
+            }
           }
         }
 
         if (bestScore < 0) {
-          setCachedPalette(imageUrl, DEFAULT_PALETTE);
-          resolve(DEFAULT_PALETTE);
+          setCachedPalette(cacheKey, fallback);
+          resolve(fallback);
           return;
         }
 
         const palette = buildPalette(bestR, bestG, bestB, true);
-        setCachedPalette(imageUrl, palette);
+        setCachedPalette(cacheKey, palette);
         resolve(palette);
       } catch {
-        // CORS taint or canvas read failure -> clean monochrome #F5F5F7
-        setCachedPalette(imageUrl, DEFAULT_PALETTE);
-        resolve(DEFAULT_PALETTE);
+        setCachedPalette(cacheKey, fallback);
+        resolve(fallback);
       }
     };
 
     img.onerror = () => {
       clearTimeout(timer);
-      setCachedPalette(imageUrl, DEFAULT_PALETTE);
-      resolve(DEFAULT_PALETTE);
+      setCachedPalette(cacheKey, fallback);
+      resolve(fallback);
     };
 
-    img.src = imageUrl;
+    img.src = cleanUrl;
   });
 }
 
@@ -217,10 +380,7 @@ export function getContrastSafeTrackColor(
     number,
     number,
   ];
-  const calcLuminance = (rr: number, gg: number, bb: number) =>
-    (0.299 * rr + 0.587 * gg + 0.114 * bb) / 255;
-
-  let lum = calcLuminance(r, g, b);
+  let lum = calcRelativeLuminance(r, g, b);
 
   if (lum < 0.42) {
     let guard = 0;
@@ -228,7 +388,7 @@ export function getContrastSafeTrackColor(
       r = Math.round(r + (245 - r) * 0.2);
       g = Math.round(g + (245 - g) * 0.2);
       b = Math.round(b + (247 - b) * 0.2);
-      lum = calcLuminance(r, g, b);
+      lum = calcRelativeLuminance(r, g, b);
       guard += 1;
     }
   }
@@ -237,7 +397,7 @@ export function getContrastSafeTrackColor(
 }
 
 /**
- * Injects dynamic color theme CSS variables directly into document root.
+ * Injects dynamic color theme CSS variables (including M3 Expressive tonal roles) into document root.
  */
 export function applyThemeToDocument(
   palette: ExtractedPalette,
@@ -245,9 +405,10 @@ export function applyThemeToDocument(
 ) {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
-  const dynamicTrackColor = palette.isExtracted === false
-    ? '#F5F5F7'
-    : getContrastSafeTrackColor(palette.rgb, 'dark');
+  const dynamicTrackColor =
+    palette.isExtracted === false
+      ? '#F5F5F7'
+      : palette.tonalPrimary || getContrastSafeTrackColor(palette.rgb, 'dark');
 
   root.style.setProperty('--theme-accent', palette.hex);
   root.style.setProperty('--theme-accent-rgb', palette.rgbString);
@@ -257,4 +418,9 @@ export function applyThemeToDocument(
   root.style.setProperty('--theme-accent-border', palette.border);
   root.style.setProperty('--theme-accent-subtle', palette.subtleBg);
   root.style.setProperty('--dynamic-track-color', dynamicTrackColor);
+  root.style.setProperty('--m3-tonal-primary', palette.tonalPrimary);
+  root.style.setProperty('--m3-on-tonal-primary', palette.onTonalPrimary);
+  root.style.setProperty('--m3-tonal-container', palette.tonalContainer);
+  root.style.setProperty('--m3-on-tonal-container', palette.onTonalContainer);
+  root.style.setProperty('--m3-tonal-surface-tint', palette.tonalSurfaceTint);
 }

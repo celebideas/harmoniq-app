@@ -7,15 +7,50 @@
 import { Song, UserPlaylist, SubscribedChannelDetail } from '../types';
 
 export const STORAGE_KEYS = {
-  PLAYLISTS: 'harmoniq_user_playlists',
-  FAVORITE_SONGS: 'harmoniq_user_favorite_songs',
-  FAVORITE_ARTISTS: 'harmoniq_user_favorite_artists',
-  ACCOUNT: 'harmoniq_user_account',
-  AVATAR: 'harmoniq_user_avatar',
-  BIO: 'harmoniq_user_bio',
-  CITY: 'harmoniq_user_city',
-  SUBSCRIBED_CHANNELS: 'harmoniq_user_subscribed_channels',
+  PLAYLISTS: 'listenhub_user_playlists',
+  FAVORITE_SONGS: 'listenhub_user_favorite_songs',
+  FAVORITE_ARTISTS: 'listenhub_user_favorite_artists',
+  ACCOUNT: 'listenhub_user_account',
+  AVATAR: 'listenhub_user_avatar',
+  BIO: 'listenhub_user_bio',
+  CITY: 'listenhub_user_city',
+  SUBSCRIBED_CHANNELS: 'listenhub_user_subscribed_channels',
 } as const;
+
+/**
+ * One-time, backward-compatible migration of legacy `harmoniq_*` localStorage keys
+ * to `listenhub_*`. Preserves any existing `listenhub_*` values without overwriting.
+ */
+export function migrateLegacyStorageKeys(): number {
+  if (typeof window === 'undefined' || !window.localStorage) return 0;
+  let migrated = 0;
+  try {
+    const storage = window.localStorage;
+    const keysToMigrate: string[] = [];
+    for (let i = 0; i < storage.length; i++) {
+      const k = storage.key(i);
+      if (k && k.startsWith('harmoniq_')) {
+        keysToMigrate.push(k);
+      }
+    }
+    for (const oldKey of keysToMigrate) {
+      const newKey = `listenhub_${oldKey.slice('harmoniq_'.length)}`;
+      if (storage.getItem(newKey) === null) {
+        const val = storage.getItem(oldKey);
+        if (val !== null) {
+          storage.setItem(newKey, val);
+          migrated += 1;
+        }
+      }
+      storage.removeItem(oldKey);
+    }
+  } catch (err) {
+    console.warn('[ListenHub Storage] Legacy key migration notice:', err);
+  }
+  return migrated;
+}
+
+migrateLegacyStorageKeys();
 
 /**
  * Compact Song Schema: keeps only essential fields needed for playback,
@@ -29,7 +64,7 @@ export function compactSong(song: Song): Song {
     album: (song.album || song.title).slice(0, 80),
     genre: (song.genre || 'Indie').slice(0, 40),
     rawMediaTitle: song.rawMediaTitle || `${song.artist} - ${song.title}`,
-    catalogNumber: song.catalogNumber || 'HRM-001',
+    catalogNumber: song.catalogNumber || 'LHB-001',
     releaseYear: song.releaseYear || 2024,
     coverUrl: song.coverUrl,
     coverGradient: song.coverGradient || 'from-indigo-600 to-purple-600',
@@ -105,7 +140,7 @@ function emergencyPurgeStorage(): void {
       localStorage.setItem(STORAGE_KEYS.PLAYLISTS, JSON.stringify(trimmed));
     }
   } catch (err) {
-    console.warn('[Harmoniq Storage] Emergency purge notice:', err);
+    console.warn('[ListenHub Storage] Emergency purge notice:', err);
   }
 }
 
@@ -140,7 +175,7 @@ export function safeLocalStorageSet(key: string, data: any): boolean {
       err?.code === 1014;
 
     if (isQuotaError) {
-      console.warn('[Harmoniq Storage] LocalStorage quota exceeded, executing emergency purge...');
+      console.warn('[ListenHub Storage] LocalStorage quota exceeded, executing emergency purge...');
       emergencyPurgeStorage();
 
       // Retry once with minimal payload
@@ -152,12 +187,12 @@ export function safeLocalStorageSet(key: string, data: any): boolean {
         localStorage.setItem(key, JSON.stringify(minimalPayload));
         return true;
       } catch (retryErr) {
-        console.error('[Harmoniq Storage] Storage write failed after quota purge:', retryErr);
+        console.error('[ListenHub Storage] Storage write failed after quota purge:', retryErr);
         return false;
       }
     }
 
-    console.warn('[Harmoniq Storage] Unexpected localStorage write error:', err);
+    console.warn('[ListenHub Storage] Unexpected localStorage write error:', err);
     return false;
   }
 }
@@ -173,7 +208,7 @@ export function safeLocalStorageGet<T>(key: string, fallback: T): T {
     if (!raw) return fallback;
     return JSON.parse(raw) as T;
   } catch (err) {
-    console.warn(`[Harmoniq Storage] Error reading ${key} from localStorage:`, err);
+    console.warn(`[ListenHub Storage] Error reading ${key} from localStorage:`, err);
     return fallback;
   }
 }

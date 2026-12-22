@@ -29,6 +29,11 @@ import {
   getExternalSourceShortName,
 } from '../services/externalSyncService';
 import { usePlaybackTime, getPlaybackTime } from '../services/playbackTimeStore';
+import { MorphPlayButton } from './MorphPlayButton';
+import {
+  realtimePresence,
+  ReactionEmoji,
+} from '../services/realtimePresenceService';
 
 interface VibeNote {
   id: string;
@@ -284,6 +289,229 @@ const VibeNotesListAndForm: React.FC<VibeNotesListAndFormProps> = React.memo(
   }
 );
 VibeNotesListAndForm.displayName = 'VibeNotesListAndForm';
+
+const REACTIONS_STORAGE_KEY = 'listenhub_song_reactions_v1';
+
+const REACTION_ITEMS: ReadonlyArray<{
+  key: 'fire' | 'guitar' | 'heartbreak' | 'bolt';
+  emoji: ReactionEmoji;
+  label: string;
+}> = [
+  { key: 'fire', emoji: '🔥', label: 'Zirve' },
+  { key: 'guitar', emoji: '🎸', label: 'Solo' },
+  { key: 'heartbreak', emoji: '💔', label: 'Duygu' },
+  { key: 'bolt', emoji: '⚡', label: 'Frekans' },
+];
+
+type ReactionKey = (typeof REACTION_ITEMS)[number]['key'];
+type ReactionCountMap = Record<ReactionKey, number>;
+
+interface ReactionBurst {
+  id: string;
+  emoji: ReactionEmoji;
+  second: number;
+  leftPct: number;
+  driftPx: number;
+}
+
+function getBaselineReactionCounts(songId: string): ReactionCountMap {
+  let hash = 0;
+  for (let i = 0; i < songId.length; i++) {
+    hash = (hash * 31 + songId.charCodeAt(i)) >>> 0;
+  }
+  return {
+    fire: 6 + (hash % 19),
+    guitar: 6 + ((hash >>> 4) % 19),
+    heartbreak: 6 + ((hash >>> 8) % 19),
+    bolt: 6 + ((hash >>> 12) % 19),
+  };
+}
+
+function readPersistedReactionTaps(songId: string): Partial<ReactionCountMap> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = localStorage.getItem(REACTIONS_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    const entry = parsed && typeof parsed === 'object' ? parsed[songId] : null;
+    if (entry && typeof entry === 'object') return entry;
+  } catch {
+    // ignore storage errors
+  }
+  return {};
+}
+
+function persistReactionTap(songId: string, key: ReactionKey, nextTapCount: number) {
+  if (typeof window === 'undefined') return;
+  try {
+    const raw = localStorage.getItem(REACTIONS_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    const root = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    const songEntry = root[songId] && typeof root[songId] === 'object' ? root[songId] : {};
+    root[songId] = { ...songEntry, [key]: nextTapCount };
+    localStorage.setItem(REACTIONS_STORAGE_KEY, JSON.stringify(root));
+  } catch {
+    // ignore quota errors
+  }
+}
+
+interface LiveReactionStripProps {
+  song: Song;
+  senderName?: string;
+}
+
+const LiveReactionStrip: React.FC<LiveReactionStripProps> = React.memo(
+  ({ song, senderName = 'Dinleyici' }) => {
+    const { currentTime } = usePlaybackTime();
+    const activeSec = Math.floor(currentTime);
+
+    const [tapsByKey, setTapsByKey] = useState<Partial<ReactionCountMap>>(() =>
+      readPersistedReactionTaps(song.id)
+    );
+    const [activeBurstKey, setActiveBurstKey] = useState<ReactionKey | null>(null);
+    const [bursts, setBursts] = useState<ReactionBurst[]>([]);
+    const timersRef = useRef<number[]>([]);
+
+    const baseline = useMemo(() => getBaselineReactionCounts(song.id), [song.id]);
+
+    useEffect(() => {
+      setTapsByKey(readPersistedReactionTaps(song.id));
+      setActiveBurstKey(null);
+      setBursts([]);
+    }, [song.id]);
+
+    useEffect(() => {
+      return () => {
+        timersRef.current.forEach((t) => window.clearTimeout(t));
+        timersRef.current = [];
+      };
+    }, []);
+
+    const spawnBurst = useCallback((emoji: ReactionEmoji, second: number, keyIdx: number) => {
+      const id = `burst_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const baseLeft = 14 + keyIdx * 23;
+      const jitter = Math.round(Math.random() * 10 - 5);
+      const driftPx = Math.round(Math.random() * 28 - 14);
+      setBursts((prev) => [
+        ...prev.slice(-5),
+        {
+          id,
+          emoji,
+          second,
+          leftPct: Math.max(8, Math.min(92, baseLeft + jitter)),
+          driftPx,
+        },
+      ]);
+      const timer = window.setTimeout(() => {
+        setBursts((prev) => prev.filter((b) => b.id !== id));
+      }, 1400);
+      timersRef.current.push(timer);
+    }, []);
+
+    useEffect(() => {
+      return realtimePresence.subscribeReactions((event) => {
+        if (event.songId !== song.id) return;
+        const idx = REACTION_ITEMS.findIndex((item) => item.emoji === event.emoji);
+        const key = idx >= 0 ? REACTION_ITEMS[idx].key : 'bolt';
+        setTapsByKey((prev) => ({
+          ...prev,
+          [key]: (prev[key] || 0) + 1,
+        }));
+        spawnBurst(event.emoji, event.second, idx >= 0 ? idx : 0);
+      });
+    }, [song.id, spawnBurst]);
+
+    const handleTriggerReaction = (
+      item: (typeof REACTION_ITEMS)[number],
+      idx: number
+    ) => {
+      triggerHaptic(16);
+      const liveSec = Math.round(getPlaybackTime().currentTime);
+      setTapsByKey((prev) => {
+        const nextCount = (prev[item.key] || 0) + 1;
+        persistReactionTap(song.id, item.key, nextCount);
+        return { ...prev, [item.key]: nextCount };
+      });
+      setActiveBurstKey(item.key);
+      const clearKeyTimer = window.setTimeout(() => {
+        setActiveBurstKey((cur) => (cur === item.key ? null : cur));
+      }, 420);
+      timersRef.current.push(clearKeyTimer);
+
+      spawnBurst(item.emoji, liveSec, idx);
+      realtimePresence.broadcastReaction({
+        songId: song.id,
+        emoji: item.emoji,
+        second: liveSec,
+        senderName,
+      });
+    };
+
+    return (
+      <div
+        aria-label="Canlı Frekans Tepkileri"
+        className="relative mt-3.5 pt-3 border-t border-white/[0.07]"
+      >
+        {/* Floating 60fps Reaction Burst Layer */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-full h-16 overflow-visible z-30"
+        >
+          {bursts.map((b) => (
+            <div
+              key={b.id}
+              style={{
+                left: `${b.leftPct}%`,
+                ['--drift-x' as string]: `${b.driftPx}px`,
+              }}
+              className="animate-reaction-burst absolute bottom-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1C1C22]/95 border border-white/[0.10] shadow-lg text-xs font-semibold text-[#F5F5F7] whitespace-nowrap"
+            >
+              <span>{b.emoji}</span>
+              <span className="tabular-nums text-[11px] opacity-85">
+                {formatTimeShort(b.second)}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
+          {REACTION_ITEMS.map((item, idx) => {
+            const count = baseline[item.key] + (tapsByKey[item.key] || 0);
+            const hasUserTap = (tapsByKey[item.key] || 0) > 0;
+            const matchingMarker = (song.timelineMarkers || []).find(
+              (m) => m.emoji === item.emoji && Math.abs(activeSec - m.second) <= 6
+            );
+            const isHighlighted = Boolean(matchingMarker) || activeBurstKey === item.key || hasUserTap;
+
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => handleTriggerReaction(item, idx)}
+                aria-label={`${item.label} tepkisi gönder (${count})`}
+                aria-pressed={hasUserTap}
+                className={`m3-morph-btn inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium cursor-pointer shrink-0 active:scale-[0.92] ${
+                  isHighlighted
+                    ? 'm3-tonal-pill-active rounded-xl font-semibold'
+                    : 'rounded-full bg-[#1C1C22] hover:bg-[#24242C] text-[#D1D1D6] hover:text-[#F5F5F7]'
+                } ${activeBurstKey === item.key ? 'scale-105' : ''}`}
+              >
+                <span className="text-sm leading-none" aria-hidden="true">
+                  {item.emoji}
+                </span>
+                <span className="hidden sm:inline truncate max-w-[78px]">
+                  {matchingMarker ? matchingMarker.label : item.label}
+                </span>
+                <span className="tabular-nums font-semibold opacity-90">{count}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+);
+LiveReactionStrip.displayName = 'LiveReactionStrip';
 
 interface Props {
   currentSong: Song | null;
@@ -604,7 +832,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
           </div>
 
           <div className="space-y-2 max-w-md">
-            <h2 className="text-xl sm:text-2xl font-bold text-[#F5F5F7] tracking-tight">
+            <h2 className="m3-display-title text-xl sm:text-2xl text-[#F5F5F7]">
               Sahnen Hazır — İlk Parçanı Başlat
             </h2>
             <p className="text-xs sm:text-sm text-[#63636B] dark:text-[#8E8E98] leading-relaxed">
@@ -698,6 +926,16 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
             onTouchEnd={handleTouchEnd}
             className="relative rounded-2xl bg-white dark:bg-[#141418] border border-[#E6E4DF] dark:border-white/[0.08] shadow-[0_4px_20px_rgba(17,17,19,0.04)] dark:shadow-none p-4 overflow-hidden"
           >
+            {/* Subtle Album-Derived Tonal Surface Wash (M3 Expressive depth without glowing borders) */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-28 z-0 transition-colors duration-500"
+              style={{
+                background:
+                  'radial-gradient(ellipse at 25% 0%, var(--m3-tonal-surface-tint), transparent 75%)',
+              }}
+            />
+
             {/* Swipe Visual Feedback */}
             {swipeHint && (
               <div className="absolute inset-0 z-30 bg-[#0B0B0D]/75 backdrop-blur-sm flex items-center justify-center pointer-events-none">
@@ -723,7 +961,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                 <div
                   className={
                     showKlipMode
-                      ? 'mb-2.5 rounded-xl overflow-hidden border border-[#E6E4DF] dark:border-white/[0.08] aspect-video w-full bg-black relative block'
+                      ? 'mb-2.5 rounded-xl overflow-hidden border border-[#E6E4DF] dark:border-white/[0.08] aspect-video w-full bg-black relative z-10 block'
                       : 'fixed -bottom-48 -right-48 w-56 h-36 opacity-0 pointer-events-none z-[-10]'
                   }
                 >
@@ -759,8 +997,8 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
               </>
             )}
 
-            {/* Ultra-Minimalist Row: Pure Cover (Left) · Title/Artist (Center) · Search + Play/Pause (Right) */}
-            <div className="flex items-center justify-between gap-3.5">
+            {/* Ultra-Minimalist Row: Pure Cover (Left) · Title/Artist (Center) · Search + MorphPlayButton (Right) */}
+            <div className="relative z-10 flex items-center justify-between gap-3.5">
               {/* Left: Pure Cover Art — ZERO badges, click opens NowPlaying */}
               <button
                 type="button"
@@ -785,12 +1023,12 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                 )}
               </button>
 
-              {/* Center: Crisp Song Title + Calm Artist Subtitle */}
+              {/* Center: Expressive Song Title + Calm Artist Subtitle */}
               <div
                 onClick={onOpenNowPlaying}
                 className="min-w-0 flex-1 cursor-pointer group/title active:scale-[0.98] transition-transform duration-100 ease-out"
               >
-                <h2 className="text-sm sm:text-base font-semibold text-[#F5F5F7] truncate leading-snug tracking-tight group-hover/title:opacity-75 transition-opacity">
+                <h2 className="m3-track-title text-base sm:text-lg text-[#F5F5F7] truncate group-hover/title:opacity-75 transition-opacity">
                   {currentSong.title}
                 </h2>
                 <p className="text-sm text-[#63636B] dark:text-[#8E8E98] truncate mt-0.5">
@@ -798,7 +1036,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                 </p>
               </div>
 
-              {/* Right: Clean Search Button + Circular Copper-Amber Play/Pause */}
+              {/* Right: Clean Search Button + Shape-Morphing Play/Pause */}
               <div className="flex items-center gap-2 shrink-0">
                 {currentSong.youtubeVideoId && (
                   <button
@@ -832,25 +1070,23 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                   <Search className="w-4 h-4" strokeWidth={1.75} />
                 </button>
 
-                <button
-                  type="button"
+                <MorphPlayButton
+                  size="lg"
+                  isPlaying={isPlaying}
+                  isLoading={isAudioLoading}
                   onClick={() => {
                     triggerHaptic(20);
                     onTogglePlay();
                   }}
-                  className="studio-btn-primary w-12 h-12 rounded-full bg-[#111113] dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-[#0B0B0D] flex items-center justify-center active:scale-[0.96] transition-transform duration-100 ease-out cursor-pointer shadow-sm"
+                  ariaLabel={isPlaying ? 'Şarkıyı duraklat' : 'Şarkıyı oynat'}
                   title={isPlaying ? 'Duraklat' : 'Oynat'}
-                  aria-label={isPlaying ? 'Şarkıyı duraklat' : 'Şarkıyı oynat'}
-                >
-                  {isAudioLoading ? (
-                    <Loader2 className="w-5 h-5 animate-spin" strokeWidth={1.75} />
-                  ) : isPlaying ? (
-                    <Pause className="w-5 h-5 fill-current" strokeWidth={1.75} />
-                  ) : (
-                    <Play className="w-5 h-5 fill-current ml-0.5" strokeWidth={1.75} />
-                  )}
-                </button>
+                />
               </div>
+            </div>
+
+            {/* Live Frequency Reactions Strip (SPEC.md 🔥 🎸 💔 ⚡) */}
+            <div className="relative z-20">
+              <LiveReactionStrip song={currentSong} />
             </div>
 
             {/* Monochrome Studio External Audio Handoff Strip (Spotify Connect Style) */}
@@ -976,12 +1212,13 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                         </div>
 
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2 min-w-0">
+                          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
                             <span className="text-sm font-semibold text-[#F5F5F7] truncate">
                               {user.name}
                             </span>
-                            <span className="text-xs tabular-nums font-semibold text-[#22C55E] shrink-0">
-                              %{compat} Yakın Frekans
+                            <span className="m3-aura-metric text-xs font-semibold text-[#22C55E] shrink-0">
+                              <span className="sm:hidden">%{compat}</span>
+                              <span className="hidden sm:inline">%{compat} Yakın Frekans</span>
                             </span>
                           </div>
                           <div className="text-xs text-zinc-400 truncate">
@@ -1000,7 +1237,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                             onSelectSong(roomSong);
                           }
                         }}
-                        className="studio-btn-primary h-8 px-3 rounded-lg bg-white hover:bg-zinc-200 text-[#0B0B0D] text-xs font-semibold transition active:scale-95 cursor-pointer shrink-0"
+                        className="m3-tonal-cta h-8 px-3 rounded-lg text-xs font-semibold transition active:scale-95 cursor-pointer shrink-0"
                       >
                         Odasına Katıl
                       </button>

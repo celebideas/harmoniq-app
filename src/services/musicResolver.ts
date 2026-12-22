@@ -134,7 +134,7 @@ export async function fetchYouTubeVideoIdForSong(artist: string, title: string):
         ytIdCache.set(cacheKey, null);
       }
       console.info(
-        '[Harmoniq] YouTube search fallback triggered:',
+        '[ListenHub] YouTube search fallback triggered:',
         err?.name === 'AbortError' ? 'timeout (2.5s)' : err?.message
       );
     } finally {
@@ -227,7 +227,7 @@ export async function searchITunesAudio(
       }
       appleAudioCache.set(primaryKey, null);
     } catch (err: any) {
-      console.info('[Harmoniq Sync Diagnostic] searchITunesAudio exception:', {
+      console.info('[ListenHub Sync Diagnostic] searchITunesAudio exception:', {
         query,
         message: err?.message,
       });
@@ -488,7 +488,7 @@ export async function getSongPredictions(
       }
     }
   } catch (e: any) {
-    console.info('[Harmoniq Sync Diagnostic] Artist prediction exception:', {
+    console.info('[ListenHub Sync Diagnostic] Artist prediction exception:', {
       query: trimmed,
       message: e?.message,
     });
@@ -555,7 +555,7 @@ export async function getSongPredictions(
       }
     }
   } catch (err: any) {
-    console.info('[Harmoniq Sync Diagnostic] Prediction search exception:', {
+    console.info('[ListenHub Sync Diagnostic] Prediction search exception:', {
       query: trimmed,
       message: err?.message,
     });
@@ -599,7 +599,7 @@ export async function resolveMusicLinkOrQuery(
         }
       }
     } catch (e: any) {
-      console.info('[Harmoniq Sync Diagnostic] YouTube oEmbed exception:', {
+      console.info('[ListenHub Sync Diagnostic] YouTube oEmbed exception:', {
         ytVideoId,
         message: e?.message,
       });
@@ -686,7 +686,7 @@ export async function resolveMusicLinkOrQuery(
         return newSong;
       }
     } catch (e: any) {
-      console.info('[Harmoniq Sync Diagnostic] Spotify oEmbed exception:', {
+      console.info('[ListenHub Sync Diagnostic] Spotify oEmbed exception:', {
         input: trimmed,
         message: e?.message,
       });
@@ -801,7 +801,7 @@ export async function resolveMusicLinkOrQuery(
         if (appleFallback.durationSeconds) resolvedDuration = appleFallback.durationSeconds;
       }
     } catch (appleErr) {
-      console.info('[Harmoniq] Apple Music fallback search notice:', appleErr);
+      console.info('[ListenHub] Apple Music fallback search notice:', appleErr);
     }
   }
 
@@ -1036,7 +1036,7 @@ async function queryITunesSongs(term: string, limit: number = 20): Promise<any[]
       return data.results || [];
     }
   } catch (err: any) {
-    console.info('[Harmoniq Sync Diagnostic] queryITunesSongs exception:', {
+    console.info('[ListenHub Sync Diagnostic] queryITunesSongs exception:', {
       term,
       message: err?.message,
     });
@@ -1166,7 +1166,7 @@ export async function generateRadioForSong(
       };
     }
   } catch (err: any) {
-    console.info('[Harmoniq Sync Diagnostic] generateRadioForSong exception:', {
+    console.info('[ListenHub Sync Diagnostic] generateRadioForSong exception:', {
       artistName,
       message: err?.message,
     });
@@ -1316,7 +1316,7 @@ export async function fetchYouTubePlaylistByUrl(
       const msg =
         errData?.error ||
         `Çalma listesi alınamadı (HTTP ${res.status}). Lütfen listenin "Herkese Açık" veya "Liste Dışı" olduğundan emin olun.`;
-      console.info('[Harmoniq Sync Diagnostic] fetchYouTubePlaylistByUrl non-OK:', {
+      console.info('[ListenHub Sync Diagnostic] fetchYouTubePlaylistByUrl non-OK:', {
         urlOrId,
         listId,
         status: res.status,
@@ -1326,7 +1326,7 @@ export async function fetchYouTubePlaylistByUrl(
     }
   } catch (err: any) {
     const msg = `Çalma listesi çözümlenirken bağlantı hatası oluştu: ${err?.message || 'Bilinmeyen hata'}`;
-    console.info('[Harmoniq Sync Diagnostic] fetchYouTubePlaylistByUrl exception:', {
+    console.info('[ListenHub Sync Diagnostic] fetchYouTubePlaylistByUrl exception:', {
       urlOrId,
       message: err?.message,
       stack: err?.stack,
@@ -1440,7 +1440,7 @@ export async function syncYouTubeLibraryByInput(rawInput: string): Promise<{
         }
       } catch (vidErr: any) {
         recordError(`Şarkı bağlantısı çözümlenemedi: ${vidErr?.message || 'Geçersiz video linki'}`);
-        console.info('[Harmoniq Sync Diagnostic] Video resolve exception in syncYouTubeLibraryByInput:', {
+        console.info('[ListenHub Sync Diagnostic] Video resolve exception in syncYouTubeLibraryByInput:', {
           trimmed,
           message: vidErr?.message,
         });
@@ -1478,14 +1478,14 @@ export async function syncYouTubeLibraryByInput(rawInput: string): Promise<{
       }
     } catch (chErr: any) {
       recordError(`Kanal senkronizasyonu sırasında bağlantı hatası: ${chErr?.message || 'Bilinmeyen hata'}`);
-      console.info('[Harmoniq Sync Diagnostic] Channel sync exception:', {
+      console.info('[ListenHub Sync Diagnostic] Channel sync exception:', {
         trimmed,
         message: chErr?.message,
       });
     }
   } catch (outerErr: any) {
     recordError(`Senkronizasyon işlemi tamamlanamadı: ${outerErr?.message || 'Bilinmeyen hata'}`);
-    console.info('[Harmoniq Sync Diagnostic] Outer exception in syncYouTubeLibraryByInput:', {
+    console.info('[ListenHub Sync Diagnostic] Outer exception in syncYouTubeLibraryByInput:', {
       trimmed,
       message: outerErr?.message,
       stack: outerErr?.stack,

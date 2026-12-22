@@ -185,7 +185,7 @@ export function useMusicLibrary({
   const [isYouTubeConnected, setIsYouTubeConnected] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
       const persisted = getPersistentYouTubeAccount();
-      return Boolean(persisted) || localStorage.getItem('harmoniq_youtube_connected') === 'true';
+      return Boolean(persisted) || localStorage.getItem('listenhub_youtube_connected') === 'true';
     }
     return false;
   });

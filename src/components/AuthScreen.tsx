@@ -33,8 +33,8 @@ interface LocalAccountRecord {
   createdAt: string;
 }
 
-export const AUTH_SESSION_KEY = 'harmoniq_auth_session';
-const LOCAL_ACCOUNTS_KEY = 'harmoniq_local_accounts_v1';
+export const AUTH_SESSION_KEY = 'listenhub_auth_session';
+const LOCAL_ACCOUNTS_KEY = 'listenhub_local_accounts_v1';
 
 export const getStoredAuthSession = (): AuthSession | null => {
   if (typeof window === 'undefined') return null;
@@ -69,8 +69,12 @@ export const clearAuthSession = (): void => {
   }
 };
 
-const hashPassword = async (password: string, salt: string): Promise<string> => {
-  const input = `${salt.toLowerCase()}::harmoniq_v1::${password}`;
+const hashPassword = async (
+  password: string,
+  salt: string,
+  tag: string = 'listenhub_v1'
+): Promise<string> => {
+  const input = `${salt.toLowerCase()}::${tag}::${password}`;
   if (typeof window !== 'undefined' && window.crypto?.subtle) {
     const encoded = new TextEncoder().encode(input);
     const buffer = await window.crypto.subtle.digest('SHA-256', encoded);
@@ -193,7 +197,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         }
 
         const newRecord: LocalAccountRecord = {
-          userId: `hq_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          userId: `lh_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
           name: trimmedName,
           email: trimmedEmail,
           handle: buildHandleFromNameOrEmail(trimmedName, trimmedEmail),
@@ -216,9 +220,15 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         onAuthSuccess(session, true);
       } else {
         if (existing && existing.passwordHash !== hashed) {
-          setError('Girdiğin şifre bu e-posta hesabıyla eşleşmiyor. Lütfen tekrar dene.');
-          setIsSubmitting(false);
-          return;
+          const legacyHashed = await hashPassword(password, trimmedEmail, 'harmoniq_v1');
+          if (existing.passwordHash === legacyHashed) {
+            existing.passwordHash = hashed;
+            saveLocalAccounts(accounts);
+          } else {
+            setError('Girdiğin şifre bu e-posta hesabıyla eşleşmiyor. Lütfen tekrar dene.');
+            setIsSubmitting(false);
+            return;
+          }
         }
 
         const resolvedName =
@@ -229,7 +239,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             .replace(/\b\w/g, (c) => c.toUpperCase());
 
         const session: AuthSession = {
-          userId: existing?.userId || `hq_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          userId: existing?.userId || `lh_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
           name: resolvedName,
           email: trimmedEmail,
           handle: existing?.handle || buildHandleFromNameOrEmail(resolvedName, trimmedEmail),
@@ -273,7 +283,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         const alreadyOnboarded =
           !wasGuest &&
           typeof window !== 'undefined' &&
-          localStorage.getItem('harmoniq_onboarding_completed') === 'true';
+          localStorage.getItem('listenhub_onboarding_completed') === 'true';
         const session: AuthSession = {
           userId: `google_${result.user.email.toLowerCase()}`,
           name: result.user.name || 'Müzik Kaşifi',
@@ -331,7 +341,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#F5F5F7]">
+            <h1 className="m3-display-title text-3xl sm:text-4xl text-[#F5F5F7]">
               ListenHub
             </h1>
             <p className="text-sm sm:text-[15px] text-[#8E8E98] leading-relaxed max-w-xs mx-auto [text-wrap:balance]">

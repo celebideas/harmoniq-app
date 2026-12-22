@@ -354,7 +354,7 @@ export default function App() {
     if (typeof window !== 'undefined') {
       const existingSession = getStoredAuthSession();
       if (!existingSession || existingSession.isGuest) return false;
-      return !localStorage.getItem('harmoniq_onboarding_completed');
+      return !localStorage.getItem('listenhub_onboarding_completed');
     }
     return false;
   });
@@ -479,7 +479,7 @@ export default function App() {
     }));
     if (typeof localStorage !== 'undefined') {
       try {
-        localStorage.setItem('harmoniq_onboarding_completed', 'true');
+        localStorage.setItem('listenhub_onboarding_completed', 'true');
         safeLocalStorageSet(STORAGE_KEYS.ACCOUNT, acc);
         if (data.avatarUrl) {
           localStorage.setItem(STORAGE_KEYS.AVATAR, data.avatarUrl);
@@ -497,7 +497,7 @@ export default function App() {
   const handleOnboardingSkip = () => {
     if (typeof localStorage !== 'undefined' && authSession && !authSession.isGuest) {
       try {
-        localStorage.setItem('harmoniq_onboarding_completed', 'true');
+        localStorage.setItem('listenhub_onboarding_completed', 'true');
       } catch {
         // ignore
       }
@@ -523,10 +523,10 @@ export default function App() {
           STORAGE_KEYS.ACCOUNT,
           STORAGE_KEYS.AVATAR,
           STORAGE_KEYS.BIO,
-          'harmoniq_onboarding_completed',
-          'harmoniq_youtube_connected',
-          'harmoniq_yt_connected_account',
-          'harmoniq_yt_synced_library',
+          'listenhub_onboarding_completed',
+          'listenhub_youtube_connected',
+          'listenhub_yt_connected_account',
+          'listenhub_yt_synced_library',
         ].forEach((k) => {
           try {
             localStorage.removeItem(k);
@@ -568,7 +568,7 @@ export default function App() {
     } else if (isNewSignup) {
       if (typeof window !== 'undefined') {
         try {
-          localStorage.removeItem('harmoniq_onboarding_completed');
+          localStorage.removeItem('listenhub_onboarding_completed');
         } catch {
           // ignore
         }
@@ -577,7 +577,7 @@ export default function App() {
     } else {
       if (typeof window !== 'undefined') {
         try {
-          localStorage.setItem('harmoniq_onboarding_completed', 'true');
+          localStorage.setItem('listenhub_onboarding_completed', 'true');
         } catch {
           // ignore
         }
@@ -1570,16 +1570,16 @@ export default function App() {
 
     if (typeof window !== 'undefined') {
       const keysToRemove = [
-        'harmoniq_auth_session',
-        'harmoniq_onboarding_completed',
-        'harmoniq_youtube_connected',
-        'harmoniq_yt_connected_account',
-        'harmoniq_yt_synced_library',
+        'listenhub_auth_session',
+        'listenhub_onboarding_completed',
+        'listenhub_youtube_connected',
+        'listenhub_yt_connected_account',
+        'listenhub_yt_synced_library',
         'listenhub_play_history',
         LAST_PLAYED_SONG_KEY,
         LAST_PLAYED_SECOND_KEY,
         'listenhub_vibe_notes_by_song',
-        'harmoniq_custom_top4_vitrin',
+        'listenhub_custom_top4_vitrin',
         ...Object.values(STORAGE_KEYS),
       ];
       keysToRemove.forEach((key) => {
@@ -3437,13 +3437,13 @@ export default function App() {
               if (signatureSlotTarget !== null) {
                 const targetIdx = signatureSlotTarget;
                 const arr = safeLocalStorageGet<(Song | null)[]>(
-                  'harmoniq_custom_top4_vitrin',
+                  'listenhub_custom_top4_vitrin',
                   [null, null, null, null]
                 );
                 const nextArr =
                   Array.isArray(arr) && arr.length === 4 ? [...arr] : [null, null, null, null];
                 nextArr[targetIdx] = song;
-                safeLocalStorageSet('harmoniq_custom_top4_vitrin', nextArr);
+                safeLocalStorageSet('listenhub_custom_top4_vitrin', nextArr);
                 setSignatureVitrinVersion((v) => v + 1);
                 setSignatureSlotTarget(null);
                 showToast(`"${song.title}" #${targetIdx + 1} imza vitrinine eklendi.`, 2800);
