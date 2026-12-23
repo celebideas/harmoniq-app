@@ -194,10 +194,10 @@ const ArtistCardCompact: React.FC<{
   return (
     <div
       onClick={onEnter}
-      className={`w-full p-3.5 h-full rounded-2xl border active:scale-[0.98] transition-colors duration-150 cursor-pointer flex flex-col items-center justify-between text-center group ${
+      className={`w-full p-4 h-full rounded-[22px] active:scale-[0.98] transition-all duration-200 cursor-pointer flex flex-col items-center justify-between text-center group ${
         isCurrentArtist
-          ? 'bg-white dark:bg-[#141418] border-[#111113] dark:border-white/40 shadow-[0_2px_12px_rgba(17,17,19,0.06)] dark:shadow-none'
-          : 'bg-white dark:bg-[#141418] hover:bg-[#FAF9F6] dark:hover:bg-[#1C1C22] border-[#E6E4DF] dark:border-white/[0.08] shadow-[0_2px_12px_rgba(17,17,19,0.04)] dark:shadow-none'
+          ? 'lh-hero-stage'
+          : 'lh-glass-panel hover:border-white/[0.18]'
       }`}
     >
       <div className="flex flex-col items-center w-full min-w-0">
@@ -208,26 +208,26 @@ const ArtistCardCompact: React.FC<{
               alt={room.artist}
               loading="lazy"
               decoding="async"
-              className="w-13 h-13 rounded-xl object-cover shrink-0 border border-[#E6E4DF] dark:border-white/[0.08] bg-[#1C1C22] group-hover:scale-105 transition-transform"
+              className="w-14 h-14 rounded-2xl object-cover shrink-0 ring-1 ring-white/15 bg-[#1C1D24] group-hover:scale-105 transition-transform shadow-md"
             />
           ) : (
             <div
-              className={`w-13 h-13 rounded-xl bg-gradient-to-tr ${room.avatarGradient} flex items-center justify-center text-white font-bold text-sm shrink-0 border border-white/[0.08] relative overflow-hidden group-hover:scale-105 transition-transform`}
+              className={`w-14 h-14 rounded-2xl bg-gradient-to-tr ${room.avatarGradient} flex items-center justify-center text-white font-bold text-sm shrink-0 ring-1 ring-white/15 relative overflow-hidden group-hover:scale-105 transition-transform shadow-md`}
             >
               <span className="relative z-10">{room.avatarSeed}</span>
             </div>
           )}
         </div>
 
-        <span className="text-xs font-bold text-[#111113] dark:text-[#F5F5F7] truncate w-full">
+        <span className="text-[13px] font-bold text-white truncate w-full">
           {room.artist}
         </span>
-        <span className="text-xs text-[#63636B] dark:text-[#8E8E98] truncate w-full mt-0.5">
+        <span className="text-xs text-white/55 truncate w-full mt-0.5">
           {room.topSongTitle}
         </span>
       </div>
 
-      <div className="mt-2.5 inline-flex items-center gap-1.5 text-xs text-[#16A34A] dark:text-[#22C55E] tabular-nums">
+      <div className="mt-2.5 inline-flex items-center gap-1.5 text-xs text-emerald-400 tabular-nums font-medium">
         <LiveMiniEqualizer />
         <span>{room.totalLiveListeners}</span>
       </div>
@@ -246,10 +246,10 @@ const ArtistRoomRow: React.FC<{
   return (
     <div
       onClick={onEnter}
-      className={`p-3.5 sm:p-4 rounded-2xl border flex items-center justify-between gap-3 group cursor-pointer active:scale-[0.96] transition-transform duration-100 ease-out min-h-[68px] ${
+      className={`p-3.5 sm:p-4 rounded-[22px] flex items-center justify-between gap-3 group cursor-pointer active:scale-[0.98] transition-all duration-150 min-h-[68px] ${
         isCurrentArtist
-          ? 'bg-[#111113]/[0.06] dark:bg-white/[0.08] border-[#111113]/25 dark:border-white/25'
-          : 'bg-white dark:bg-[#141418] hover:bg-[#FAF9F6] dark:hover:bg-[#1C1C22] border-[#E6E4DF] dark:border-white/[0.08] shadow-[0_4px_20px_rgba(17,17,19,0.04)] dark:shadow-none'
+          ? 'lh-hero-stage'
+          : 'lh-glass-panel hover:border-white/[0.18]'
       }`}
     >
       <div className="flex items-center gap-3 min-w-0">
@@ -259,40 +259,40 @@ const ArtistRoomRow: React.FC<{
             alt={room.artist}
             loading="lazy"
             decoding="async"
-            className="w-11 h-11 rounded-xl object-cover shrink-0 border border-[#E6E4DF] dark:border-white/[0.08] bg-[#1C1C22]"
+            className="w-11 h-11 rounded-xl object-cover shrink-0 ring-1 ring-white/15 bg-[#1C1D24]"
           />
         ) : (
           <div
-            className={`avatar-circle w-11 h-11 rounded-xl bg-gradient-to-tr ${room.avatarGradient} flex items-center justify-center text-white font-bold text-xs shrink-0 border border-white/[0.08]`}
+            className={`avatar-circle w-11 h-11 rounded-xl bg-gradient-to-tr ${room.avatarGradient} flex items-center justify-center text-white font-bold text-xs shrink-0 ring-1 ring-white/15`}
           >
             {room.avatarSeed}
           </div>
         )}
 
         <div className="min-w-0">
-          <div className="text-sm font-semibold text-[#111113] dark:text-[#F5F5F7] truncate">
+          <div className="text-sm font-semibold text-white truncate">
             {room.artist}
           </div>
-          <div className="text-xs text-[#63636B] dark:text-[#8E8E98] truncate mt-0.5">
+          <div className="text-xs text-white/55 truncate mt-0.5">
             {room.topSongTitle} · {room.genre}
           </div>
         </div>
       </div>
 
       <div className="flex items-center gap-3 shrink-0">
-        <span className="text-xs text-[#16A34A] dark:text-[#22C55E] tabular-nums flex items-center gap-1.5 font-medium">
+        <span className="text-xs text-emerald-400 tabular-nums flex items-center gap-1.5 font-medium">
           <LiveMiniEqualizer />
           <span>{room.totalLiveListeners}</span>
         </span>
         <div
           className={`w-8 h-8 rounded-full flex items-center justify-center transition ${
             isCurrentArtist
-              ? 'studio-btn-primary bg-[#111113] dark:bg-white text-white dark:text-[#0B0B0D] shadow-sm'
-              : 'bg-[#F1EFEA] dark:bg-[#1C1C22] text-[#63636B] dark:text-[#8E8E98] group-hover:bg-[#111113] dark:hover:bg-white dark:hover:text-[#0B0B0D] group-hover:text-white'
+              ? 'm3-tonal-cta shadow-sm'
+              : 'lh-glass-chip text-white/75 group-hover:bg-[var(--m3-tonal-primary,#F3C48A)] group-hover:text-[#0B0C0F]'
           }`}
           title={`${room.artist} Odasına Gir`}
         >
-          <Radio className="w-3.5 h-3.5" strokeWidth={1.75} />
+          <Radio className="w-3.5 h-3.5" strokeWidth={1.85} />
         </div>
       </div>
     </div>
@@ -312,21 +312,21 @@ const SongRoomRow: React.FC<{
   return (
     <div
       onClick={onSelect}
-      className={`p-3.5 sm:p-4 rounded-2xl border flex items-center justify-between gap-3 group cursor-pointer active:scale-[0.96] transition-transform duration-100 ease-out min-h-[68px] ${
+      className={`p-3.5 sm:p-4 rounded-[22px] flex items-center justify-between gap-3 group cursor-pointer active:scale-[0.98] transition-all duration-150 min-h-[68px] ${
         isCurrent
-          ? 'bg-[#111113]/[0.06] dark:bg-white/[0.08] border-[#111113]/25 dark:border-white/25'
-          : 'bg-white dark:bg-[#141418] hover:bg-[#FAF9F6] dark:hover:bg-[#1C1C22] border-[#E6E4DF] dark:border-white/[0.08] shadow-[0_4px_20px_rgba(17,17,19,0.04)] dark:shadow-none'
+          ? 'lh-hero-stage'
+          : 'lh-glass-panel hover:border-white/[0.18]'
       }`}
     >
       <div className="flex items-center gap-3.5 min-w-0">
-        <div className="relative w-11 h-11 rounded-xl overflow-hidden bg-[#1C1C22] shrink-0 border border-[#E6E4DF] dark:border-white/[0.08]">
+        <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-[#1C1D24] shrink-0 ring-1 ring-white/15 shadow-sm">
           {song.coverUrl ? (
             <img
               src={song.coverUrl}
               alt={song.album}
               loading="lazy"
               decoding="async"
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             />
           ) : (
             <div className={`w-full h-full bg-gradient-to-tr ${song.coverGradient} flex items-center justify-center`}>
@@ -336,22 +336,28 @@ const SongRoomRow: React.FC<{
         </div>
 
         <div className="min-w-0">
-          <div className="text-sm font-semibold text-[#111113] dark:text-[#F5F5F7] truncate">
+          <div className="text-sm font-semibold text-white truncate">
             {song.title}
           </div>
-          <div className="text-xs text-[#63636B] dark:text-[#8E8E98] truncate mt-0.5">
+          <div className="text-xs text-white/55 truncate mt-0.5">
             {song.artist} · <span className="tabular-nums">{formatDuration(song.durationSeconds)}</span>
           </div>
         </div>
       </div>
 
       <div className="flex items-center gap-3 shrink-0">
-        <span className="text-xs text-[#16A34A] dark:text-[#22C55E] tabular-nums flex items-center gap-1.5 font-medium">
+        <span className="text-xs text-emerald-400 tabular-nums flex items-center gap-1.5 font-medium">
           <LiveMiniEqualizer />
           <span>{listenerCount}</span>
         </span>
-        <div className="w-8 h-8 rounded-full bg-[#F1EFEA] dark:bg-[#1C1C22] text-[#63636B] dark:text-[#8E8E98] group-hover:bg-[#111113] dark:hover:bg-white dark:hover:text-[#0B0B0D] group-hover:text-white flex items-center justify-center transition">
-          <ChevronRight className="w-4 h-4" strokeWidth={1.75} />
+        <div
+          className={`w-8 h-8 rounded-full flex items-center justify-center transition ${
+            isCurrent
+              ? 'm3-tonal-cta shadow-sm'
+              : 'lh-glass-chip text-white/75 group-hover:bg-[var(--m3-tonal-primary,#F3C48A)] group-hover:text-[#0B0C0F]'
+          }`}
+        >
+          <ChevronRight className="w-4 h-4" strokeWidth={1.85} />
         </div>
       </div>
     </div>
@@ -660,12 +666,12 @@ export const RoomsTab: React.FC<Props> = React.memo(({
 
   return (
     <div className="flex-1 flex flex-col px-4 sm:px-6 lg:px-8 mt-3 sm:mt-4 pb-8 max-w-2xl lg:max-w-6xl mx-auto w-full space-y-5 select-none">
-      {/* 1. Studio 2-Lens Switcher (Canlı Odalar | Harita) */}
+      {/* 1. Yön 3 Frosted 2-Lens Switcher (Canlı Odalar | Harita) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div
           role="tablist"
           aria-label="Keşfet görünümü"
-          className="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-[#F1EFEA] dark:bg-[#141418] border border-[#E2DFD9] dark:border-white/[0.08] w-full sm:w-auto sm:min-w-[290px]"
+          className="grid grid-cols-2 gap-1 p-1 rounded-full lh-glass-panel w-full sm:w-auto sm:min-w-[290px]"
         >
           <button
             type="button"
@@ -675,13 +681,13 @@ export const RoomsTab: React.FC<Props> = React.memo(({
               triggerHaptic(12);
               setExploreLens('rooms');
             }}
-            className={`min-h-[42px] px-4 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer ${
+            className={`min-h-[40px] px-4 py-2 rounded-full text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer ${
               exploreLens === 'rooms'
-                ? 'bg-[#111113]/[0.08] dark:bg-white/[0.10] text-[#111113] dark:text-[#F5F5F7] border border-[#111113]/15 dark:border-white/15'
-                : 'text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-[#F5F5F7] border border-transparent'
+                ? 'm3-tonal-cta shadow-sm'
+                : 'text-white/60 hover:text-white'
             }`}
           >
-            <Disc3 className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+            <Disc3 className="w-4 h-4 shrink-0" strokeWidth={1.85} />
             <span>Canlı Odalar</span>
           </button>
 
@@ -693,19 +699,19 @@ export const RoomsTab: React.FC<Props> = React.memo(({
               triggerHaptic(12);
               setExploreLens('map');
             }}
-            className={`min-h-[42px] px-4 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer ${
+            className={`min-h-[40px] px-4 py-2 rounded-full text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer ${
               exploreLens === 'map'
-                ? 'bg-[#111113]/[0.08] dark:bg-white/[0.10] text-[#111113] dark:text-[#F5F5F7] border border-[#111113]/15 dark:border-white/15'
-                : 'text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-[#F5F5F7] border border-transparent'
+                ? 'm3-tonal-cta shadow-sm'
+                : 'text-white/60 hover:text-white'
             }`}
           >
-            <MapPin className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+            <MapPin className="w-4 h-4 shrink-0" strokeWidth={1.85} />
             <span>Harita</span>
           </button>
         </div>
 
         <div className="flex items-center justify-between sm:justify-end gap-3 text-xs">
-          <span className="text-[#16A34A] dark:text-[#22C55E] tabular-nums flex items-center gap-1.5 font-medium">
+          <span className="px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/25 text-emerald-300 tabular-nums flex items-center gap-1.5 font-semibold">
             <LiveMiniEqualizer />
             <span>{140 + artistRooms.length * 4} canlı dinleyici</span>
           </span>
@@ -753,21 +759,21 @@ export const RoomsTab: React.FC<Props> = React.memo(({
           <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
             <div className="relative flex-1 min-w-0">
               <Search
-                className="w-4 h-4 text-[#63636B] dark:text-[#8E8E98] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                strokeWidth={1.75}
+                className="w-4 h-4 text-white/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                strokeWidth={1.8}
               />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Sanatçı veya şarkı odası ara..."
-                className="w-full pl-10 pr-9 py-2.5 bg-white dark:bg-[#141418] border border-[#E6E4DF] dark:border-white/[0.08] focus:border-[#111113]/30 dark:border-white/30 rounded-xl text-xs text-[#111113] dark:text-[#F5F5F7] placeholder:text-[#63636B] dark:placeholder:text-[#8E8E98] focus:outline-none transition"
+                className="w-full pl-10 pr-9 py-2.5 lh-glass-panel focus:border-white/30 rounded-full text-xs text-white placeholder:text-white/45 focus:outline-none transition"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-[#F5F5F7] cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-white/55 hover:text-white cursor-pointer"
                   aria-label="Temizle"
                 >
                   <X className="w-3.5 h-3.5" strokeWidth={1.75} />
@@ -787,10 +793,10 @@ export const RoomsTab: React.FC<Props> = React.memo(({
                       setSelectedMood(mood.id);
                     }}
                     title={mood.desc}
-                    className={`px-3 py-2 text-xs font-semibold rounded-xl transition whitespace-nowrap shrink-0 cursor-pointer border active:scale-95 ${
+                    className={`px-3.5 py-2 text-xs font-semibold rounded-full transition whitespace-nowrap shrink-0 cursor-pointer active:scale-95 ${
                       isSelected
-                        ? 'bg-[#111113]/[0.08] dark:bg-white/[0.10] text-[#111113] dark:text-[#F5F5F7] border-[#111113]/15 dark:border-white/15'
-                        : 'bg-white dark:bg-[#141418] text-[#63636B] dark:text-[#8E8E98] border-[#E6E4DF] dark:border-white/[0.08] hover:text-[#111113] dark:hover:text-[#F5F5F7]'
+                        ? 'm3-tonal-cta shadow-sm'
+                        : 'lh-glass-chip text-white/70 hover:text-white'
                     }`}
                   >
                     {mood.label}
@@ -808,16 +814,16 @@ export const RoomsTab: React.FC<Props> = React.memo(({
                 triggerHaptic(18);
                 onStartPersonalRadio();
               }}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#141418] hover:bg-[#FAF9F6] dark:hover:bg-[#1C1C22] border border-[#E6E4DF] dark:border-white/[0.08] flex items-center justify-between gap-3 transition active:scale-[0.99] cursor-pointer group"
+              className="w-full px-4 py-3 rounded-[22px] lh-hero-stage hover:border-white/25 flex items-center justify-between gap-3 transition active:scale-[0.99] cursor-pointer group"
             >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <span className="studio-btn-primary w-7 h-7 rounded-lg bg-[#111113] dark:bg-white text-white dark:text-[#0B0B0D] flex items-center justify-center shrink-0 shadow-sm">
-                  <Play className="w-3.5 h-3.5 fill-current ml-0.5" strokeWidth={1.85} />
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="m3-tonal-cta w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-sm">
+                  <Play className="w-3.5 h-3.5 fill-current ml-0.5" strokeWidth={1.9} />
                 </span>
-                <span className="text-xs font-bold text-[#111113] dark:text-[#F5F5F7] truncate">
+                <span className="text-xs sm:text-sm font-bold text-white truncate">
                   Kişisel Frekansına Gir
                 </span>
-                <span className="hidden sm:inline text-xs text-[#63636B] dark:text-[#8E8E98] truncate">
+                <span className="hidden sm:inline text-xs text-white/60 truncate">
                   ·{' '}
                   {favoriteArtists.length > 0
                     ? favoriteArtists

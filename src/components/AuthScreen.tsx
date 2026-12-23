@@ -320,53 +320,57 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   };
 
   return (
-    <div className="keep-dark fixed inset-0 z-[100] min-h-screen w-full overflow-y-auto bg-[#0B0B0D] text-[#F5F5F7] flex flex-col items-center px-4 py-6 sm:py-8 sm:px-6 selection:bg-white/25">
-      {/* Subtle Monochrome Studio Spotlight */}
+    <div className="keep-dark fixed inset-0 z-[100] min-h-screen w-full overflow-y-auto bg-[#0B0C0F] text-[#F6F6F8] flex flex-col items-center px-4 py-6 sm:py-8 sm:px-6 selection:bg-white/25">
+      {/* Yön 3 Dual-Tone Atmospheric Studio Aura */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
         <div
-          className="absolute -top-32 left-1/2 -translate-x-1/2 w-[580px] h-[360px] rounded-full blur-[120px]"
+          className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(circle, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.02) 45%, rgba(11,11,13,0) 74%)',
+              'radial-gradient(ellipse 68% 52% at 18% 12%, rgba(134, 201, 176, 0.22) 0%, transparent 62%), radial-gradient(ellipse 66% 52% at 84% 24%, rgba(243, 196, 138, 0.22) 0%, transparent 64%)',
           }}
         />
+        <div className="lh-grain absolute inset-0" />
       </div>
 
       {/* Main Content Container */}
       <div className="relative z-10 w-full max-w-md space-y-5 my-auto">
         {/* Top Brand & Editorial Value Proposition */}
         <div className="flex flex-col items-center text-center space-y-3.5">
-          <div className="w-14 h-14 rounded-2xl bg-white text-[#0B0B0D] flex items-center justify-center shadow-sm border border-white/15">
+          <div
+            className="w-14 h-14 rounded-2xl lh-glass-chip flex items-center justify-center shadow-lg"
+            style={{ color: 'var(--m3-tonal-primary, #F3C48A)' }}
+          >
             <ListenHubLogo className="w-7 h-7" />
           </div>
 
           <div className="space-y-1.5">
-            <h1 className="m3-display-title text-3xl sm:text-4xl text-[#F5F5F7]">
+            <h1 className="m3-display-title text-3xl sm:text-4xl text-white">
               ListenHub
             </h1>
-            <p className="text-sm sm:text-[15px] text-[#8E8E98] leading-relaxed max-w-xs mx-auto [text-wrap:balance]">
+            <p className="text-sm sm:text-[15px] text-white/65 leading-relaxed max-w-xs mx-auto [text-wrap:balance]">
               Aynı şarkının aynı saniyesinde, gerçekten orada olanlarla.
             </p>
           </div>
         </div>
 
-        {/* Warm Matte Studio Card */}
-        <div className="rounded-2xl bg-[#141418] border border-white/[0.08] shadow-[0_24px_70px_rgba(0,0,0,0.65)] p-5 sm:p-6 space-y-4">
+        {/* Frosted Yön 3 Atmospheric Auth Card */}
+        <div className="rounded-[28px] lh-hero-stage p-5 sm:p-6 space-y-4">
           {/* Segmented Tab Switcher */}
           <div
             role="tablist"
             aria-label="Hesap işlemleri"
-            className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#0B0B0D] border border-white/[0.06]"
+            className="grid grid-cols-2 gap-1 p-1 rounded-full bg-black/35 border border-white/[0.08]"
           >
             <button
               type="button"
               role="tab"
               aria-selected={mode === 'login'}
               onClick={() => handleModeSwitch('login')}
-              className={`min-h-[42px] rounded-lg text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap border ${
+              className={`min-h-[40px] rounded-full text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${
                 mode === 'login'
-                  ? 'bg-white/[0.10] text-white border-white/15'
-                  : 'text-[#8E8E98] hover:text-[#F5F5F7] border-transparent'
+                  ? 'm3-tonal-cta shadow-sm'
+                  : 'text-white/60 hover:text-white'
               }`}
             >
               Giriş Yap
@@ -376,10 +380,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               role="tab"
               aria-selected={mode === 'signup'}
               onClick={() => handleModeSwitch('signup')}
-              className={`min-h-[42px] rounded-lg text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap border ${
+              className={`min-h-[40px] rounded-full text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${
                 mode === 'signup'
-                  ? 'bg-white/[0.10] text-white border-white/15'
-                  : 'text-[#8E8E98] hover:text-[#F5F5F7] border-transparent'
+                  ? 'm3-tonal-cta shadow-sm'
+                  : 'text-white/60 hover:text-white'
               }`}
             >
               Kayıt Ol
@@ -390,7 +394,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           {error && (
             <div
               role="alert"
-              className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-200 text-xs flex items-start gap-2.5 animate-in fade-in duration-150"
+              className="p-3 rounded-2xl bg-rose-500/12 border border-rose-400/30 text-rose-200 text-xs flex items-start gap-2.5 animate-in fade-in duration-150"
             >
               <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" strokeWidth={1.75} />
               <span className="leading-relaxed">{error}</span>
@@ -401,11 +405,11 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
             {mode === 'signup' && (
               <div className="space-y-1.5">
-                <label htmlFor="auth-name" className="block text-xs font-medium text-[#8E8E98]">
+                <label htmlFor="auth-name" className="block text-xs font-medium text-white/65">
                   Ad / Rumuz
                 </label>
                 <div className="relative">
-                  <User className="w-4 h-4 text-[#8E8E98] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.75} />
+                  <User className="w-4 h-4 text-white/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.75} />
                   <input
                     id="auth-name"
                     type="text"
@@ -417,18 +421,18 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     }}
                     placeholder="Örn: Deniz, Gece Dinleyicisi..."
                     maxLength={32}
-                    className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-[#0B0B0D] border border-white/[0.1] focus:border-[#111113]/40 dark:focus:border-white/30 text-sm text-[#F5F5F7] placeholder:text-[#8E8E98]/60 outline-none transition"
+                    className="w-full min-h-[46px] pl-10 pr-4 rounded-2xl bg-black/35 border border-white/[0.10] focus:border-white/30 text-sm text-white placeholder:text-white/35 outline-none transition"
                   />
                 </div>
               </div>
             )}
 
             <div className="space-y-1.5">
-              <label htmlFor="auth-email" className="block text-xs font-medium text-[#8E8E98]">
+              <label htmlFor="auth-email" className="block text-xs font-medium text-white/65">
                 E-posta
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-[#8E8E98] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.75} />
+                <Mail className="w-4 h-4 text-white/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.75} />
                 <input
                   id="auth-email"
                   type="email"
@@ -439,17 +443,17 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     if (error) setError(null);
                   }}
                   placeholder="ornek@eposta.com"
-                  className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-[#0B0B0D] border border-white/[0.1] focus:border-[#111113]/40 dark:focus:border-white/30 text-sm text-[#F5F5F7] placeholder:text-[#8E8E98]/60 outline-none transition"
+                  className="w-full min-h-[46px] pl-10 pr-4 rounded-2xl bg-black/35 border border-white/[0.10] focus:border-white/30 text-sm text-white placeholder:text-white/35 outline-none transition"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="auth-password" className="block text-xs font-medium text-[#8E8E98]">
+              <label htmlFor="auth-password" className="block text-xs font-medium text-white/65">
                 Şifre
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-[#8E8E98] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.75} />
+                <Lock className="w-4 h-4 text-white/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.75} />
                 <input
                   id="auth-password"
                   type={showPassword ? 'text' : 'password'}
@@ -460,12 +464,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     if (error) setError(null);
                   }}
                   placeholder={mode === 'signup' ? 'En az 6 karakter' : 'Şifreni gir'}
-                  className="w-full min-h-[46px] pl-10 pr-12 rounded-xl bg-[#0B0B0D] border border-white/[0.1] focus:border-[#111113]/40 dark:focus:border-white/30 text-sm text-[#F5F5F7] placeholder:text-[#8E8E98]/60 outline-none transition"
+                  className="w-full min-h-[46px] pl-10 pr-12 rounded-2xl bg-black/35 border border-white/[0.10] focus:border-white/30 text-sm text-white placeholder:text-white/35 outline-none transition"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-[#8E8E98] hover:text-[#F5F5F7] transition cursor-pointer"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-white/50 hover:text-white transition cursor-pointer"
                   aria-label={showPassword ? 'Şifreyi gizle' : 'Şifreyi göster'}
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" strokeWidth={1.75} /> : <Eye className="w-4 h-4" strokeWidth={1.75} />}
@@ -476,7 +480,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             <button
               type="submit"
               disabled={isSubmitting || isGoogleLoading}
-              className="w-full min-h-[48px] mt-1 px-4 rounded-xl bg-white hover:bg-zinc-200 text-[#0B0B0D] font-semibold text-sm flex items-center justify-center gap-2 transition-colors active:scale-[0.98] disabled:opacity-60 cursor-pointer shadow-sm"
+              className="m3-tonal-cta w-full min-h-[48px] mt-1 px-4 rounded-full font-bold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98] disabled:opacity-60 cursor-pointer shadow-lg"
             >
               {isSubmitting ? (
                 <>
@@ -486,7 +490,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               ) : (
                 <>
                   <span>{mode === 'signup' ? 'Hesap Oluştur' : 'Giriş Yap'}</span>
-                  <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
+                  <ArrowRight className="w-4 h-4" strokeWidth={2} />
                 </>
               )}
             </button>
@@ -495,7 +499,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           {/* Divider */}
           <div className="relative flex items-center justify-center py-0.5">
             <div className="w-full border-t border-white/[0.08]" />
-            <span className="px-3 text-xs text-[#8E8E98] bg-[#141418] shrink-0">veya</span>
+            <span className="px-3 text-xs text-white/45 shrink-0">veya</span>
             <div className="w-full border-t border-white/[0.08]" />
           </div>
 
@@ -505,11 +509,11 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               type="button"
               onClick={handleGoogleClick}
               disabled={isGoogleLoading || isSubmitting}
-              className="w-full min-h-[46px] px-4 rounded-xl bg-[#1C1C22] hover:bg-white/[0.08] border border-white/[0.1] text-[#F5F5F7] font-semibold text-sm flex items-center justify-center gap-2.5 transition-colors active:scale-[0.98] disabled:opacity-60 cursor-pointer"
+              className="w-full min-h-[46px] px-4 rounded-full lh-glass-chip text-white font-semibold text-sm flex items-center justify-center gap-2.5 transition active:scale-[0.98] disabled:opacity-60 cursor-pointer"
             >
               {isGoogleLoading ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin text-[#F5F5F7]" />
+                  <Loader2 className="w-4 h-4 animate-spin text-white" />
                   <span>Google ile Bağlanıyor...</span>
                 </>
               ) : (
@@ -541,7 +545,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               type="button"
               onClick={handleGuestContinue}
               disabled={isSubmitting || isGoogleLoading}
-              className="w-full min-h-[42px] px-4 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-[#D1D1D6] hover:text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors active:scale-[0.98] cursor-pointer"
+              className="w-full min-h-[42px] px-4 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-white/75 hover:text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-[0.98] cursor-pointer"
             >
               <Compass className="w-4 h-4" strokeWidth={1.75} />
               <span>Misafir Olarak Keşfet</span>
@@ -550,7 +554,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         </div>
 
         {/* Quiet Footer Note */}
-        <p className="text-center text-xs text-[#8E8E98]/80 leading-relaxed px-4">
+        <p className="text-center text-xs text-white/45 leading-relaxed px-4">
           Devam ederek müzikal dinleme odalarına katılmayı kabul edersin. Hesabını dilediğin zaman Ayarlar üzerinden kapatabilirsin.
         </p>
       </div>

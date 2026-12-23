@@ -31,7 +31,7 @@ export interface CoListenSyncEvent {
   timestamp: number;
 }
 
-export type ReactionEmoji = '🔥' | '🎸' | '💔' | '⚡';
+export type ReactionEmoji = '🔥' | '🎸' | '❤️' | '💔' | '⚡';
 
 export interface ReactionBroadcastEvent {
   id: string;

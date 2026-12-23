@@ -446,10 +446,10 @@ export const ChatTab: React.FC<Props> = React.memo(({
     <div className="flex-1 flex flex-col max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 mt-3 sm:mt-4 pb-6 space-y-4">
       {/* Sleek Single-Line Active Co-Listen Session Bar */}
       {activeCoListen && (
-        <div className="px-3.5 py-2.5 rounded-2xl bg-white dark:bg-[#141418] border border-[#E6E4DF] dark:border-white/[0.10] shadow-[0_2px_12px_rgba(17,17,19,0.04)] dark:shadow-none flex items-center justify-between gap-3">
+        <div className="px-4 py-2.5 rounded-full lh-glass-panel flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-2 h-2 rounded-full bg-[#16A34A] dark:bg-[#22C55E] shrink-0" />
-            <span className="text-xs sm:text-[13px] font-semibold text-[#111113] dark:text-[#F5F5F7] truncate">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+            <span className="text-xs sm:text-[13px] font-semibold text-white truncate">
               {activeCoListen.partnerName} ile birlikte dinliyorsun
             </span>
           </div>
@@ -459,7 +459,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
               <button
                 type="button"
                 onClick={onSuggestCoListenSong}
-                className="px-2.5 py-1.5 rounded-lg bg-[#F1EFEA] dark:bg-[#1C1C22] hover:bg-[#E6E4DF] dark:hover:bg-white/10 border border-[#E2DFD9] dark:border-white/[0.08] text-xs font-semibold text-[#111113] dark:text-[#F5F5F7] flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
+                className="px-3 py-1 rounded-full lh-glass-chip text-xs font-semibold text-white flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
               >
                 <Music className="w-3.5 h-3.5" strokeWidth={1.75} />
                 <span>Şarkı Öner</span>
@@ -469,7 +469,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
               <button
                 type="button"
                 onClick={onLeaveCoListen}
-                className="px-2.5 py-1.5 rounded-lg bg-[#F1EFEA] dark:bg-[#1C1C22] hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 border border-[#E2DFD9] dark:border-white/[0.08] text-xs font-semibold text-[#63636B] dark:text-[#8E8E98] flex items-center gap-1 transition active:scale-95 cursor-pointer"
+                className="px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-rose-500/20 hover:text-rose-300 text-xs font-semibold text-white/70 flex items-center gap-1 transition active:scale-95 cursor-pointer"
                 title="Birlikte dinleme oturumundan ayrıl"
               >
                 <X className="w-3.5 h-3.5" strokeWidth={1.85} />
@@ -486,13 +486,13 @@ export const ChatTab: React.FC<Props> = React.memo(({
         <section
           className={`${
             activeConv && activeChatUser ? 'hidden lg:flex' : 'flex'
-          } flex-col bg-white dark:bg-[#141418] border border-[#E6E4DF] dark:border-white/[0.08] shadow-[0_4px_20px_rgba(17,17,19,0.04)] dark:shadow-none rounded-2xl overflow-hidden lg:h-full`}
+          } flex-col lh-glass-panel rounded-[26px] overflow-hidden lg:h-full`}
         >
           {/* Left Header */}
-          <div className="p-4 sm:p-5 border-b border-[#E6E4DF] dark:border-white/[0.06] space-y-3.5 shrink-0">
+          <div className="p-4 sm:p-5 border-b border-white/[0.07] space-y-3.5 shrink-0">
             <div className="flex items-center justify-between">
               <div>
-                <h1 className="text-xl sm:text-2xl font-bold text-[#F5F5F7] tracking-tight">
+                <h1 className="m3-display-title text-xl sm:text-2xl text-white tracking-tight">
                   Sohbet
                 </h1>
                 <p className="text-xs text-[#63636B] dark:text-[#8E8E98]">
@@ -1055,12 +1055,12 @@ export const ChatTab: React.FC<Props> = React.memo(({
         <section
           className={`${
             activeConv && activeChatUser ? 'flex' : 'hidden lg:flex'
-          } flex-col bg-white dark:bg-[#141418] border border-[#E6E4DF] dark:border-white/[0.08] shadow-[0_4px_20px_rgba(17,17,19,0.04)] dark:shadow-none rounded-2xl overflow-hidden lg:h-full min-h-[540px]`}
+          } flex-col lh-glass-panel rounded-[26px] overflow-hidden lg:h-full min-h-[540px]`}
         >
           {activeConv && activeChatUser ? (
             <>
               {/* Chat Header */}
-              <div className="px-3 sm:px-4 py-2.5 sm:py-3 border-b border-[#E6E4DF] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-[#FAF9F6] dark:bg-[#141418] shrink-0">
+              <div className="px-3 sm:px-4 py-2.5 sm:py-3 border-b border-white/[0.08] flex items-center justify-between gap-2 bg-black/20 backdrop-blur-md shrink-0">
                 <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
                   <button
                     type="button"

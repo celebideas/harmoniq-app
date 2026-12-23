@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import {
   SkipBack,
   SkipForward,
@@ -8,8 +8,9 @@ import {
   VolumeX,
   Maximize2,
   Music,
+  Radio,
 } from 'lucide-react';
-import { Song } from '../types';
+import { LoungeUser, Song } from '../types';
 import { soundEngine } from '../services/soundEngine';
 import { triggerHaptic } from '../services/themeService';
 import {
@@ -31,6 +32,8 @@ interface Props {
   externalSyncSource?: ExternalPlaybackSource | null;
   externalSyncState?: ExternalPlaybackState | null;
   audioOutputMode?: AudioOutputMode;
+  roomListeners?: LoungeUser[];
+  onOpenRoomListeners?: () => void;
   onPullAudioToListenHub?: () => void;
   onReleaseAudioToExternal?: () => void;
   onTogglePlay: () => void;
@@ -48,16 +51,36 @@ const formatTime = (secs: number) => {
   return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
 };
 
+const WAVEFORM_BARS = 44;
+
+function generateWaveformHeights(seed: string): number[] {
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) {
+    h ^= seed.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  const bars: number[] = [];
+  for (let i = 0; i < WAVEFORM_BARS; i++) {
+    h ^= i * 17 + 31;
+    h = Math.imul(h, 16777619) >>> 0;
+    const envelope = Math.sin((i / (WAVEFORM_BARS - 1)) * Math.PI);
+    const val = 0.24 + ((h % 100) / 100) * 0.58 * (0.45 + envelope * 0.55);
+    bars.push(Math.round(val * 100));
+  }
+  return bars;
+}
+
 export const DesktopPlayerBar: React.FC<Props> = React.memo(({
   currentSong,
   isPlaying,
   isAudioLoading = false,
   currentSecond: propCurrentSecond,
   isFavorite,
-  themeMode = 'dark',
   externalSyncSource = null,
   externalSyncState = null,
   audioOutputMode = 'external',
+  roomListeners = [],
+  onOpenRoomListeners,
   onPullAudioToListenHub,
   onReleaseAudioToExternal,
   onTogglePlay,
@@ -82,11 +105,14 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
   const [isHeartPopping, setIsHeartPopping] = useState<boolean>(false);
   const trackRef = useRef<HTMLDivElement>(null);
 
-  const isLight = themeMode === 'light';
+  const waveformHeights = useMemo(
+    () => generateWaveformHeights(currentSong?.id || 'listenhub'),
+    [currentSong?.id]
+  );
+
   const duration = Math.max(1, currentSong?.durationSeconds || storeDuration || 210);
   const displaySecond = isDragging ? dragSecond : currentSecond;
   const progressRatio = Math.min(1, Math.max(0, displaySecond / duration));
-  const progressPct = progressRatio * 100;
 
   if (!currentSong) return null;
 
@@ -141,11 +167,11 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
       {activeExternalSource && (
         <div
           aria-label="Harici Oynatıcı Senkron Çubuğu"
-          className="hidden lg:flex items-center justify-between fixed bottom-[84px] inset-x-0 h-9 px-6 lg:px-8 z-40 bg-[#141418]/95 backdrop-blur-md border-t border-white/[0.08] text-[#F5F5F7] select-none"
+          className="hidden lg:flex items-center justify-between fixed bottom-[88px] inset-x-0 h-9 px-6 lg:px-8 z-40 bg-[#13141B]/95 backdrop-blur-xl border-t border-white/[0.08] text-white select-none"
         >
           <div className="flex items-center gap-2 min-w-0">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-            <span className="text-xs font-medium text-[#D1D1D6] truncate">
+            <span className="text-xs font-medium text-white/80 truncate">
               {isExternalOutput
                 ? `${externalSourceName} üzerinden dinleniyor`
                 : `ListenHub üzerinden dinleniyor (${externalSourceName} senkron)`}
@@ -160,7 +186,7 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
                   triggerHaptic(18);
                   onPullAudioToListenHub?.();
                 }}
-                className="px-2.5 py-1 rounded-md bg-white hover:bg-zinc-200 text-[#0B0B0D] text-xs font-semibold active:scale-[0.96] transition cursor-pointer"
+                className="m3-tonal-cta px-3 py-1 rounded-full text-xs font-semibold active:scale-[0.96] transition cursor-pointer"
               >
                 Buradan Dinle
               </button>
@@ -171,7 +197,7 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
                   triggerHaptic(15);
                   onReleaseAudioToExternal?.();
                 }}
-                className="px-2.5 py-1 rounded-md bg-[#1C1C22] hover:bg-white/10 border border-white/[0.1] text-[#F5F5F7] text-xs font-medium active:scale-[0.96] transition cursor-pointer"
+                className="lh-glass-chip px-3 py-1 rounded-full text-white text-xs font-medium active:scale-[0.96] transition cursor-pointer"
               >
                 Sesi Geri Bırak
               </button>
@@ -182,19 +208,13 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
 
       <footer
         aria-label="Masaüstü Medya Çubuğu"
-        className={`hidden lg:flex items-center justify-between fixed bottom-0 inset-x-0 h-[84px] px-6 lg:px-8 z-40 backdrop-blur-md border-t select-none transition-colors duration-150 ${
-          isLight
-            ? 'bg-white/95 border-[#E6E4DF] text-[#111113]'
-            : 'bg-[#0B0B0D]/95 border-white/[0.08] text-[#F5F5F7]'
-        }`}
+        className="hidden lg:flex items-center justify-between fixed bottom-0 inset-x-0 h-[88px] px-6 lg:px-7 z-40 backdrop-blur-2xl bg-[#101116]/90 border-t border-white/[0.09] shadow-[0_-12px_36px_rgba(0,0,0,0.52)] text-[#F6F6F8] select-none"
       >
-        {/* LEFT (w-1/4): Cover + Track Info + Favorite */}
-        <div className="w-1/4 min-w-0 flex items-center gap-3.5">
+        {/* LEFT (w-[29%]): Cover + Title — Artist + Sahne yayını aktif + Favorite */}
+        <div className="w-[29%] min-w-0 flex items-center gap-3.5">
           <div
             onClick={onOpenNowPlaying}
-            className={`relative w-12 h-12 aspect-square rounded-xl overflow-hidden bg-[#1C1C22] shrink-0 ring-1 cursor-pointer group ${
-              isLight ? 'ring-black/5' : 'ring-white/10'
-            }`}
+            className="relative w-12 h-12 aspect-square rounded-xl overflow-hidden bg-[#1C1D24] shrink-0 ring-1 ring-white/15 cursor-pointer group shadow-md"
             title="Tam Ekran Oynatıcıyı Aç"
           >
             {currentSong.coverUrl ? (
@@ -212,203 +232,221 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
             )}
           </div>
 
-          <div className="min-w-0 max-w-[180px] xl:max-w-[220px]">
+          <div className="min-w-0 flex-1 max-w-[230px]">
             <button
               type="button"
               onClick={onOpenNowPlaying}
-              className={`text-sm font-semibold hover:opacity-75 transition truncate block max-w-full text-left cursor-pointer ${
-                isLight ? 'text-[#111113]' : 'text-[#F5F5F7]'
-              }`}
-              title={currentSong.title}
+              className="text-sm font-semibold hover:opacity-80 transition truncate block max-w-full text-left cursor-pointer text-white"
+              title={`${currentSong.title} — ${currentSong.artist}`}
             >
-              {currentSong.title}
+              {currentSong.title}{' '}
+              <span className="font-normal text-white/55">— {currentSong.artist}</span>
             </button>
-            <div
-              className={`text-xs truncate ${
-                isLight ? 'text-[#63636B]' : 'text-[#8E8E98]'
+            <div className="flex items-center gap-1.5 text-[11px] text-emerald-300/90 mt-0.5 truncate font-medium">
+              <Radio className="w-3 h-3 text-emerald-400 shrink-0" strokeWidth={2} />
+              <span className="truncate">Sahne yayını aktif</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic(15);
+              setIsHeartPopping(true);
+              window.setTimeout(() => setIsHeartPopping(false), 220);
+              onToggleFavorite(currentSong);
+            }}
+            className={`p-2 rounded-full active:scale-[0.95] transition cursor-pointer shrink-0 ${
+              isFavorite
+                ? 'text-rose-400 bg-rose-500/15'
+                : 'text-white/55 hover:text-white hover:bg-white/[0.08]'
+            }`}
+            aria-label={isFavorite ? 'Favorilerden çıkar' : 'Favorilere ekle'}
+            title={isFavorite ? 'Favorilerden çıkar' : 'Favorilere ekle'}
+          >
+            <Heart
+              className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''} ${
+                isHeartPopping ? 'animate-heart-pulse' : ''
               }`}
+              strokeWidth={1.85}
+            />
+          </button>
+        </div>
+
+        {/* CENTER (w-[42%] max-w-xl): Transport Controls + Interactive Acoustic Waveform Scrubber */}
+        <div className="w-[42%] max-w-xl flex flex-col items-center justify-center gap-1.5 px-4">
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(12);
+                onPrevSong();
+              }}
+              className="p-2 rounded-full active:scale-[0.95] transition cursor-pointer text-white/65 hover:text-white hover:bg-white/[0.08]"
+              aria-label="Önceki Şarkı"
+              title="Önceki Şarkı"
             >
-              {currentSong.artist}
-            </div>
+              <SkipBack className="w-4 h-4" strokeWidth={1.85} />
+            </button>
+
+            <MorphPlayButton
+              size="md"
+              isPlaying={isPlaying}
+              isLoading={isAudioLoading}
+              onClick={(e) => {
+                e.stopPropagation();
+                triggerHaptic(18);
+                onTogglePlay();
+              }}
+            />
+
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(12);
+                onNextSong();
+              }}
+              className="p-2 rounded-full active:scale-[0.95] transition cursor-pointer text-white/65 hover:text-white hover:bg-white/[0.08]"
+              aria-label="Sonraki Şarkı"
+              title="Sonraki Şarkı"
+            >
+              <SkipForward className="w-4 h-4" strokeWidth={1.85} />
+            </button>
           </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            triggerHaptic(15);
-            setIsHeartPopping(true);
-            window.setTimeout(() => setIsHeartPopping(false), 220);
-            onToggleFavorite(currentSong);
-          }}
-          className={`p-2 rounded-xl active:scale-[0.96] transition-transform duration-100 ease-out cursor-pointer shrink-0 ${
-            isFavorite
-              ? 'text-rose-500 bg-rose-500/10'
-              : isLight
-              ? 'text-[#63636B] hover:text-[#111113] hover:bg-[#F1EFEA]'
-              : 'text-[#8E8E98] hover:text-[#F5F5F7] hover:bg-[#1C1C22]'
-          }`}
-          aria-label={isFavorite ? 'Favorilerden çıkar' : 'Favorilere ekle'}
-          title={isFavorite ? 'Favorilerden çıkar' : 'Favorilere ekle'}
-        >
-          <Heart
-            className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''} ${
-              isHeartPopping ? 'animate-heart-pulse' : ''
-            }`}
-            strokeWidth={1.75}
-          />
-        </button>
-      </div>
+          {/* Interactive Miniature Acoustic Waveform Progress Bar (Matches yon3_masaustu_sahne) */}
+          <div className="w-full flex items-center gap-3">
+            <span className="text-[11px] tabular-nums w-9 text-right shrink-0 text-white/55 font-medium">
+              {formatTime(displaySecond)}
+            </span>
 
-      {/* CENTER (w-2/4 max-w-xl): Monochrome Transport Controls + Minimal Seek Bar */}
-      <div className="w-2/4 max-w-xl flex flex-col items-center justify-center gap-1.5 px-4">
-        <div className="flex items-center gap-4">
+            <div
+              ref={trackRef}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={() => setIsDragging(false)}
+              className="flex-1 h-5 flex items-center justify-between gap-[2px] cursor-pointer touch-none group"
+              role="slider"
+              aria-label="Şarkı dalga formu ilerleme çubuğu"
+              aria-valuemin={0}
+              aria-valuemax={duration}
+              aria-valuenow={displaySecond}
+            >
+              {waveformHeights.map((hPct, idx) => {
+                const barPos = idx / (WAVEFORM_BARS - 1);
+                const isPlayed = barPos <= progressRatio;
+                return (
+                  <span
+                    key={idx}
+                    className="flex-1 rounded-full transition-colors duration-150"
+                    style={{
+                      height: `${Math.max(18, hPct)}%`,
+                      backgroundColor: isPlayed
+                        ? 'var(--m3-tonal-primary, #F3C48A)'
+                        : 'rgba(255, 255, 255, 0.16)',
+                      opacity: isPlayed ? 0.95 : 0.7,
+                    }}
+                  />
+                );
+              })}
+            </div>
+
+            <span className="text-[11px] tabular-nums w-9 shrink-0 text-white/55 font-medium">
+              {formatTime(duration)}
+            </span>
+          </div>
+        </div>
+
+        {/* RIGHT (w-[29%] justify-end): Sosyal Mod Pill + Overlapping Mini Portraits + Volume + Fullscreen */}
+        <div className="w-[29%] flex items-center justify-end gap-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic(10);
+              onOpenRoomListeners?.();
+            }}
+            className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 hover:bg-emerald-500/15 border border-emerald-400/25 text-emerald-300 text-[11px] font-semibold transition cursor-pointer shrink-0"
+            title="Sosyal sahne dinleyicilerini gör"
+          >
+            <Radio className="w-3 h-3 text-emerald-400" strokeWidth={2} />
+            <span>Sosyal Mod: Açık</span>
+          </button>
+
+          {roomListeners.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(10);
+                onOpenRoomListeners?.();
+              }}
+              className="hidden 2xl:flex items-center -space-x-2 cursor-pointer shrink-0"
+              title="Aynı sahnedeki dinleyiciler"
+            >
+              {roomListeners.slice(0, 3).map((u) => (
+                <div
+                  key={`bar-${u.id}`}
+                  className="w-6 h-6 rounded-full overflow-hidden ring-2 ring-[#101116] bg-[#1C1D24]"
+                >
+                  {u.avatarUrl ? (
+                    <img
+                      src={u.avatarUrl}
+                      alt={u.name}
+                      className="w-full h-full object-cover object-top"
+                    />
+                  ) : (
+                    <div
+                      className={`w-full h-full bg-gradient-to-tr ${u.avatarGradient} flex items-center justify-center text-[9px] font-bold text-white`}
+                    >
+                      {u.avatarSeed}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </button>
+          )}
+
+          <div className="flex items-center gap-1.5 w-28">
+            <button
+              type="button"
+              onClick={handleToggleMute}
+              className="p-1.5 rounded-full active:scale-[0.95] transition cursor-pointer text-white/60 hover:text-white"
+              aria-label={volume === 0 ? 'Sesi aç' : 'Sesi kapat'}
+            >
+              {volume === 0 ? (
+                <VolumeX className="w-4 h-4" strokeWidth={1.8} />
+              ) : volume < 50 ? (
+                <Volume1 className="w-4 h-4" strokeWidth={1.8} />
+              ) : (
+                <Volume2 className="w-4 h-4" strokeWidth={1.8} />
+              )}
+            </button>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={volume}
+              onChange={(e) => handleVolumeChange(Number(e.target.value))}
+              aria-label="Ses seviyesi"
+              style={{
+                accentColor: 'var(--m3-tonal-primary, #F3C48A)',
+              }}
+              className="w-full h-1 cursor-pointer rounded-full"
+            />
+          </div>
+
           <button
             type="button"
             onClick={() => {
               triggerHaptic(12);
-              onPrevSong();
+              onOpenNowPlaying();
             }}
-            className={`p-2 rounded-xl active:scale-[0.96] transition-transform duration-100 ease-out cursor-pointer ${
-              isLight
-                ? 'text-[#63636B] hover:text-[#111113] hover:bg-[#F1EFEA]'
-                : 'text-[#8E8E98] hover:text-[#F5F5F7] hover:bg-[#1C1C22]'
-            }`}
-            aria-label="Önceki Şarkı"
-            title="Önceki Şarkı"
+            className="p-2 rounded-full lh-glass-chip text-white/80 hover:text-white active:scale-[0.95] transition cursor-pointer shrink-0"
+            aria-label="Tam Ekran Oynatıcıyı Aç"
+            title="Tam Ekran Oynatıcıyı Aç"
           >
-            <SkipBack className="w-4 h-4" strokeWidth={1.75} />
+            <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.85} />
           </button>
-
-          <MorphPlayButton
-            size="md"
-            isPlaying={isPlaying}
-            isLoading={isAudioLoading}
-            onClick={(e) => {
-              e.stopPropagation();
-              triggerHaptic(18);
-              onTogglePlay();
-            }}
-          />
-
-          <button
-            type="button"
-            onClick={() => {
-              triggerHaptic(12);
-              onNextSong();
-            }}
-            className={`p-2 rounded-xl active:scale-[0.96] transition-transform duration-100 ease-out cursor-pointer ${
-              isLight
-                ? 'text-[#63636B] hover:text-[#111113] hover:bg-[#F1EFEA]'
-                : 'text-[#8E8E98] hover:text-[#F5F5F7] hover:bg-[#1C1C22]'
-            }`}
-            aria-label="Sonraki Şarkı"
-            title="Sonraki Şarkı"
-          >
-            <SkipForward className="w-4 h-4" strokeWidth={1.75} />
-          </button>
-        </div>
-
-        {/* Minimal Monochrome Progress Scrubber */}
-        <div className="w-full flex items-center gap-3">
-          <span
-            className={`text-xs tabular-nums w-10 text-right shrink-0 ${
-              isLight ? 'text-[#63636B]' : 'text-[#8E8E98]'
-            }`}
-          >
-            {formatTime(displaySecond)}
-          </span>
-
-          <div
-            ref={trackRef}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            onPointerCancel={() => setIsDragging(false)}
-            className="flex-1 py-2 cursor-pointer touch-none group"
-            role="slider"
-            aria-label="Şarkı ilerleme çubuğu"
-            aria-valuemin={0}
-            aria-valuemax={duration}
-            aria-valuenow={displaySecond}
-          >
-            <div className="h-1 w-full rounded-full cursor-pointer relative bg-white/15">
-              <div
-                className="h-full w-full rounded-full origin-left will-change-transform"
-                style={{
-                  transform: `scaleX(${progressRatio})`,
-                  backgroundColor: 'var(--dynamic-track-color, #F5F5F7)',
-                }}
-              />
-              <div
-                className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-full ring-2 ring-[#141418] shadow-sm pointer-events-none transition-opacity duration-150 ${
-                  isDragging ? 'scale-125 opacity-100' : 'opacity-0 group-hover:opacity-100'
-                }`}
-                style={{
-                  left: `${progressPct}%`,
-                  backgroundColor: 'var(--dynamic-track-color, #F5F5F7)',
-                }}
-              />
-            </div>
-          </div>
-
-          <span
-            className={`text-xs tabular-nums w-10 shrink-0 ${
-              isLight ? 'text-[#63636B]' : 'text-[#8E8E98]'
-            }`}
-          >
-            {formatTime(duration)}
-          </span>
-        </div>
-      </div>
-
-      {/* RIGHT (w-1/4 justify-end): Volume Slider + Fullscreen Player Toggle */}
-      <div className="w-1/4 flex items-center justify-end gap-3">
-        <div className="flex items-center gap-2 w-32">
-          <button
-            type="button"
-            onClick={handleToggleMute}
-            className={`p-2 rounded-xl active:scale-[0.96] transition-transform duration-100 ease-out cursor-pointer ${
-              isLight
-                ? 'text-[#63636B] hover:text-[#111113]'
-                : 'text-[#8E8E98] hover:text-[#F5F5F7]'
-            }`}
-            aria-label={volume === 0 ? 'Sesi aç' : 'Sesi kapat'}
-          >
-            {volume === 0 ? (
-              <VolumeX className="w-4 h-4" strokeWidth={1.75} />
-            ) : volume < 50 ? (
-              <Volume1 className="w-4 h-4" strokeWidth={1.75} />
-            ) : (
-              <Volume2 className="w-4 h-4" strokeWidth={1.75} />
-            )}
-          </button>
-          <input
-            type="range"
-            min={0}
-            max={100}
-            value={volume}
-            onChange={(e) => handleVolumeChange(Number(e.target.value))}
-            aria-label="Ses seviyesi"
-            className="w-full h-1 accent-[#111113] dark:accent-white cursor-pointer rounded-full"
-          />
-        </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            triggerHaptic(12);
-            onOpenNowPlaying();
-          }}
-          className={`p-2 rounded-xl border active:scale-[0.96] transition-transform duration-100 ease-out cursor-pointer ${
-            isLight
-              ? 'bg-[#F1EFEA] hover:bg-[#E6E4DF] border-[#E2DFD9] text-[#111113]'
-              : 'bg-[#1C1C22] hover:bg-white/10 border-white/[0.08] text-[#F5F5F7]'
-          }`}
-          aria-label="Tam Ekran Oynatıcıyı Aç"
-          title="Tam Ekran Oynatıcıyı Aç"
-        >
-          <Maximize2 className="w-4 h-4" strokeWidth={1.75} />
-        </button>
         </div>
       </footer>
     </>
