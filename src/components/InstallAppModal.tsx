@@ -8,13 +8,7 @@ import {
   CheckCircle2,
   X,
   Copy,
-  ExternalLink,
-  ShieldCheck,
-  Zap,
-  Radio,
   QrCode,
-  RefreshCw,
-  Sparkles,
 } from 'lucide-react';
 
 interface Props {
@@ -31,14 +25,11 @@ export const InstallAppModal: React.FC<Props> = ({
   onClose,
   deferredPrompt,
   onInstallSuccess,
-  onCheckForUpdates,
-  isCheckingUpdates = false,
 }) => {
   const [copied, setCopied] = useState(false);
   const [activeOsTab, setActiveOsTab] = useState<'android' | 'ios'>('android');
   const [isStandalone, setIsStandalone] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
-  const [updateFeedback, setUpdateFeedback] = useState<string | null>(null);
 
   // Public Production App URL
   const PUBLIC_APP_URL = 'https://harmoniq-app-fawn.vercel.app/';
@@ -59,6 +50,16 @@ export const InstallAppModal: React.FC<Props> = ({
   const activeUrl = useCustomUrl && customUrl.trim() ? customUrl.trim() : cleanPublicUrl;
 
   useEffect(() => {
+    if (!isOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isOpen, onClose]);
+
+  useEffect(() => {
+    if (!isOpen) return;
     // Detect OS
     const ua = navigator.userAgent || '';
     if (/iPad|iPhone|iPod/.test(ua)) {
@@ -107,26 +108,23 @@ export const InstallAppModal: React.FC<Props> = ({
     }
   };
 
-  const handleCheckUpdates = async () => {
-    if (onCheckForUpdates) {
-      setUpdateFeedback('Güncellemeler kontrol ediliyor...');
-      const hasLatest = await onCheckForUpdates();
-      if (hasLatest) {
-        setUpdateFeedback('Uygulama sunucuyla senkronize ve güncel! ✨');
-      } else {
-        setUpdateFeedback('Uygulama en son sürümde.');
-      }
-      setTimeout(() => setUpdateFeedback(null), 3500);
-    }
-  };
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-lg bg-neutral-900 border border-neutral-800 rounded-3xl p-6 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto no-scrollbar">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="ListenHub Mobil Kurulum"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md lh-modal-enter"
+    >
+      <div className="relative w-full max-w-lg lh-vinyl-glass rounded-3xl p-6 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto no-scrollbar">
         {/* Close Button */}
         <button
+          type="button"
           onClick={onClose}
-          className="absolute top-5 right-5 p-2 rounded-xl text-neutral-400 hover:text-white hover:bg-neutral-800 transition"
+          aria-label="Kapat"
+          className="absolute top-5 right-5 p-2 rounded-xl text-white/55 hover:text-white hover:bg-white/[0.08] transition cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>

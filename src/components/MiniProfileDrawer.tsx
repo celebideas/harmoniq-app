@@ -71,6 +71,15 @@ export const MiniProfileDrawer: React.FC<Props> = ({
   }, [displaySong?.coverUrl, displaySong?.id]);
 
   useEffect(() => {
+    if (!user) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [user, onClose]);
+
+  useEffect(() => {
     if (!showSafetyMenu) return;
     const handleOutside = (e: MouseEvent | TouchEvent) => {
       if (safetyMenuRef.current && !safetyMenuRef.current.contains(e.target as Node)) {

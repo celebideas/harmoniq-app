@@ -34,6 +34,7 @@ import {
   getExternalSourceShortName,
 } from '../services/externalSyncService';
 import { usePlaybackTime, getPlaybackTime } from '../services/playbackTimeStore';
+import { useIsDesktop } from '../hooks/useIsDesktop';
 import { MorphPlayButton } from './MorphPlayButton';
 import {
   realtimePresence,
@@ -498,6 +499,9 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
   onReleaseAudioToExternal,
   onReleaseExternalSync,
 }) => {
+  const isDesktop = useIsDesktop();
+  const mobileMemoriesRef = useRef<HTMLElement>(null);
+
   // Memoize YouTube iframe URL ONLY by videoId so play/pause/seek NEVER reloads the iframe
   const ytIframeSrc = useMemo(() => {
     if (!currentSong?.youtubeVideoId) return '';
@@ -599,10 +603,6 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
     }
 
     const needed = Math.max(0, 3 - rows.length);
-    const seedListeners = socialPool
-      .filter((u) => Boolean(u.statusBubble) && !rows.some((r) => r.userRef?.id === u.id))
-      .slice(0, needed);
-
     const safeDuration = Math.max(60, currentSong?.durationSeconds || 240);
     const fallbackSecs = [
       Math.round(safeDuration * 0.34),
@@ -610,19 +610,55 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
       Math.round(safeDuration * 0.64),
     ];
 
-    seedListeners.forEach((u, idx) => {
-      const clampedSec = Math.min(safeDuration - 8, u.currentSecond || fallbackSecs[idx]);
-      rows.push({
-        id: `mem-${u.id}`,
-        second: clampedSec,
-        quote: u.statusBubble || 'Bu geçiş her dinleyişte bambaşka hissettiriyor...',
-        userName: u.name.split(' ')[0],
-        userRef: u,
+    if (displayUsers.length > 0) {
+      const seedListeners = displayUsers
+        .filter((u) => Boolean(u.statusBubble) && !rows.some((r) => r.userRef?.id === u.id))
+        .slice(0, needed);
+
+      seedListeners.forEach((u, idx) => {
+        const clampedSec = Math.min(safeDuration - 8, u.currentSecond || fallbackSecs[idx]);
+        rows.push({
+          id: `mem-${currentSong?.id || 'room'}-${u.id}`,
+          second: clampedSec,
+          quote: u.statusBubble || 'Bu geçiş her dinleyişte bambaşka hissettiriyor...',
+          userName: u.name.split(' ')[0],
+          userRef: u,
+        });
       });
-    });
+    } else if (needed > 0 && currentSong) {
+      const markers = (currentSong.timelineMarkers || []).slice(0, needed);
+      if (markers.length > 0) {
+        markers.forEach((m, idx) => {
+          const seedUser = socialPool[idx % Math.max(1, socialPool.length)];
+          rows.push({
+            id: `marker-${currentSong.id}-${idx}`,
+            second: Math.min(safeDuration - 8, Math.max(5, m.second)),
+            quote: `${m.label} — ${currentSong.title}`,
+            userName: seedUser ? seedUser.name.split(' ')[0] : 'Dinleyici',
+            userRef: seedUser,
+          });
+        });
+      } else {
+        const defaultQuotes = [
+          `${currentSong.artist} girişinde atmosfer hemen yakalıyor...`,
+          `Nakarat geçişi bu saatte ayrı hissettiriyor.`,
+          `Son bölümdeki düzenleme kulaklıkta çok temiz.`,
+        ];
+        for (let idx = 0; idx < needed; idx++) {
+          const seedUser = socialPool[idx % Math.max(1, socialPool.length)];
+          rows.push({
+            id: `track-mem-${currentSong.id}-${idx}`,
+            second: fallbackSecs[idx],
+            quote: defaultQuotes[idx % defaultQuotes.length],
+            userName: seedUser ? seedUser.name.split(' ')[0] : 'Dinleyici',
+            userRef: seedUser,
+          });
+        }
+      }
+    }
 
     return rows;
-  }, [activeSongNotes, socialPool, currentSong?.durationSeconds]);
+  }, [activeSongNotes, displayUsers, socialPool, currentSong]);
 
   // 4 clean rows for Desktop "Aynı Frekansta" list
   const sameFrequencyRows = useMemo(() => {
@@ -913,7 +949,8 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
       {/* =====================================================================
           MOBILE VIEW (< lg): YÖN 1 CENTERED APPLE MUSIC × VINYL LOUNGE SANCTUARY
          ===================================================================== */}
-      <div className="lg:hidden flex flex-col items-center w-full">
+      {!isDesktop ? (
+      <div className="flex flex-col items-center w-full">
         {/* 1. Large Borderless Centered Album Cover with Warm Spotlight Halo */}
         <button
           type="button"
@@ -921,7 +958,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
             triggerHaptic(12);
             onOpenNowPlaying();
           }}
-          className="relative mt-0.5 w-[206px] h-[206px] sm:w-[236px] sm:h-[236px] rounded-[24px] overflow-hidden cursor-pointer active:scale-[0.98] transition-transform duration-200 ring-1 ring-white/[0.14] shadow-[0_28px_72px_-12px_rgba(0,0,0,0.88)] bg-[#161513] shrink-0"
+          className="relative w-[196px] h-[196px] sm:w-[232px] sm:h-[232px] rounded-[24px] overflow-hidden cursor-pointer active:scale-[0.98] transition-transform duration-200 ring-1 ring-white/[0.14] shadow-[0_28px_72px_-12px_rgba(0,0,0,0.88)] bg-[#161513] shrink-0"
           title="Tam ekran oynatıcıyı aç"
           aria-label={`${currentSong.title} tam ekran oynatıcıyı aç`}
         >
@@ -929,6 +966,9 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
             <img
               src={currentSong.coverUrl}
               alt={currentSong.album}
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
               className="w-full h-full object-cover"
             />
           ) : (
@@ -939,19 +979,19 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
         {/* 2. Centered Editorial Song Title + Artist · Album */}
         <div
           onClick={onOpenNowPlaying}
-          className="w-full text-center mt-4 px-2 cursor-pointer"
+          className="w-full text-center mt-3.5 px-2 cursor-pointer"
         >
-          <h1 className="text-[24px] sm:text-[26px] font-bold tracking-tight text-white leading-tight truncate">
+          <h1 className="text-[23px] sm:text-[26px] font-bold tracking-tight text-white leading-tight truncate">
             {currentSong.title}
           </h1>
-          <p className="text-[13px] text-white/50 mt-1 truncate">
+          <p className="text-[13px] text-white/50 mt-0.5 truncate">
             {currentSong.artist}
             {currentSong.album ? ` · ${currentSong.album}` : ''}
           </p>
         </div>
 
         {/* 3. Signature Acoustic Waveform Timeline with Floating Portraits */}
-        <div className="w-full mt-3.5">
+        <div className="w-full mt-3">
           <TimelineTrack
             song={currentSong}
             users={displayUsers}
@@ -960,18 +1000,15 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
             onSelectUser={onSelectUser}
             onDirectChat={onDirectChat}
             onSeekSecond={onSeekSecond}
-            onToggleFriend={onToggleFriend}
-            onChangePrivacyMode={onChangePrivacyMode}
             candidateSongs={candidateSongs}
             onWhisperTrack={onWhisperTrack}
             onShowToast={onShowToast}
-            onOpenRoomListeners={onOpenRoomListeners}
             onStartCoListen={onStartCoListen ? handleTimelineCoListen : undefined}
           />
         </div>
 
-        {/* 4. Centered 5-Icon Vinyl Transport Bar (Search · Prev · Glowing Champagne Squircle · Next · Favorite) */}
-        <div className="mt-3 w-full flex items-center justify-center gap-6">
+        {/* 4. Centered 5-Icon Vinyl Transport Bar (Search · Prev · Glowing Champagne Morph Play · Next · Favorite) */}
+        <div className="mt-2.5 w-full flex items-center justify-center gap-6">
           <button
             type="button"
             onClick={() => {
@@ -1006,7 +1043,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
               triggerHaptic(20);
               onTogglePlay();
             }}
-            className="!w-[56px] !h-[56px] !rounded-[18px]"
+            className="!w-[56px] !h-[56px]"
             ariaLabel={isPlaying ? 'Şarkıyı duraklat' : 'Şarkıyı oynat'}
             title={isPlaying ? 'Duraklat' : 'Oynat'}
           />
@@ -1041,27 +1078,40 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
         </div>
 
         {/* Hairline Separator matching yon1_mobil_sahne */}
-        <div className="w-full border-t border-white/[0.08] my-3.5" />
+        <div className="w-full border-t border-white/[0.08] my-3" />
 
         {/* 5. Single Smoked-Glass "Saniye Anıları" Card (Matches yon1_mobil_sahne pixel-for-pixel) */}
         <section
+          ref={mobileMemoriesRef}
           aria-label="Saniye Anıları"
-          className="w-full rounded-[22px] lh-vinyl-glass p-4 space-y-3"
+          className="w-full rounded-[22px] lh-vinyl-glass p-3.5 sm:p-4 space-y-2.5 scroll-mb-36"
         >
           <div
             onClick={() => {
               triggerHaptic(10);
-              setIsMobileMemoriesOpen((prev) => !prev);
+              setIsMobileMemoriesOpen((prev) => {
+                const next = !prev;
+                if (next) {
+                  window.setTimeout(() => {
+                    mobileMemoriesRef.current?.scrollIntoView({
+                      behavior: 'smooth',
+                      block: 'nearest',
+                    });
+                  }, 120);
+                }
+                return next;
+              });
             }}
             role="button"
             tabIndex={0}
+            aria-expanded={isMobileMemoriesOpen}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
                 setIsMobileMemoriesOpen((prev) => !prev);
               }
             }}
-            className="cursor-pointer space-y-2"
+            className="cursor-pointer space-y-1.5"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
@@ -1105,6 +1155,9 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                       <img
                         src={u.avatarUrl}
                         alt={u.name}
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
                         className="w-full h-full object-cover object-top"
                       />
                     ) : (
@@ -1142,71 +1195,75 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
             </button>
           </div>
 
-          {/* Expandable Memories Composer + Quiet Reactions + Klip + Radio */}
-          {isMobileMemoriesOpen && (
-            <div className="pt-3 border-t border-white/[0.07] space-y-3">
-              {editorialMemories.slice(1).map((mem) => (
-                <button
-                  key={mem.id}
-                  type="button"
-                  onClick={() => {
-                    triggerHaptic(14);
-                    onSeekSecond(mem.second);
-                  }}
-                  className="w-full text-left flex items-baseline gap-2.5 text-xs hover:text-white transition cursor-pointer"
-                >
-                  <span className="tabular-nums text-[var(--m3-tonal-primary,#F3E2C4)]/80 shrink-0 w-10">
-                    {formatTimeShort(mem.second)}
-                  </span>
-                  <span className="text-white/70 line-clamp-2">"{mem.quote}"</span>
-                </button>
-              ))}
-
-              <InlineNoteComposer
-                customNoteText={customNoteText}
-                onChangeCustomNoteText={setCustomNoteText}
-                onSubmitNote={handleSendCustomNote}
-              />
-
-              <div className="flex items-center justify-between gap-2 pt-1 flex-wrap">
-                <QuietReactionStrip song={currentSong} />
-                <div className="flex items-center gap-2">
-                  {currentSong.youtubeVideoId && (
+          {/* Smooth CSS Grid Accordion: Expandable Memories Composer + Quiet Reactions + Klip + Radio */}
+          <div className="lh-accordion-grid" data-open={isMobileMemoriesOpen ? 'true' : 'false'}>
+            <div className="lh-accordion-inner">
+              {isMobileMemoriesOpen && (
+                <div className="pt-3 border-t border-white/[0.07] space-y-3">
+                  {editorialMemories.slice(1).map((mem) => (
                     <button
+                      key={mem.id}
                       type="button"
-                      onClick={() => setShowKlipMode((prev) => !prev)}
-                      className="lh-vinyl-join-btn px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer flex items-center gap-1"
+                      onClick={() => {
+                        triggerHaptic(14);
+                        onSeekSecond(mem.second);
+                      }}
+                      className="w-full text-left flex items-baseline gap-2.5 text-xs hover:text-white transition cursor-pointer"
                     >
-                      <Video className="w-3 h-3" />
-                      <span>Klip</span>
+                      <span className="tabular-nums text-[var(--m3-tonal-primary,#F3E2C4)]/80 shrink-0 w-10">
+                        {formatTimeShort(mem.second)}
+                      </span>
+                      <span className="text-white/70 line-clamp-2">"{mem.quote}"</span>
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => onToggleAutoRadio?.(!autoRadioEnabled)}
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-medium border cursor-pointer ${
-                      autoRadioEnabled
-                        ? 'bg-emerald-500/12 text-emerald-300 border-emerald-400/25'
-                        : 'bg-white/[0.04] text-white/50 border-white/[0.09]'
-                    }`}
-                  >
-                    {autoRadioEnabled ? 'Radyo Açık' : 'Radyo Kapalı'}
-                  </button>
+                  ))}
+
+                  <InlineNoteComposer
+                    customNoteText={customNoteText}
+                    onChangeCustomNoteText={setCustomNoteText}
+                    onSubmitNote={handleSendCustomNote}
+                  />
+
+                  <div className="flex items-center justify-between gap-2 pt-1 flex-wrap">
+                    <QuietReactionStrip song={currentSong} />
+                    <div className="flex items-center gap-2">
+                      {currentSong.youtubeVideoId && (
+                        <button
+                          type="button"
+                          onClick={() => setShowKlipMode((prev) => !prev)}
+                          className="lh-vinyl-join-btn px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer flex items-center gap-1"
+                        >
+                          <Video className="w-3 h-3" />
+                          <span>Klip</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => onToggleAutoRadio?.(!autoRadioEnabled)}
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-medium border cursor-pointer ${
+                          autoRadioEnabled
+                            ? 'bg-emerald-500/12 text-emerald-300 border-emerald-400/25'
+                            : 'bg-white/[0.04] text-white/50 border-white/[0.09]'
+                        }`}
+                      >
+                        {autoRadioEnabled ? 'Radyo Açık' : 'Radyo Kapalı'}
+                      </button>
+                    </div>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
-          )}
+          </div>
         </section>
       </div>
-
-      {/* =====================================================================
+      ) : (
+      /* =====================================================================
           DESKTOP VIEW (>= lg): YÖN 1 BORDERLESS EDITORIAL STAGE + SINGLE FROSTED RIGHT PANEL
-         ===================================================================== */}
-      <div className="hidden lg:grid lg:grid-cols-12 lg:gap-9 xl:gap-12 items-center flex-1">
+         ===================================================================== */
+      <div className="grid grid-cols-12 gap-9 xl:gap-12 items-center flex-1">
         {/* LEFT / CENTER (8 cols): COMPLETELY BORDERLESS EDITORIAL STAGE */}
         <section
           aria-label="Canlı Vinyl Sahnesi"
-          className="lg:col-span-8 flex flex-col justify-center min-w-0 py-4"
+          className="col-span-8 flex flex-col justify-center min-w-0 py-4"
         >
           {/* Top Row: Large Cover + High-Contrast Editorial Title + Champagne Pill Play/Pause + Quiet Icons */}
           <div className="flex items-center gap-7 xl:gap-9">
@@ -1224,6 +1281,9 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                 <img
                   src={currentSong.coverUrl}
                   alt={currentSong.album}
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                  }}
                   className="w-full h-full object-cover group-hover/cover:scale-[1.03] transition-transform duration-500"
                 />
               ) : (
@@ -1342,12 +1402,9 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
               onSelectUser={onSelectUser}
               onDirectChat={onDirectChat}
               onSeekSecond={onSeekSecond}
-              onToggleFriend={onToggleFriend}
-              onChangePrivacyMode={onChangePrivacyMode}
               candidateSongs={candidateSongs}
               onWhisperTrack={onWhisperTrack}
               onShowToast={onShowToast}
-              onOpenRoomListeners={onOpenRoomListeners}
               onStartCoListen={onStartCoListen ? handleTimelineCoListen : undefined}
             />
           </div>
@@ -1495,7 +1552,9 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                     }}
                     className="text-[11px] text-white/45 hover:text-white transition cursor-pointer tabular-nums"
                   >
-                    {displayUsers.length + 1} kişi
+                    {displayUsers.length > 0
+                      ? `${displayUsers.length + 1} kişi odada`
+                      : `${sameFrequencyRows.length} kişi yakın frekansta`}
                   </button>
                 )}
               </div>
@@ -1552,6 +1611,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
           </div>
         </aside>
       </div>
+      )}
     </div>
   );
 });

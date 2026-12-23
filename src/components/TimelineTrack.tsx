@@ -25,12 +25,9 @@ interface Props {
   onSelectUser: (user: LoungeUser) => void;
   onDirectChat?: (user: LoungeUser) => void;
   onSeekSecond?: (sec: number) => void;
-  onToggleFriend?: (user: LoungeUser) => void;
-  onChangePrivacyMode?: (mode: PrivacyMode) => void;
   candidateSongs?: Song[];
   onWhisperTrack?: (user: LoungeUser, track: Song, note?: string) => void;
   onShowToast?: (msg: string) => void;
-  onOpenRoomListeners?: () => void;
   onStartCoListen?: (user: LoungeUser) => void;
 }
 
@@ -69,6 +66,34 @@ function buildAcousticWaveform(seed: string, count = WAVEFORM_BAR_COUNT): number
   }
   return bars;
 }
+
+/**
+ * Memoized static bar layer: rendered ONCE per track change so playback ticks never diff 68 DOM nodes.
+ */
+const StaticWaveformBars = React.memo<{
+  bars: number[];
+  lit: boolean;
+}>(({ bars, lit }) => (
+  <div
+    aria-hidden="true"
+    className="absolute inset-0 flex items-center justify-between gap-[2px] sm:gap-[3px] px-0.5 pointer-events-none"
+  >
+    {bars.map((heightPct, idx) => (
+      <span
+        key={idx}
+        className="flex-1 max-w-[3px] rounded-full"
+        style={{
+          height: `${heightPct}%`,
+          backgroundColor: lit
+            ? 'var(--m3-tonal-primary, #F3E2C4)'
+            : 'rgba(255, 255, 255, 0.16)',
+          opacity: lit ? 0.94 : 0.72,
+        }}
+      />
+    ))}
+  </div>
+));
+StaticWaveformBars.displayName = 'StaticWaveformBars';
 
 export const TimelineTrack: React.FC<Props> = React.memo(({
   song,
@@ -332,7 +357,7 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
             >
               <div className="relative">
                 <div
-                  className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full overflow-hidden transition-all ${
+                  className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full overflow-hidden transition-[box-shadow,opacity] duration-200 ${
                     isHighlighted
                       ? 'ring-2 ring-[var(--m3-tonal-primary,#F3E2C4)] shadow-[0_0_18px_rgba(var(--m3-tonal-primary-rgb,243,226,196),0.55)]'
                       : 'ring-1 ring-white/25 opacity-90 group-hover/pin:opacity-100 group-hover/pin:ring-white/55'
@@ -343,6 +368,9 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
                       src={primaryUser.avatarUrl}
                       alt={primaryUser.name}
                       referrerPolicy="no-referrer"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
                       className="w-full h-full object-cover object-top"
                     />
                   ) : (
@@ -376,48 +404,56 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
         </div>
       )}
 
-      {/* 2. HIGH-DENSITY ACOUSTIC WAVEFORM SCRUBBER (Apple Music × Vinyl Lounge Centerpiece) */}
+      {/* 2. HIGH-DENSITY ACOUSTIC WAVEFORM SCRUBBER (GPU clip-path overlay, zero 68-bar diffing) */}
       <div
         ref={waveRef}
+        tabIndex={0}
+        onTouchStart={(e) => e.stopPropagation()}
+        onTouchEnd={(e) => e.stopPropagation()}
         onPointerDown={handleWavePointerDown}
         onPointerMove={handleWavePointerMove}
         onPointerUp={handleWavePointerUp}
         onPointerCancel={() => setIsScrubbing(false)}
+        onKeyDown={(e) => {
+          if (!onSeekSecond) return;
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            onSeekSecond(Math.min(duration, displaySecond + 5));
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            onSeekSecond(Math.max(0, displaySecond - 5));
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            onSeekSecond(0);
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            onSeekSecond(duration);
+          }
+        }}
         role="slider"
         aria-label="Akustik dalga formu zaman rayı"
         aria-valuemin={0}
         aria-valuemax={duration}
         aria-valuenow={displaySecond}
-        title="Şarkıda istediğin saniyeye atlamak için dokun veya sürükle"
-        className="relative h-[56px] sm:h-[78px] w-full flex items-center justify-between gap-[2px] sm:gap-[3px] cursor-pointer touch-none group/wave px-0.5"
+        title="Şarkıda istediğin saniyeye atlamak için dokun, sürükle veya ok tuşlarını kullan"
+        className="relative h-[54px] sm:h-[78px] w-full cursor-pointer touch-none group/wave rounded-lg"
       >
-        {waveformBars.map((heightPct, idx) => {
-          const barPct = (idx / (waveformBars.length - 1)) * 100;
-          const isPlayed = barPct <= progressPct;
-          const isNearPlayhead = Math.abs(barPct - progressPct) < 2.2;
+        {/* Base unlit waveform layer (static per track) */}
+        <StaticWaveformBars bars={waveformBars} lit={false} />
 
-          return (
-            <span
-              key={idx}
-              className="flex-1 max-w-[3px] rounded-full transition-colors duration-150"
-              style={{
-                height: `${heightPct}%`,
-                backgroundColor: isPlayed
-                  ? 'var(--m3-tonal-primary, #F3E2C4)'
-                  : 'rgba(255, 255, 255, 0.16)',
-                opacity: isNearPlayhead ? 1 : isPlayed ? 0.92 : 0.72,
-                boxShadow: isNearPlayhead
-                  ? '0 0 10px rgba(var(--m3-tonal-primary-rgb, 243, 226, 196), 0.75)'
-                  : undefined,
-              }}
-            />
-          );
-        })}
+        {/* Lit champagne waveform layer revealed smoothly via GPU clip-path */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none"
+          style={{ clipPath: `inset(0 ${Math.max(0, 100 - progressPct)}% 0 0)` }}
+        >
+          <StaticWaveformBars bars={waveformBars} lit={true} />
+        </div>
 
         {/* Razor-thin glowing vertical playhead needle + pearl center bead */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 bottom-0 -translate-x-1/2 flex flex-col items-center justify-center z-20"
+          className="pointer-events-none absolute top-0 bottom-0 -translate-x-1/2 flex flex-col items-center justify-center z-20 will-change-[left]"
           style={{ left: `${progressPct}%` }}
         >
           <span

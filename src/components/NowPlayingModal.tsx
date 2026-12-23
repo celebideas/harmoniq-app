@@ -2,8 +2,6 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ChevronDown,
-  Play,
-  Pause,
   SkipBack,
   SkipForward,
   Shuffle,
@@ -14,7 +12,6 @@ import {
   Radio,
   ListMusic,
   Mic2,
-  Clock,
   Music,
   Music2,
   Loader2,
@@ -34,6 +31,7 @@ import {
   LyricsResult,
 } from '../services/lyricsService';
 import { usePlaybackTime } from '../services/playbackTimeStore';
+import { useIsDesktop } from '../hooks/useIsDesktop';
 import { MorphPlayButton } from './MorphPlayButton';
 
 interface Props {
@@ -60,6 +58,10 @@ interface Props {
   onStartChatWithUser?: (user: LoungeUser) => void;
   onStartCoListen?: (user: LoungeUser) => void;
   isAudioLoading?: boolean;
+  isShuffle?: boolean;
+  onToggleShuffle?: () => void;
+  repeatMode?: 'off' | 'all' | 'one';
+  onCycleRepeatMode?: () => void;
 }
 
 interface ModernSeekBarProps {
@@ -195,7 +197,12 @@ const NowPlayingModalInner: React.FC<Props> = ({
   onStartChatWithUser,
   onStartCoListen,
   isAudioLoading = false,
+  isShuffle: propIsShuffle,
+  onToggleShuffle,
+  repeatMode: propRepeatMode,
+  onCycleRepeatMode,
 }) => {
+  const isDesktop = useIsDesktop();
   const { currentTime: storeTime } = usePlaybackTime();
   const progressSeconds = propProgressSeconds ?? Math.floor(storeTime);
   // Desktop right-column panel tab (Sözler | Sıradaki | Radyo | Odadakiler)
@@ -208,8 +215,10 @@ const NowPlayingModalInner: React.FC<Props> = ({
   const [isLiked, setIsLiked] = useState<boolean>(false);
   const [likeCount, setLikeCount] = useState<number>(142);
   const [isHeartPopping, setIsHeartPopping] = useState<boolean>(false);
-  const [isShuffle, setIsShuffle] = useState<boolean>(false);
-  const [repeatMode, setRepeatMode] = useState<'off' | 'all' | 'one'>('all');
+  const [localShuffle, setLocalShuffle] = useState<boolean>(false);
+  const [localRepeatMode, setLocalRepeatMode] = useState<'off' | 'all' | 'one'>('all');
+  const isShuffle = propIsShuffle ?? localShuffle;
+  const repeatMode = propRepeatMode ?? localRepeatMode;
   const [radioStation, setRadioStation] = useState<{
     stationName: string;
     description: string;
@@ -675,14 +684,18 @@ const NowPlayingModalInner: React.FC<Props> = ({
 
   const handleToggleRepeat = () => {
     triggerHaptic(12);
+    if (onCycleRepeatMode) {
+      onCycleRepeatMode();
+      return;
+    }
     if (repeatMode === 'off') {
-      setRepeatMode('all');
+      setLocalRepeatMode('all');
       onShowToast('Tümünü Tekrarla Açık');
     } else if (repeatMode === 'all') {
-      setRepeatMode('one');
+      setLocalRepeatMode('one');
       onShowToast('Tek Şarkıyı Tekrarla Açık');
     } else {
-      setRepeatMode('off');
+      setLocalRepeatMode('off');
       onShowToast('Tekrar Kapalı');
     }
   };
@@ -1301,7 +1314,11 @@ const NowPlayingModalInner: React.FC<Props> = ({
         type="button"
         onClick={() => {
           triggerHaptic(12);
-          setIsShuffle(!isShuffle);
+          if (onToggleShuffle) {
+            onToggleShuffle();
+            return;
+          }
+          setLocalShuffle(!isShuffle);
           onShowToast(!isShuffle ? 'Karışık çalma açık' : 'Karışık çalma kapalı');
         }}
         className={`min-h-[44px] min-w-[44px] p-2.5 rounded-xl flex items-center justify-center transition-transform duration-100 ease-out active:scale-[0.96] cursor-pointer border ${
@@ -1475,11 +1492,12 @@ const NowPlayingModalInner: React.FC<Props> = ({
       {/* =====================================================================
           DESKTOP LAYOUT (>= 1024px): 2-Column Wide Full-Screen Studio Stage
          ===================================================================== */}
-      <main className="hidden lg:grid relative z-10 flex-1 min-h-0 max-w-5xl mx-auto w-full grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start px-6 py-6 overflow-y-auto no-scrollbar">
+      {isDesktop ? (
+      <main className="grid relative z-10 flex-1 min-h-0 max-w-5xl mx-auto w-full grid-cols-12 gap-8 lg:gap-12 items-start px-6 py-6 overflow-y-auto no-scrollbar">
         {/* LEFT COLUMN: Clean Square Album Cover + Metadata + Seek + Monochrome Controls */}
         <section className="lg:col-span-6 flex flex-col items-center w-full max-w-[380px] mx-auto space-y-5">
           {/* Pure Uncropped Square Album Cover (No corner numbers/badges) */}
-          <div className="w-full max-w-[320px] aspect-square rounded-2xl overflow-hidden shadow-2xl border border-[#E6E4DF] dark:border-white/[0.08] bg-[#F1EFEA] dark:bg-[#141418] shrink-0 group">
+          <div className="w-full max-w-[320px] aspect-square rounded-2xl overflow-hidden shadow-2xl border border-white/[0.08] bg-[#141418] shrink-0 group">
             {song.coverUrl && !coverError ? (
               <img
                 src={song.coverUrl}
@@ -1510,9 +1528,9 @@ const NowPlayingModalInner: React.FC<Props> = ({
                 triggerHaptic(12);
                 setDesktopTab('listeners');
               }}
-              className="text-xs font-medium text-[#16A34A] dark:text-[#22C55E] hover:underline underline-offset-2 flex items-center gap-1.5 transition cursor-pointer"
+              className="text-xs font-medium text-[#22C55E] hover:underline underline-offset-2 flex items-center gap-1.5 transition cursor-pointer"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A] dark:bg-[#22C55E]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E]" />
               <span className="tabular-nums">{activeRoomListeners.length}</span>
               <span>kişi şu an bu odada</span>
             </button>
@@ -1526,14 +1544,14 @@ const NowPlayingModalInner: React.FC<Props> = ({
         </section>
 
         {/* RIGHT COLUMN: Full-Height Scrollable Studio Panel (Sözler | Sıradaki | Radyo | Oda (X)) */}
-        <section className="lg:col-span-6 h-[calc(100dvh-132px)] max-h-[680px] flex flex-col rounded-2xl bg-white dark:bg-[#141418] border border-[#E6E4DF] dark:border-white/[0.08] shadow-[0_12px_36px_rgba(17,17,19,0.05)] dark:shadow-none overflow-hidden">
+        <section className="lg:col-span-6 h-[calc(100dvh-132px)] max-h-[680px] flex flex-col rounded-2xl lh-vinyl-glass overflow-hidden">
           {/* Clean Single-Line 4-Tab Bar */}
           <div
             role="tablist"
             aria-label="Oynatıcı sekmeleri"
-            className="shrink-0 p-2 border-b border-[#E6E4DF] dark:border-white/[0.08] bg-[#FAF9F6] dark:bg-[#0B0B0D]/40"
+            className="shrink-0 p-2 border-b border-white/[0.08] bg-[#0B0B0D]/40"
           >
-            <div className="grid grid-cols-4 gap-1 w-full p-1 rounded-xl bg-[#F1EFEA] dark:bg-[#1C1C22] border border-[#E2DFD9] dark:border-white/[0.06]">
+            <div className="grid grid-cols-4 gap-1 w-full p-1 rounded-xl bg-white/[0.04] border border-white/[0.06]">
               <button
                 type="button"
                 role="tab"
@@ -1544,8 +1562,8 @@ const NowPlayingModalInner: React.FC<Props> = ({
                 }}
                 className={`whitespace-nowrap text-xs px-2 py-2 rounded-lg font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                   desktopTab === 'lyrics'
-                    ? 'studio-btn-primary bg-[#111113] dark:bg-white text-white dark:text-[#0B0B0D] shadow-sm'
-                    : 'text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-[#F5F5F7]'
+                    ? 'bg-[var(--m3-tonal-primary,#F3E2C4)] text-[#0B0B0D] shadow-sm'
+                    : 'text-white/55 hover:text-white'
                 }`}
               >
                 <Mic2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
@@ -1562,8 +1580,8 @@ const NowPlayingModalInner: React.FC<Props> = ({
                 }}
                 className={`whitespace-nowrap text-xs px-2 py-2 rounded-lg font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                   desktopTab === 'queue'
-                    ? 'studio-btn-primary bg-[#111113] dark:bg-white text-white dark:text-[#0B0B0D] shadow-sm'
-                    : 'text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-[#F5F5F7]'
+                    ? 'bg-[var(--m3-tonal-primary,#F3E2C4)] text-[#0B0B0D] shadow-sm'
+                    : 'text-white/55 hover:text-white'
                 }`}
               >
                 <ListMusic className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
@@ -1580,8 +1598,8 @@ const NowPlayingModalInner: React.FC<Props> = ({
                 }}
                 className={`whitespace-nowrap text-xs px-2 py-2 rounded-lg font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                   desktopTab === 'radio'
-                    ? 'studio-btn-primary bg-[#111113] dark:bg-white text-white dark:text-[#0B0B0D] shadow-sm'
-                    : 'text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-[#F5F5F7]'
+                    ? 'bg-[var(--m3-tonal-primary,#F3E2C4)] text-[#0B0B0D] shadow-sm'
+                    : 'text-white/55 hover:text-white'
                 }`}
               >
                 <Radio className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
@@ -1598,11 +1616,11 @@ const NowPlayingModalInner: React.FC<Props> = ({
                 }}
                 className={`whitespace-nowrap text-xs px-2 py-2 rounded-lg font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                   desktopTab === 'listeners'
-                    ? 'studio-btn-primary bg-[#111113] dark:bg-white text-white dark:text-[#0B0B0D] shadow-sm'
-                    : 'text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-[#F5F5F7]'
+                    ? 'bg-[var(--m3-tonal-primary,#F3E2C4)] text-[#0B0B0D] shadow-sm'
+                    : 'text-white/55 hover:text-white'
                 }`}
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A] dark:bg-[#22C55E] shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E] shrink-0" />
                 <span>Oda ({activeRoomListeners.length})</span>
               </button>
             </div>
@@ -1622,11 +1640,11 @@ const NowPlayingModalInner: React.FC<Props> = ({
           )}
         </section>
       </main>
-
-      {/* =====================================================================
+      ) : (
+      /* =====================================================================
           MOBILE & TABLET LAYOUT (< 1024px): Full-Screen Balanced Vertical Stage
-         ===================================================================== */}
-      <div className="lg:hidden relative z-10 flex-1 min-h-0 overflow-y-auto no-scrollbar">
+         ===================================================================== */
+      <div className="relative z-10 flex-1 min-h-0 overflow-y-auto no-scrollbar">
         <div className="min-h-full w-full max-w-md mx-auto px-5 pt-4 pb-[max(2rem,env(safe-area-inset-bottom))] flex flex-col">
           {/* Primary Viewport Hero Block: Switcher + Cover/Lyrics + Metadata + Seek + Controls */}
           <div className="flex flex-col items-center justify-center space-y-5">
@@ -1772,6 +1790,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
           </section>
         </div>
       </div>
+      )}
     </div>
   );
 

@@ -933,8 +933,6 @@ export function localizeUsersForCity(users: LoungeUser[], rawCity?: string): Lou
   });
 }
 
-export const getLocalizedListeners = localizeUsersForCity;
-
 /**
  * Builds geographic density clusters synchronized with the selected city and listener distances.
  */

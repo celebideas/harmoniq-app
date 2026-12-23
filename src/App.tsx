@@ -64,7 +64,6 @@ import {
   fetchArtistRadio,
   fetchMoreRadioRecommendations,
   resolvePlayableAudioParallel,
-  TURKISH_ROCK_RADIO_POOL,
 } from './services/musicResolver';
 import {
   calculateLoungeCompatibilityWithTaste,
@@ -365,6 +364,8 @@ export default function App() {
     initialPlaybackRef.current?.song ? [initialPlaybackRef.current.song] : []
   );
   const [autoRadioEnabled, setAutoRadioEnabled] = useState<boolean>(true);
+  const [isShuffleEnabled, setIsShuffleEnabled] = useState<boolean>(false);
+  const [repeatMode, setRepeatMode] = useState<'off' | 'all' | 'one'>('all');
   const [nextRadioSong, setNextRadioSong] = useState<Song | null>(null);
   const playedSongTitlesRef = useRef<Set<string>>(
     new Set(
@@ -966,7 +967,7 @@ export default function App() {
       setIsAudioLoading(loading);
     });
 
-    soundEngine.onErrorFallback((failedSong) => {
+    const unsubErrorFallback = soundEngine.onErrorFallback((failedSong) => {
       if (isExternalOwningAudio()) return;
       showToast(`"${failedSong.title}" akışı atlandı, kesintisiz radyo devam ediyor...`, 3500);
       void latestHandlersRef.current.handleNextSong();
@@ -977,6 +978,7 @@ export default function App() {
       unsubState();
       unsubDuration();
       unsubLoading();
+      unsubErrorFallback();
     };
   }, [showToast]);
 
@@ -1861,15 +1863,62 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [currentSong?.id, activeQueue, nextRadioSong?.id]);
 
+  const handleToggleShuffle = useCallback(() => {
+    setIsShuffleEnabled((prev) => {
+      const next = !prev;
+      showToast(next ? 'Karışık çalma açık' : 'Karışık çalma kapalı', 2400);
+      return next;
+    });
+  }, [showToast]);
+
+  const handleCycleRepeatMode = useCallback(() => {
+    setRepeatMode((prev) => {
+      const next = prev === 'off' ? 'all' : prev === 'all' ? 'one' : 'off';
+      showToast(
+        next === 'all'
+          ? 'Tümünü Tekrarla Açık'
+          : next === 'one'
+          ? 'Tek Şarkıyı Tekrarla Açık'
+          : 'Tekrar Kapalı',
+        2400
+      );
+      return next;
+    });
+  }, [showToast]);
+
   const handleNextSong = async () => {
     if (!currentSong) {
       setShowSongPickerModal(true);
       return;
     }
+
+    // Repeat One: replay current song cleanly from the start
+    if (repeatMode === 'one') {
+      await handleSeekSecond(0);
+      if (!isPlaying) {
+        soundEngine.resume();
+        setIsPlaying(true);
+      }
+      return;
+    }
+
     const queue = activeQueue && activeQueue.length > 0 ? activeQueue : [currentSong];
     const currentIdx = queue.findIndex(
       (s) => s.id === currentSong.id || s.title.toLowerCase() === currentSong.title.toLowerCase()
     );
+
+    // Shuffle Mode: jump to a different random track in the active queue when available
+    if (isShuffleEnabled && queue.length > 1) {
+      const candidates = queue.filter((s) => s.id !== currentSong.id);
+      if (candidates.length > 0) {
+        const picked = candidates[Math.floor(Math.random() * candidates.length)];
+        playedSongTitlesRef.current.add(picked.title.toLowerCase());
+        const remaining = candidates.filter((s) => s.id !== picked.id);
+        setNextRadioSong(remaining[0] || null);
+        await handleSelectSong(picked, true, 0, true);
+        return;
+      }
+    }
 
     if (currentIdx === -1) {
       const reqId = ++radioRequestIdRef.current;
@@ -1930,6 +1979,10 @@ export default function App() {
       playedSongTitlesRef.current.add(nextSong.title.toLowerCase());
       setNextRadioSong(queue[nextIdx + 1] || null);
       await handleSelectSong(nextSong, true, 0, true);
+    } else if (repeatMode === 'off' && !autoRadioEnabled) {
+      soundEngine.pause();
+      setIsPlaying(false);
+      showToast('Çalma sırası tamamlandı.', 2400);
     } else {
       const more = await fetchMoreRadioRecommendations(radioSeed, playedSongTitlesRef.current);
       if (more.length > 0) {
@@ -3095,31 +3148,15 @@ export default function App() {
           onOpenSettings={stableHandleOpenSettings}
           onOpenInstallModal={stableHandleOpenInstallModal}
           unreadCount={totalUnread}
-          liveListenersCount={liveListenersCount}
-          isPlaying={isPlaying}
-          privacyMode={privacyMode}
-          onChangePrivacyMode={setPrivacyMode}
           userProfile={currentUserProfile}
-          themeMode={effectiveTheme}
-          syncedPlaylists={syncedPlaylists}
-          onPlayPlaylist={stableHandlePlayPlaylistAndLounge}
-          onSelectQuickSong={stableHandleSelectSong}
         />
 
         <div className="w-full flex-1 flex flex-col lg:pl-[244px] bg-[#09090B]/10 relative z-10 transition-colors duration-300">
           <TopHeader
-            currentSong={currentSong}
-            onOpenSongPicker={stableHandleOpenSongPicker}
-            onOpenNowPlaying={stableHandleOpenNowPlayingDirect}
-            isPlaying={isPlaying}
             activeTab={activeTab}
             onSelectTab={handleSelectTab}
-            privacyMode={privacyMode}
-            onChangePrivacyMode={setPrivacyMode}
             onOpenInstallModal={stableHandleOpenInstallModal}
             userProfile={currentUserProfile}
-            themeMode={effectiveTheme}
-            liveListenersCount={liveListenersCount}
           />
 
           <main className="flex-1 flex flex-col transition-colors duration-200 pb-36 lg:pb-28">
@@ -3167,7 +3204,7 @@ export default function App() {
                 );
               })()}
 
-            <div className={activeTab === 'lounge' ? 'flex-1 flex flex-col' : 'hidden'}>
+            <div className={activeTab === 'lounge' ? 'flex-1 flex flex-col lh-tab-enter' : 'hidden'}>
               <LiveLoungeTab
                 currentSong={currentSong}
                 users={activeSongListeners}
@@ -3214,7 +3251,7 @@ export default function App() {
             </div>
 
             {visitedTabs.has('rooms') && (
-              <div className={activeTab === 'rooms' ? 'flex-1 flex flex-col' : 'hidden'}>
+              <div className={activeTab === 'rooms' ? 'flex-1 flex flex-col lh-tab-enter' : 'hidden'}>
                 <Suspense fallback={<TabLoadingFallback />}>
                   <RoomsTab
                     currentSong={currentSong}
@@ -3239,7 +3276,7 @@ export default function App() {
             )}
 
             {visitedTabs.has('chat') && (
-              <div className={activeTab === 'chat' ? 'flex-1 flex flex-col' : 'hidden'}>
+              <div className={activeTab === 'chat' ? 'flex-1 flex flex-col lh-tab-enter' : 'hidden'}>
                 <Suspense fallback={<TabLoadingFallback />}>
                   <ChatTab
                     conversations={mergedConversations}
@@ -3279,7 +3316,7 @@ export default function App() {
             )}
 
             {visitedTabs.has('profile') && (
-              <div className={activeTab === 'profile' ? 'flex-1 flex flex-col' : 'hidden'}>
+              <div className={activeTab === 'profile' ? 'flex-1 flex flex-col lh-tab-enter' : 'hidden'}>
                 <Suspense fallback={<TabLoadingFallback />}>
                   <ProfileTab
                     userProfile={profileTabUserProfile}
@@ -3360,14 +3397,14 @@ export default function App() {
           />
 
           {toastMessage && (
-            <div className="fixed bottom-28 lg:bottom-auto lg:top-5 left-1/2 -translate-x-1/2 z-[130] pointer-events-none lh-vinyl-glass text-[#F6F5F1] px-4 py-2 rounded-full shadow-2xl text-xs font-medium flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2 duration-150 max-w-[90vw]">
+            <div className="fixed top-16 lg:top-5 left-1/2 -translate-x-1/2 z-[130] pointer-events-none lh-vinyl-glass text-[#F6F5F1] px-4 py-2 rounded-full shadow-2xl text-xs font-medium flex items-center gap-2 lh-toast-enter max-w-[90vw]">
               <span className="w-1.5 h-1.5 rounded-full bg-[var(--m3-tonal-primary,#F3E2C4)] shrink-0" />
               <span className="truncate">{toastMessage}</span>
             </div>
           )}
 
           {silentSyncNotice && !toastMessage && (
-            <div className="fixed bottom-36 right-4 z-[130] pointer-events-none bg-[#141418]/95 backdrop-blur-md border border-[#22C55E]/35 text-[#22C55E] px-3.5 py-2 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2 duration-200">
+            <div className="fixed top-16 lg:bottom-28 lg:top-auto right-4 z-[130] pointer-events-none bg-[#141418]/95 backdrop-blur-md border border-[#22C55E]/35 text-[#22C55E] px-3.5 py-2 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 lh-toast-enter">
               <span>{silentSyncNotice}</span>
             </div>
           )}
@@ -3376,11 +3413,9 @@ export default function App() {
             activeTab={activeTab}
             onSelectTab={handleSelectTab}
             unreadCount={totalUnread}
-            liveCount={liveListenersCount}
             currentSong={currentSong}
             isPlaying={isPlaying}
             isAudioLoading={isAudioLoading}
-            themeMode={effectiveTheme}
             onTogglePlay={stableHandleTogglePlay}
             onNextSong={stableHandleNextSong}
             onOpenNowPlaying={stableHandleOpenNowPlayingDirect}
@@ -3392,11 +3427,9 @@ export default function App() {
             isPlaying={isPlaying}
             isAudioLoading={isAudioLoading}
             isFavorite={isCurrentSongFavorite}
-            themeMode={effectiveTheme}
             externalSyncSource={externalSyncSource}
             externalSyncState={externalSyncState}
             audioOutputMode={audioOutputMode}
-            roomListeners={combinedLoungeUsers}
             onOpenRoomListeners={stableHandleOpenRoomListeners}
             onPullAudioToListenHub={stableHandlePullAudioToListenHub}
             onReleaseAudioToExternal={stableHandleReleaseAudioToExternal}
@@ -3551,6 +3584,10 @@ export default function App() {
             isFavorite={isCurrentSongFavorite}
             onToggleFavorite={handleToggleFavoriteSong}
             isAudioLoading={isAudioLoading}
+            isShuffle={isShuffleEnabled}
+            onToggleShuffle={handleToggleShuffle}
+            repeatMode={repeatMode}
+            onCycleRepeatMode={handleCycleRepeatMode}
           />
         )}
 

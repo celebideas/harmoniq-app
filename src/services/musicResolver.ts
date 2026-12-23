@@ -1,4 +1,4 @@
-import { Song, SongPrediction, UserPlaylist } from '../types';
+import { Song, UserPlaylist } from '../types';
 import { SAMPLE_SONGS } from '../data/mockData';
 
 /**
@@ -82,11 +82,6 @@ const appleInFlight = new Map<string, Promise<ITunesAudioResult | null>>();
 
 function buildTrackCacheKey(artist: string, title: string): string {
   return `${(artist || '').trim().toLowerCase()}::${(title || '').trim().toLowerCase()}`;
-}
-
-export function getCachedYouTubeVideoId(artist: string, title: string): string | null | undefined {
-  const key = buildTrackCacheKey(artist, title);
-  return ytIdCache.has(key) ? ytIdCache.get(key) : undefined;
 }
 
 export function getCachedAppleAudio(artist: string, title: string): ITunesAudioResult | null | undefined {
@@ -429,139 +424,6 @@ export async function searchTracks(
   });
 
   return results.slice(0, limit);
-}
-
-/**
- * Real-time Predictions / Autocomplete
- * Supports:
- * 1) Artist Profile Detection (e.g. "Joyner Lucas" -> returns Artist Profile Card + top predicted tracks)
- * 2) Song Predictions with Explicit [E] badges
- * 3) Direct URL detection
- */
-export async function getSongPredictions(
-  query: string,
-  allowExplicit: boolean = true
-): Promise<SongPrediction[]> {
-  const trimmed = query.trim();
-  if (!trimmed || trimmed.length < 2) return [];
-
-  const results: SongPrediction[] = [];
-
-  // 1. Check if it's a URL
-  const ytId = extractYouTubeVideoId(trimmed);
-  if (ytId || trimmed.includes('youtube.com') || trimmed.includes('youtu.be') || trimmed.includes('music.youtube')) {
-    results.push({
-      id: `yt-predict-${ytId || 'link'}`,
-      title: 'YouTube Music Canlı Bağlantısı',
-      artist: ytId ? `ID: ${ytId} (Canlı Odaya Bağla)` : 'Yapıştırılan linki canlı odaya bağla',
-      album: 'YouTube Music Akışı',
-      coverUrl: ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : undefined,
-      source: 'youtube',
-      youtubeVideoId: ytId || undefined,
-    });
-  }
-
-  // 2. Check for Artist Profile via iTunes musicArtist
-  try {
-    const artistRes = await fetch(
-      `https://itunes.apple.com/search?term=${encodeURIComponent(trimmed)}&entity=musicArtist&limit=1`
-    );
-    if (artistRes.ok) {
-      const artistData = await artistRes.json();
-      if (artistData.results && artistData.results.length > 0) {
-        const a = artistData.results[0];
-        // Only show artist profile if search query strongly matches artist name
-        if (
-          a.artistName.toLowerCase().includes(trimmed.toLowerCase()) ||
-          trimmed.toLowerCase().includes(a.artistName.toLowerCase())
-        ) {
-          results.push({
-            id: `artist-${a.artistId}`,
-            title: a.artistName,
-            artist: `Sanatçı Profili · ${a.primaryGenreName || 'Müzik'}`,
-            album: 'Tüm Hitleri & Canlı Sanatçı Radyosu',
-            isArtistProfile: true,
-            genre: a.primaryGenreName,
-            source: 'artist',
-          });
-        }
-      }
-    }
-  } catch (e: any) {
-    console.info('[ListenHub Sync Diagnostic] Artist prediction exception:', {
-      query: trimmed,
-      message: e?.message,
-    });
-  }
-
-  // 3. Quick check against local sample songs
-  const matchedSamples = SAMPLE_SONGS.filter(
-    (s) =>
-      s.title.toLowerCase().includes(trimmed.toLowerCase()) ||
-      s.artist.toLowerCase().includes(trimmed.toLowerCase())
-  );
-  matchedSamples.forEach((s) => {
-    results.push({
-      id: s.id,
-      title: s.title,
-      artist: s.artist,
-      album: s.album,
-      coverUrl: s.coverUrl,
-      previewUrl: s.audioUrl,
-      isExplicit: false,
-      durationSeconds: s.durationSeconds,
-      genre: s.genre,
-      source: 'preset',
-    });
-  });
-
-  // 4. Query iTunes API for song suggestions with explicit metadata
-  try {
-    const res = await fetch(
-      `https://itunes.apple.com/search?term=${encodeURIComponent(trimmed)}&entity=song&limit=6`
-    );
-    if (res.ok) {
-      const data = await res.json();
-      if (data.results) {
-        data.results.forEach((item: any) => {
-          const isExplicit = item.trackExplicitness === 'explicit';
-          const title = allowExplicit || !item.trackCensoredName ? item.trackName : item.trackCensoredName;
-          const artwork = item.artworkUrl100
-            ? item.artworkUrl100.replace('100x100bb', '600x600bb')
-            : item.artworkUrl60;
-
-          // Deduplicate
-          if (
-            !results.some(
-              (r) =>
-                r.title.toLowerCase() === title.toLowerCase() &&
-                r.artist.toLowerCase() === item.artistName.toLowerCase()
-            )
-          ) {
-            results.push({
-              id: `itunes-${item.trackId}`,
-              title,
-              artist: item.artistName,
-              album: item.collectionName || 'Single',
-              coverUrl: artwork,
-              previewUrl: item.previewUrl,
-              isExplicit,
-              durationSeconds: Math.round((item.trackTimeMillis || 210000) / 1000),
-              genre: item.primaryGenreName,
-              source: 'apple_music',
-            });
-          }
-        });
-      }
-    }
-  } catch (err: any) {
-    console.info('[ListenHub Sync Diagnostic] Prediction search exception:', {
-      query: trimmed,
-      message: err?.message,
-    });
-  }
-
-  return results.slice(0, 7);
 }
 
 /**

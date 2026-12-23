@@ -829,23 +829,6 @@ export function cleanNonMusicArtists(
 }
 
 /**
- * Filters subscribed channels to evaluate and annotate genuine music artists.
- */
-export function cleanNonMusicChannels(
-  channels: SubscribedChannelDetail[],
-  userSongs: Song[] = []
-): SubscribedChannelDetail[] {
-  return channels.map((ch) => {
-    const check = isMusicArtistOrChannel(ch, userSongs);
-    return {
-      ...ch,
-      isMusicArtist: check.isMusic,
-      reason: check.reason,
-    };
-  });
-}
-
-/**
  * Automatically purges non-music channels (e.g. AkademikLink, science, education, tech, vlog)
  * from ALL localStorage caches on app boot using the strict Whitelist-First filter.
  */

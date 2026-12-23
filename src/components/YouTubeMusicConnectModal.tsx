@@ -7,23 +7,17 @@ import {
   Play,
   Pause,
   RefreshCw,
-  Search,
   Sparkles,
   Music2,
-  Check,
-  Disc3,
   Link2,
   Loader2,
   AlertCircle,
   Youtube,
-  Music,
   ShieldCheck,
   ListMusic,
   Library,
-  SlidersHorizontal,
-  HeartHandshake,
 } from 'lucide-react';
-import { Song, PlatformType, UserPlaylist } from '../types';
+import { Song, UserPlaylist } from '../types';
 import { resolveMusicLinkOrQuery, extractYouTubeVideoId } from '../services/musicResolver';
 
 interface Props {
@@ -68,10 +62,7 @@ export const YouTubeMusicConnectModal: React.FC<Props> = ({
   onToggleConnection,
   account = { email: '', handle: '@muziksever', name: 'Müzik Kaşifi' },
   onUpdateAccount,
-  isTasteSynced = true,
-  onSyncTaste,
   onStartPersonalRadio,
-  syncedPlaylistsCount = 5,
   isGoogleAuthenticated = false,
   onGoogleSignIn,
   onGoogleSignOut,
@@ -84,7 +75,6 @@ export const YouTubeMusicConnectModal: React.FC<Props> = ({
   const [googleAccount, setGoogleAccount] = useState(account.email);
   const [ytHandle, setYtHandle] = useState(account.handle);
   const [isEditingHandle, setIsEditingHandle] = useState(false);
-  const [isSyncingTaste, setIsSyncingTaste] = useState(false);
   const [useTasteForMatching, setUseTasteForMatching] = useState(true);
   const [feedRadioWithTaste, setFeedRadioWithTaste] = useState(true);
   const [showPlaylistsOnProfile, setShowPlaylistsOnProfile] = useState(true);
@@ -96,6 +86,15 @@ export const YouTubeMusicConnectModal: React.FC<Props> = ({
   const [resolveError, setResolveError] = useState<string | null>(null);
   const [lastMatchedSong, setLastMatchedSong] = useState<Song | null>(null);
   const [syncStatus, setSyncStatus] = useState<'connected' | 'syncing' | 'idle'>(isConnected ? 'connected' : 'idle');
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isOpen, onClose]);
   const [showVideoEmbed, setShowVideoEmbed] = useState(false);
 
   // Dual-mode persistent fallback when Vercel / popup-blocked prevents Firebase OAuth popup

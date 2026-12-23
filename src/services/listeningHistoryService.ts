@@ -71,10 +71,140 @@ const GENERIC_GENRES = new Set([
   'bilinmeyen',
 ]);
 
+export function canonicalizeGenreLabel(rawGenre?: string | null): string {
+  const raw = (rawGenre || '').trim();
+  if (!raw || GENERIC_GENRES.has(raw.toLowerCase())) return '';
+  const lower = raw.toLowerCase();
+
+  if (
+    lower.includes('anadolu') ||
+    lower.includes('anatolian') ||
+    lower.includes('psychedelic')
+  ) {
+    return 'Anadolu Rock';
+  }
+  if (
+    lower.includes('türkçe rock') ||
+    lower.includes('turkish rock') ||
+    lower.includes('turkce rock') ||
+    lower.includes('türk rock')
+  ) {
+    return 'Türkçe Rock';
+  }
+  if (
+    lower.includes('synthwave') ||
+    lower.includes('darkwave') ||
+    lower.includes('elektronik') ||
+    lower.includes('electronic') ||
+    lower.includes('electro') ||
+    lower.includes('house') ||
+    lower.includes('techno')
+  ) {
+    return 'Synthwave & Elektronik';
+  }
+  if (
+    lower.includes('hip-hop') ||
+    lower.includes('hip hop') ||
+    lower.includes('rap') ||
+    lower.includes('trap')
+  ) {
+    return 'Hip-Hop & Rap';
+  }
+  if (
+    lower.includes('indie') ||
+    lower.includes('alternatif') ||
+    lower.includes('alternative') ||
+    lower.includes('post-punk') ||
+    lower.includes('shoegaze') ||
+    lower.includes('dream pop')
+  ) {
+    return 'Alternatif & Indie';
+  }
+  if (
+    lower.includes('akustik') ||
+    lower.includes('acoustic') ||
+    lower.includes('lo-fi') ||
+    lower.includes('lofi') ||
+    lower.includes('folk') ||
+    lower.includes('chill')
+  ) {
+    return 'Akustik & Lo-Fi';
+  }
+  if (lower.includes('metal')) {
+    return 'Metal';
+  }
+  if (
+    lower.includes('caz') ||
+    lower.includes('jazz') ||
+    lower.includes('blues') ||
+    lower.includes('klasik') ||
+    lower.includes('classical')
+  ) {
+    return 'Caz & Klasik';
+  }
+  if (lower.includes('rock') || lower.includes('grunge') || lower.includes('punk')) {
+    return 'Rock';
+  }
+  if (lower.includes('pop') || lower.includes('r&b') || lower.includes('soul')) {
+    return 'Pop & R&B';
+  }
+
+  return raw;
+}
+
+/**
+ * Largest-remainder (Hamilton) percentage allocator.
+ * Guarantees displayed integer percentages always sum to exactly 100% when weights > 0.
+ */
+export function allocateRoundedPercentages<T extends { weight: number }>(
+  items: T[]
+): Array<T & { percentage: number }> {
+  const positive = items.filter((item) => Number.isFinite(item.weight) && item.weight > 0);
+  const total = positive.reduce((sum, item) => sum + item.weight, 0);
+  if (positive.length === 0 || total <= 0) {
+    return items.map((item) => ({ ...item, percentage: 0 }));
+  }
+
+  const rawQuotas = positive.map((item, index) => {
+    const exact = (item.weight / total) * 100;
+    const floorVal = Math.floor(exact);
+    return {
+      index,
+      item,
+      floorVal,
+      remainder: exact - floorVal,
+    };
+  });
+
+  let allocatedSum = rawQuotas.reduce((sum, q) => sum + q.floorVal, 0);
+  let remaining = Math.max(0, 100 - allocatedSum);
+
+  const byRemainder = [...rawQuotas].sort(
+    (a, b) => b.remainder - a.remainder || b.item.weight - a.item.weight || a.index - b.index
+  );
+  for (let i = 0; i < remaining && i < byRemainder.length; i++) {
+    byRemainder[i].floorVal += 1;
+    allocatedSum += 1;
+  }
+
+  // Ensure no positive item rounds to 0% if we can borrow 1% from the largest bucket
+  for (const q of rawQuotas) {
+    if (q.floorVal === 0) {
+      const donor = [...rawQuotas].sort((a, b) => b.floorVal - a.floorVal)[0];
+      if (donor && donor.floorVal > 1) {
+        donor.floorVal -= 1;
+        q.floorVal = 1;
+      }
+    }
+  }
+
+  return rawQuotas.map((q) => ({ ...q.item, percentage: q.floorVal }));
+}
+
 export function resolveSongGenre(song: Song): string {
-  const raw = (song.genre || '').trim();
-  if (raw && !GENERIC_GENRES.has(raw.toLowerCase())) {
-    return raw;
+  const canonical = canonicalizeGenreLabel(song.genre);
+  if (canonical) {
+    return canonical;
   }
 
   // Gentle inference from known artist/soundType when metadata omits genre

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Sparkles, MapPin, Music, Check, Headphones, Compass, ArrowRight, X } from 'lucide-react';
+import { Sparkles, MapPin, Music, Check, Headphones, Compass, ArrowRight } from 'lucide-react';
 import { requestNativeGpsLocation } from '../services/locationService';
 
 interface OnboardingModalProps {
@@ -86,6 +86,15 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
     }
   }, [isOpen, initialName]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onSkipAsGuest();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isOpen, onSkipAsGuest]);
+
   if (!isOpen) return null;
 
   const toggleGenre = (genre: string) => {
@@ -137,8 +146,13 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   const activeAvatarObj = PRESET_AVATARS.find((a) => a.id === selectedAvatarId) || PRESET_AVATARS[0];
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/70 dark:bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-lg bg-white/95 dark:bg-[#12101A]/95 border border-[#E4E2EC] dark:border-purple-500/30 rounded-3xl p-5 sm:p-7 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto no-scrollbar backdrop-blur-md">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Frekans Kimliğini Oluştur"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md lh-modal-enter"
+    >
+      <div className="relative w-full max-w-lg lh-vinyl-glass rounded-3xl p-5 sm:p-7 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto no-scrollbar">
         {/* Top Header & Guest Pass */}
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-1">

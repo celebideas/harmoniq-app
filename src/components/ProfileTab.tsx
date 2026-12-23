@@ -4,17 +4,13 @@ import {
   Globe,
   Users,
   EyeOff,
-  UserMinus,
-  MessageCircle,
   RefreshCw,
   Sparkles,
-  Clock,
   X,
   Camera,
   Upload,
   Trash2,
   Play,
-  ListMusic,
   Library,
   Radio,
   Disc3,
@@ -25,27 +21,15 @@ import {
   Heart,
   Search,
   Shuffle,
-  Mic,
-  Check,
-  ChevronRight,
   Youtube,
-  ExternalLink,
-  Mail,
   AtSign,
   User as UserIcon,
-  BarChart3,
-  Flame,
-  Trophy,
   Share2,
   Headphones,
-  Activity,
-  Calendar,
   ChevronDown,
   MapPin,
   Navigation,
-  Compass,
   Settings,
-  Zap,
   CheckCircle2,
   Download,
   LogOut,
@@ -66,7 +50,6 @@ import {
   hasEnvSpotifyClientId,
 } from '../services/spotifySyncService';
 import {
-  detectLiveLocation,
   detectLocationByIP,
   setManualLocation,
   getSavedLocation,
@@ -95,6 +78,8 @@ import {
   subscribeListeningHistory,
   computeWeeklyHistoryStats,
   resolveSongGenre,
+  canonicalizeGenreLabel,
+  allocateRoundedPercentages,
   ListeningHistoryStore,
 } from '../services/listeningHistoryService';
 import { SAMPLE_SONGS } from '../data/mockData';
@@ -172,18 +157,30 @@ const PlaylistRowItem = React.memo<{
   >
     {/* Top Row: Cover + Full Readable Playlist Name & Count */}
     <div className="flex items-center gap-3 min-w-0">
-      <img
-        src={playlist.coverUrl}
-        alt={playlist.title}
-        loading="lazy"
-        decoding="async"
-        referrerPolicy="no-referrer"
-        className={`w-11 h-11 rounded-xl object-cover shrink-0 bg-[#F1EFEA] dark:bg-[#1C1C22] border ${
-          isPlaying
-            ? 'border-[#111113]/30 dark:border-white/30'
-            : 'border-[#E6E4DF] dark:border-white/[0.08]'
-        }`}
-      />
+      {playlist.coverUrl ? (
+        <img
+          src={playlist.coverUrl}
+          alt={playlist.title}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onError={(e) => {
+            e.currentTarget.style.display = 'none';
+          }}
+          className={`w-11 h-11 rounded-xl object-cover shrink-0 bg-[#1C1C22] border ${
+            isPlaying ? 'border-[#F3E2C4]/35' : 'border-white/[0.08]'
+          }`}
+        />
+      ) : (
+        <div
+          className={`w-11 h-11 rounded-xl shrink-0 bg-gradient-to-br from-[#27231E] to-[#141418] border flex items-center justify-center ${
+            isPlaying ? 'border-[#F3E2C4]/35 text-[#F3E2C4]' : 'border-white/[0.08] text-white/45'
+          }`}
+          aria-hidden="true"
+        >
+          <Music className="w-5 h-5" />
+        </div>
+      )}
       <div className="min-w-0 flex-1">
         <h4 className="font-semibold text-sm text-[#111113] dark:text-[#F5F5F7] line-clamp-1 leading-snug">
           {playlist.title}
@@ -811,6 +808,22 @@ export const ProfileTab: React.FC<Props> = React.memo(({
     purgeNonMusicFromLocalStorage(favoriteSongs, syncedPlaylists);
   }, [favoriteSongs, syncedPlaylists]);
 
+  // Unified Escape key dismiss for all ProfileTab inline modals
+  useEffect(() => {
+    const anyModalOpen =
+      showSettingsModal || showLocationModal || showStoryCardModal || Boolean(viewingPlaylist);
+    if (!anyModalOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (showStoryCardModal) setShowStoryCardModal(false);
+      else if (showSettingsModal) setShowSettingsModal(false);
+      else if (showLocationModal) setShowLocationModal(false);
+      else if (viewingPlaylist) setViewingPlaylist(null);
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [showSettingsModal, showLocationModal, showStoryCardModal, viewingPlaylist]);
+
   const sanitizedFavoriteArtists = useMemo(
     () => cleanNonMusicArtists(favoriteArtists, allUserLibraryTracks),
     [favoriteArtists, allUserLibraryTracks]
@@ -911,8 +924,10 @@ export const ProfileTab: React.FC<Props> = React.memo(({
     const genreTally = new Map<string, number>();
     if (liveWeeklyHistory.topGenres.length > 0) {
       liveWeeklyHistory.topGenres.forEach((g) => {
+        const canonical = canonicalizeGenreLabel(g.genre) || g.genre.trim();
+        if (!canonical) return;
         const weight = Math.max(1, g.plays || Math.ceil(g.seconds / 15));
-        genreTally.set(g.genre, (genreTally.get(g.genre) || 0) + weight);
+        genreTally.set(canonical, (genreTally.get(canonical) || 0) + weight);
       });
     }
     if (allWeeklyTracks.length > 0) {
@@ -924,57 +939,55 @@ export const ProfileTab: React.FC<Props> = React.memo(({
       });
     }
 
-    const totalGenreScore = Array.from(genreTally.values()).reduce((a, b) => a + b, 0);
     const genreColorPalette = [
       {
         bar: 'bg-lime-400',
         glow: 'shadow-[0_0_12px_rgba(163,230,53,0.35)]',
-        text: 'text-lime-500 dark:text-lime-300',
+        text: 'text-lime-300',
         dot: 'bg-lime-400',
-        badge: 'bg-lime-400/10 text-lime-500 dark:text-lime-400 border-lime-400/20',
+        badge: 'bg-lime-400/10 text-lime-400 border-lime-400/20',
       },
       {
         bar: 'bg-cyan-400',
         glow: 'shadow-[0_0_12px_rgba(34,211,238,0.35)]',
-        text: 'text-cyan-500 dark:text-cyan-300',
+        text: 'text-cyan-300',
         dot: 'bg-cyan-400',
-        badge: 'bg-cyan-400/10 text-cyan-500 dark:text-cyan-400 border-cyan-400/20',
+        badge: 'bg-cyan-400/10 text-cyan-400 border-cyan-400/20',
       },
       {
-        bar: 'bg-zinc-400',
+        bar: 'bg-amber-300',
         glow: 'shadow-[0_0_12px_rgba(251,191,36,0.35)]',
-        text: 'text-[#111113] dark:text-[#F5F5F7]',
-        dot: 'bg-zinc-400',
-        badge: 'bg-zinc-500/10 text-[#111113] dark:text-zinc-300 border-zinc-500/20',
+        text: 'text-[#F3E2C4]',
+        dot: 'bg-amber-300',
+        badge: 'bg-amber-300/10 text-[#F3E2C4] border-amber-300/20',
       },
       {
         bar: 'bg-rose-400',
         glow: 'shadow-[0_0_12px_rgba(251,113,133,0.35)]',
-        text: 'text-rose-500 dark:text-rose-300',
+        text: 'text-rose-300',
         dot: 'bg-rose-400',
-        badge: 'bg-rose-400/10 text-rose-500 dark:text-rose-400 border-rose-400/20',
+        badge: 'bg-rose-400/10 text-rose-400 border-rose-400/20',
       },
       {
         bar: 'bg-purple-400',
         glow: 'shadow-[0_0_12px_rgba(192,132,252,0.35)]',
-        text: 'text-purple-500 dark:text-purple-300',
+        text: 'text-purple-300',
         dot: 'bg-purple-400',
-        badge: 'bg-purple-400/10 text-purple-500 dark:text-purple-400 border-purple-400/20',
+        badge: 'bg-purple-400/10 text-purple-400 border-purple-400/20',
       },
     ];
 
-    const genres = Array.from(genreTally.entries())
+    const topGenreBuckets = Array.from(genreTally.entries())
       .sort((a, b) => b[1] - a[1])
       .slice(0, 5)
-      .map(([genre, count], idx) => {
-        const percentage = Math.max(4, Math.round((count / (totalGenreScore || 1)) * 100));
-        return {
-          genre,
-          count,
-          percentage,
-          palette: genreColorPalette[idx % genreColorPalette.length],
-        };
-      });
+      .map(([genre, count]) => ({ genre, count, weight: count }));
+
+    const genres = allocateRoundedPercentages(topGenreBuckets).map((item, idx) => ({
+      genre: item.genre,
+      count: item.count,
+      percentage: item.percentage,
+      palette: genreColorPalette[idx % genreColorPalette.length],
+    }));
 
     const artistTally = new Map<string, { count: number; playedSeconds: number; sampleSong?: Song }>();
     liveWeeklyHistory.topArtists.forEach((a) => {
@@ -1886,21 +1899,20 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                   {userProfile.youtubeAccount?.name || userProfile.name}
                 </h1>
 
-                <div className="flex items-center flex-wrap gap-1.5 tabular-nums text-xs text-white/60">
-                  <span className="truncate max-w-[140px]">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 tabular-nums text-xs text-white/60">
+                  <span className="truncate max-w-[160px]">
                     {userProfile.youtubeAccount?.handle || '@muziksever'}
                   </span>
-                  <span aria-hidden="true">·</span>
                   <button
                     type="button"
                     onClick={() => {
                       setManualCityInput(userProfile.city);
                       setShowLocationModal(true);
                     }}
-                    className="inline-flex items-center gap-1 text-white/90 hover:underline underline-offset-2 cursor-pointer"
+                    className="inline-flex items-center gap-1 text-white/85 hover:text-white hover:underline underline-offset-2 cursor-pointer"
                     title="Şehri güncelle"
                   >
-                    <MapPin className="w-3.5 h-3.5 text-white/80 shrink-0" strokeWidth={1.75} />
+                    <MapPin className="w-3.5 h-3.5 text-[var(--m3-tonal-primary,#F3E2C4)]/80 shrink-0" strokeWidth={1.75} />
                     <span className="truncate">{userProfile.city}</span>
                   </button>
                 </div>
@@ -2807,15 +2819,32 @@ export const ProfileTab: React.FC<Props> = React.memo(({
           MODAL: ÇALMA LİSTESİ DETAY & ŞARKILAR (SINIRSIZ SAYFALAMA)
          ===================================================================== */}
       {viewingPlaylist && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-150">
-          <div className="relative w-full max-w-lg bg-zinc-950 border border-white/[0.08] rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[86vh] flex flex-col">
-            <div className="flex items-center justify-between pb-3 border-b border-white/[0.06]">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={viewingPlaylist.title}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setViewingPlaylist(null);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md lh-modal-enter"
+        >
+          <div className="relative w-full max-w-lg lh-vinyl-glass rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[86vh] flex flex-col">
+            <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
               <div className="flex items-center gap-3.5 min-w-0">
-                <img
-                  src={viewingPlaylist.coverUrl}
-                  alt={viewingPlaylist.title}
-                  className="w-14 h-14 rounded-2xl object-cover shrink-0 bg-zinc-900"
-                />
+                {viewingPlaylist.coverUrl ? (
+                  <img
+                    src={viewingPlaylist.coverUrl}
+                    alt={viewingPlaylist.title}
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                    className="w-14 h-14 rounded-2xl object-cover shrink-0 bg-zinc-900"
+                  />
+                ) : (
+                  <div className="w-14 h-14 rounded-2xl shrink-0 bg-gradient-to-br from-[#27231E] to-[#141418] border border-white/10 flex items-center justify-center text-[#F3E2C4]/75">
+                    <Music className="w-6 h-6" />
+                  </div>
+                )}
                 <div className="min-w-0">
                   <h3 className="text-base font-heading font-bold text-white truncate">
                     {viewingPlaylist.title}
@@ -3133,38 +3162,29 @@ export const ProfileTab: React.FC<Props> = React.memo(({
          ===================================================================== */}
       {showSettingsModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-backdrop-enter"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Ayarlar ve Hesap"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-backdrop-enter"
           onClick={() => setShowSettingsModal(false)}
         >
           <div
-            className={`relative w-full max-w-lg rounded-3xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden border animate-modal-enter ${
-              isLightTheme
-                ? 'bg-white border-[#E6E4DF] text-[#111113]'
-                : 'bg-[#141418] border-white/[0.08] text-[#F5F5F7]'
-            }`}
+            className="relative w-full max-w-lg rounded-3xl shadow-2xl flex flex-col max-h-[88vh] overflow-hidden lh-vinyl-glass text-[#F6F5F1] animate-modal-enter"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Fixed Modal Header + 2-Tab Switcher */}
-            <div
-              className={`px-6 pt-5 pb-4 border-b space-y-4 shrink-0 ${
-                isLightTheme ? 'border-[#E6E4DF]' : 'border-white/[0.08]'
-              }`}
-            >
+            <div className="px-6 pt-5 pb-4 border-b border-white/[0.08] space-y-4 shrink-0">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#111113]/[0.08] dark:bg-white/[0.10] border border-[#111113]/15 dark:border-white/15 flex items-center justify-center text-[#111113] dark:text-[#F5F5F7]">
+                  <div className="w-9 h-9 rounded-xl bg-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.14)] border border-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.26)] flex items-center justify-center text-[var(--m3-tonal-primary,#F3E2C4)]">
                     <Settings className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3
-                      className={`text-base font-heading font-bold ${
-                        isLightTheme ? 'text-[#111113]' : 'text-[#F5F5F7]'
-                      }`}
-                    >
+                    <h3 className="text-base font-heading font-bold text-white">
                       Ayarlar &amp; Hesap
                     </h3>
-                    <p className={`text-xs ${isLightTheme ? 'text-[#63636B]' : 'text-[#8E8E98]'}`}>
-                      Profil bilgilerin, görünüm ve müzik servisleri
+                    <p className="text-xs text-white/55">
+                      Profil bilgilerin, konum ve müzik servisleri
                     </p>
                   </div>
                 </div>
@@ -3172,36 +3192,28 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                 <button
                   type="button"
                   onClick={() => setShowSettingsModal(false)}
-                  className={`p-2 rounded-xl active:scale-[0.96] transition-transform duration-100 ease-out cursor-pointer ${
-                    isLightTheme
-                      ? 'text-[#63636B] hover:text-[#111113] hover:bg-[#F1EFEA]'
-                      : 'text-[#8E8E98] hover:text-[#F5F5F7] hover:bg-[#1C1C22]'
-                  }`}
+                  className="p-2 rounded-xl active:scale-[0.96] transition-transform duration-100 ease-out cursor-pointer text-white/55 hover:text-white hover:bg-white/[0.08]"
                   aria-label="Kapat"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              {/* Clean 2-Tab Selector (Unambiguous Reactive Active Highlight & Crisp Light/Dark Inactive Contrast) */}
+              {/* Clean 2-Tab Selector (Yön 1 Smoked Champagne Tabs) */}
               <div
                 role="tablist"
                 aria-label="Ayarlar sekmeleri"
-                className={`grid grid-cols-2 gap-1.5 p-1 rounded-2xl border ${
-                  isLightTheme
-                    ? 'bg-[#F1EFEA] border-[#E2DFD9]'
-                    : 'bg-[#1C1C22] border-white/[0.07]'
-                }`}
+                className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl border bg-white/[0.04] border-white/[0.08]"
               >
                 <button
                   type="button"
                   role="tab"
                   aria-selected={settingsTab === 'profile'}
                   onClick={() => setSettingsTab('profile')}
-                  className={`py-2 px-3 rounded-xl text-xs transition-transform duration-100 ease-out active:scale-[0.96] cursor-pointer flex items-center justify-center gap-1.5 border outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/30 dark:focus-visible:ring-white/30 ${
+                  className={`py-2 px-3 rounded-xl text-xs transition-[transform,background-color,color] duration-150 active:scale-[0.96] cursor-pointer flex items-center justify-center gap-1.5 border ${
                     settingsTab === 'profile'
-                      ? 'studio-btn-primary bg-[#111113] dark:bg-white text-white dark:text-[#0B0B0D] font-semibold border-transparent shadow-sm'
-                      : 'bg-transparent border-transparent font-medium text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-[#F5F5F7]'
+                      ? 'm3-tonal-cta font-semibold border-transparent shadow-sm'
+                      : 'bg-transparent border-transparent font-medium text-white/55 hover:text-white'
                   }`}
                 >
                   <UserIcon className="w-3.5 h-3.5" />
@@ -3212,10 +3224,10 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                   role="tab"
                   aria-selected={settingsTab === 'account'}
                   onClick={() => setSettingsTab('account')}
-                  className={`py-2 px-3 rounded-xl text-xs transition-transform duration-100 ease-out active:scale-[0.96] cursor-pointer flex items-center justify-center gap-1.5 border outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/30 dark:focus-visible:ring-white/30 ${
+                  className={`py-2 px-3 rounded-xl text-xs transition-[transform,background-color,color] duration-150 active:scale-[0.96] cursor-pointer flex items-center justify-center gap-1.5 border ${
                     settingsTab === 'account'
-                      ? 'studio-btn-primary bg-[#111113] dark:bg-white text-white dark:text-[#0B0B0D] font-semibold border-transparent shadow-sm'
-                      : 'bg-transparent border-transparent font-medium text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-[#F5F5F7]'
+                      ? 'm3-tonal-cta font-semibold border-transparent shadow-sm'
+                      : 'bg-transparent border-transparent font-medium text-white/55 hover:text-white'
                   }`}
                 >
                   <Youtube className="w-3.5 h-3.5" />
@@ -3224,8 +3236,8 @@ export const ProfileTab: React.FC<Props> = React.memo(({
               </div>
             </div>
 
-            {/* Scrollable Body */}
-            <div className="flex-1 overflow-y-auto no-scrollbar px-6 py-5 space-y-5 text-xs">
+            {/* Scrollable Body (extra pb-10 prevents clipping above sticky footer on 712px viewports) */}
+            <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-6 pt-5 pb-10 space-y-5 text-xs">
               {settingsTab === 'profile' ? (
                 <>
                   {/* Clean Uploadable Avatar Area (Zero Preset Stock Photos, Auto 256x256 Compression) */}
@@ -3830,18 +3842,18 @@ export const ProfileTab: React.FC<Props> = React.memo(({
             </div>
 
             {/* Sticky Bottom Footer: Değişiklikleri Kaydet */}
-            <div className="sticky bottom-0 px-6 py-3.5 bg-white/95 dark:bg-[#141418]/95 backdrop-blur-md border-t border-[#E6E4DF] dark:border-white/[0.08] flex items-center gap-2.5 shrink-0 z-20">
+            <div className="sticky bottom-0 px-6 py-3.5 bg-[#151413]/95 backdrop-blur-md border-t border-white/[0.08] flex items-center gap-2.5 shrink-0 z-20">
               <button
                 type="button"
                 onClick={() => setShowSettingsModal(false)}
-                className="px-4 min-h-[44px] py-2.5 rounded-xl bg-[#F1EFEA] dark:bg-[#1C1C22] hover:bg-[#E6E4DF] dark:hover:bg-white/[0.11] text-[#111113] dark:text-[#F5F5F7] font-semibold text-xs transition cursor-pointer"
+                className="px-4 min-h-[44px] py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.08] text-white/80 hover:text-white font-semibold text-xs transition cursor-pointer"
               >
                 İptal
               </button>
               <button
                 type="button"
                 onClick={handleSaveSettingsChanges}
-                className="studio-btn-primary flex-1 min-h-[44px] py-2.5 px-4 rounded-xl bg-[#111113] dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-[#0B0B0D] font-bold text-xs shadow-sm transition active:scale-[0.98] cursor-pointer"
+                className="m3-tonal-cta flex-1 min-h-[44px] py-2.5 px-4 rounded-xl font-bold text-xs shadow-sm active:scale-[0.98] cursor-pointer"
               >
                 Değişiklikleri Kaydet
               </button>

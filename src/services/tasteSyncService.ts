@@ -5,13 +5,6 @@ import {
   NON_ARTIST_BLACKLIST,
 } from './artistFilterService';
 
-export function getYasinCelebiDefaultPlaylists(): UserPlaylist[] {
-  // Return empty array by default so real user playlists from YouTube Music are loaded
-  return [];
-}
-
-export const SYNCED_PLAYLISTS_PRESETS: UserPlaylist[] = [];
-
 export const DEFAULT_PERSONAL_TASTE: PersonalMusicTaste = {
   syncedAt: 'Henüz Senkronize Edilmedi',
   accountName: 'Müzik Kaşifi',
@@ -189,11 +182,16 @@ export function calculateSongCompatibilityWithUser(
     };
   }
 
-  // 4. Genre synergy
+  // 4. Genre synergy (compare against user's actual topGenres instead of artist names)
   const songGenre = (currentSong?.genre || '').toLowerCase().trim();
   const isGenreMatch =
-    songGenre &&
-    user?.topArtists?.some((a) => a.toLowerCase().includes('rock') || a.toLowerCase().includes('indie'));
+    Boolean(songGenre) &&
+    Boolean(
+      user?.topGenres?.some((g) => {
+        const cleanG = g.toLowerCase().trim();
+        return cleanG === songGenre || songGenre.includes(cleanG) || cleanG.includes(songGenre);
+      })
+    );
   if (isGenreMatch) {
     const score = Math.min(92, Math.max(86, user?.compatibilityScore || 85));
     return {
@@ -255,7 +253,7 @@ export function calculateLoungeCompatibilityWithTaste(
  * tailored to the user's imported music account taste.
  */
 export function generatePersonalizedRadioQueue(
-  taste: PersonalMusicTaste,
+  _taste: PersonalMusicTaste,
   playlists: UserPlaylist[],
   favoriteSongs: Song[] = []
 ): { stationName: string; tracks: Song[] } {
@@ -280,16 +278,6 @@ export function generatePersonalizedRadioQueue(
     stationName: 'Senin Özel Frekansın (Günlük Akıllı Karışım)',
     tracks: shuffled.length > 0 ? shuffled : playlists[0]?.tracks || [],
   };
-}
-
-export function getYasinCelebiDefaultFavoriteSongs(): Song[] {
-  // No mock templates
-  return [];
-}
-
-export function getYasinCelebiDefaultFavoriteArtists(): string[] {
-  // No mock templates
-  return [];
 }
 
 

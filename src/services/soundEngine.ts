@@ -49,6 +49,9 @@ class RealMusicEngine {
   private previewTimeOffset: number = 0;
   private isPendingMetadataSeek: boolean = false;
   private volume: number = 0.8;
+  private consecutiveErrorCount: number = 0;
+  private lastErrorFallbackAt: number = 0;
+  private ytFallbackTriedSongIds: Set<string> = new Set();
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -80,6 +83,7 @@ class RealMusicEngine {
       if (this.currentSong?.youtubeVideoId || ytController.getCurrentVideoId()) {
         if (playing) {
           this.clearTrackLoadingLock();
+          this.consecutiveErrorCount = 0;
         }
         if (this.shouldIgnoreExternalState(playing)) {
           return;
@@ -118,9 +122,26 @@ class RealMusicEngine {
     ytController.onError((_code) => {
       this.clearTrackLoadingLock();
       this.setIsLoading(false);
-      if (this.currentSong?.youtubeVideoId) {
-        this.triggerErrorFallback(this.currentSong);
+      const failedSong = this.currentSong;
+      if (!failedSong?.youtubeVideoId) return;
+
+      // Try native audioUrl fallback for the exact SAME track before ever skipping away from the room
+      const fallbackAudioUrl =
+        failedSong.audioUrl || SAMPLE_SONGS.find((s) => s.id === failedSong.id)?.audioUrl;
+      if (fallbackAudioUrl && !this.ytFallbackTriedSongIds.has(failedSong.id)) {
+        this.ytFallbackTriedSongIds.add(failedSong.id);
+        const resumeSec = Math.max(0, Math.floor(this.simulatedSecond || 0));
+        const nativeSong: Song = {
+          ...failedSong,
+          youtubeVideoId: undefined,
+          audioUrl: fallbackAudioUrl,
+        };
+        this.hasLoadedCurrentSong = false;
+        void this.playSong(nativeSong, resumeSec);
+        return;
       }
+
+      this.triggerErrorFallback(failedSong);
     });
   }
 
@@ -407,6 +428,7 @@ class RealMusicEngine {
         return;
       }
       this.clearTrackLoadingLock();
+      this.consecutiveErrorCount = 0;
       this.setIsLoading(false);
     });
 
@@ -486,6 +508,11 @@ class RealMusicEngine {
 
   public onErrorFallback(handler: (failedSong: Song) => void) {
     this.errorFallbackHandler = handler;
+    return () => {
+      if (this.errorFallbackHandler === handler) {
+        this.errorFallbackHandler = null;
+      }
+    };
   }
 
   public getIsLoading(): boolean {
@@ -500,7 +527,28 @@ class RealMusicEngine {
   }
 
   private triggerErrorFallback(failedSong: Song) {
-    console.info(`[ListenHub SoundEngine] Auto-fallback for song "${failedSong.title}", advancing gracefully to next track...`);
+    const now = Date.now();
+    if (now - this.lastErrorFallbackAt > 12000) {
+      this.consecutiveErrorCount = 0;
+    }
+    this.consecutiveErrorCount += 1;
+    this.lastErrorFallbackAt = now;
+
+    // Circuit breaker: if multiple streams fail consecutively (e.g. headless browser / offline / embed block),
+    // stay in the user's selected room cleanly instead of bouncing endlessly through fallback tracks.
+    if (this.consecutiveErrorCount > 2) {
+      console.info(
+        `[ListenHub SoundEngine] Stream fallback circuit breaker engaged on "${failedSong.title}"; staying in room.`
+      );
+      this.isPlaying = false;
+      this.notifyStateChange(false);
+      this.syncMediaSessionPlaybackState(false);
+      return;
+    }
+
+    console.info(
+      `[ListenHub SoundEngine] Auto-fallback for song "${failedSong.title}", advancing gracefully to next track...`
+    );
     if (this.errorFallbackHandler) {
       this.errorFallbackHandler(failedSong);
     } else if (this.onNextTrackHandler) {
@@ -784,6 +832,14 @@ class RealMusicEngine {
         this.isPendingMetadataSeek = false;
         this.clearTrackLoadingLock();
         this.setIsLoading(false);
+
+        // Autoplay policy block (NotAllowedError): stay in user's chosen room in paused state instead of skipping
+        if (err?.name === 'NotAllowedError') {
+          this.isPlaying = false;
+          this.notifyStateChange(false);
+          this.syncMediaSessionPlaybackState(false);
+          return false;
+        }
 
         // If not deliberately cancelled by next click, trigger seamless fallback
         if (err?.name !== 'AbortError') {

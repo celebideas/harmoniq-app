@@ -236,70 +236,6 @@ const ArtistCardCompact: React.FC<{
 });
 
 /**
- * Memoized Artist Room Vertical Row
- */
-const ArtistRoomRow: React.FC<{
-  room: ArtistRoomInfo;
-  isCurrentArtist: boolean;
-  onEnter: () => void;
-}> = React.memo(({ room, isCurrentArtist, onEnter }) => {
-  return (
-    <div
-      onClick={onEnter}
-      className={`p-3.5 sm:p-4 rounded-[22px] flex items-center justify-between gap-3 group cursor-pointer active:scale-[0.98] transition-all duration-150 min-h-[68px] ${
-        isCurrentArtist
-          ? 'lh-hero-stage'
-          : 'lh-glass-panel hover:border-white/[0.18]'
-      }`}
-    >
-      <div className="flex items-center gap-3 min-w-0">
-        {room.imageUrl ? (
-          <img
-            src={room.imageUrl}
-            alt={room.artist}
-            loading="lazy"
-            decoding="async"
-            className="w-11 h-11 rounded-xl object-cover shrink-0 ring-1 ring-white/15 bg-[#1C1D24]"
-          />
-        ) : (
-          <div
-            className={`avatar-circle w-11 h-11 rounded-xl bg-gradient-to-tr ${room.avatarGradient} flex items-center justify-center text-white font-bold text-xs shrink-0 ring-1 ring-white/15`}
-          >
-            {room.avatarSeed}
-          </div>
-        )}
-
-        <div className="min-w-0">
-          <div className="text-sm font-semibold text-white truncate">
-            {room.artist}
-          </div>
-          <div className="text-xs text-white/55 truncate mt-0.5">
-            {room.topSongTitle} · {room.genre}
-          </div>
-        </div>
-      </div>
-
-      <div className="flex items-center gap-3 shrink-0">
-        <span className="text-xs text-emerald-400 tabular-nums flex items-center gap-1.5 font-medium">
-          <LiveMiniEqualizer />
-          <span>{room.totalLiveListeners}</span>
-        </span>
-        <div
-          className={`w-8 h-8 rounded-full flex items-center justify-center transition ${
-            isCurrentArtist
-              ? 'm3-tonal-cta shadow-sm'
-              : 'lh-glass-chip text-white/75 group-hover:bg-[var(--m3-tonal-primary,#F3C48A)] group-hover:text-[#0B0C0F]'
-          }`}
-          title={`${room.artist} Odasına Gir`}
-        >
-          <Radio className="w-3.5 h-3.5" strokeWidth={1.85} />
-        </div>
-      </div>
-    </div>
-  );
-});
-
-/**
  * Memoized Song Room Vertical Row
  */
 const SongRoomRow: React.FC<{
@@ -312,7 +248,7 @@ const SongRoomRow: React.FC<{
   return (
     <div
       onClick={onSelect}
-      className={`p-3.5 sm:p-4 rounded-[22px] flex items-center justify-between gap-3 group cursor-pointer active:scale-[0.98] transition-all duration-150 min-h-[68px] ${
+      className={`p-3.5 sm:p-4 rounded-[22px] flex items-center justify-between gap-3 group cursor-pointer active:scale-[0.98] transition-[transform,border-color,background-color] duration-150 min-h-[68px] ${
         isCurrent
           ? 'lh-hero-stage'
           : 'lh-glass-panel hover:border-white/[0.18]'
@@ -326,6 +262,9 @@ const SongRoomRow: React.FC<{
               alt={song.album}
               loading="lazy"
               decoding="async"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             />
           ) : (
@@ -368,7 +307,6 @@ export const RoomsTab: React.FC<Props> = React.memo(({
   currentSong,
   onSelectRoom,
   syncedPlaylists = [],
-  onPlayPlaylist,
   onStartPersonalRadio,
   favoriteArtists = [],
   favoriteSongs = [],
