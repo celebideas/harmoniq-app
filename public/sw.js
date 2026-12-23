@@ -1,5 +1,5 @@
 // ListenHub PWA Service Worker with Safe Production-Only Caching
-const APP_VERSION = 'listenhub-v2.2.0';
+const APP_VERSION = 'listenhub-v2.3.0';
 const CACHE_NAME = `listenhub-cache-${APP_VERSION}`;
 
 const CORE_ASSETS = [
@@ -13,6 +13,13 @@ const CORE_ASSETS = [
   '/covers/jakuzi.jpg',
   '/covers/teoman.jpg',
   '/covers/shepastaway.jpg',
+  '/avatars/defne.jpg',
+  '/avatars/can.jpg',
+  '/avatars/melis.jpg',
+  '/avatars/mert.jpg',
+  '/avatars/deniz.jpg',
+  '/avatars/eren.jpg',
+  '/avatars/selin.jpg',
 ];
 
 // 1. Install Event: Cache static icons/covers and immediately skip waiting

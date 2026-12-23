@@ -1852,8 +1852,8 @@ export const ProfileTab: React.FC<Props> = React.memo(({
             LEFT 5 COLS ON DESKTOP: PROFILE CARD + WEEKLY LISTENING SUMMARY
            =================================================================== */}
         <div className="lg:col-span-5 space-y-5 min-w-0">
-          {/* 1. EDITORIAL STUDIO PROFILE CARD */}
-          <section className="rounded-2xl bg-white dark:bg-[#141418] border border-[#E6E4DF] dark:border-white/[0.08] p-5 shadow-[0_4px_20px_rgba(17,17,19,0.04)] dark:shadow-none">
+          {/* 1. YÖN 3 ATMOSPHERIC PROFILE HERO CARD */}
+          <section className="rounded-[28px] lh-hero-stage p-5 sm:p-6">
             <div className="flex items-start gap-4 min-w-0">
               {/* Left: Uploadable Avatar Circle (Empty dashed state when no photo) */}
               <button
@@ -1867,26 +1867,26 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                   <img
                     src={activeProfileAvatar}
                     alt={userProfile.name}
-                    className="w-[72px] h-[72px] rounded-full object-cover border border-[#E6E4DF] dark:border-white/[0.12] group-hover:opacity-90 transition"
+                    className="w-[72px] h-[72px] rounded-full object-cover object-top ring-2 ring-white/20 group-hover:opacity-90 transition shadow-md"
                   />
                 ) : (
-                  <div className="w-[72px] h-[72px] rounded-full border-2 border-dashed border-[#8E8E98]/50 dark:border-white/20 bg-[#F1EFEA]/70 dark:bg-[#1C1C22]/70 flex items-center justify-center text-[#63636B] dark:text-[#8E8E98] group-hover:border-[#111113]/45 dark:group-hover:border-white/45 transition">
-                    <UserIcon className="w-6 h-6 opacity-50" strokeWidth={1.5} />
+                  <div className="w-[72px] h-[72px] rounded-full border-2 border-dashed border-white/25 bg-white/[0.06] flex items-center justify-center text-white/60 group-hover:border-white/50 transition">
+                    <UserIcon className="w-6 h-6 opacity-60" strokeWidth={1.5} />
                   </div>
                 )}
-                <span className="studio-btn-primary absolute -bottom-0.5 -right-0.5 h-6 px-1.5 rounded-full bg-[#111113] dark:bg-white text-white dark:text-[#0B0B0D] border-2 border-white dark:border-[#141418] flex items-center justify-center gap-0.5 shadow-sm">
+                <span className="m3-tonal-cta absolute -bottom-0.5 -right-0.5 h-6 px-1.5 rounded-full border-2 border-[#171820] flex items-center justify-center gap-0.5 shadow-sm">
                   <Camera className="w-3 h-3" strokeWidth={2} />
                   <Plus className="w-2.5 h-2.5" strokeWidth={2.5} />
                 </span>
               </button>
 
-              {/* Middle: Bold Name, @handle · City, Trust Score Emerald Badge */}
+              {/* Middle: Bold Name, @handle · City */}
               <div className="min-w-0 flex-1 space-y-1.5">
-                <h1 className="text-xl sm:text-2xl font-bold text-[#F5F5F7] tracking-tight truncate leading-snug">
+                <h1 className="m3-display-title text-xl sm:text-2xl text-white tracking-tight truncate leading-snug">
                   {userProfile.youtubeAccount?.name || userProfile.name}
                 </h1>
 
-                <div className="flex items-center flex-wrap gap-1.5 tabular-nums text-xs text-[#63636B] dark:text-[#8E8E98]">
+                <div className="flex items-center flex-wrap gap-1.5 tabular-nums text-xs text-white/60">
                   <span className="truncate max-w-[140px]">
                     {userProfile.youtubeAccount?.handle || '@muziksever'}
                   </span>
@@ -1897,16 +1897,16 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                       setManualCityInput(userProfile.city);
                       setShowLocationModal(true);
                     }}
-                    className="inline-flex items-center gap-1 text-[#F5F5F7] hover:underline underline-offset-2 cursor-pointer"
+                    className="inline-flex items-center gap-1 text-white/90 hover:underline underline-offset-2 cursor-pointer"
                     title="Şehri güncelle"
                   >
-                    <MapPin className="w-3.5 h-3.5 text-[#F5F5F7] shrink-0" strokeWidth={1.75} />
+                    <MapPin className="w-3.5 h-3.5 text-white/80 shrink-0" strokeWidth={1.75} />
                     <span className="truncate">{userProfile.city}</span>
                   </button>
                 </div>
 
                 {userProfile.bio && (
-                  <p className="text-xs text-[#8E8E98] pt-1 line-clamp-2 leading-relaxed">
+                  <p className="text-xs text-white/65 pt-1 line-clamp-2 leading-relaxed">
                     {userProfile.bio}
                   </p>
                 )}
@@ -1916,7 +1916,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
               <button
                 type="button"
                 onClick={() => openSettingsModal('profile')}
-                className="w-10 h-10 rounded-xl bg-[#1C1C22] hover:bg-white/[0.1] text-[#F5F5F7] flex items-center justify-center transition cursor-pointer shrink-0 active:scale-95"
+                className="w-10 h-10 rounded-full lh-glass-chip text-white flex items-center justify-center transition cursor-pointer shrink-0 active:scale-95"
                 title="Profil ve Hesap Ayarları"
                 aria-label="Ayarlar"
               >
@@ -1926,17 +1926,17 @@ export const ProfileTab: React.FC<Props> = React.memo(({
           </section>
 
           {/* MOBILE-ONLY SEGMENTED SWITCHER (Hidden on desktop where both columns show together) */}
-          <div className="lg:hidden grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#F1EFEA] dark:bg-[#1C1C22] border border-[#E2DFD9] dark:border-white/[0.06]">
+          <div className="lg:hidden grid grid-cols-2 gap-1 p-1 rounded-full lh-glass-panel">
             <button
               type="button"
               onClick={() => {
                 triggerHaptic(10);
                 setProfileSection('library');
               }}
-              className={`min-h-[42px] py-2 px-3 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap border ${
+              className={`min-h-[40px] py-2 px-3 rounded-full text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
                 profileSection === 'library'
-                  ? 'bg-[#111113]/[0.08] dark:bg-white/[0.10] text-[#111113] dark:text-[#F5F5F7] border-[#111113]/15 dark:border-white/15'
-                  : 'text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-[#F5F5F7] border-transparent'
+                  ? 'm3-tonal-cta shadow-sm'
+                  : 'text-white/60 hover:text-white'
               }`}
             >
               Kütüphanem
@@ -1947,10 +1947,10 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                 triggerHaptic(10);
                 setProfileSection('insights');
               }}
-              className={`min-h-[42px] py-2 px-3 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap border ${
+              className={`min-h-[40px] py-2 px-3 rounded-full text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
                 profileSection === 'insights'
-                  ? 'bg-[#111113]/[0.08] dark:bg-white/[0.10] text-[#111113] dark:text-[#F5F5F7] border-[#111113]/15 dark:border-white/15'
-                  : 'text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-[#F5F5F7] border-transparent'
+                  ? 'm3-tonal-cta shadow-sm'
+                  : 'text-white/60 hover:text-white'
               }`}
             >
               Haftalık Özet
@@ -1959,7 +1959,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
 
           {/* 2. HAFTALIK DİNLEME ÖZETİ — REAL LISTENING ANALYTICS */}
           <div className={profileSection === 'insights' ? 'block' : 'hidden lg:block'}>
-            <section className="rounded-2xl bg-white dark:bg-[#141418] border border-[#E6E4DF] dark:border-white/[0.08] p-5 space-y-5 shadow-[0_4px_20px_rgba(17,17,19,0.04)] dark:shadow-none">
+            <section className="rounded-[26px] lh-glass-panel p-5 space-y-5">
               {!hasRealListeningData ? (
                 <div className="py-7 px-3 text-center flex flex-col items-center justify-center space-y-3.5">
                   <div className="w-12 h-12 rounded-2xl bg-[#F1EFEA] dark:bg-[#1C1C22] border border-[#E2DFD9] dark:border-white/[0.08] flex items-center justify-center text-[#111113] dark:text-[#F5F5F7]">

@@ -9,7 +9,10 @@ export interface ExtractedPalette {
   subtleBg: string;
   isExtracted?: boolean;
   tonalPrimary: string;
+  tonalPrimaryRgb: string;
   onTonalPrimary: '#0B0B0D';
+  tonalSecondary: string;
+  tonalSecondaryRgb: string;
   tonalContainer: string;
   onTonalContainer: string;
   tonalSurfaceTint: string;
@@ -27,10 +30,13 @@ export const DEFAULT_PALETTE: ExtractedPalette = {
   subtleBg: 'rgba(245, 245, 247, 0.06)',
   isExtracted: false,
   tonalPrimary: '#F5F5F7',
+  tonalPrimaryRgb: '240, 198, 148',
   onTonalPrimary: '#0B0B0D',
-  tonalContainer: 'rgba(255, 255, 255, 0.10)',
-  onTonalContainer: '#F5F5F7',
-  tonalSurfaceTint: 'rgba(255, 255, 255, 0.03)',
+  tonalSecondary: '#86C9B0',
+  tonalSecondaryRgb: '134, 201, 176',
+  tonalContainer: 'rgba(240, 198, 148, 0.16)',
+  onTonalContainer: '#FFF3E2',
+  tonalSurfaceTint: 'rgba(240, 198, 148, 0.10)',
 };
 
 // Curated non-purple studio acoustic fallback tones used when an active track's artwork is missing or CORS-tainted
@@ -168,7 +174,10 @@ function softenToStudioTone(r: number, g: number, b: number): [number, number, n
 
 function buildTonalRoles(r: number, g: number, b: number): {
   tonalPrimary: string;
+  tonalPrimaryRgb: string;
   onTonalPrimary: '#0B0B0D';
+  tonalSecondary: string;
+  tonalSecondaryRgb: string;
   tonalContainer: string;
   onTonalContainer: string;
   tonalSurfaceTint: string;
@@ -187,14 +196,22 @@ function buildTonalRoles(r: number, g: number, b: number): {
     guard += 1;
   }
 
+  // Harmonious atmospheric companion hue (sage-teal for warm primaries, warm sand/coral for cool primaries)
+  const rawCompanionH = h < 90 || h > 315 ? 156 : 28;
+  const [compH, compS] = guardNonPurpleHue(rawCompanionH, Math.max(0.32, Math.min(0.52, primaryS * 0.85)));
+  const [secR, secG, secB] = hslToRgb(compH, compS, 0.64);
+
   const [cr, cg, cb] = hslToRgb(h, Math.max(0.28, primaryS * 0.65), 0.91);
 
   return {
     tonalPrimary: rgbToHex(pr, pg, pb),
+    tonalPrimaryRgb: `${pr}, ${pg}, ${pb}`,
     onTonalPrimary: '#0B0B0D',
+    tonalSecondary: rgbToHex(secR, secG, secB),
+    tonalSecondaryRgb: `${secR}, ${secG}, ${secB}`,
     tonalContainer: `rgba(${pr}, ${pg}, ${pb}, 0.16)`,
     onTonalContainer: rgbToHex(cr, cg, cb),
-    tonalSurfaceTint: `rgba(${pr}, ${pg}, ${pb}, 0.09)`,
+    tonalSurfaceTint: `rgba(${pr}, ${pg}, ${pb}, 0.11)`,
   };
 }
 
@@ -213,10 +230,13 @@ function buildPalette(r: number, g: number, b: number, isExtracted = true): Extr
     ? buildTonalRoles(sr, sg, sb)
     : {
         tonalPrimary: '#F5F5F7',
+        tonalPrimaryRgb: '240, 198, 148',
         onTonalPrimary: '#0B0B0D' as const,
-        tonalContainer: 'rgba(255, 255, 255, 0.10)',
-        onTonalContainer: '#F5F5F7',
-        tonalSurfaceTint: 'rgba(255, 255, 255, 0.03)',
+        tonalSecondary: '#86C9B0',
+        tonalSecondaryRgb: '134, 201, 176',
+        tonalContainer: 'rgba(240, 198, 148, 0.16)',
+        onTonalContainer: '#FFF3E2',
+        tonalSurfaceTint: 'rgba(240, 198, 148, 0.10)',
       };
 
   return {
@@ -418,8 +438,14 @@ export function applyThemeToDocument(
   root.style.setProperty('--theme-accent-border', palette.border);
   root.style.setProperty('--theme-accent-subtle', palette.subtleBg);
   root.style.setProperty('--dynamic-track-color', dynamicTrackColor);
-  root.style.setProperty('--m3-tonal-primary', palette.tonalPrimary);
+  root.style.setProperty(
+    '--m3-tonal-primary',
+    palette.isExtracted === false ? '#F3C48A' : palette.tonalPrimary
+  );
+  root.style.setProperty('--m3-tonal-primary-rgb', palette.tonalPrimaryRgb);
   root.style.setProperty('--m3-on-tonal-primary', palette.onTonalPrimary);
+  root.style.setProperty('--m3-tonal-secondary', palette.tonalSecondary);
+  root.style.setProperty('--m3-tonal-secondary-rgb', palette.tonalSecondaryRgb);
   root.style.setProperty('--m3-tonal-container', palette.tonalContainer);
   root.style.setProperty('--m3-on-tonal-container', palette.onTonalContainer);
   root.style.setProperty('--m3-tonal-surface-tint', palette.tonalSurfaceTint);

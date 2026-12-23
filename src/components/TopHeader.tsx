@@ -1,5 +1,5 @@
 import React from 'react';
-import { Download } from 'lucide-react';
+import { Download, Search } from 'lucide-react';
 import { Song, PrivacyMode, UserProfile } from '../types';
 import { NavTab } from './BottomNav';
 import { ListenHubLogo } from './ListenHubLogo';
@@ -22,15 +22,15 @@ interface Props {
 }
 
 export const TopHeader: React.FC<Props> = React.memo(({
-  activeTab,
+  onOpenSongPicker,
   onSelectTab,
   onOpenInstallModal,
-  userProfile,
+  liveListenersCount = 16,
 }) => {
   return (
-    <header className="lg:hidden sticky top-0 z-40 pt-[env(safe-area-inset-top)] border-b backdrop-blur-md select-none bg-[#0B0B0D]/95 border-white/[0.08] text-[#F5F5F7]">
-      <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
-        {/* LEFT: Pure Studio Monochrome ListenHub SVG Emblem & Title */}
+    <header className="lg:hidden sticky top-0 z-40 pt-[env(safe-area-inset-top)] backdrop-blur-xl select-none bg-[#0B0C0F]/68 border-b border-white/[0.06] text-[#F6F6F8]">
+      <div className="max-w-xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
+        {/* LEFT: Yön 3 Editorial ListenHub Emblem + Wordmark */}
         <button
           type="button"
           onClick={() => {
@@ -39,62 +39,49 @@ export const TopHeader: React.FC<Props> = React.memo(({
           }}
           className="flex items-center gap-2.5 cursor-pointer group shrink-0 text-left active:scale-[0.96] transition-transform duration-100 ease-out"
         >
-          <div className="w-8 h-8 rounded-xl shadow-sm flex items-center justify-center shrink-0 bg-white text-[#0B0B0D]">
-            <ListenHubLogo className="w-5 h-5" />
-          </div>
-          <div className="leading-none">
-            <span className="text-sm font-bold tracking-tight block text-[#F5F5F7]">
-              ListenHub
-            </span>
-            <span className="text-xs font-normal text-[#8E8E98] block mt-0.5">
-              Canlı Müzik Ağı
-            </span>
-          </div>
+          <span
+            className="w-7 h-7 flex items-center justify-center shrink-0"
+            style={{ color: 'var(--m3-tonal-primary, #F3C48A)' }}
+          >
+            <ListenHubLogo className="w-6 h-6" />
+          </span>
+          <span className="m3-display-title text-[18px] tracking-tight text-white leading-none">
+            ListenHub
+          </span>
         </button>
 
-        {/* RIGHT: Install / APK Button + User Avatar */}
+        {/* RIGHT: Live Count Pill + Search Button + APK Download Button */}
         <div className="flex items-center gap-2 shrink-0">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full lh-glass-chip text-xs font-semibold text-white/95 tabular-nums">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.85)]" />
+            <span>{liveListenersCount} canlı</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic(12);
+              onOpenSongPicker();
+            }}
+            className="w-9 h-9 rounded-full hover:bg-white/[0.10] text-white/85 hover:text-white flex items-center justify-center cursor-pointer active:scale-[0.94] transition"
+            title="Şarkı veya sanatçı ara"
+            aria-label="Şarkı ara"
+          >
+            <Search className="w-[18px] h-[18px]" strokeWidth={1.9} />
+          </button>
+
           <button
             type="button"
             onClick={() => {
               triggerHaptic(10);
               onOpenInstallModal();
             }}
-            className="w-8 h-8 rounded-xl bg-[#141418] hover:bg-[#1C1C22] border border-white/[0.08] text-[#D1D1D6] hover:text-white flex items-center justify-center cursor-pointer active:scale-[0.96] transition-transform duration-100 ease-out"
-            title="Uygulamayı İndir / Kur"
+            className="w-8 h-8 rounded-full lh-glass-chip text-white/80 hover:text-white flex items-center justify-center cursor-pointer active:scale-[0.94] transition"
+            title="Mobil Uygulama / APK İndir"
             aria-label="Uygulamayı İndir"
           >
-            <Download className="w-4 h-4" strokeWidth={1.85} />
+            <Download className="w-3.5 h-3.5" strokeWidth={1.9} />
           </button>
-          {userProfile && (
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic(10);
-                onSelectTab('profile');
-              }}
-              className={`flex items-center justify-center cursor-pointer p-0.5 rounded-full ring-1 active:scale-[0.96] transition-transform duration-100 ease-out ${
-                activeTab === 'profile'
-                  ? 'ring-white'
-                  : 'ring-white/15 hover:ring-white/50'
-              }`}
-              title="Ben"
-            >
-              <div className="w-8 h-8 rounded-full overflow-hidden shrink-0">
-                {userProfile.avatarUrl ? (
-                  <img
-                    src={userProfile.avatarUrl}
-                    alt={userProfile.name}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="avatar-circle w-full h-full bg-[#1C1C22] flex items-center justify-center text-white text-xs font-semibold">
-                    {userProfile.avatarSeed}
-                  </div>
-                )}
-              </div>
-            </button>
-          )}
         </div>
       </div>
     </header>

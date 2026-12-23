@@ -3082,7 +3082,7 @@ export default function App() {
 
   return (
     <>
-      <div className="min-h-screen bg-[#0B0B0D] text-[#F5F5F7] flex flex-col font-sans selection:bg-white/20 selection:text-[#F5F5F7] relative overflow-x-clip">
+      <div className="min-h-screen bg-[#0B0C0F] text-[#F6F6F8] flex flex-col font-sans selection:bg-white/20 selection:text-white relative overflow-x-clip">
         <AmbientBackdrop
           coverUrl={currentSong?.coverUrl}
           songId={currentSong?.id}
@@ -3101,9 +3101,12 @@ export default function App() {
           onChangePrivacyMode={setPrivacyMode}
           userProfile={currentUserProfile}
           themeMode={effectiveTheme}
+          syncedPlaylists={syncedPlaylists}
+          onPlayPlaylist={stableHandlePlayPlaylistAndLounge}
+          onSelectQuickSong={stableHandleSelectSong}
         />
 
-        <div className="w-full flex-1 flex flex-col lg:pl-72 bg-[#0B0B0D]/55 relative z-10 transition-colors duration-300">
+        <div className="w-full flex-1 flex flex-col lg:pl-64 bg-[#0B0C0F]/24 relative z-10 transition-colors duration-300">
           <TopHeader
             currentSong={currentSong}
             onOpenSongPicker={stableHandleOpenSongPicker}
@@ -3393,6 +3396,8 @@ export default function App() {
             externalSyncSource={externalSyncSource}
             externalSyncState={externalSyncState}
             audioOutputMode={audioOutputMode}
+            roomListeners={combinedLoungeUsers}
+            onOpenRoomListeners={stableHandleOpenRoomListeners}
             onPullAudioToListenHub={stableHandlePullAudioToListenHub}
             onReleaseAudioToExternal={stableHandleReleaseAudioToExternal}
             onTogglePlay={stableHandleTogglePlay}
