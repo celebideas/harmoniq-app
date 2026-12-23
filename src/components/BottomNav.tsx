@@ -37,9 +37,7 @@ const MiniPlayerProgressBar: React.FC<MiniPlayerProgressBarProps> = React.memo(
       >
         <div
           className="h-full w-full origin-left will-change-transform lh-rail-gradient"
-          style={{
-            transform: `scaleX(${progressRatio})`,
-          }}
+          style={{ transform: `scaleX(${progressRatio})` }}
         />
       </div>
     );
@@ -82,27 +80,15 @@ export const BottomNav: React.FC<Props> = React.memo(({
     badge?: number | string;
   }[]>(
     () => [
-      {
-        id: 'lounge',
-        label: 'Sahne',
-        IconComponent: AudioLines,
-      },
-      {
-        id: 'rooms',
-        label: 'Keşfet',
-        IconComponent: Compass,
-      },
+      { id: 'lounge', label: 'Sahne', IconComponent: AudioLines },
+      { id: 'rooms', label: 'Keşfet', IconComponent: Compass },
       {
         id: 'chat',
         label: 'Sohbet',
         IconComponent: MessageCircle,
         badge: unreadCount > 0 ? unreadCount : undefined,
       },
-      {
-        id: 'profile',
-        label: 'Ben',
-        IconComponent: User,
-      },
+      { id: 'profile', label: 'Ben', IconComponent: User },
     ],
     [unreadCount]
   );
@@ -113,13 +99,13 @@ export const BottomNav: React.FC<Props> = React.memo(({
     <>
       <div
         aria-hidden="true"
-        className="lg:hidden fixed inset-x-0 bottom-0 h-10 z-30 pointer-events-none bg-gradient-to-t from-[#0B0C0F] via-[#0B0C0F]/85 to-transparent"
+        className="lg:hidden fixed inset-x-0 bottom-0 h-10 z-30 pointer-events-none bg-gradient-to-t from-[#09090B] via-[#09090B]/85 to-transparent"
       />
       <nav
         aria-label="Birleşik Medya ve Navigasyon Konsolu"
-        className="lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3.5 right-3.5 z-40 max-w-md mx-auto rounded-[28px] lh-pill-dock overflow-hidden select-none text-[#F6F6F8]"
+        className="lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-4 right-4 z-40 max-w-md mx-auto rounded-[28px] lh-pill-dock overflow-hidden select-none text-[#F6F5F1]"
       >
-        {/* UPPER TIER: MINI PLAYER STRIP (when browsing Keşfet / Sohbet / Ben) */}
+        {/* UPPER TIER: MINI PLAYER STRIP (when off Sahne) */}
         {showMiniPlayerStrip && currentSong && (
           <div className="relative border-b border-white/[0.07]">
             <div className="flex items-center justify-between px-3.5 py-2.5 gap-3">
@@ -128,10 +114,10 @@ export const BottomNav: React.FC<Props> = React.memo(({
                   triggerHaptic(15);
                   onOpenNowPlaying?.();
                 }}
-                className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer group active:scale-[0.97] transition-transform duration-100 ease-out"
+                className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer group active:scale-[0.97] transition-transform"
                 title="Tam Ekran Oynatıcıyı Aç"
               >
-                <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-[#1C1D24] shrink-0 ring-1 ring-white/15">
+                <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-[#1D1C1A] shrink-0 ring-1 ring-white/15">
                   {currentSong.coverUrl ? (
                     <img
                       src={currentSong.coverUrl}
@@ -139,9 +125,7 @@ export const BottomNav: React.FC<Props> = React.memo(({
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <div
-                      className={`w-full h-full bg-gradient-to-tr ${currentSong.coverGradient}`}
-                    />
+                    <div className={`w-full h-full bg-gradient-to-tr ${currentSong.coverGradient}`} />
                   )}
                 </div>
 
@@ -149,7 +133,7 @@ export const BottomNav: React.FC<Props> = React.memo(({
                   <div className="text-xs font-semibold truncate text-white">
                     {currentSong.title}
                   </div>
-                  <div className="text-[11px] truncate mt-0.5 text-white/55">
+                  <div className="text-[11px] truncate mt-0.5 text-white/50">
                     {currentSong.artist}
                   </div>
                 </div>
@@ -175,7 +159,7 @@ export const BottomNav: React.FC<Props> = React.memo(({
                       triggerHaptic(15);
                       onNextSong();
                     }}
-                    className="w-9 h-9 rounded-full flex items-center justify-center active:scale-[0.95] transition cursor-pointer text-white/65 hover:text-white hover:bg-white/[0.08]"
+                    className="w-9 h-9 rounded-full flex items-center justify-center active:scale-[0.95] transition cursor-pointer text-white/60 hover:text-white hover:bg-white/[0.08]"
                     aria-label="Sonraki Şarkı"
                     title="Sonraki Şarkı"
                   >
@@ -192,7 +176,7 @@ export const BottomNav: React.FC<Props> = React.memo(({
           </div>
         )}
 
-        {/* LOWER TIER: FLOATING PILL DOCK TABS (Matches yon3_mobil_sahne) */}
+        {/* LOWER TIER: SERENE SMOKED-GLASS PILL DOCK (Matches yon1_mobil_sahne) */}
         <div className="grid grid-cols-4 gap-1 p-1.5">
           {navItems.map((item) => {
             const isActive = activeTab === item.id;
@@ -206,20 +190,20 @@ export const BottomNav: React.FC<Props> = React.memo(({
                   onSelectTab(item.id);
                 }}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative flex flex-col items-center justify-center min-h-[54px] py-1.5 px-2 rounded-[22px] transition-all duration-200 cursor-pointer active:scale-[0.95] ${
+                className={`relative flex flex-col items-center justify-center min-h-[52px] py-1.5 px-2 rounded-[22px] transition-all duration-200 cursor-pointer active:scale-[0.95] ${
                   isActive
-                    ? 'bg-[rgba(var(--m3-tonal-primary-rgb,243,196,138),0.22)] border border-[rgba(var(--m3-tonal-primary-rgb,243,196,138),0.36)] text-[#FFF3E3] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
-                    : 'text-white/55 hover:text-white/90 font-medium border border-transparent'
+                    ? 'bg-white/[0.11] border border-white/[0.12] text-white font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
+                    : 'text-white/50 hover:text-white/85 font-medium border border-transparent'
                 }`}
               >
                 <div className="relative flex items-center justify-center">
                   <IconComp
                     className="w-5 h-5"
-                    strokeWidth={isActive ? 2.1 : 1.75}
+                    strokeWidth={isActive ? 2.05 : 1.7}
                   />
 
                   {item.badge !== undefined && (
-                    <span className="absolute -top-1.5 -right-3 min-w-[17px] h-[17px] px-1 rounded-full text-[10px] font-bold leading-none tabular-nums flex items-center justify-center ring-2 ring-[#16171D] bg-[var(--m3-tonal-primary,#F3C48A)] text-[#0B0C0F]">
+                    <span className="absolute -top-1.5 -right-3 min-w-[17px] h-[17px] px-1 rounded-full text-[10px] font-bold leading-none tabular-nums flex items-center justify-center ring-2 ring-[#151413] bg-[var(--m3-tonal-primary,#F3E2C4)] text-[#0B0B0D]">
                       {item.badge}
                     </span>
                   )}

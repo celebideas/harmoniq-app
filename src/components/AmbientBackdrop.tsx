@@ -26,17 +26,17 @@ export const AmbientBackdrop: React.FC<AmbientBackdropProps> = React.memo(
 
     return (
       <div
-        className="fixed inset-0 z-0 pointer-events-none overflow-hidden select-none will-change-transform transform-gpu bg-[#0B0C0F]"
+        className="fixed inset-0 z-0 pointer-events-none overflow-hidden select-none will-change-transform transform-gpu bg-[#09090B]"
         style={{ contain: 'layout paint' }}
         aria-hidden="true"
       >
-        {/* Dual-tone organic ambient wash (sage/secondary top-left + warm primary top-right) */}
+        {/* Yön 1 Warm Cinematic Vinyl Halo radiating softly behind the stage */}
         <div
           className="absolute inset-0 transition-all duration-700"
           style={{
             background: extractedColor
-              ? `radial-gradient(ellipse 68% 48% at 18% 14%, rgba(var(--m3-tonal-secondary-rgb, 134, 201, 176), 0.24) 0%, transparent 62%), radial-gradient(ellipse 64% 52% at 84% 24%, rgba(var(--m3-tonal-primary-rgb, 240, 198, 148), 0.22) 0%, transparent 64%), radial-gradient(ellipse 55% 40% at 50% 0%, ${extractedColor}24 0%, transparent 70%)`
-              : `radial-gradient(ellipse 65% 45% at 20% 15%, rgba(134, 201, 176, 0.14) 0%, transparent 62%), radial-gradient(ellipse 60% 45% at 82% 20%, rgba(240, 198, 148, 0.14) 0%, transparent 62%)`,
+              ? `radial-gradient(ellipse 58% 52% at 46% 32%, rgba(var(--m3-tonal-primary-rgb, 243, 226, 196), 0.22) 0%, rgba(var(--m3-tonal-secondary-rgb, 200, 174, 130), 0.08) 42%, transparent 74%), radial-gradient(ellipse 48% 42% at 50% 24%, ${extractedColor}20 0%, transparent 68%)`
+              : `radial-gradient(ellipse 56% 50% at 48% 32%, rgba(243, 226, 196, 0.16) 0%, rgba(180, 146, 98, 0.06) 44%, transparent 74%)`,
           }}
         />
         {ambientCover.prev && (
@@ -44,7 +44,7 @@ export const AmbientBackdrop: React.FC<AmbientBackdropProps> = React.memo(
             src={ambientCover.prev}
             alt=""
             decoding="async"
-            className="absolute inset-0 w-full h-full object-cover blur-3xl scale-125 opacity-0 transition-opacity duration-700 ease-out transform-gpu will-change-[opacity]"
+            className="absolute inset-0 w-full h-full object-cover blur-[96px] scale-125 opacity-0 transition-opacity duration-700 ease-out transform-gpu will-change-[opacity]"
           />
         )}
         {ambientCover.active && (
@@ -53,12 +53,18 @@ export const AmbientBackdrop: React.FC<AmbientBackdropProps> = React.memo(
             src={ambientCover.active}
             alt=""
             decoding="async"
-            className="absolute inset-0 w-full h-full object-cover blur-[88px] scale-125 opacity-[0.34] saturate-125 transition-opacity duration-700 ease-out transform-gpu will-change-[opacity]"
+            className="absolute inset-0 w-full h-full object-cover blur-[104px] scale-125 opacity-[0.24] saturate-110 transition-opacity duration-700 ease-out transform-gpu will-change-[opacity]"
           />
         )}
-        {/* Deep Obsidian atmospheric vignette keeping upper warmth alive */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0B0C0F]/35 via-[#0B0C0F]/68 to-[#0B0C0F]" />
-        {/* Fine analog film grain for tactile studio warmth */}
+        {/* Deep Vinyl Studio Vignette — keeps center warm and outer edges ultra-quiet */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 75% 68% at 48% 34%, rgba(9, 9, 11, 0.18) 0%, rgba(9, 9, 11, 0.72) 66%, rgba(9, 9, 11, 0.96) 100%)',
+          }}
+        />
+        {/* Fine analog film grain */}
         <div className="lh-grain absolute inset-0" />
       </div>
     );

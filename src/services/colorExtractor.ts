@@ -30,13 +30,13 @@ export const DEFAULT_PALETTE: ExtractedPalette = {
   subtleBg: 'rgba(245, 245, 247, 0.06)',
   isExtracted: false,
   tonalPrimary: '#F5F5F7',
-  tonalPrimaryRgb: '240, 198, 148',
+  tonalPrimaryRgb: '243, 226, 196',
   onTonalPrimary: '#0B0B0D',
-  tonalSecondary: '#86C9B0',
-  tonalSecondaryRgb: '134, 201, 176',
-  tonalContainer: 'rgba(240, 198, 148, 0.16)',
-  onTonalContainer: '#FFF3E2',
-  tonalSurfaceTint: 'rgba(240, 198, 148, 0.10)',
+  tonalSecondary: '#C8AE82',
+  tonalSecondaryRgb: '200, 174, 130',
+  tonalContainer: 'rgba(243, 226, 196, 0.14)',
+  onTonalContainer: '#FFF7E8',
+  tonalSurfaceTint: 'rgba(243, 226, 196, 0.08)',
 };
 
 // Curated non-purple studio acoustic fallback tones used when an active track's artwork is missing or CORS-tainted
@@ -184,24 +184,25 @@ function buildTonalRoles(r: number, g: number, b: number): {
 } {
   const [rawH, rawS, rawL] = rgbToHsl(r, g, b);
   const [h, guardedS] = guardNonPurpleHue(rawH, rawS);
-  const primaryS = Math.max(0.36, Math.min(0.68, guardedS));
-  let primaryL = Math.max(0.68, Math.min(0.82, rawL < 0.68 ? 0.74 : rawL));
+  // Yön 1 Vinyl Lounge: calm, editorial warm studio pastel (never harsh saturation)
+  const primaryS = Math.max(0.26, Math.min(0.46, guardedS * 0.82));
+  let primaryL = Math.max(0.75, Math.min(0.86, rawL < 0.75 ? 0.80 : rawL));
   let [pr, pg, pb] = hslToRgb(h, primaryS, primaryL);
 
   // Guarantee high contrast against Obsidian Ink (#0B0B0D) and dark ink on tonalPrimary
   let guard = 0;
-  while (calcRelativeLuminance(pr, pg, pb) < 0.54 && guard < 16) {
-    primaryL = Math.min(0.88, primaryL + 0.025);
+  while (calcRelativeLuminance(pr, pg, pb) < 0.56 && guard < 16) {
+    primaryL = Math.min(0.90, primaryL + 0.025);
     [pr, pg, pb] = hslToRgb(h, primaryS, primaryL);
     guard += 1;
   }
 
-  // Harmonious atmospheric companion hue (sage-teal for warm primaries, warm sand/coral for cool primaries)
-  const rawCompanionH = h < 90 || h > 315 ? 156 : 28;
-  const [compH, compS] = guardNonPurpleHue(rawCompanionH, Math.max(0.32, Math.min(0.52, primaryS * 0.85)));
-  const [secR, secG, secB] = hslToRgb(compH, compS, 0.64);
+  // Warm gold-bronze ambient companion hue for Yön 1 spotlight glow
+  const rawCompanionH = h >= 20 && h <= 65 ? h - 8 : 38;
+  const [compH, compS] = guardNonPurpleHue(rawCompanionH, Math.max(0.24, Math.min(0.42, primaryS * 0.9)));
+  const [secR, secG, secB] = hslToRgb(compH, compS, 0.62);
 
-  const [cr, cg, cb] = hslToRgb(h, Math.max(0.28, primaryS * 0.65), 0.91);
+  const [cr, cg, cb] = hslToRgb(h, Math.max(0.24, primaryS * 0.65), 0.93);
 
   return {
     tonalPrimary: rgbToHex(pr, pg, pb),
@@ -209,9 +210,9 @@ function buildTonalRoles(r: number, g: number, b: number): {
     onTonalPrimary: '#0B0B0D',
     tonalSecondary: rgbToHex(secR, secG, secB),
     tonalSecondaryRgb: `${secR}, ${secG}, ${secB}`,
-    tonalContainer: `rgba(${pr}, ${pg}, ${pb}, 0.16)`,
+    tonalContainer: `rgba(${pr}, ${pg}, ${pb}, 0.14)`,
     onTonalContainer: rgbToHex(cr, cg, cb),
-    tonalSurfaceTint: `rgba(${pr}, ${pg}, ${pb}, 0.11)`,
+    tonalSurfaceTint: `rgba(${pr}, ${pg}, ${pb}, 0.08)`,
   };
 }
 
@@ -230,13 +231,13 @@ function buildPalette(r: number, g: number, b: number, isExtracted = true): Extr
     ? buildTonalRoles(sr, sg, sb)
     : {
         tonalPrimary: '#F5F5F7',
-        tonalPrimaryRgb: '240, 198, 148',
+        tonalPrimaryRgb: '243, 226, 196',
         onTonalPrimary: '#0B0B0D' as const,
-        tonalSecondary: '#86C9B0',
-        tonalSecondaryRgb: '134, 201, 176',
-        tonalContainer: 'rgba(240, 198, 148, 0.16)',
-        onTonalContainer: '#FFF3E2',
-        tonalSurfaceTint: 'rgba(240, 198, 148, 0.10)',
+        tonalSecondary: '#C8AE82',
+        tonalSecondaryRgb: '200, 174, 130',
+        tonalContainer: 'rgba(243, 226, 196, 0.14)',
+        onTonalContainer: '#FFF7E8',
+        tonalSurfaceTint: 'rgba(243, 226, 196, 0.08)',
       };
 
   return {
@@ -440,7 +441,7 @@ export function applyThemeToDocument(
   root.style.setProperty('--dynamic-track-color', dynamicTrackColor);
   root.style.setProperty(
     '--m3-tonal-primary',
-    palette.isExtracted === false ? '#F3C48A' : palette.tonalPrimary
+    palette.isExtracted === false ? '#F3E2C4' : palette.tonalPrimary
   );
   root.style.setProperty('--m3-tonal-primary-rgb', palette.tonalPrimaryRgb);
   root.style.setProperty('--m3-on-tonal-primary', palette.onTonalPrimary);

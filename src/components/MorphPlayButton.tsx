@@ -76,11 +76,11 @@ export const MorphPlayButton: React.FC<MorphPlayButtonProps> = React.memo(
         aria-pressed={isPlaying}
         title={resolvedTitle}
         style={{
-          backgroundColor: 'var(--m3-tonal-primary, #F3C48A)',
-          color: 'var(--m3-on-tonal-primary, #0B0C0F)',
+          backgroundColor: 'var(--m3-tonal-primary, #F3E2C4)',
+          color: 'var(--m3-on-tonal-primary, #0B0B0D)',
           boxShadow: isPlaying
-            ? '0 8px 24px rgba(var(--m3-tonal-primary-rgb, 243, 196, 138), 0.34)'
-            : '0 6px 18px rgba(0, 0, 0, 0.35)',
+            ? '0 0 32px rgba(var(--m3-tonal-primary-rgb, 243, 226, 196), 0.34), 0 8px 24px rgba(0, 0, 0, 0.45)'
+            : '0 0 22px rgba(var(--m3-tonal-primary-rgb, 243, 226, 196), 0.18), 0 6px 18px rgba(0, 0, 0, 0.38)',
         }}
         className={`m3-morph-btn relative inline-flex items-center justify-center shrink-0 cursor-pointer active:scale-[0.93] hover:brightness-95 ${
           s.box

@@ -3082,7 +3082,7 @@ export default function App() {
 
   return (
     <>
-      <div className="min-h-screen bg-[#0B0C0F] text-[#F6F6F8] flex flex-col font-sans selection:bg-white/20 selection:text-white relative overflow-x-clip">
+      <div className="min-h-screen bg-[#09090B] text-[#F6F5F1] flex flex-col font-sans selection:bg-[#F3E2C4]/25 selection:text-white relative overflow-x-clip">
         <AmbientBackdrop
           coverUrl={currentSong?.coverUrl}
           songId={currentSong?.id}
@@ -3106,7 +3106,7 @@ export default function App() {
           onSelectQuickSong={stableHandleSelectSong}
         />
 
-        <div className="w-full flex-1 flex flex-col lg:pl-64 bg-[#0B0C0F]/24 relative z-10 transition-colors duration-300">
+        <div className="w-full flex-1 flex flex-col lg:pl-[244px] bg-[#09090B]/10 relative z-10 transition-colors duration-300">
           <TopHeader
             currentSong={currentSong}
             onOpenSongPicker={stableHandleOpenSongPicker}
@@ -3360,8 +3360,8 @@ export default function App() {
           />
 
           {toastMessage && (
-            <div className="fixed bottom-36 left-1/2 -translate-x-1/2 z-[130] pointer-events-none bg-[#141418]/95 backdrop-blur-md border border-white/10 text-[#F5F5F7] px-4 py-2.5 rounded-2xl shadow-2xl text-xs font-medium flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2 duration-150 max-w-[90vw]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E] animate-pulse shrink-0" />
+            <div className="fixed bottom-28 lg:bottom-auto lg:top-5 left-1/2 -translate-x-1/2 z-[130] pointer-events-none lh-vinyl-glass text-[#F6F5F1] px-4 py-2 rounded-full shadow-2xl text-xs font-medium flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2 duration-150 max-w-[90vw]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--m3-tonal-primary,#F3E2C4)] shrink-0" />
               <span className="truncate">{toastMessage}</span>
             </div>
           )}
