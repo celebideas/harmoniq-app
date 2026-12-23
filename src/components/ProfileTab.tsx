@@ -1,4 +1,5 @@
 import React, { useState, useRef, useMemo, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Music,
   Globe,
@@ -2815,19 +2816,22 @@ export const ProfileTab: React.FC<Props> = React.memo(({
         </div>
       </div>
 
-      {/* =====================================================================
-          MODAL: ÇALMA LİSTESİ DETAY & ŞARKILAR (SINIRSIZ SAYFALAMA)
-         ===================================================================== */}
-      {viewingPlaylist && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={viewingPlaylist.title}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setViewingPlaylist(null);
-          }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md lh-modal-enter"
-        >
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <>
+            {/* =====================================================================
+                MODAL: ÇALMA LİSTESİ DETAY & ŞARKILAR (SINIRSIZ SAYFALAMA)
+               ===================================================================== */}
+            {viewingPlaylist && (
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label={viewingPlaylist.title}
+                onClick={(e) => {
+                  if (e.target === e.currentTarget) setViewingPlaylist(null);
+                }}
+                className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md lh-modal-enter"
+              >
           <div className="relative w-full max-w-lg lh-vinyl-glass rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[86vh] flex flex-col">
             <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
               <div className="flex items-center gap-3.5 min-w-0">
@@ -3165,7 +3169,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
           role="dialog"
           aria-modal="true"
           aria-label="Ayarlar ve Hesap"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-backdrop-enter"
+          className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-backdrop-enter"
           onClick={() => setShowSettingsModal(false)}
         >
           <div
@@ -4146,6 +4150,9 @@ export const ProfileTab: React.FC<Props> = React.memo(({
           </div>
         </div>
       )}
+          </>,
+          document.body
+        )}
     </div>
   );
 });

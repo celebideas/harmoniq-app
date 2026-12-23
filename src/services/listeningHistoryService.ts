@@ -148,6 +148,9 @@ export function canonicalizeGenreLabel(rawGenre?: string | null): string {
   if (lower.includes('pop') || lower.includes('r&b') || lower.includes('soul')) {
     return 'Pop & R&B';
   }
+  if (lower === 'turkish' || lower === 'türkçe' || lower === 'turkce') {
+    return 'Türkçe Alternatif';
+  }
 
   return raw;
 }
