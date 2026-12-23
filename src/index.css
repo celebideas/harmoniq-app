@@ -5,6 +5,7 @@
   :root {
     --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     --font-heading: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-mono: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 
     /* Pure Studio Monochrome — Obsidian Ink (Permanent Dark Mode) */
@@ -27,6 +28,15 @@
     --theme-accent-subtle: rgba(255, 255, 255, 0.1);
     --theme-accent-text: #0B0B0D;
     --dynamic-track-color: #F5F5F7;
+
+    /* Material 3 Expressive Hybrid Tonal & Spring Motion Tokens */
+    --m3-tonal-primary: #F5F5F7;
+    --m3-on-tonal-primary: #0B0B0D;
+    --m3-tonal-container: rgba(255, 255, 255, 0.10);
+    --m3-on-tonal-container: #F5F5F7;
+    --m3-tonal-surface-tint: rgba(255, 255, 255, 0.03);
+    --m3-spring-morph: cubic-bezier(0.22, 1.35, 0.36, 1);
+    --m3-spring-snappy: cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
   html {
@@ -251,11 +261,95 @@
   animation: heart-pulse-pop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Material 3 Expressive Hybrid Typography & Tonal Controls */
+.m3-display-title {
+  font-family: var(--font-display);
+  letter-spacing: -0.028em;
+  line-height: 1.15;
+  font-weight: 700;
+}
+
+.m3-track-title {
+  font-family: var(--font-display);
+  letter-spacing: -0.022em;
+  line-height: 1.22;
+  font-weight: 600;
+}
+
+.m3-aura-metric {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+
+.m3-tonal-cta {
+  background-color: var(--m3-tonal-primary);
+  color: var(--m3-on-tonal-primary);
+  transition:
+    background-color 420ms ease,
+    color 420ms ease,
+    transform 220ms var(--m3-spring-snappy),
+    border-radius 280ms var(--m3-spring-morph);
+}
+
+.m3-tonal-cta:hover {
+  filter: brightness(0.94);
+}
+
+.m3-tonal-pill-active {
+  background-color: var(--m3-tonal-container);
+  color: var(--m3-on-tonal-container);
+  transition:
+    background-color 360ms ease,
+    color 360ms ease,
+    transform 220ms var(--m3-spring-snappy),
+    border-radius 280ms var(--m3-spring-morph);
+}
+
+.m3-morph-btn {
+  transition:
+    border-radius 320ms var(--m3-spring-morph),
+    background-color 420ms ease,
+    color 420ms ease,
+    transform 200ms var(--m3-spring-snappy);
+}
+
+@keyframes m3-reaction-burst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.7);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--drift-x, 0px) * 0.25), -10px) scale(1.12);
+  }
+  72% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--drift-x, 0px) * 0.78), -44px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--drift-x, 0px)), -64px) scale(0.9);
+  }
+}
+
+.animate-reaction-burst {
+  animation: m3-reaction-burst 1350ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-modal-enter,
   .animate-backdrop-enter,
-  .animate-heart-pulse {
+  .animate-heart-pulse,
+  .animate-reaction-burst {
     animation: none !important;
+  }
+  .m3-morph-btn,
+  .m3-tonal-cta,
+  .m3-tonal-pill-active {
+    transition: none !important;
   }
 }
 
@@ -269,7 +363,7 @@
 }
 
 /* ListenHub Interactive Leaflet Map Styles */
-.harmoniq-leaflet-map .leaflet-control-attribution {
+.listenhub-leaflet-map .leaflet-control-attribution {
   background: rgba(11, 11, 13, 0.78) !important;
   color: rgba(142, 142, 152, 0.85) !important;
   font-size: 10px !important;
@@ -278,17 +372,17 @@
   backdrop-filter: blur(8px);
 }
 
-.harmoniq-leaflet-map .leaflet-control-attribution a {
+.listenhub-leaflet-map .leaflet-control-attribution a {
   color: inherit !important;
 }
 
-.harmoniq-leaflet-marker,
-.harmoniq-user-marker {
+.listenhub-leaflet-marker,
+.listenhub-user-marker {
   background: transparent !important;
   border: none !important;
 }
 
-@keyframes harmoniq-map-pulse {
+@keyframes listenhub-map-pulse {
   0% {
     transform: translate(-50%, -50%) scale(0.75);
     opacity: 0.85;
@@ -303,12 +397,12 @@
   }
 }
 
-.harmoniq-user-pulse-ring {
-  animation: harmoniq-map-pulse 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+.listenhub-user-pulse-ring {
+  animation: listenhub-map-pulse 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
 /* Dark Mode Roadmap Tile Filter (Applied ONLY in roadmap mode; satellite preserves natural colors) */
-.harmoniq-leaflet-map:not(.map-satellite-mode) .leaflet-tile-pane {
+.listenhub-leaflet-map:not(.map-satellite-mode) .leaflet-tile-pane {
   filter: invert(93%) hue-rotate(180deg) brightness(95%) contrast(90%);
 }
 

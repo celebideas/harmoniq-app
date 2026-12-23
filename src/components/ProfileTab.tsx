@@ -601,8 +601,8 @@ export const ProfileTab: React.FC<Props> = React.memo(({
       },
     ];
     if (typeof localStorage !== 'undefined') {
-      localStorage.setItem('harmoniq_user_playlists', JSON.stringify(samplePls));
-      localStorage.setItem('harmoniq_user_favorite_songs', JSON.stringify(SAMPLE_SONGS.slice(0, 4)));
+      localStorage.setItem('listenhub_user_playlists', JSON.stringify(samplePls));
+      localStorage.setItem('listenhub_user_favorite_songs', JSON.stringify(SAMPLE_SONGS.slice(0, 4)));
     }
     setToastNotice('Popüler Rock & Indie koleksiyonu kütüphanene eklendi.');
     setTimeout(() => setToastNotice(null), 3500);
@@ -688,7 +688,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
   const [draftAvatar, setDraftAvatar] = useState<string | null>(() => {
     if (userProfile.avatarUrl) return userProfile.avatarUrl;
     if (typeof window !== 'undefined') {
-      return localStorage.getItem('harmoniq_user_avatar') || null;
+      return localStorage.getItem('listenhub_user_avatar') || null;
     }
     return null;
   });
@@ -703,9 +703,9 @@ export const ProfileTab: React.FC<Props> = React.memo(({
     userProfile.avatarUrl = newUrl || undefined;
     if (typeof window !== 'undefined') {
       if (newUrl) {
-        localStorage.setItem('harmoniq_user_avatar', newUrl);
+        localStorage.setItem('listenhub_user_avatar', newUrl);
       } else {
-        localStorage.removeItem('harmoniq_user_avatar');
+        localStorage.removeItem('listenhub_user_avatar');
       }
     }
     if (onUpdateAvatar) {
@@ -1184,7 +1184,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
   // User-customized Top 4 Vitrin Tracks (persisted to LocalStorage)
   const [customTop4Tracks, setCustomTop4Tracks] = useState<(Song | null)[]>(() => {
     try {
-      const saved = localStorage.getItem('harmoniq_custom_top4_vitrin');
+      const saved = localStorage.getItem('listenhub_custom_top4_vitrin');
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length === 4) {
@@ -1200,7 +1200,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
   // Sync customTop4Tracks whenever updated via global SongPickerModal
   React.useEffect(() => {
     try {
-      const saved = localStorage.getItem('harmoniq_custom_top4_vitrin');
+      const saved = localStorage.getItem('listenhub_custom_top4_vitrin');
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length === 4) {
@@ -1271,7 +1271,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
     updated[slotIndex] = song;
     setCustomTop4Tracks(updated);
     try {
-      localStorage.setItem('harmoniq_custom_top4_vitrin', JSON.stringify(updated));
+      localStorage.setItem('listenhub_custom_top4_vitrin', JSON.stringify(updated));
     } catch {}
     setEditingTop4Slot(null);
     setTop4SearchQuery('');
@@ -1363,7 +1363,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
         [avatarImg, artistImg, ...top4Imgs] = await Promise.all([
           loadSafeImage(userProfile.avatarUrl || googleUser?.photoUrl),
           loadSafeImage(topArtistImgUrl),
-          ...displayedTop4Tracks.map((t) => loadSafeImage(t.coverUrl)),
+          ...displayedTop4Tracks.map((t) => loadSafeImage(t?.coverUrl)),
         ]);
       } catch {
         // Fallback gracefully without external images
@@ -1566,7 +1566,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
       ctx.font = 'bold 17px system-ui, -apple-system, sans-serif';
       ctx.fillStyle = '#ffffff';
       const maxTitleW = cardW - 20;
-      let tName = t.title || 'Şarkı';
+      let tName = t?.title || (t === null ? 'Boş Vitrin' : 'Şarkı');
       if (ctx.measureText(tName).width > maxTitleW) {
         while (tName.length > 3 && ctx.measureText(tName + '...').width > maxTitleW) {
           tName = tName.slice(0, -1);
@@ -1577,7 +1577,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
 
       ctx.font = '400 15px system-ui, -apple-system, sans-serif';
       ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
-      let aName = t.artist || 'Sanatçı';
+      let aName = t?.artist || (t === null ? 'Seçilmedi' : 'Sanatçı');
       if (ctx.measureText(aName).width > maxTitleW) {
         aName = aName.slice(0, 12) + '...';
       }
@@ -1765,7 +1765,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
     setTempCity(userProfile.city);
     setDraftAvatar(
       userProfile.avatarUrl ||
-        (typeof window !== 'undefined' ? localStorage.getItem('harmoniq_user_avatar') : null) ||
+        (typeof window !== 'undefined' ? localStorage.getItem('listenhub_user_avatar') : null) ||
         null
     );
     setSettingsTab(initialTab);
@@ -1995,7 +1995,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                       <div className="tabular-nums text-xs uppercase tracking-wider text-[#63636B] dark:text-[#8E8E98]">
                         Haftalık Dinleme Özeti
                       </div>
-                      <div className="text-3xl font-semibold tracking-tight text-[#111113] dark:text-[#F5F5F7] tabular-nums inline-flex items-baseline gap-1.5">
+                      <div className="m3-aura-metric text-3xl text-[#111113] dark:text-[#F5F5F7] inline-flex items-baseline gap-1.5">
                         {weeklyHours > 0 ? (
                           <>
                             <span>{weeklyHours}s</span>
@@ -2066,7 +2066,10 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                       <div className="text-xs text-[#63636B] dark:text-[#8E8E98]">
                         Baskın Tür
                       </div>
-                      <div className="text-sm font-bold text-[#141416] dark:text-[#F5F5F7] truncate">
+                      <div
+                        title={topGenreName}
+                        className="text-xs sm:text-sm leading-snug font-bold text-[#141416] dark:text-[#F5F5F7] line-clamp-2"
+                      >
                         {topGenreName}
                       </div>
                     </div>
@@ -2098,7 +2101,11 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                         })}
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div
+                        className={`grid gap-2 ${
+                          sortedWeeklyGenres.length > 1 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'
+                        }`}
+                      >
                         {sortedWeeklyGenres.map((item, idx) => {
                           const tone = STUDIO_GENRE_BARS[idx % STUDIO_GENRE_BARS.length];
                           return (

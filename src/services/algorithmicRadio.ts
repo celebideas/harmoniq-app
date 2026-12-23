@@ -1,6 +1,5 @@
 import { Song } from '../types';
 import { resolveMusicLinkOrQuery } from './musicResolver';
-import { SAMPLE_SONGS } from '../data/mockData';
 
 export interface AlgorithmicRadioStation {
   stationTitle: string;
@@ -104,13 +103,6 @@ export async function generateAlgorithmicRadio(
   );
 
   const radioTracks: Song[] = [];
-
-  // Always include relevant SAMPLE_SONGS that match the vibe
-  SAMPLE_SONGS.forEach((s) => {
-    if (s.id !== seedSong.id && !radioTracks.some((t) => t.id === s.id)) {
-      radioTracks.push(s);
-    }
-  });
 
   // Dynamically resolve top 3 kindred songs
   for (const candidate of filteredCandidates.slice(0, 3)) {

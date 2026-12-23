@@ -100,8 +100,8 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
     return pool.filter((s) => s.id !== song.id && s.title !== song.title).slice(0, 3);
   }, [candidateSongs, song]);
 
-  // Proximity Clustering Algorithm (12s window)
-  const thresholdSeconds = 12;
+  // Proximity Clustering Algorithm (scales with track duration to stay legible on mobile)
+  const thresholdSeconds = Math.max(12, Math.round(duration * 0.09));
 
   const clusters: TimelineCluster[] = useMemo(() => {
     const result: TimelineCluster[] = [];
@@ -123,7 +123,30 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
       }
     }
     return result;
-  }, [visibleUsers]);
+  }, [visibleUsers, thresholdSeconds]);
+
+  // Separate pin render percentages horizontally so adjacent avatars never overlap at 390px width
+  const positionedClusters = useMemo(() => {
+    const minGapPct = 10;
+    const minBound = 5;
+    const maxBound = 95;
+    const items = clusters.map((cluster) => ({
+      cluster,
+      displayLeftPct: Math.min(maxBound, Math.max(minBound, getPercent(cluster.centerSecond))),
+    }));
+
+    for (let i = 1; i < items.length; i++) {
+      if (items[i].displayLeftPct - items[i - 1].displayLeftPct < minGapPct) {
+        items[i].displayLeftPct = Math.min(maxBound, items[i - 1].displayLeftPct + minGapPct);
+      }
+    }
+    for (let i = items.length - 2; i >= 0; i--) {
+      if (items[i + 1].displayLeftPct - items[i].displayLeftPct < minGapPct) {
+        items[i].displayLeftPct = Math.max(minBound, items[i + 1].displayLeftPct - minGapPct);
+      }
+    }
+    return items;
+  }, [clusters, duration]);
 
   // Signature "Live Pulse Echo": detect cluster or listener within ±3 seconds of mySecond
   const coincidingCluster = useMemo(() => {
@@ -276,14 +299,14 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
           className="relative py-2 -my-2 cursor-pointer group/rail"
           title="Şarkıda istediğin saniyeye atlamak için dokun"
         >
-          {/* Thin Unobstructed Monochrome Progress Rail */}
-          <div className="relative h-1 w-full rounded-full bg-white/15">
-            {/* Played Progress Fill (GPU scaleX transform with Dynamic Album Color) */}
+          {/* Expressive Tonal Progress Rail (expands smoothly on hover) */}
+          <div className="relative h-1.5 group-hover/rail:h-2 w-full rounded-full bg-white/15 transition-all duration-200">
+            {/* Played Progress Fill (GPU scaleX transform with Dynamic M3 Tonal Color) */}
             <div
-              className="h-full w-full rounded-full origin-left will-change-transform"
+              className="h-full w-full rounded-full origin-left will-change-transform transition-colors duration-300"
               style={{
                 transform: `scaleX(${Math.min(1, Math.max(0, mySecond / Math.max(1, duration)))})`,
-                backgroundColor: 'var(--dynamic-track-color, #F5F5F7)',
+                backgroundColor: 'var(--m3-tonal-primary, #F5F5F7)',
               }}
             />
 
@@ -340,10 +363,10 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
         </div>
 
         {/* Listener Avatars & +X Cluster Pins Positioned Cleanly BELOW the Rail */}
-        {clusters.length > 0 && (
+        {positionedClusters.length > 0 && (
           <div className="relative mt-3 h-9 w-full">
-            {clusters.map((cluster) => {
-              const leftPct = Math.min(96, Math.max(4, getPercent(cluster.centerSecond)));
+            {positionedClusters.map(({ cluster, displayLeftPct }) => {
+              const leftPct = displayLeftPct;
               const isClusterActive = activeClusterId === cluster.id;
               const isCoinciding = coincidingCluster?.id === cluster.id;
               const isMultiUser = cluster.users.length > 1;
@@ -390,7 +413,7 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
                         ) : (
                           primaryUser.avatarSeed
                         )}
-                        <span className="studio-btn-primary absolute -top-2 -right-2.5 px-1.5 py-0.2 rounded-full bg-[#111113] dark:bg-white text-white dark:text-[#0B0B0D] font-bold text-xs border border-white dark:border-[#141418] tabular-nums shadow-xs">
+                        <span className="studio-btn-primary absolute -top-2 -right-2.5 px-1 py-0.5 rounded-full bg-[#111113] dark:bg-white text-white dark:text-[#0B0B0D] font-bold text-[10px] leading-none border border-white dark:border-[#141418] tabular-nums shadow-xs">
                           +{cluster.users.length - 1}
                         </span>
                       </div>
@@ -532,7 +555,7 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
                           </span>
                         )}
 
-                        <span className="px-1.5 py-0.5 rounded-md bg-[#1C1C22] text-[#F5F5F7] text-xs font-semibold flex items-center gap-0.5 shrink-0 tabular-nums">
+                        <span className="m3-aura-metric px-1.5 py-0.5 rounded-md bg-[#1C1C22] text-[#F5F5F7] text-xs font-semibold flex items-center gap-0.5 shrink-0">
                           <Zap className="w-2.5 h-2.5 text-[#63636B] dark:text-[#8E8E98]" strokeWidth={1.75} />
                           <span>%{user.compatibilityScore || 94}</span>
                         </span>
@@ -572,7 +595,7 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
                     <button
                       type="button"
                       onClick={() => handleSyncWithUser(user)}
-                      className="studio-btn-primary py-2 px-2.5 rounded-xl bg-[#111113] dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-[#0B0B0D] font-semibold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95 shadow-sm"
+                      className="m3-tonal-cta py-2 px-2.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95 shadow-sm"
                     >
                       <Link2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
                       <span className="truncate tabular-nums">

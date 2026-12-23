@@ -137,6 +137,9 @@ export const SongPickerModal: React.FC<Props> = ({
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={customTitle || (currentSong ? 'Çalan Şarkıyı Değiştir' : 'Şarkı Ara ve Başlat')}
         onClick={(e) => e.stopPropagation()}
         className={`relative z-[131] w-full max-w-md rounded-3xl flex flex-col shadow-2xl overflow-hidden max-h-[85vh] bg-[#141418] border ${
           isLight
@@ -269,7 +272,8 @@ export const SongPickerModal: React.FC<Props> = ({
         </div>
 
         {/* Song List */}
-        <div className="p-4 overflow-y-auto no-scrollbar space-y-2.5 flex-1">
+        <div className="relative flex-1 min-h-0 flex flex-col">
+        <div className="p-4 pb-6 overflow-y-auto no-scrollbar space-y-2.5 flex-1">
           {/* Quick taste recommendations */}
           <div className="space-y-1.5 mb-1">
             <div
@@ -294,8 +298,8 @@ export const SongPickerModal: React.FC<Props> = ({
                   onClick={() => handleResolveAndPlay(query)}
                   className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium active:scale-[0.96] transition-transform duration-100 ease-out cursor-pointer ${
                     isLight
-                      ? 'bg-[#FAF9F6] border-[#E6E4DF] hover:border-[#111113]/30 dark:border-white/30 hover:bg-[#F1EFEA] text-[#111113]'
-                      : 'bg-[#1C1C22] border-white/[0.08] hover:border-[#111113]/30 dark:border-white/30 hover:bg-[#24242C] text-[#F5F5F7]'
+                      ? 'bg-[#FAF9F6] border-[#E6E4DF] hover:border-[#111113]/30 hover:bg-[#F1EFEA] text-[#111113]'
+                      : 'bg-[#1C1C22] border-white/[0.10] hover:border-white/25 hover:bg-[#24242C] text-[#F5F5F7]'
                   }`}
                 >
                   {query}
@@ -416,6 +420,11 @@ export const SongPickerModal: React.FC<Props> = ({
               </button>
             );
           })}
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#141418] via-[#141418]/70 to-transparent"
+        />
         </div>
 
         {/* Footer */}

@@ -8,21 +8,21 @@ interface AmbientBackdropProps {
 
 export const AmbientBackdrop: React.FC<AmbientBackdropProps> = React.memo(
   ({ coverUrl, songId, extractedColor }) => {
+    const normalizedCover = coverUrl?.trim() || null;
     const [ambientCover, setAmbientCover] = useState<{
       active: string | null;
       prev: string | null;
     }>({
-      active: coverUrl || null,
+      active: normalizedCover,
       prev: null,
     });
 
     useEffect(() => {
-      const nextUrl = coverUrl || null;
       setAmbientCover((curr) => {
-        if (curr.active === nextUrl) return curr;
-        return { active: nextUrl, prev: curr.active };
+        if (curr.active === normalizedCover) return curr;
+        return { active: normalizedCover, prev: curr.active };
       });
-    }, [coverUrl, songId]);
+    }, [normalizedCover, songId]);
 
     return (
       <div
@@ -34,8 +34,8 @@ export const AmbientBackdrop: React.FC<AmbientBackdropProps> = React.memo(
           className="absolute inset-0 transition-opacity duration-500"
           style={{
             background: extractedColor
-              ? `radial-gradient(circle at 30% 18%, ${extractedColor}24 0%, rgba(18, 19, 22, 0.94) 68%)`
-              : '#121316',
+              ? `radial-gradient(circle at 30% 18%, ${extractedColor}30 0%, rgba(11, 11, 13, 0.94) 68%)`
+              : '#0B0B0D',
           }}
         />
         {ambientCover.prev && (
@@ -52,11 +52,10 @@ export const AmbientBackdrop: React.FC<AmbientBackdropProps> = React.memo(
             src={ambientCover.active}
             alt=""
             decoding="async"
-            className="absolute inset-0 w-full h-full object-cover blur-3xl scale-125 opacity-[0.22] transition-opacity duration-700 ease-out transform-gpu will-change-[opacity]"
+            className="absolute inset-0 w-full h-full object-cover blur-3xl scale-125 opacity-[0.28] transition-opacity duration-700 ease-out transform-gpu will-change-[opacity]"
           />
         )}
-        <div className="absolute inset-0 bg-[#121316]/82" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-[#121316]/65 to-[#121316]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0B0B0D]/45 via-[#0B0B0D]/72 to-[#0B0B0D]" />
       </div>
     );
   }

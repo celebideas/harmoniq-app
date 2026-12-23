@@ -5,6 +5,7 @@ import {
   setDoc,
   updateDoc,
   deleteDoc,
+  deleteField,
   onSnapshot,
   query,
   where,
@@ -14,6 +15,8 @@ import {
   increment,
   Timestamp,
   Unsubscribe,
+  DocumentData,
+  UpdateData,
 } from 'firebase/firestore';
 import { User } from 'firebase/auth';
 import { db, handleFirestoreError, isFirestoreOfflineError, OperationType } from '../firebase';
@@ -409,7 +412,7 @@ async function runSerializedProfileSync(params: {
     const profileRef = doc(db, 'publicProfiles', uid);
     const existingSnap = await getDoc(profileRef);
 
-    const editableFields: Record<string, unknown> = {
+    const baseEditableFields = {
       displayName,
       handle,
       avatarSeed,
@@ -426,23 +429,30 @@ async function runSerializedProfileSync(params: {
       lastSeenAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     };
-    if (avatarUrl) editableFields.avatarUrl = avatarUrl;
-    if (statusBubble) editableFields.statusBubble = statusBubble;
+
+    const updatePayload: UpdateData<DocumentData> = {
+      ...baseEditableFields,
+      avatarUrl: avatarUrl || deleteField(),
+      statusBubble: statusBubble || deleteField(),
+    };
 
     if (existingSnap.exists()) {
-      await updateDoc(profileRef, editableFields);
+      await updateDoc(profileRef, updatePayload);
     } else {
       try {
-        await setDoc(profileRef, {
+        const createPayload: DocumentData = {
           uid,
           trustScore: 98,
-          ...editableFields,
+          ...baseEditableFields,
+          ...(avatarUrl ? { avatarUrl } : {}),
+          ...(statusBubble ? { statusBubble } : {}),
           createdAt: serverTimestamp(),
-        });
+        };
+        await setDoc(profileRef, createPayload);
       } catch (createErr) {
         const recheck = await getDoc(profileRef);
         if (recheck.exists()) {
-          await updateDoc(profileRef, editableFields);
+          await updateDoc(profileRef, updatePayload);
         } else {
           throw createErr;
         }
@@ -505,17 +515,17 @@ export async function updateLiveListeningPresence(params: {
 }): Promise<void> {
   try {
     const profileRef = doc(db, 'publicProfiles', params.uid);
-    const payload: Record<string, unknown> = {
+    const bubble = clampStr(params.statusBubble, 160, '');
+    const payload: UpdateData<DocumentData> = {
       currentSongId: clampStr(params.currentSong?.id, 128, ''),
       currentSongTitle: clampStr(params.currentSong?.title, 140, ''),
       currentSongArtist: clampStr(params.currentSong?.artist, 140, ''),
       currentSecond: clampNum(params.currentSecond, 0, 7200, 0),
+      statusBubble: bubble || deleteField(),
       isOnline: params.isOnline !== false,
       lastSeenAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     };
-    const bubble = clampStr(params.statusBubble, 160, '');
-    if (bubble) payload.statusBubble = bubble;
     await updateDoc(profileRef, payload);
   } catch {
     // Heartbeat failures are non-fatal

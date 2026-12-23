@@ -1,7 +1,5 @@
 import React, { useState, useRef } from 'react';
 import {
-  Play,
-  Pause,
   SkipBack,
   SkipForward,
   Heart,
@@ -9,7 +7,6 @@ import {
   Volume1,
   VolumeX,
   Maximize2,
-  Loader2,
   Music,
 } from 'lucide-react';
 import { Song } from '../types';
@@ -22,6 +19,7 @@ import {
   getExternalSourceShortName,
 } from '../services/externalSyncService';
 import { usePlaybackTime } from '../services/playbackTimeStore';
+import { MorphPlayButton } from './MorphPlayButton';
 
 interface Props {
   currentSong: Song | null;
@@ -194,7 +192,7 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
         <div className="w-1/4 min-w-0 flex items-center gap-3.5">
           <div
             onClick={onOpenNowPlaying}
-            className={`relative w-13 h-13 rounded-xl overflow-hidden bg-[#1C1C22] shrink-0 ring-1 cursor-pointer group ${
+            className={`relative w-12 h-12 aspect-square rounded-xl overflow-hidden bg-[#1C1C22] shrink-0 ring-1 cursor-pointer group ${
               isLight ? 'ring-black/5' : 'ring-white/10'
             }`}
             title="Tam Ekran Oynatıcıyı Aç"
@@ -214,7 +212,7 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
             )}
           </div>
 
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 max-w-[180px] xl:max-w-[220px]">
             <button
               type="button"
               onClick={onOpenNowPlaying}
@@ -281,29 +279,16 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
             <SkipBack className="w-4 h-4" strokeWidth={1.75} />
           </button>
 
-          <button
-            type="button"
+          <MorphPlayButton
+            size="md"
+            isPlaying={isPlaying}
+            isLoading={isAudioLoading}
             onClick={(e) => {
               e.stopPropagation();
               triggerHaptic(18);
               onTogglePlay();
             }}
-            className={`w-10 h-10 rounded-full shadow-sm flex items-center justify-center active:scale-[0.96] transition-transform duration-100 ease-out cursor-pointer ${
-              isLight
-                ? 'studio-btn-primary bg-[#111113] hover:bg-zinc-800 text-white'
-                : 'bg-white hover:bg-zinc-200 text-[#0B0B0D]'
-            }`}
-            aria-label={isPlaying ? 'Duraklat' : 'Oynat'}
-            title={isPlaying ? 'Duraklat' : 'Oynat'}
-          >
-            {isAudioLoading ? (
-              <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.75} />
-            ) : isPlaying ? (
-              <Pause className="w-4 h-4 fill-current" strokeWidth={1.75} />
-            ) : (
-              <Play className="w-4 h-4 fill-current ml-0.5" strokeWidth={1.75} />
-            )}
-          </button>
+          />
 
           <button
             type="button"

@@ -208,6 +208,36 @@ class SpotifySyncService {
   private handleUrlCallbackFallback(): void {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
+
+    // Defense-in-depth for static hosts (e.g. Vercel SPA rewrites) where /auth/spotify/callback resolves to /index.html
+    if (window.location.pathname.replace(/\/+$/, '') === '/auth/spotify/callback') {
+      const rawCode = params.get('code') || '';
+      const rawState = params.get('state') || '';
+      const rawError = params.get('error') || '';
+      if (window.opener && !window.opener.closed && (rawCode || rawError)) {
+        try {
+          window.opener.postMessage(
+            {
+              type: 'LISTENHUB_SPOTIFY_AUTH_CALLBACK',
+              code: rawCode,
+              state: rawState,
+              error: rawError,
+            },
+            window.location.origin
+          );
+        } catch {
+          // ignore opener errors
+        }
+        window.close();
+        return;
+      }
+      if (rawCode && rawState) {
+        window.history.replaceState({}, document.title, '/');
+        void this.completePkceExchange(rawCode, rawState).catch(() => {});
+        return;
+      }
+    }
+
     const code = params.get('spotify_code');
     const state = params.get('spotify_state');
     if (!code || !state) return;

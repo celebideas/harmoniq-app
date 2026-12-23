@@ -5,7 +5,7 @@
 
 export type ThemeMode = 'dark';
 
-const THEME_STORAGE_KEY = 'harmoniq_theme_mode';
+const THEME_STORAGE_KEY = 'listenhub_theme_mode';
 
 export function getSavedTheme(): ThemeMode {
   return 'dark';

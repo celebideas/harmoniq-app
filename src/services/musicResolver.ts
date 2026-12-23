@@ -134,7 +134,7 @@ export async function fetchYouTubeVideoIdForSong(artist: string, title: string):
         ytIdCache.set(cacheKey, null);
       }
       console.info(
-        '[Harmoniq] YouTube search fallback triggered:',
+        '[ListenHub] YouTube search fallback triggered:',
         err?.name === 'AbortError' ? 'timeout (2.5s)' : err?.message
       );
     } finally {
@@ -227,7 +227,7 @@ export async function searchITunesAudio(
       }
       appleAudioCache.set(primaryKey, null);
     } catch (err: any) {
-      console.info('[Harmoniq Sync Diagnostic] searchITunesAudio exception:', {
+      console.info('[ListenHub Sync Diagnostic] searchITunesAudio exception:', {
         query,
         message: err?.message,
       });
@@ -488,7 +488,7 @@ export async function getSongPredictions(
       }
     }
   } catch (e: any) {
-    console.info('[Harmoniq Sync Diagnostic] Artist prediction exception:', {
+    console.info('[ListenHub Sync Diagnostic] Artist prediction exception:', {
       query: trimmed,
       message: e?.message,
     });
@@ -555,7 +555,7 @@ export async function getSongPredictions(
       }
     }
   } catch (err: any) {
-    console.info('[Harmoniq Sync Diagnostic] Prediction search exception:', {
+    console.info('[ListenHub Sync Diagnostic] Prediction search exception:', {
       query: trimmed,
       message: err?.message,
     });
@@ -599,7 +599,7 @@ export async function resolveMusicLinkOrQuery(
         }
       }
     } catch (e: any) {
-      console.info('[Harmoniq Sync Diagnostic] YouTube oEmbed exception:', {
+      console.info('[ListenHub Sync Diagnostic] YouTube oEmbed exception:', {
         ytVideoId,
         message: e?.message,
       });
@@ -686,7 +686,7 @@ export async function resolveMusicLinkOrQuery(
         return newSong;
       }
     } catch (e: any) {
-      console.info('[Harmoniq Sync Diagnostic] Spotify oEmbed exception:', {
+      console.info('[ListenHub Sync Diagnostic] Spotify oEmbed exception:', {
         input: trimmed,
         message: e?.message,
       });
@@ -801,7 +801,7 @@ export async function resolveMusicLinkOrQuery(
         if (appleFallback.durationSeconds) resolvedDuration = appleFallback.durationSeconds;
       }
     } catch (appleErr) {
-      console.info('[Harmoniq] Apple Music fallback search notice:', appleErr);
+      console.info('[ListenHub] Apple Music fallback search notice:', appleErr);
     }
   }
 
@@ -832,6 +832,29 @@ export async function resolveMusicLinkOrQuery(
 /**
  * Similar Artist & Genre cluster lookup to provide true endless recommendations
  */
+const TURKISH_ROCK_ARTISTS = new Set([
+  'duman',
+  'mor ve ötesi',
+  'perdenin ardındakiler',
+  'pilli bebek',
+  'kurban',
+  'redd',
+  'model',
+  'dolu kadehi ters tut',
+  'yüzyüzeyken konuşuruz',
+  'adamlar',
+  'madrigal',
+  'manga',
+  'dedublüman',
+  'jakuzi',
+  'she past away',
+  'teoman',
+  'şebnem ferah',
+  'athena',
+  'pentagram',
+  'son feci bisiklet',
+]);
+
 const ARTIST_CLUSTERS: { [key: string]: string[] } = {
   // Turkish Rap / Hip-Hop
   ezhel: ['Uzi', 'Motive', 'Blok3', 'Lvbel C5', 'Murda', 'Şanışer', 'Ceza', 'Sagopa Kajmer'],
@@ -842,8 +865,8 @@ const ARTIST_CLUSTERS: { [key: string]: string[] } = {
   cakal: ['Reckol', 'Lvbel C5', 'Uzi', 'Blok3', 'Batuflex', 'Motive', 'Sefo'],
   sefo: ['Blok3', 'Cakal', 'Lvbel C5', 'Uzi', 'Murda', 'Edis', 'Reynmen'],
   ceza: ['Sagopa Kajmer', 'Şanışer', 'Gazapizm', 'Ezhel', 'Hayki', 'Allame', 'Defkhan'],
-  'sagopa kajmer': ['Ceza', 'Kolera', 'Şanışer', 'Gazapizm', 'Kolpa', 'Ezhel', 'Hayki'],
-  gazapizm: ['Şanışer', 'Ceza', 'Ezhel', 'Motive', 'Hey Douglas', 'Adamlar'],
+  'sagopa kajmer': ['Ceza', 'Kolera', 'Şanışer', 'Gazapizm', 'Ezhel', 'Hayki', 'Allame'],
+  gazapizm: ['Şanışer', 'Ceza', 'Ezhel', 'Motive', 'Hey Douglas', 'No.1'],
 
   // Turkish Rock / Indie / Alternative / Grunge
   duman: ['Mor ve Ötesi', 'Adamlar', 'Teoman', 'Şebnem Ferah', 'Pilli Bebek', 'Kurban', 'Redd', 'Model', 'Athena', 'Madrigal', 'Dedublüman', 'Perdenin Ardındakiler', 'Jakuzi', 'She Past Away'],
@@ -859,35 +882,124 @@ const ARTIST_CLUSTERS: { [key: string]: string[] } = {
   madrigal: ['Perdenin Ardındakiler', 'Dedublüman', 'Adamlar', 'Dolu Kadehi Ters Tut', 'Yüzyüzeyken Konuşuruz', 'Duman'],
   manga: ['Mor ve Ötesi', 'Duman', 'Şebnem Ferah', 'Athena', 'Kurban', 'Model'],
   dedublüman: ['Perdenin Ardındakiler', 'Madrigal', 'Dolu Kadehi Ters Tut', 'Yüzyüzeyken Konuşuruz', 'Duman', 'Teoman'],
+  teoman: ['Duman', 'Mor ve Ötesi', 'Şebnem Ferah', 'Pilli Bebek', 'Redd', 'Model'],
+  'şebnem ferah': ['Duman', 'Mor ve Ötesi', 'Teoman', 'Model', 'Kurban', 'Redd'],
+  athena: ['Duman', 'Mor ve Ötesi', 'Manga', 'Kurban', 'Teoman'],
+  pentagram: ['Kurban', 'Şebnem Ferah', 'Duman', 'Mor ve Ötesi'],
+  'son feci bisiklet': ['Dolu Kadehi Ters Tut', 'Yüzyüzeyken Konuşuruz', 'Adamlar', 'Madrigal', 'Perdenin Ardındakiler'],
   jakuzi: ['She Past Away', 'Adamlar', 'Madrigal', 'Mor ve Ötesi', 'Duman'],
   'she past away': ['Jakuzi', 'Mor ve Ötesi', 'Duman', 'Kurban', 'Redd'],
 
-  // Turkish Pop
+  // Turkish Pop / Acoustic / Classic
   tarkan: ['Mabel Matiz', 'Edis', 'Kenan Doğulu', 'Sertab Erener', 'Simge', 'Yalın', 'Murat Boz'],
   'mabel matiz': ['Melike Şahin', 'Sena Şener', 'Emir Can İğrek', 'Köfn', 'Tarkan', 'Zeynep Bastık'],
   simge: ['Zeynep Bastık', 'Edis', 'Mabel Matiz', 'Hande Yener', 'Gülşen', 'Aleyna Tilki'],
   edis: ['Zeynep Bastık', 'Simge', 'Mabel Matiz', 'Tarkan', 'Murat Boz', 'Sefo'],
   'zeynep bastık': ['Edis', 'Simge', 'Emir Can İğrek', 'Mabel Matiz', 'Köfn', 'Can Ozan'],
+  'sezen aksu': ['Sertab Erener', 'Ajda Pekkan', 'Yıldız Tilbe', 'Levent Yüksel', 'Nazan Öncel', 'Mabel Matiz'],
+  'melike şahin': ['Mabel Matiz', 'Gaye Su Akyol', 'Kalben', 'Sena Şener', 'Melek Mosso', 'Madrigal'],
+  'emir can iğrek': ['Madrigal', 'Köfn', 'Sena Şener', 'Mabel Matiz', 'Dolu Kadehi Ters Tut', 'Can Ozan'],
+  'barış manço': ['Cem Karaca', 'Erkin Koray', 'Moğollar', 'Selda Bağcan', 'Duman', 'MFÖ'],
 
-  // International
-  'the weeknd': ['Drake', 'Post Malone', 'Kendrick Lamar', 'Travis Scott', 'Bruno Mars', 'Dua Lipa'],
+  // International Hip-Hop / Rap
+  logic: ['Joyner Lucas', 'J. Cole', 'Kendrick Lamar', 'Eminem', 'NF', 'Childish Gambino', 'Big Sean', 'Kid Cudi'],
+  'joyner lucas': ['Logic', 'Eminem', 'NF', 'J. Cole', 'Kendrick Lamar', 'Tech N9ne', 'Denzel Curry'],
+  eminem: ['Logic', 'Joyner Lucas', '50 Cent', 'Dr. Dre', 'Kendrick Lamar', 'NF', 'J. Cole'],
+  'kendrick lamar': ['J. Cole', 'Drake', 'Travis Scott', 'Baby Keem', 'Tyler, The Creator', 'Schoolboy Q', 'Logic'],
+  'j. cole': ['Kendrick Lamar', 'Logic', 'Drake', 'JID', 'Joey Bada$$', 'Big Sean', '21 Savage'],
+  nf: ['Logic', 'Joyner Lucas', 'Eminem', 'Twenty One Pilots', 'Witt Lowry', 'Ivan B'],
+  'travis scott': ['Drake', '21 Savage', 'Future', 'Metro Boomin', 'Playboi Carti', 'Don Toliver', 'Kendrick Lamar'],
+  'kanye west': ['Kid Cudi', 'Jay-Z', 'Kendrick Lamar', 'Travis Scott', 'Pusha T', 'Tyler, The Creator'],
   drake: ['The Weeknd', 'Travis Scott', 'Kendrick Lamar', 'Post Malone', '21 Savage', 'J. Cole'],
+
+  // International R&B / Pop / Electronic / Rock / Metal
+  'the weeknd': ['Drake', 'Post Malone', 'Kendrick Lamar', 'Travis Scott', 'Bruno Mars', 'Dua Lipa'],
+  'post malone': ['The Weeknd', 'Travis Scott', 'Khalid', 'Swae Lee', 'Drake', 'Justin Bieber'],
+  'billie eilish': ['Lana Del Rey', 'Lorde', 'Olivia Rodrigo', 'Clairo', 'Gracie Abrams', 'FINNEAS'],
+  'lana del rey': ['Billie Eilish', 'Lorde', 'Cigarettes After Sex', 'Mazzy Star', 'Mitski', 'The Neighbourhood'],
+  'dua lipa': ['The Weeknd', 'Doja Cat', 'Ariana Grande', 'Bruno Mars', 'Kylie Minogue', 'Charli XCX'],
+  'daft punk': ['Justice', 'Kavinsky', 'Disclosure', 'Parcels', 'Tame Impala', 'Gorillaz'],
+  'tame impala': ['Pond', 'Unknown Mortal Orchestra', 'MGMT', 'Mac DeMarco', 'Arctic Monkeys', 'Daft Punk'],
   'arctic monkeys': ['The Strokes', 'The Neighbourhood', 'Cage the Elephant', 'Franz Ferdinand', 'Gorillaz'],
+  radiohead: ['Thom Yorke', 'Portishead', 'Interpol', 'The Smile', 'Muse', 'Jeff Buckley'],
+  'linkin park': ['Deftones', 'Bring Me The Horizon', 'System Of A Down', 'Papa Roach', 'Three Days Grace', 'Evanescence'],
+  metallica: ['Megadeth', 'Iron Maiden', 'Slayer', 'Anthrax', 'Black Sabbath', 'Pantera'],
   coldplay: ['Imagine Dragons', 'OneRepublic', 'The Killers', 'Keane', 'Snow Patrol', 'Maroon 5'],
 };
 
-function getSimilarArtistsFor(artist: string, genre?: string): string[] {
-  const key = artist.toLowerCase().trim();
-  for (const [k, cluster] of Object.entries(ARTIST_CLUSTERS)) {
-    if (key.includes(k) || k.includes(key)) {
-      return cluster;
+export function isTurkishRockContext(artist: string, genre?: string): boolean {
+  const key = (artist || '').toLowerCase().trim();
+  if (TURKISH_ROCK_ARTISTS.has(key)) return true;
+  const g = (genre || '').toLowerCase();
+  return g.includes('türkçe rock') || g.includes('turkish rock');
+}
+
+export function getSimilarArtistsFor(
+  artist: string,
+  genre?: string,
+  collaboratorHints: string[] = []
+): string[] {
+  const key = (artist || '').toLowerCase().trim();
+  const seen = new Set<string>();
+  const merged: string[] = [];
+
+  const pushUnique = (name: string) => {
+    const clean = (name || '').trim();
+    const lower = clean.toLowerCase();
+    if (!clean || lower.length < 2 || lower === key || seen.has(lower)) return;
+    seen.add(lower);
+    merged.push(clean);
+  };
+
+  for (const hint of collaboratorHints) {
+    pushUnique(hint);
+  }
+
+  const exactCluster = ARTIST_CLUSTERS[key];
+  if (exactCluster && exactCluster.length > 0) {
+    for (const candidate of exactCluster) {
+      pushUnique(candidate);
     }
   }
-  const g = (genre || '').toLowerCase();
-  if (g.includes('rock') || g.includes('grunge') || g.includes('alternatif') || g.includes('indie')) {
-    return ['Mor ve Ötesi', 'Duman', 'Adamlar', 'Teoman', 'Şebnem Ferah', 'Pilli Bebek', 'Kurban', 'Redd', 'Model', 'Athena', 'Madrigal', 'Dedublüman', 'Perdenin Ardındakiler', 'Jakuzi', 'She Past Away'];
+
+  if (merged.length > 0) {
+    return merged.slice(0, 8);
   }
-  return ['Mor ve Ötesi', 'Duman', 'Adamlar', 'Madrigal', 'Teoman', 'Perdenin Ardındakiler'];
+
+  const g = (genre || '').toLowerCase();
+  if (isTurkishRockContext(artist, genre)) {
+    return [
+      'Mor ve Ötesi',
+      'Duman',
+      'Adamlar',
+      'Teoman',
+      'Şebnem Ferah',
+      'Pilli Bebek',
+      'Kurban',
+      'Redd',
+      'Madrigal',
+      'Dedublüman',
+    ];
+  }
+  if (g.includes('hip-hop') || g.includes('hip hop') || g.includes('rap') || g.includes('trap')) {
+    return ['J. Cole', 'Kendrick Lamar', 'Eminem', 'Joyner Lucas', 'Drake', 'Travis Scott', 'Kid Cudi', '21 Savage'];
+  }
+  if (g.includes('r&b') || g.includes('soul')) {
+    return ['The Weeknd', 'SZA', 'Frank Ocean', 'Brent Faiyaz', 'Daniel Caesar', 'Bruno Mars'];
+  }
+  if (g.includes('electronic') || g.includes('dance') || g.includes('house') || g.includes('techno') || g.includes('synth')) {
+    return ['Daft Punk', 'Disclosure', 'Fred again..', 'RÜFÜS DU SOL', 'Justice', 'Kavinsky'];
+  }
+  if (g.includes('metal') || g.includes('hard rock')) {
+    return ['Linkin Park', 'Metallica', 'Deftones', 'System Of A Down', 'Bring Me The Horizon'];
+  }
+  if (g.includes('rock') || g.includes('alternative') || g.includes('alternatif') || g.includes('indie') || g.includes('grunge')) {
+    return ['Arctic Monkeys', 'The Strokes', 'Tame Impala', 'Radiohead', 'The Neighbourhood', 'Franz Ferdinand'];
+  }
+  if (g.includes('pop')) {
+    return ['The Weeknd', 'Dua Lipa', 'Billie Eilish', 'Bruno Mars', 'Post Malone', 'Harry Styles'];
+  }
+  return [];
 }
 
 export function buildDynamicTimelineMarkers(durationSeconds: number, genre?: string) {
@@ -998,7 +1110,7 @@ function itunesItemToSong(item: any, allowExplicit: boolean): Song {
     : item.artworkUrl60;
   const isExplicit = item.trackExplicitness === 'explicit';
   const duration = Math.round((item.trackTimeMillis || 210000) / 1000);
-  const genre = item.primaryGenreName || 'Türkçe Rock & Alternatif';
+  const genre = item.primaryGenreName || 'Alternatif';
   const album = item.collectionName || 'Single';
 
   return {
@@ -1009,7 +1121,7 @@ function itunesItemToSong(item: any, allowExplicit: boolean): Song {
     genre,
     rawMediaTitle: `${artistName} - ${itemTitle}`,
     coverUrl: artwork,
-    coverGradient: 'from-purple-900 via-zinc-900 to-neutral-950',
+    coverGradient: 'from-zinc-800 via-zinc-900 to-neutral-950',
     durationSeconds: duration,
     bpm: 120,
     keyNote: 'Am',
@@ -1023,20 +1135,43 @@ function itunesItemToSong(item: any, allowExplicit: boolean): Song {
   };
 }
 
+function mergeUniqueITunesItems(primary: any[], extra: any[]): any[] {
+  const seen = new Set<string>();
+  const out: any[] = [];
+  for (const item of [...primary, ...extra]) {
+    if (!item || !item.trackName || !item.artistName) continue;
+    const key = item.trackId
+      ? `id:${item.trackId}`
+      : `${String(item.artistName).trim().toLowerCase()}::${String(item.trackName).trim().toLowerCase()}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(item);
+  }
+  return out;
+}
+
 async function queryITunesSongs(term: string, limit: number = 20): Promise<any[]> {
   try {
-    let url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&country=TR&entity=song&limit=${limit}`;
-    let res = await fetch(url);
-    if (!res.ok) {
-      url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=song&limit=${limit}`;
-      res = await fetch(url);
-    }
+    const trUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&country=TR&entity=song&limit=${limit}`;
+    let trResults: any[] = [];
+    const res = await fetch(trUrl);
     if (res.ok) {
       const data = await res.json();
-      return data.results || [];
+      trResults = Array.isArray(data.results) ? data.results : [];
     }
+    if (trResults.length >= Math.min(6, limit)) {
+      return trResults;
+    }
+    const usUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&country=US&entity=song&limit=${limit}`;
+    const usRes = await fetch(usUrl);
+    if (usRes.ok) {
+      const usData = await usRes.json();
+      const usResults = Array.isArray(usData.results) ? usData.results : [];
+      return mergeUniqueITunesItems(trResults, usResults);
+    }
+    return trResults;
   } catch (err: any) {
-    console.info('[Harmoniq Sync Diagnostic] queryITunesSongs exception:', {
+    console.info('[ListenHub Sync Diagnostic] queryITunesSongs exception:', {
       term,
       message: err?.message,
     });
@@ -1044,10 +1179,125 @@ async function queryITunesSongs(term: string, limit: number = 20): Promise<any[]
   return [];
 }
 
+function extractCollaboratorsFromTracks(tracks: any[], primaryArtist: string): string[] {
+  const primaryLower = primaryArtist.trim().toLowerCase();
+  const counts = new Map<string, { label: string; count: number }>();
+  const addCandidate = (raw: string) => {
+    const clean = raw
+      .replace(/^\s*(?:with|feat\.?|ft\.?)\s+/i, '')
+      .replace(/["'()[\]]/g, '')
+      .trim();
+    const lower = clean.toLowerCase();
+    if (!clean || clean.length < 2 || lower === primaryLower) return;
+    if (lower.includes(primaryLower) || primaryLower.includes(lower)) return;
+    const prev = counts.get(lower);
+    counts.set(lower, { label: prev?.label || clean, count: (prev?.count || 0) + 1 });
+  };
+
+  for (const item of tracks) {
+    if (!item) continue;
+    const artistField = String(item.artistName || '');
+    for (const part of artistField.split(/\s*(?:&|,|\bwith\b|\bx\b)\s*/i)) {
+      addCandidate(part);
+    }
+    const titleField = String(item.trackName || '');
+    const featMatch = titleField.match(/\((?:feat\.?|ft\.?|with)\s+([^)]+)\)/i);
+    if (featMatch && featMatch[1]) {
+      for (const part of featMatch[1].split(/\s*(?:&|,|\band\b)\s*/i)) {
+        addCandidate(part);
+      }
+    }
+  }
+
+  return Array.from(counts.values())
+    .sort((a, b) => b.count - a.count)
+    .map((entry) => entry.label)
+    .slice(0, 8);
+}
+
+async function lookupITunesArtistCatalog(
+  artistName: string,
+  limit: number = 35
+): Promise<{
+  tracks: any[];
+  primaryGenre?: string;
+  collaborators: string[];
+}> {
+  try {
+    const searchUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(artistName)}&entity=musicArtist&limit=6`;
+    const searchRes = await fetch(searchUrl);
+    if (!searchRes.ok) {
+      return { tracks: [], collaborators: [] };
+    }
+    const searchData = await searchRes.json();
+    const artists: any[] = Array.isArray(searchData.results) ? searchData.results : [];
+    const targetLower = artistName.trim().toLowerCase();
+    const matchedArtist =
+      artists.find((a) => String(a?.artistName || '').trim().toLowerCase() === targetLower) ||
+      artists.find((a) => String(a?.artistName || '').trim().toLowerCase().includes(targetLower)) ||
+      artists[0];
+
+    if (!matchedArtist?.artistId) {
+      return { tracks: [], collaborators: [] };
+    }
+
+    const lookupUrl = `https://itunes.apple.com/lookup?id=${encodeURIComponent(String(matchedArtist.artistId))}&entity=song&limit=${limit}`;
+    const lookupRes = await fetch(lookupUrl);
+    if (!lookupRes.ok) {
+      return {
+        tracks: [],
+        primaryGenre: matchedArtist.primaryGenreName,
+        collaborators: [],
+      };
+    }
+    const lookupData = await lookupRes.json();
+    const tracks = (Array.isArray(lookupData.results) ? lookupData.results : []).filter(
+      (r: any) => r?.wrapperType === 'track' && r?.trackName && r?.artistName
+    );
+    return {
+      tracks,
+      primaryGenre: matchedArtist.primaryGenreName || tracks[0]?.primaryGenreName,
+      collaborators: extractCollaboratorsFromTracks(tracks, artistName),
+    };
+  } catch (err: any) {
+    console.info('[ListenHub Sync Diagnostic] lookupITunesArtistCatalog exception:', {
+      artistName,
+      message: err?.message,
+    });
+    return { tracks: [], collaborators: [] };
+  }
+}
+
+function buildTurkishRockPoolSongs(): Song[] {
+  return TURKISH_ROCK_RADIO_POOL.map((poolItem) => ({
+    id: poolItem.id,
+    title: poolItem.title,
+    artist: poolItem.artist,
+    album: poolItem.album,
+    genre: poolItem.genre,
+    rawMediaTitle: `${poolItem.artist} - ${poolItem.title}`,
+    coverGradient: poolItem.coverGradient,
+    durationSeconds: poolItem.durationSeconds,
+    bpm: poolItem.bpm,
+    keyNote: poolItem.keyNote,
+    catalogNumber: `TRK-${poolItem.id.toUpperCase()}`,
+    releaseYear: 2023,
+    soundType: poolItem.soundType,
+    timelineMarkers: buildDynamicTimelineMarkers(poolItem.durationSeconds, poolItem.genre),
+    lyrics: buildSynchronizedLyrics(
+      poolItem.artist,
+      poolItem.title,
+      poolItem.album,
+      poolItem.durationSeconds,
+      poolItem.genre
+    ),
+  }));
+}
+
 /**
  * Generates an authentic, genre-calibrated Artist / Track Radio station.
- * Prevents the bug where searching for an artist like "Duman" returns random pop tracks
- * whose trackName happens to be "Duman" (e.g. EDİS, Berksan, Erdem Kınay).
+ * Uses iTunes artistId catalog lookup + real collaborator/genre clustering and NEVER
+ * injects Turkish Rock template songs into unrelated artist stations.
  */
 export async function generateRadioForSong(
   songOrArtist: Song | string,
@@ -1057,25 +1307,82 @@ export async function generateRadioForSong(
   description: string;
   tracks: Song[];
 }> {
-  const artistName = typeof songOrArtist === 'string' ? songOrArtist : songOrArtist.artist;
+  const artistName = (typeof songOrArtist === 'string' ? songOrArtist : songOrArtist.artist).trim();
   const seedSong = typeof songOrArtist !== 'string' ? songOrArtist : null;
-  const similarArtists = getSimilarArtistsFor(artistName, seedSong?.genre);
-  const lowerSeedArtist = artistName.trim().toLowerCase();
+  const lowerSeedArtist = artistName.toLowerCase();
+
+  // Helper that validates an API result so we NEVER include songs by unrelated artists whose trackName happens to match the searched artist name
+  const isGenuineMatchForArtist = (item: any, expectedArtist: string) => {
+    if (!item || !item.trackName || !item.artistName) return false;
+    const itemArtistLower = String(item.artistName).trim().toLowerCase();
+    const itemTrackLower = String(item.trackName).trim().toLowerCase();
+    const expectedLower = expectedArtist.trim().toLowerCase();
+    if (!expectedLower) return false;
+
+    if (itemTrackLower === expectedLower && !itemArtistLower.includes(expectedLower)) {
+      return false;
+    }
+    return itemArtistLower.includes(expectedLower) || expectedLower.includes(itemArtistLower);
+  };
 
   try {
-    // Query primary artist + 3 related artists from the genre pool
-    const [primaryResults, sim1Results, sim2Results, sim3Results] = await Promise.all([
+    const [catalog, primaryResults] = await Promise.all([
+      lookupITunesArtistCatalog(artistName, 35),
       queryITunesSongs(artistName, 25),
-      queryITunesSongs(similarArtists[0] || 'Mor ve Ötesi', 12),
-      queryITunesSongs(similarArtists[1] || 'Adamlar', 12),
-      queryITunesSongs(similarArtists[2] || 'Teoman', 10),
     ]);
+
+    const combinedPrimary = mergeUniqueITunesItems(catalog.tracks, primaryResults);
+    const validPrimary = combinedPrimary.filter((item) => isGenuineMatchForArtist(item, artistName));
+
+    const cleanSeedGenre =
+      seedSong?.genre &&
+      seedSong.genre !== 'Genel' &&
+      seedSong.genre !== 'YouTube Music' &&
+      seedSong.genre !== 'Spotify Canlı Senkron' &&
+      seedSong.genre !== 'YouTube Canlı Senkron' &&
+      seedSong.genre !== 'Cihazdan Canlı Senkron'
+        ? seedSong.genre
+        : undefined;
+    const detectedGenre = catalog.primaryGenre || validPrimary[0]?.primaryGenreName || cleanSeedGenre;
+
+    const similarArtists = getSimilarArtistsFor(artistName, detectedGenre, catalog.collaborators);
+    const selectedSimilar = similarArtists.slice(0, 3);
+    const similarResults =
+      selectedSimilar.length > 0
+        ? await Promise.all(selectedSimilar.map((sim) => queryITunesSongs(sim, 12)))
+        : [];
+
+    const validSimilarLists = similarResults.map((items, idx) =>
+      items.filter((item) => isGenuineMatchForArtist(item, selectedSimilar[idx]))
+    );
 
     const seenKeys = new Set<string>();
     const seenIds = new Set<string>();
     const tracks: Song[] = [];
 
-    if (seedSong && seedSong.title && seedSong.title !== `${seedSong.artist} Radyosu`) {
+    const pushSong = (song: Song) => {
+      if (
+        song.title.toLowerCase() === lowerSeedArtist &&
+        !song.artist.toLowerCase().includes(lowerSeedArtist)
+      ) {
+        return;
+      }
+      const key = `${song.artist.toLowerCase()} - ${song.title.toLowerCase()}`;
+      if (!seenKeys.has(key) && !seenIds.has(song.id)) {
+        seenKeys.add(key);
+        seenIds.add(song.id);
+        tracks.push(song);
+      }
+    };
+
+    const isRealSeedSong = Boolean(
+      seedSong &&
+        seedSong.title &&
+        !seedSong.title.includes('Radyosu') &&
+        seedSong.title !== 'Özel Canlı Kayıt'
+    );
+
+    if (seedSong && isRealSeedSong) {
       const key = `${seedSong.artist.toLowerCase()} - ${seedSong.title.toLowerCase()}`;
       seenKeys.add(key);
       if (seedSong.id) seenIds.add(seedSong.id);
@@ -1085,115 +1392,91 @@ export async function generateRadioForSong(
         lyrics:
           seedSong.lyrics && seedSong.lyrics.length >= 8
             ? seedSong.lyrics
-            : buildSynchronizedLyrics(seedSong.artist, seedSong.title, seedSong.album, seedSong.durationSeconds, seedSong.genre),
+            : buildSynchronizedLyrics(
+                seedSong.artist,
+                seedSong.title,
+                seedSong.album,
+                seedSong.durationSeconds,
+                seedSong.genre
+              ),
       });
     }
 
-    // Helper that validates an API result so we NEVER include songs by unrelated pop artists whose trackName is just the search term (e.g. "Duman" by EDİS/Berksan)
-    const isGenuineMatchForArtist = (item: any, expectedArtist: string) => {
-      if (!item || !item.trackName || !item.artistName) return false;
-      const itemArtistLower = item.artistName.trim().toLowerCase();
-      const itemTrackLower = item.trackName.trim().toLowerCase();
-      const expectedLower = expectedArtist.trim().toLowerCase();
+    const primarySongs = validPrimary.map((item) => itunesItemToSong(item, allowExplicit));
+    const simSongLists = validSimilarLists.map((list) =>
+      list.map((item) => itunesItemToSong(item, allowExplicit))
+    );
 
-      // Reject if track title equals the searched artist name, but the actual artist is someone else!
-      if (itemTrackLower === expectedLower && !itemArtistLower.includes(expectedLower)) {
-        return false;
+    // Start strongly with up to 2 tracks from the requested artist
+    let pIdx = 0;
+    while (pIdx < primarySongs.length && pIdx < 2) {
+      pushSong(primarySongs[pIdx]);
+      pIdx += 1;
+    }
+
+    // Interleave: [2 primary, 1 sim1, 1 primary, 1 sim2, 1 sim3]
+    const sIdx = simSongLists.map(() => 0);
+    let hasMore = true;
+    while (hasMore && tracks.length < 60) {
+      hasMore = false;
+      for (let k = 0; k < 2 && pIdx < primarySongs.length; k++) {
+        pushSong(primarySongs[pIdx++]);
+        hasMore = true;
       }
-      // Ensure the returned song is actually by the expected artist (or features them)
-      return itemArtistLower.includes(expectedLower) || expectedLower.includes(itemArtistLower);
-    };
-
-    const validPrimary = primaryResults.filter((item) => isGenuineMatchForArtist(item, artistName));
-    const validSim1 = sim1Results.filter((item) => isGenuineMatchForArtist(item, similarArtists[0] || 'Mor ve Ötesi'));
-    const validSim2 = sim2Results.filter((item) => isGenuineMatchForArtist(item, similarArtists[1] || 'Adamlar'));
-    const validSim3 = sim3Results.filter((item) => isGenuineMatchForArtist(item, similarArtists[2] || 'Teoman'));
-
-    // Interleave primary artist hits and related genre artists so the queue is rich and varied
-    const maxLen = Math.max(validPrimary.length, validSim1.length, validSim2.length, validSim3.length);
-    for (let i = 0; i < maxLen; i++) {
-      const candidates = [validPrimary[i], validSim1[i], validSim2[i], validSim3[i]].filter(Boolean);
-      for (const item of candidates) {
-        const song = itunesItemToSong(item, allowExplicit);
-        // Never allow track title to be identical to the seed artist name unless it's truly a self-titled song by that artist
-        if (
-          song.title.toLowerCase() === lowerSeedArtist &&
-          !song.artist.toLowerCase().includes(lowerSeedArtist)
-        ) {
-          continue;
-        }
-        const key = `${song.artist.toLowerCase()} - ${song.title.toLowerCase()}`;
-        if (!seenKeys.has(key) && !seenIds.has(song.id)) {
-          seenKeys.add(key);
-          seenIds.add(song.id);
-          tracks.push(song);
-        }
+      if (simSongLists[0] && sIdx[0] < simSongLists[0].length) {
+        pushSong(simSongLists[0][sIdx[0]++]);
+        hasMore = true;
+      }
+      if (pIdx < primarySongs.length) {
+        pushSong(primarySongs[pIdx++]);
+        hasMore = true;
+      }
+      if (simSongLists[1] && sIdx[1] < simSongLists[1].length) {
+        pushSong(simSongLists[1][sIdx[1]++]);
+        hasMore = true;
+      }
+      if (simSongLists[2] && sIdx[2] < simSongLists[2].length) {
+        pushSong(simSongLists[2][sIdx[2]++]);
+        hasMore = true;
       }
     }
 
-    // Supplement with curated Turkish Rock & Alternative hits so there are always real hits
-    for (const poolItem of TURKISH_ROCK_RADIO_POOL) {
-      const key = `${poolItem.artist.toLowerCase()} - ${poolItem.title.toLowerCase()}`;
-      if (!seenKeys.has(key) && !seenIds.has(poolItem.id)) {
-        seenKeys.add(key);
-        seenIds.add(poolItem.id);
-        const duration = poolItem.durationSeconds;
-        tracks.push({
-          id: poolItem.id,
-          title: poolItem.title,
-          artist: poolItem.artist,
-          album: poolItem.album,
-          genre: poolItem.genre,
-          rawMediaTitle: `${poolItem.artist} - ${poolItem.title}`,
-          coverGradient: poolItem.coverGradient,
-          durationSeconds: duration,
-          bpm: poolItem.bpm,
-          keyNote: poolItem.keyNote,
-          catalogNumber: `TRK-${poolItem.id.toUpperCase()}`,
-          releaseYear: 2023,
-          soundType: poolItem.soundType,
-          timelineMarkers: buildDynamicTimelineMarkers(duration, poolItem.genre),
-          lyrics: buildSynchronizedLyrics(poolItem.artist, poolItem.title, poolItem.album, duration, poolItem.genre),
-        });
-      }
-    }
-
-    if (tracks.length > 0) {
+    if (tracks.length === 0 && isTurkishRockContext(artistName, detectedGenre)) {
+      const poolSongs = buildTurkishRockPoolSongs();
       return {
         stationName: `${artistName} Radyosu`,
-        description: `${artistName} ve ilişkili sanatçı havuzundan (${similarArtists.slice(0, 4).join(', ')}) oluşan gerçek radyo akışı (${tracks.length} parça).`,
-        tracks,
+        description: `${artistName} canlı akışı ve benzer Türkçe Rock / Alternatif frekanstaki parçalar.`,
+        tracks: poolSongs,
       };
     }
+
+    return {
+      stationName: `${artistName} Radyosu`,
+      description:
+        selectedSimilar.length > 0
+          ? `${artistName} ve ilişkili sanatçı havuzundan (${selectedSimilar.join(', ')}) oluşan gerçek radyo akışı (${tracks.length} parça).`
+          : `${artistName} kataloğundan oluşan gerçek radyo akışı (${tracks.length} parça).`,
+      tracks,
+    };
   } catch (err: any) {
-    console.info('[Harmoniq Sync Diagnostic] generateRadioForSong exception:', {
+    console.info('[ListenHub Sync Diagnostic] generateRadioForSong exception:', {
       artistName,
       message: err?.message,
     });
   }
 
-  const fallbackTracks: Song[] = TURKISH_ROCK_RADIO_POOL.map((p) => ({
-    id: p.id,
-    title: p.title,
-    artist: p.artist,
-    album: p.album,
-    genre: p.genre,
-    rawMediaTitle: `${p.artist} - ${p.title}`,
-    coverGradient: p.coverGradient,
-    durationSeconds: p.durationSeconds,
-    bpm: p.bpm,
-    keyNote: p.keyNote,
-    catalogNumber: `TRK-${p.id.toUpperCase()}`,
-    releaseYear: 2023,
-    soundType: p.soundType,
-    timelineMarkers: buildDynamicTimelineMarkers(p.durationSeconds, p.genre),
-    lyrics: buildSynchronizedLyrics(p.artist, p.title, p.album, p.durationSeconds, p.genre),
-  }));
+  if (isTurkishRockContext(artistName, seedSong?.genre)) {
+    return {
+      stationName: `${artistName} Radyosu`,
+      description: `${artistName} canlı akışı ve benzer Türkçe Rock / Alternatif frekanstaki parçalar.`,
+      tracks: buildTurkishRockPoolSongs(),
+    };
+  }
 
   return {
     stationName: `${artistName} Radyosu`,
-    description: `${artistName} canlı akışı ve benzer Türkçe Rock / Alternatif frekanstaki parçalar.`,
-    tracks: fallbackTracks,
+    description: `${artistName} için şu an ek parça alınamadı.`,
+    tracks: [],
   };
 }
 
@@ -1202,7 +1485,7 @@ export const fetchArtistRadio = generateRadioForSong;
 /**
  * Endless Recommendation Stream Provider:
  * Called dynamically as the radio queue approaches its end to append
- * 15+ more unplayed tracks so the playback NEVER stops or loops back.
+ * unplayed tracks matching the actual artist/genre without template leakage.
  */
 export async function fetchMoreRadioRecommendations(
   seedSong: Song,
@@ -1216,26 +1499,39 @@ export async function fetchMoreRadioRecommendations(
   );
 
   const artistName = seedSong.artist;
-  const similarArtists = getSimilarArtistsFor(artistName, seedSong.genre);
-  const target1 = similarArtists[Math.floor(Math.random() * similarArtists.length)] || 'Mor ve Ötesi';
-  const target2 = similarArtists[(Math.floor(Math.random() * similarArtists.length) + 1) % similarArtists.length] || 'Adamlar';
+  const catalog = await lookupITunesArtistCatalog(artistName, 45);
+  const detectedGenre = catalog.primaryGenre || seedSong.genre;
+  const similarArtists = getSimilarArtistsFor(artistName, detectedGenre, catalog.collaborators);
 
-  const [res1, res2] = await Promise.all([
-    queryITunesSongs(target1, 15),
-    queryITunesSongs(target2, 15),
-  ]);
+  const targets: string[] = [];
+  if (similarArtists.length > 0) {
+    const startIdx = Math.floor(Math.random() * similarArtists.length);
+    targets.push(similarArtists[startIdx]);
+    if (similarArtists.length > 1) {
+      targets.push(similarArtists[(startIdx + 1) % similarArtists.length]);
+    }
+  }
+
+  const extraResults =
+    targets.length > 0
+      ? await Promise.all(targets.map((target) => queryITunesSongs(target, 15)))
+      : [];
 
   const moreTracks: Song[] = [];
   const seenKeys = new Set<string>();
   const seenIds = new Set<string>();
   if (seedSong?.id) seenIds.add(seedSong.id);
 
-  for (const item of [...res1, ...res2]) {
-    if (!item.trackName || !item.artistName) continue;
-    // Filter out false title matches
+  const combinedCandidates = mergeUniqueITunesItems(catalog.tracks, extraResults.flat());
+
+  for (const item of combinedCandidates) {
+    if (!item?.trackName || !item?.artistName) continue;
+    const itemTrackLower = String(item.trackName).trim().toLowerCase();
+    const itemArtistLower = String(item.artistName).trim().toLowerCase();
     if (
-      item.trackName.trim().toLowerCase() === target1.toLowerCase() &&
-      !item.artistName.toLowerCase().includes(target1.toLowerCase())
+      targets.some(
+        (t) => itemTrackLower === t.toLowerCase() && !itemArtistLower.includes(t.toLowerCase())
+      )
     ) {
       continue;
     }
@@ -1250,29 +1546,18 @@ export async function fetchMoreRadioRecommendations(
     }
   }
 
-  if (moreTracks.length < 5) {
-    for (const poolItem of TURKISH_ROCK_RADIO_POOL) {
+  if (moreTracks.length === 0 && isTurkishRockContext(artistName, detectedGenre)) {
+    for (const poolItem of buildTurkishRockPoolSongs()) {
       const key = `${poolItem.artist.toLowerCase()} - ${poolItem.title.toLowerCase()}`;
-      if (!playedSet.has(poolItem.title.toLowerCase()) && !seenKeys.has(key) && !seenIds.has(poolItem.id)) {
+      if (
+        !playedSet.has(poolItem.title.toLowerCase()) &&
+        !playedSet.has(key) &&
+        !seenKeys.has(key) &&
+        !seenIds.has(poolItem.id)
+      ) {
         seenKeys.add(key);
         seenIds.add(poolItem.id);
-        moreTracks.push({
-          id: poolItem.id,
-          title: poolItem.title,
-          artist: poolItem.artist,
-          album: poolItem.album,
-          genre: poolItem.genre,
-          rawMediaTitle: `${poolItem.artist} - ${poolItem.title}`,
-          coverGradient: poolItem.coverGradient,
-          durationSeconds: poolItem.durationSeconds,
-          bpm: poolItem.bpm,
-          keyNote: poolItem.keyNote,
-          catalogNumber: `TRK-${poolItem.id.toUpperCase()}`,
-          releaseYear: 2023,
-          soundType: poolItem.soundType,
-          timelineMarkers: buildDynamicTimelineMarkers(poolItem.durationSeconds, poolItem.genre),
-          lyrics: buildSynchronizedLyrics(poolItem.artist, poolItem.title, poolItem.album, poolItem.durationSeconds, poolItem.genre),
-        });
+        moreTracks.push(poolItem);
       }
     }
   }
@@ -1316,7 +1601,7 @@ export async function fetchYouTubePlaylistByUrl(
       const msg =
         errData?.error ||
         `Çalma listesi alınamadı (HTTP ${res.status}). Lütfen listenin "Herkese Açık" veya "Liste Dışı" olduğundan emin olun.`;
-      console.info('[Harmoniq Sync Diagnostic] fetchYouTubePlaylistByUrl non-OK:', {
+      console.info('[ListenHub Sync Diagnostic] fetchYouTubePlaylistByUrl non-OK:', {
         urlOrId,
         listId,
         status: res.status,
@@ -1326,7 +1611,7 @@ export async function fetchYouTubePlaylistByUrl(
     }
   } catch (err: any) {
     const msg = `Çalma listesi çözümlenirken bağlantı hatası oluştu: ${err?.message || 'Bilinmeyen hata'}`;
-    console.info('[Harmoniq Sync Diagnostic] fetchYouTubePlaylistByUrl exception:', {
+    console.info('[ListenHub Sync Diagnostic] fetchYouTubePlaylistByUrl exception:', {
       urlOrId,
       message: err?.message,
       stack: err?.stack,
@@ -1440,7 +1725,7 @@ export async function syncYouTubeLibraryByInput(rawInput: string): Promise<{
         }
       } catch (vidErr: any) {
         recordError(`Şarkı bağlantısı çözümlenemedi: ${vidErr?.message || 'Geçersiz video linki'}`);
-        console.info('[Harmoniq Sync Diagnostic] Video resolve exception in syncYouTubeLibraryByInput:', {
+        console.info('[ListenHub Sync Diagnostic] Video resolve exception in syncYouTubeLibraryByInput:', {
           trimmed,
           message: vidErr?.message,
         });
@@ -1478,14 +1763,14 @@ export async function syncYouTubeLibraryByInput(rawInput: string): Promise<{
       }
     } catch (chErr: any) {
       recordError(`Kanal senkronizasyonu sırasında bağlantı hatası: ${chErr?.message || 'Bilinmeyen hata'}`);
-      console.info('[Harmoniq Sync Diagnostic] Channel sync exception:', {
+      console.info('[ListenHub Sync Diagnostic] Channel sync exception:', {
         trimmed,
         message: chErr?.message,
       });
     }
   } catch (outerErr: any) {
     recordError(`Senkronizasyon işlemi tamamlanamadı: ${outerErr?.message || 'Bilinmeyen hata'}`);
-    console.info('[Harmoniq Sync Diagnostic] Outer exception in syncYouTubeLibraryByInput:', {
+    console.info('[ListenHub Sync Diagnostic] Outer exception in syncYouTubeLibraryByInput:', {
       trimmed,
       message: outerErr?.message,
       stack: outerErr?.stack,
