@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   SkipBack,
   SkipForward,
@@ -8,7 +8,8 @@ import {
   VolumeX,
   Maximize2,
   Music,
-  Radio,
+  AudioLines,
+  Users,
 } from 'lucide-react';
 import { LoungeUser, Song } from '../types';
 import { soundEngine } from '../services/soundEngine';
@@ -51,25 +52,6 @@ const formatTime = (secs: number) => {
   return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
 };
 
-const WAVEFORM_BARS = 44;
-
-function generateWaveformHeights(seed: string): number[] {
-  let h = 2166136261;
-  for (let i = 0; i < seed.length; i++) {
-    h ^= seed.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  const bars: number[] = [];
-  for (let i = 0; i < WAVEFORM_BARS; i++) {
-    h ^= i * 17 + 31;
-    h = Math.imul(h, 16777619) >>> 0;
-    const envelope = Math.sin((i / (WAVEFORM_BARS - 1)) * Math.PI);
-    const val = 0.24 + ((h % 100) / 100) * 0.58 * (0.45 + envelope * 0.55);
-    bars.push(Math.round(val * 100));
-  }
-  return bars;
-}
-
 export const DesktopPlayerBar: React.FC<Props> = React.memo(({
   currentSong,
   isPlaying,
@@ -79,7 +61,6 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
   externalSyncSource = null,
   externalSyncState = null,
   audioOutputMode = 'external',
-  roomListeners = [],
   onOpenRoomListeners,
   onPullAudioToListenHub,
   onReleaseAudioToExternal,
@@ -105,14 +86,10 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
   const [isHeartPopping, setIsHeartPopping] = useState<boolean>(false);
   const trackRef = useRef<HTMLDivElement>(null);
 
-  const waveformHeights = useMemo(
-    () => generateWaveformHeights(currentSong?.id || 'listenhub'),
-    [currentSong?.id]
-  );
-
   const duration = Math.max(1, currentSong?.durationSeconds || storeDuration || 210);
   const displaySecond = isDragging ? dragSecond : currentSecond;
   const progressRatio = Math.min(1, Math.max(0, displaySecond / duration));
+  const progressPct = progressRatio * 100;
 
   if (!currentSong) return null;
 
@@ -167,17 +144,16 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
       {activeExternalSource && (
         <div
           aria-label="Harici Oynatıcı Senkron Çubuğu"
-          className="hidden lg:flex items-center justify-between fixed bottom-[88px] inset-x-0 h-9 px-6 lg:px-8 z-40 bg-[#13141B]/95 backdrop-blur-xl border-t border-white/[0.08] text-white select-none"
+          className="hidden lg:flex items-center justify-between fixed bottom-[92px] left-4 right-4 h-9 px-4 z-40 rounded-full lh-vinyl-glass text-white select-none"
         >
           <div className="flex items-center gap-2 min-w-0">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
             <span className="text-xs font-medium text-white/80 truncate">
               {isExternalOutput
                 ? `${externalSourceName} üzerinden dinleniyor`
                 : `ListenHub üzerinden dinleniyor (${externalSourceName} senkron)`}
             </span>
           </div>
-
           <div className="flex items-center gap-2 shrink-0">
             {isExternalOutput ? (
               <button
@@ -186,7 +162,7 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
                   triggerHaptic(18);
                   onPullAudioToListenHub?.();
                 }}
-                className="m3-tonal-cta px-3 py-1 rounded-full text-xs font-semibold active:scale-[0.96] transition cursor-pointer"
+                className="m3-tonal-cta px-3 py-0.5 rounded-full text-xs font-semibold cursor-pointer"
               >
                 Buradan Dinle
               </button>
@@ -197,7 +173,7 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
                   triggerHaptic(15);
                   onReleaseAudioToExternal?.();
                 }}
-                className="lh-glass-chip px-3 py-1 rounded-full text-white text-xs font-medium active:scale-[0.96] transition cursor-pointer"
+                className="lh-vinyl-join-btn px-3 py-0.5 rounded-full text-xs font-medium cursor-pointer"
               >
                 Sesi Geri Bırak
               </button>
@@ -206,15 +182,16 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
         </div>
       )}
 
+      {/* YÖN 1 FLOATING SMOKED-GLASS PLAYER BAR (Matches yon1_masaustu_sahne) */}
       <footer
         aria-label="Masaüstü Medya Çubuğu"
-        className="hidden lg:flex items-center justify-between fixed bottom-0 inset-x-0 h-[88px] px-6 lg:px-7 z-40 backdrop-blur-2xl bg-[#101116]/90 border-t border-white/[0.09] shadow-[0_-12px_36px_rgba(0,0,0,0.52)] text-[#F6F6F8] select-none"
+        className="hidden lg:flex items-center justify-between fixed bottom-3.5 left-4 right-4 h-[74px] px-5 z-40 rounded-[20px] lh-vinyl-glass text-[#F6F5F1] select-none"
       >
-        {/* LEFT (w-[29%]): Cover + Title — Artist + Sahne yayını aktif + Favorite */}
-        <div className="w-[29%] min-w-0 flex items-center gap-3.5">
+        {/* LEFT (w-[28%]): Cover + Title + Artist + Subtle Heart */}
+        <div className="w-[28%] min-w-0 flex items-center gap-3.5">
           <div
             onClick={onOpenNowPlaying}
-            className="relative w-12 h-12 aspect-square rounded-xl overflow-hidden bg-[#1C1D24] shrink-0 ring-1 ring-white/15 cursor-pointer group shadow-md"
+            className="relative w-11 h-11 aspect-square rounded-lg overflow-hidden bg-[#1D1C1A] shrink-0 ring-1 ring-white/15 cursor-pointer group"
             title="Tam Ekran Oynatıcıyı Aç"
           >
             {currentSong.coverUrl ? (
@@ -224,27 +201,24 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform"
               />
             ) : (
-              <div
-                className={`w-full h-full bg-gradient-to-tr ${currentSong.coverGradient} flex items-center justify-center`}
-              >
-                <Music className="w-5 h-5 text-white" strokeWidth={1.75} />
+              <div className={`w-full h-full bg-gradient-to-tr ${currentSong.coverGradient} flex items-center justify-center`}>
+                <Music className="w-4 h-4 text-white" strokeWidth={1.75} />
               </div>
             )}
           </div>
 
-          <div className="min-w-0 flex-1 max-w-[230px]">
+          <div className="min-w-0 max-w-[200px]">
             <button
               type="button"
               onClick={onOpenNowPlaying}
-              className="text-sm font-semibold hover:opacity-80 transition truncate block max-w-full text-left cursor-pointer text-white"
-              title={`${currentSong.title} — ${currentSong.artist}`}
+              className="text-[13px] font-semibold hover:opacity-80 transition truncate block max-w-full text-left cursor-pointer text-white"
+              title={currentSong.title}
             >
-              {currentSong.title}{' '}
-              <span className="font-normal text-white/55">— {currentSong.artist}</span>
+              {currentSong.title}
             </button>
-            <div className="flex items-center gap-1.5 text-[11px] text-emerald-300/90 mt-0.5 truncate font-medium">
-              <Radio className="w-3 h-3 text-emerald-400 shrink-0" strokeWidth={2} />
-              <span className="truncate">Sahne yayını aktif</span>
+            <div className="text-xs truncate text-white/45 mt-0.5">
+              {currentSong.artist}
+              {currentSong.album ? ` · ${currentSong.album}` : ''}
             </div>
           </div>
 
@@ -258,23 +232,22 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
             }}
             className={`p-2 rounded-full active:scale-[0.95] transition cursor-pointer shrink-0 ${
               isFavorite
-                ? 'text-rose-400 bg-rose-500/15'
-                : 'text-white/55 hover:text-white hover:bg-white/[0.08]'
+                ? 'text-[var(--m3-tonal-primary,#F3E2C4)]'
+                : 'text-white/45 hover:text-white'
             }`}
             aria-label={isFavorite ? 'Favorilerden çıkar' : 'Favorilere ekle'}
-            title={isFavorite ? 'Favorilerden çıkar' : 'Favorilere ekle'}
           >
             <Heart
               className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''} ${
                 isHeartPopping ? 'animate-heart-pulse' : ''
               }`}
-              strokeWidth={1.85}
+              strokeWidth={1.75}
             />
           </button>
         </div>
 
-        {/* CENTER (w-[42%] max-w-xl): Transport Controls + Interactive Acoustic Waveform Scrubber */}
-        <div className="w-[42%] max-w-xl flex flex-col items-center justify-center gap-1.5 px-4">
+        {/* CENTER (w-[44%] max-w-xl): Minimal Transport + Ultra-Fine Champagne Scrubber */}
+        <div className="w-[44%] max-w-xl flex flex-col items-center justify-center gap-1 px-4">
           <div className="flex items-center gap-4">
             <button
               type="button"
@@ -282,15 +255,15 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
                 triggerHaptic(12);
                 onPrevSong();
               }}
-              className="p-2 rounded-full active:scale-[0.95] transition cursor-pointer text-white/65 hover:text-white hover:bg-white/[0.08]"
+              className="p-1.5 rounded-full active:scale-95 transition cursor-pointer text-white/60 hover:text-white"
               aria-label="Önceki Şarkı"
               title="Önceki Şarkı"
             >
-              <SkipBack className="w-4 h-4" strokeWidth={1.85} />
+              <SkipBack className="w-4 h-4" strokeWidth={1.8} />
             </button>
 
             <MorphPlayButton
-              size="md"
+              size="sm"
               isPlaying={isPlaying}
               isLoading={isAudioLoading}
               onClick={(e) => {
@@ -298,6 +271,7 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
                 triggerHaptic(18);
                 onTogglePlay();
               }}
+              className="!w-9 !h-9 !rounded-full"
             />
 
             <button
@@ -306,17 +280,16 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
                 triggerHaptic(12);
                 onNextSong();
               }}
-              className="p-2 rounded-full active:scale-[0.95] transition cursor-pointer text-white/65 hover:text-white hover:bg-white/[0.08]"
+              className="p-1.5 rounded-full active:scale-95 transition cursor-pointer text-white/60 hover:text-white"
               aria-label="Sonraki Şarkı"
               title="Sonraki Şarkı"
             >
-              <SkipForward className="w-4 h-4" strokeWidth={1.85} />
+              <SkipForward className="w-4 h-4" strokeWidth={1.8} />
             </button>
           </div>
 
-          {/* Interactive Miniature Acoustic Waveform Progress Bar (Matches yon3_masaustu_sahne) */}
           <div className="w-full flex items-center gap-3">
-            <span className="text-[11px] tabular-nums w-9 text-right shrink-0 text-white/55 font-medium">
+            <span className="text-[11px] tabular-nums w-9 text-right shrink-0 text-white/45">
               {formatTime(displaySecond)}
             </span>
 
@@ -326,99 +299,52 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
               onPointerCancel={() => setIsDragging(false)}
-              className="flex-1 h-5 flex items-center justify-between gap-[2px] cursor-pointer touch-none group"
+              className="flex-1 py-2 cursor-pointer touch-none group"
               role="slider"
-              aria-label="Şarkı dalga formu ilerleme çubuğu"
+              aria-label="Şarkı ilerleme çubuğu"
               aria-valuemin={0}
               aria-valuemax={duration}
               aria-valuenow={displaySecond}
             >
-              {waveformHeights.map((hPct, idx) => {
-                const barPos = idx / (WAVEFORM_BARS - 1);
-                const isPlayed = barPos <= progressRatio;
-                return (
-                  <span
-                    key={idx}
-                    className="flex-1 rounded-full transition-colors duration-150"
-                    style={{
-                      height: `${Math.max(18, hPct)}%`,
-                      backgroundColor: isPlayed
-                        ? 'var(--m3-tonal-primary, #F3C48A)'
-                        : 'rgba(255, 255, 255, 0.16)',
-                      opacity: isPlayed ? 0.95 : 0.7,
-                    }}
-                  />
-                );
-              })}
+              <div className="h-[3px] w-full rounded-full relative bg-white/[0.14]">
+                <div
+                  className="h-full w-full rounded-full origin-left will-change-transform"
+                  style={{
+                    transform: `scaleX(${progressRatio})`,
+                    backgroundColor: 'var(--m3-tonal-primary, #F3E2C4)',
+                  }}
+                />
+                <div
+                  className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-[#FFF9EE] pointer-events-none transition-transform group-hover:scale-125"
+                  style={{
+                    left: `${progressPct}%`,
+                    boxShadow: '0 0 10px rgba(var(--m3-tonal-primary-rgb, 243, 226, 196), 0.9)',
+                  }}
+                />
+              </div>
             </div>
 
-            <span className="text-[11px] tabular-nums w-9 shrink-0 text-white/55 font-medium">
+            <span className="text-[11px] tabular-nums w-9 shrink-0 text-white/45">
               {formatTime(duration)}
             </span>
           </div>
         </div>
 
-        {/* RIGHT (w-[29%] justify-end): Sosyal Mod Pill + Overlapping Mini Portraits + Volume + Fullscreen */}
-        <div className="w-[29%] flex items-center justify-end gap-2.5">
-          <button
-            type="button"
-            onClick={() => {
-              triggerHaptic(10);
-              onOpenRoomListeners?.();
-            }}
-            className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 hover:bg-emerald-500/15 border border-emerald-400/25 text-emerald-300 text-[11px] font-semibold transition cursor-pointer shrink-0"
-            title="Sosyal sahne dinleyicilerini gör"
-          >
-            <Radio className="w-3 h-3 text-emerald-400" strokeWidth={2} />
-            <span>Sosyal Mod: Açık</span>
-          </button>
-
-          {roomListeners.length > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic(10);
-                onOpenRoomListeners?.();
-              }}
-              className="hidden 2xl:flex items-center -space-x-2 cursor-pointer shrink-0"
-              title="Aynı sahnedeki dinleyiciler"
-            >
-              {roomListeners.slice(0, 3).map((u) => (
-                <div
-                  key={`bar-${u.id}`}
-                  className="w-6 h-6 rounded-full overflow-hidden ring-2 ring-[#101116] bg-[#1C1D24]"
-                >
-                  {u.avatarUrl ? (
-                    <img
-                      src={u.avatarUrl}
-                      alt={u.name}
-                      className="w-full h-full object-cover object-top"
-                    />
-                  ) : (
-                    <div
-                      className={`w-full h-full bg-gradient-to-tr ${u.avatarGradient} flex items-center justify-center text-[9px] font-bold text-white`}
-                    >
-                      {u.avatarSeed}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </button>
-          )}
-
+        {/* RIGHT (w-[28%] justify-end): Volume + Room Listeners + Fullscreen + Subtle Champagne Lossless/Live Badge */}
+        <div className="w-[28%] flex items-center justify-end gap-2.5">
           <div className="flex items-center gap-1.5 w-28">
             <button
               type="button"
               onClick={handleToggleMute}
-              className="p-1.5 rounded-full active:scale-[0.95] transition cursor-pointer text-white/60 hover:text-white"
+              className="p-1.5 rounded-full active:scale-95 transition cursor-pointer text-white/55 hover:text-white"
               aria-label={volume === 0 ? 'Sesi aç' : 'Sesi kapat'}
             >
               {volume === 0 ? (
-                <VolumeX className="w-4 h-4" strokeWidth={1.8} />
+                <VolumeX className="w-4 h-4" strokeWidth={1.75} />
               ) : volume < 50 ? (
-                <Volume1 className="w-4 h-4" strokeWidth={1.8} />
+                <Volume1 className="w-4 h-4" strokeWidth={1.75} />
               ) : (
-                <Volume2 className="w-4 h-4" strokeWidth={1.8} />
+                <Volume2 className="w-4 h-4" strokeWidth={1.75} />
               )}
             </button>
             <input
@@ -428,12 +354,25 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
               value={volume}
               onChange={(e) => handleVolumeChange(Number(e.target.value))}
               aria-label="Ses seviyesi"
-              style={{
-                accentColor: 'var(--m3-tonal-primary, #F3C48A)',
-              }}
+              style={{ accentColor: 'var(--m3-tonal-primary, #F3E2C4)' }}
               className="w-full h-1 cursor-pointer rounded-full"
             />
           </div>
+
+          {onOpenRoomListeners && (
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(10);
+                onOpenRoomListeners();
+              }}
+              className="p-2 rounded-full text-white/50 hover:text-white hover:bg-white/[0.06] transition cursor-pointer shrink-0"
+              title="Odadaki dinleyiciler"
+              aria-label="Odadaki dinleyiciler"
+            >
+              <Users className="w-4 h-4" strokeWidth={1.75} />
+            </button>
+          )}
 
           <button
             type="button"
@@ -441,11 +380,24 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
               triggerHaptic(12);
               onOpenNowPlaying();
             }}
-            className="p-2 rounded-full lh-glass-chip text-white/80 hover:text-white active:scale-[0.95] transition cursor-pointer shrink-0"
+            className="p-2 rounded-full text-white/50 hover:text-white hover:bg-white/[0.06] transition cursor-pointer shrink-0"
             aria-label="Tam Ekran Oynatıcıyı Aç"
             title="Tam Ekran Oynatıcıyı Aç"
           >
-            <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.85} />
+            <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic(10);
+              onOpenRoomListeners?.();
+            }}
+            className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.08)] border border-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.26)] text-[var(--m3-tonal-primary,#F3E2C4)] text-[11px] font-medium cursor-pointer hover:bg-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.14)] transition shrink-0"
+            title="Canlı Senkron Sahne"
+          >
+            <AudioLines className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
+            <span>Canlı Senkron</span>
           </button>
         </div>
       </footer>

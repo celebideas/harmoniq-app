@@ -6,38 +6,39 @@
     --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     --font-heading: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     --font-display: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-editorial: 'Fraunces', Georgia, 'Times New Roman', serif;
     --font-mono: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 
-    /* Yön 3 — Spotify × Sosyal Sahne Atmospheric Obsidian Palette */
-    --bg-primary: #0B0C0F;
-    --bg-card: #14151B;
-    --bg-elevated: #1B1D24;
-    --text-primary: #F6F6F8;
-    --text-secondary: #9A9BA6;
+    /* Yön 1 — Apple Music × Vinyl Lounge Warm Obsidian & Champagne Palette */
+    --bg-primary: #09090B;
+    --bg-card: #151413;
+    --bg-elevated: #1E1C1A;
+    --text-primary: #F6F5F1;
+    --text-secondary: #9A968E;
     --border-subtle: rgba(255, 255, 255, 0.085);
 
     /* Semantic Live & Trust Accent */
     --semantic-live: #22C55E;
-    --semantic-warm: #F3C48A;
+    --semantic-warm: #F3E2C4;
 
-    /* Primary Action Accent */
-    --theme-accent: #F3C48A;
-    --theme-accent-secondary: #86C9B0;
-    --theme-accent-rgb: 243, 196, 138;
-    --theme-accent-glow: rgba(243, 196, 138, 0.20);
-    --theme-accent-subtle: rgba(243, 196, 138, 0.12);
-    --theme-accent-text: #0B0C0F;
-    --dynamic-track-color: #F3C48A;
+    /* Primary Warm Champagne Action Accent */
+    --theme-accent: #F3E2C4;
+    --theme-accent-secondary: #C8AE82;
+    --theme-accent-rgb: 243, 226, 196;
+    --theme-accent-glow: rgba(243, 226, 196, 0.22);
+    --theme-accent-subtle: rgba(243, 226, 196, 0.12);
+    --theme-accent-text: #0B0B0D;
+    --dynamic-track-color: #F3E2C4;
 
-    /* Material 3 Expressive + Yön 3 Dual-Tone Atmospheric Tokens */
-    --m3-tonal-primary: #F3C48A;
-    --m3-tonal-primary-rgb: 243, 196, 138;
-    --m3-on-tonal-primary: #0B0C0F;
-    --m3-tonal-secondary: #86C9B0;
-    --m3-tonal-secondary-rgb: 134, 201, 176;
-    --m3-tonal-container: rgba(243, 196, 138, 0.18);
-    --m3-on-tonal-container: #FFF4E6;
-    --m3-tonal-surface-tint: rgba(243, 196, 138, 0.11);
+    /* Yön 1 Cinematic Champagne & Smoked Glass Tokens */
+    --m3-tonal-primary: #F3E2C4;
+    --m3-tonal-primary-rgb: 243, 226, 196;
+    --m3-on-tonal-primary: #0B0B0D;
+    --m3-tonal-secondary: #C8AE82;
+    --m3-tonal-secondary-rgb: 200, 174, 130;
+    --m3-tonal-container: rgba(243, 226, 196, 0.14);
+    --m3-on-tonal-container: #FFF7E8;
+    --m3-tonal-surface-tint: rgba(243, 226, 196, 0.08);
     --m3-spring-morph: cubic-bezier(0.22, 1.35, 0.36, 1);
     --m3-spring-snappy: cubic-bezier(0.34, 1.56, 0.64, 1);
   }
@@ -46,7 +47,7 @@
     height: auto;
     overflow-y: auto;
     color-scheme: dark;
-    background-color: #0B0C0F;
+    background-color: #09090B;
   }
 
   body {
@@ -94,35 +95,40 @@
   }
 }
 
-/* Pure Studio Monochrome Semantic Utility Classes (Obsidian Ink) */
+.font-editorial {
+  font-family: var(--font-editorial);
+  letter-spacing: -0.02em;
+}
+
+/* Studio Semantic Utility Classes */
 .bg-accent-theme {
-  background-color: #FFFFFF;
+  background-color: #F3E2C4;
   color: #0B0B0D !important;
 }
 
 .text-accent-theme {
-  color: #F5F5F7;
+  color: #F6F5F1;
 }
 
 .border-accent-theme {
-  border-color: rgba(255, 255, 255, 0.22);
+  border-color: rgba(243, 226, 196, 0.25);
 }
 
 .bg-accent-subtle {
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: rgba(243, 226, 196, 0.10);
 }
 
 .glow-accent-theme {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
 }
 
-/* Yön 3 — Spotify × Sosyal Sahne Atmospheric Glass & Tactile Surfaces */
+/* Yön 1 — Apple Music × Vinyl Lounge Smoked Glass & Specular Catchlight Surfaces */
 .surface-card {
-  background: rgba(21, 22, 28, 0.76);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: rgba(22, 21, 19, 0.72);
+  backdrop-filter: blur(22px) saturate(115%);
+  -webkit-backdrop-filter: blur(22px) saturate(115%);
   border: 1px solid rgba(255, 255, 255, 0.085);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
 .surface-inner {
@@ -131,66 +137,82 @@
 }
 
 .lh-grain {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
-  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  opacity: 0.045;
   mix-blend-mode: overlay;
   pointer-events: none;
 }
 
-.lh-hero-stage {
+/* Smoked Vinyl Frosted Card with subtle golden top rim light */
+.lh-hero-stage,
+.lh-vinyl-glass {
   background:
-    radial-gradient(ellipse 80% 72% at 14% 12%, rgba(var(--m3-tonal-secondary-rgb, 134, 201, 176), 0.24) 0%, transparent 62%),
-    radial-gradient(ellipse 85% 75% at 88% 85%, rgba(var(--m3-tonal-primary-rgb, 243, 196, 138), 0.26) 0%, transparent 64%),
-    linear-gradient(145deg, rgba(28, 30, 38, 0.86) 0%, rgba(20, 21, 27, 0.88) 55%, rgba(28, 24, 24, 0.84) 100%);
-  backdrop-filter: blur(28px) saturate(130%);
-  -webkit-backdrop-filter: blur(28px) saturate(130%);
-  border: 1px solid rgba(255, 255, 255, 0.13);
+    radial-gradient(ellipse 75% 40% at 50% 0%, rgba(var(--m3-tonal-primary-rgb, 243, 226, 196), 0.13) 0%, transparent 65%),
+    linear-gradient(175deg, rgba(31, 29, 26, 0.72) 0%, rgba(18, 17, 16, 0.82) 100%);
+  backdrop-filter: blur(26px) saturate(120%);
+  -webkit-backdrop-filter: blur(26px) saturate(120%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    inset 0 1px 0 rgba(255, 246, 228, 0.12),
     0 24px 60px -18px rgba(0, 0, 0, 0.68);
   transition: background 600ms ease, border-color 400ms ease;
 }
 
 .lh-glass-panel {
   background:
-    linear-gradient(165deg, rgba(27, 28, 35, 0.78) 0%, rgba(17, 18, 23, 0.84) 100%);
-  backdrop-filter: blur(22px) saturate(120%);
-  -webkit-backdrop-filter: blur(22px) saturate(120%);
+    radial-gradient(ellipse 68% 36% at 50% 0%, rgba(var(--m3-tonal-primary-rgb, 243, 226, 196), 0.09) 0%, transparent 60%),
+    linear-gradient(175deg, rgba(27, 26, 23, 0.72) 0%, rgba(16, 15, 14, 0.80) 100%);
+  backdrop-filter: blur(24px) saturate(118%);
+  -webkit-backdrop-filter: blur(24px) saturate(118%);
   border: 1px solid rgba(255, 255, 255, 0.09);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 18px 44px -18px rgba(0, 0, 0, 0.58);
+    inset 0 1px 0 rgba(255, 246, 228, 0.09),
+    0 20px 50px -18px rgba(0, 0, 0, 0.62);
 }
 
 .lh-glass-chip {
-  background: rgba(255, 255, 255, 0.075);
+  background: rgba(255, 255, 255, 0.06);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.11);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .lh-glass-chip:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.11);
   border-color: rgba(255, 255, 255, 0.18);
 }
 
 .lh-pill-dock {
-  background: rgba(22, 23, 29, 0.86);
-  backdrop-filter: blur(24px) saturate(135%);
-  -webkit-backdrop-filter: blur(24px) saturate(135%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(20, 19, 18, 0.84);
+  backdrop-filter: blur(26px) saturate(125%);
+  -webkit-backdrop-filter: blur(26px) saturate(125%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
   box-shadow:
-    0 18px 48px rgba(0, 0, 0, 0.68),
-    inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    0 18px 48px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
 }
 
 .lh-rail-gradient {
   background: linear-gradient(
     90deg,
-    rgba(var(--m3-tonal-secondary-rgb, 134, 201, 176), 0.94) 0%,
-    var(--m3-tonal-primary, #F3C48A) 100%
+    rgba(var(--m3-tonal-secondary-rgb, 200, 174, 130), 0.92) 0%,
+    var(--m3-tonal-primary, #F3E2C4) 100%
   );
+}
+
+/* Quiet Yön 1 Translucent Action Pill (Katıl) */
+.lh-vinyl-join-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  color: rgba(246, 245, 241, 0.92);
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 120ms ease;
+}
+
+.lh-vinyl-join-btn:hover {
+  background: rgba(var(--m3-tonal-primary-rgb, 243, 226, 196), 0.18);
+  border-color: rgba(var(--m3-tonal-primary-rgb, 243, 226, 196), 0.42);
+  color: #FFFFFF;
 }
 
 @keyframes lh-sparkle-float {

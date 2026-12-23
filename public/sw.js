@@ -1,5 +1,5 @@
 // ListenHub PWA Service Worker with Safe Production-Only Caching
-const APP_VERSION = 'listenhub-v2.3.0';
+const APP_VERSION = 'listenhub-v2.4.0';
 const CACHE_NAME = `listenhub-cache-${APP_VERSION}`;
 
 const CORE_ASSETS = [
