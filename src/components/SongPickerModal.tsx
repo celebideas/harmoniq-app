@@ -47,6 +47,20 @@ export const SongPickerModal: React.FC<Props> = ({
       typeof document !== 'undefined' &&
       document.documentElement.classList.contains('light'));
 
+  const trimmedSearch = searchTerm.trim();
+  const looksLikeUrl = /(?:https?:\/\/|youtube\.com|youtu\.be|spotify\.com|music\.apple\.com)/i.test(
+    trimmedSearch
+  );
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isOpen, onClose]);
+
   useEffect(() => {
     if (!isOpen) {
       setRemoteSongs([]);
@@ -133,7 +147,7 @@ export const SongPickerModal: React.FC<Props> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+      className="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-backdrop-enter"
       onClick={onClose}
     >
       <div
@@ -141,45 +155,27 @@ export const SongPickerModal: React.FC<Props> = ({
         aria-modal="true"
         aria-label={customTitle || (currentSong ? 'Çalan Şarkıyı Değiştir' : 'Şarkı Ara ve Başlat')}
         onClick={(e) => e.stopPropagation()}
-        className={`relative z-[131] w-full max-w-md rounded-3xl flex flex-col shadow-2xl overflow-hidden max-h-[85vh] bg-[#141418] border ${
-          isLight
-            ? 'border-[#E6E4DF] text-[#111113]'
-            : 'border-white/[0.08] text-[#F5F5F7]'
-        }`}
+        className="relative z-[131] w-full max-w-md rounded-3xl flex flex-col shadow-2xl overflow-hidden max-h-[85vh] lh-vinyl-glass text-[#F6F5F1] animate-modal-enter"
       >
         {/* Header */}
-        <div
-          className={`px-5 py-4 border-b flex items-center justify-between ${
-            isLight
-              ? 'bg-[#FAF9F6] border-[#E6E4DF]'
-              : 'bg-[#141418] border-white/[0.08]'
-          }`}
-        >
+        <div className="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#111113]/[0.08] dark:bg-white/[0.10] border border-[#111113]/15 dark:border-white/15 text-[#111113] dark:text-[#F5F5F7] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.14)] border border-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.26)] text-[var(--m3-tonal-primary,#F3E2C4)] flex items-center justify-center">
               <Disc3 className="w-4 h-4 animate-spin" style={{ animationDuration: '8s' }} />
             </div>
             <div>
-              <h3
-                className={`text-base font-heading font-bold ${
-                  isLight ? 'text-[#111113]' : 'text-[#F5F5F7]'
-                }`}
-              >
+              <h3 className="text-base font-heading font-bold text-white">
                 {customTitle || (currentSong ? 'Çalan Şarkıyı Değiştir' : 'Şarkı Ara ve Başlat')}
               </h3>
-              <p className={`text-xs ${isLight ? 'text-[#63636B]' : 'text-[#8E8E98]'}`}>
-                {customSubtitle || 'Canlı odadaki parçanı seç veya link eşle'}
+              <p className="text-xs text-white/55">
+                {customSubtitle || 'Canlı odadaki parçanı seç veya link yapıştır'}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className={`p-1.5 rounded-xl active:scale-[0.96] transition-transform duration-100 ease-out min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer ${
-              isLight
-                ? 'text-[#63636B] hover:text-[#111113] hover:bg-[#E6E4DF]'
-                : 'text-[#8E8E98] hover:text-[#F5F5F7] hover:bg-[#1C1C22]'
-            }`}
+            className="p-1.5 rounded-xl active:scale-[0.96] transition-transform duration-100 ease-out min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer text-white/55 hover:text-white hover:bg-white/[0.08]"
             aria-label="Kapat"
           >
             <X className="w-5 h-5" />
@@ -187,19 +183,9 @@ export const SongPickerModal: React.FC<Props> = ({
         </div>
 
         {/* Search & Link Input */}
-        <div
-          className={`p-4 border-b space-y-2 ${
-            isLight
-              ? 'bg-white border-[#E6E4DF]'
-              : 'bg-[#141418] border-white/[0.08]'
-          }`}
-        >
+        <div className="p-4 border-b border-white/[0.08] space-y-2">
           <div className="relative">
-            <Search
-              className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 ${
-                isLight ? 'text-[#8E847A]' : 'text-[#8E8E98]'
-              }`}
-            />
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-white/45" />
             <input
               type="text"
               value={searchTerm}
@@ -213,19 +199,15 @@ export const SongPickerModal: React.FC<Props> = ({
                   handleResolveAndPlay();
                 }
               }}
-              placeholder="YouTube Music linki veya şarkı/sanatçı ara..."
-              className={`w-full pl-10 pr-20 py-2.5 rounded-xl border focus:outline-none focus:border-[#111113]/40 dark:focus:border-white/30 transition tabular-nums text-xs ${
-                isLight
-                  ? 'bg-[#FAF9F6] border-[#E2DFD9] text-[#111113] placeholder-[#8E847A]'
-                  : 'bg-[#1C1C22] border-white/10 text-[#F5F5F7] placeholder-[#8E8E98]'
-              }`}
+              placeholder="Şarkı, sanatçı ara veya YouTube / Spotify linki yapıştır..."
+              className="w-full pl-10 pr-20 py-2.5 rounded-xl border border-white/10 bg-white/[0.05] text-white placeholder-white/40 focus:outline-none focus:border-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.45)] transition tabular-nums text-xs"
             />
-            {searchTerm.trim().length > 0 && (
+            {looksLikeUrl ? (
               <button
                 type="button"
                 onClick={() => handleResolveAndPlay()}
                 disabled={isResolving}
-                className="studio-btn-primary absolute right-1.5 top-1.5 bottom-1.5 px-3 rounded-lg bg-[#111113] dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-[#0B0B0D] font-semibold text-xs active:scale-[0.96] transition-transform duration-100 ease-out flex items-center gap-1 shadow-sm cursor-pointer"
+                className="m3-tonal-cta absolute right-1.5 top-1.5 bottom-1.5 px-3 rounded-lg font-semibold text-xs active:scale-[0.96] flex items-center gap-1 shadow-sm cursor-pointer"
               >
                 {isResolving ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -236,34 +218,47 @@ export const SongPickerModal: React.FC<Props> = ({
                   </>
                 )}
               </button>
-            )}
+            ) : trimmedSearch.length > 0 ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchTerm('');
+                  setErrorMsg(null);
+                }}
+                aria-label="Aramayı temizle"
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-white/50 hover:text-white hover:bg-white/[0.08] flex items-center justify-center cursor-pointer transition"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            ) : null}
           </div>
 
           {errorMsg && (
-            <div className="text-xs text-rose-500 dark:text-rose-400 px-1 flex items-center gap-1.5">
+            <div className="text-xs text-rose-400 px-1 flex items-center gap-1.5">
               <AlertCircle className="w-3.5 h-3.5 shrink-0" />
               <span>{errorMsg}</span>
             </div>
           )}
 
-          {/* Prompt to resolve custom query or pasted URL */}
-          {searchTerm.trim().length > 2 && (
+          {/* Direct link / fallback resolve CTA — shown ONLY for pasted URLs or when catalog has zero matches */}
+          {(looksLikeUrl ||
+            (trimmedSearch.length > 2 && !isSearchingCatalog && filteredSongs.length === 0)) && (
             <div className="pt-1">
               <button
                 type="button"
                 onClick={() => handleResolveAndPlay()}
                 disabled={isResolving}
-                className={`w-full p-2.5 rounded-xl bg-[#111113]/[0.08] dark:bg-white/[0.10] border border-[#111113]/20 dark:border-white/20 hover:bg-[#111113]/[0.12] dark:hover:bg-white/[0.14] text-xs font-semibold flex items-center justify-between gap-2 active:scale-[0.96] transition-transform duration-100 ease-out cursor-pointer ${
-                  isLight ? 'text-[#111113]' : 'text-[#F5F5F7]'
-                }`}
+                className="w-full p-2.5 rounded-xl bg-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.10)] border border-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.26)] hover:bg-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.16)] text-xs font-semibold text-[#FFF7E8] flex items-center justify-between gap-2 active:scale-[0.98] transition cursor-pointer"
               >
                 <span className="flex items-center gap-1.5 truncate">
-                  <Sparkles className="w-3.5 h-3.5 shrink-0 text-[#111113] dark:text-[#F5F5F7]" />
+                  <Sparkles className="w-3.5 h-3.5 shrink-0 text-[var(--m3-tonal-primary,#F3E2C4)]" />
                   <span className="truncate">
-                    &ldquo;{searchTerm}&rdquo; parçasını/linkini doğrudan odaya bağla
+                    {looksLikeUrl
+                      ? 'Yapıştırılan bağlantıyı doğrudan odaya bağla'
+                      : `“${trimmedSearch}” parçasını doğrudan ara & çal`}
                   </span>
                 </span>
-                <span className="studio-btn-primary font-semibold text-xs bg-[#111113] dark:bg-white text-white dark:text-[#0B0B0D] px-2.5 py-1 rounded-md shrink-0">
+                <span className="m3-tonal-cta font-semibold text-xs px-2.5 py-1 rounded-md shrink-0">
                   {isResolving ? 'Bağlanıyor...' : 'Bağla & Çal'}
                 </span>
               </button>

@@ -119,23 +119,6 @@ export interface Song {
   isExplicit?: boolean;
 }
 
-export interface SongPrediction {
-  id: string;
-  title: string;
-  artist: string;
-  album?: string;
-  coverUrl?: string;
-  previewUrl?: string;
-  isExplicit?: boolean;
-  durationSeconds?: number;
-  genre?: string;
-  source?: 'apple_music' | 'youtube' | 'preset' | 'artist';
-  youtubeVideoId?: string;
-  isArtistProfile?: boolean;
-  artistBio?: string;
-  topTracks?: string[];
-}
-
 export interface LoungeUser {
   id: string;
   name: string;
@@ -179,13 +162,6 @@ export interface FriendRequest {
   isCloudRequest?: boolean;
 }
 
-export interface FloatingReaction {
-  id: string;
-  emoji: string;
-  senderName: string;
-  xPercent: number;
-}
-
 export interface ChatMessage {
   id: string;
   senderId: string;
@@ -211,15 +187,6 @@ export interface LoungeConversation {
   cloudPairId?: string;
   cloudUidA?: string;
   cloudUidB?: string;
-}
-
-export interface ComplaintSolution {
-  id: string;
-  problemTitle: string;
-  makroProblem: string;
-  listenhubSolution: string;
-  category: 'ban' | 'bots' | 'intent' | 'chat' | 'matching' | 'paywall';
-  badgeText: string;
 }
 
 export interface ActiveCoListenSession {

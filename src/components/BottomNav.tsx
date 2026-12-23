@@ -32,13 +32,15 @@ const MiniPlayerProgressBar: React.FC<MiniPlayerProgressBarProps> = React.memo(
           const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
           onSeekSecond(Math.round(ratio * safeDuration));
         }}
-        className="h-[2px] w-full cursor-pointer overflow-hidden bg-white/10"
+        className="py-2 -my-2 w-full cursor-pointer group"
         title="Şarkıda sar"
       >
-        <div
-          className="h-full w-full origin-left will-change-transform lh-rail-gradient"
-          style={{ transform: `scaleX(${progressRatio})` }}
-        />
+        <div className="h-[2.5px] w-full overflow-hidden bg-white/10">
+          <div
+            className="h-full w-full origin-left will-change-transform lh-rail-gradient"
+            style={{ transform: `scaleX(${progressRatio})` }}
+          />
+        </div>
       </div>
     );
   }
@@ -49,12 +51,9 @@ interface Props {
   activeTab: NavTab;
   onSelectTab: (tab: NavTab) => void;
   unreadCount: number;
-  liveCount?: number;
   currentSong?: Song | null;
   isPlaying?: boolean;
-  currentSecond?: number;
   isAudioLoading?: boolean;
-  themeMode?: 'dark' | 'light';
   onTogglePlay?: () => void;
   onNextSong?: () => void;
   onOpenNowPlaying?: () => void;
@@ -190,7 +189,7 @@ export const BottomNav: React.FC<Props> = React.memo(({
                   onSelectTab(item.id);
                 }}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative flex flex-col items-center justify-center min-h-[52px] py-1.5 px-2 rounded-[22px] transition-all duration-200 cursor-pointer active:scale-[0.95] ${
+                className={`relative flex flex-col items-center justify-center min-h-[52px] py-1.5 px-2 rounded-[22px] transition-[transform,background-color,border-color,color] duration-150 cursor-pointer active:scale-[0.95] ${
                   isActive
                     ? 'bg-white/[0.11] border border-white/[0.12] text-white font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
                     : 'text-white/50 hover:text-white/85 font-medium border border-transparent'

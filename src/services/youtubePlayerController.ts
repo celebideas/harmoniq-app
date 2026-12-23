@@ -152,8 +152,15 @@ class YouTubePlayerController {
     if (typeof window === 'undefined' || this.isMessageListenerAttached) return;
     this.isMessageListenerAttached = true;
 
+    const ALLOWED_YT_ORIGINS = new Set([
+      'https://www.youtube.com',
+      'https://www.youtube-nocookie.com',
+      'https://music.youtube.com',
+    ]);
+
     window.addEventListener('message', (event) => {
       if (!event.data) return;
+      if (event.origin && !ALLOWED_YT_ORIGINS.has(event.origin)) return;
       try {
         const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
         if (!data || typeof data !== 'object') return;

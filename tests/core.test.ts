@@ -498,3 +498,81 @@ test('generateRadioForSong for Logic never injects Mor ve Ötesi, Duman, or Öze
     globalThis.fetch = originalFetch;
   }
 });
+
+test('canonicalizeGenreLabel merges EN/TR variants and allocateRoundedPercentages always sums to 100%', async () => {
+  const { canonicalizeGenreLabel, allocateRoundedPercentages } = await import(
+    '../src/services/listeningHistoryService'
+  );
+
+  assert.equal(canonicalizeGenreLabel('Turkish Rock'), 'Türkçe Rock');
+  assert.equal(canonicalizeGenreLabel('Türkçe Rock / Grunge'), 'Türkçe Rock');
+  assert.equal(canonicalizeGenreLabel('Alternative'), 'Alternatif & Indie');
+  assert.equal(canonicalizeGenreLabel('Indie Rock / Post-Punk'), 'Alternatif & Indie');
+  assert.equal(canonicalizeGenreLabel('Hip-Hop/Rap'), 'Hip-Hop & Rap');
+
+  // Case 1: 7 equal-ish items that previously summed to 99% (43 + 14 + 14 + 14 + 14)
+  const seven = allocateRoundedPercentages([
+    { genre: 'Türkçe Rock', weight: 3 },
+    { genre: 'Rock', weight: 1 },
+    { genre: 'Alternatif & Indie', weight: 1 },
+    { genre: 'Synthwave & Elektronik', weight: 1 },
+    { genre: 'Anadolu Rock', weight: 1 },
+  ]);
+  assert.equal(
+    seven.reduce((sum, x) => sum + x.percentage, 0),
+    100
+  );
+
+  // Case 2: Dominant bucket + tiny buckets that previously summed to 107% (99 + 4 + 4)
+  const skewed = allocateRoundedPercentages([
+    { genre: 'Türkçe Rock', weight: 990 },
+    { genre: 'Rock', weight: 5 },
+    { genre: 'Pop & R&B', weight: 5 },
+  ]);
+  assert.equal(
+    skewed.reduce((sum, x) => sum + x.percentage, 0),
+    100
+  );
+  assert.ok(skewed.every((x) => x.percentage >= 1));
+});
+
+test('calculateSongCompatibilityWithUser checks user.topGenres instead of artist names for genre match', async () => {
+  const { calculateSongCompatibilityWithUser } = await import('../src/services/tasteSyncService');
+  const synthSong = createSampleSong({
+    id: 'synth-1',
+    title: 'Gece',
+    artist: 'Unknown Synth Act',
+    genre: 'Synthwave & Elektronik',
+  });
+  const matchingUser: any = {
+    id: 'u-synth',
+    name: 'Deniz',
+    topArtists: ['Kavinsky'],
+    topGenres: ['Synthwave & Elektronik'],
+    compatibilityScore: 78,
+  };
+  const synergy = calculateSongCompatibilityWithUser(synthSong, matchingUser);
+  assert.equal(synergy.matchedOn, 'genre_match');
+  assert.ok(synergy.score >= 86);
+});
+
+test('Vercel ESM API handler api/youtube-search loads cleanly and validates missing q param', async () => {
+  const { default: youtubeSearchHandler } = await import('../api/youtube-search');
+  let statusCode = 0;
+  let body: any = null;
+  const mockRes = {
+    status(code: number) {
+      statusCode = code;
+      return this;
+    },
+    json(payload: any) {
+      body = payload;
+      return this;
+    },
+    setHeader() {},
+  };
+  await youtubeSearchHandler({ query: {}, url: '/api/youtube-search' }, mockRes);
+  assert.equal(statusCode, 400);
+  assert.equal(body?.error, 'Missing query parameter q');
+});
+

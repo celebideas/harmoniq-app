@@ -130,7 +130,3 @@ export async function testFirestoreConnection(): Promise<void> {
     // Permission-denied or not-found confirms the server connection is healthy.
   }
 }
-
-if (typeof window !== 'undefined') {
-  void testFirestoreConnection();
-}

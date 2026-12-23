@@ -1,24 +1,15 @@
 import React from 'react';
 import { Download } from 'lucide-react';
-import { Song, PrivacyMode, UserProfile } from '../types';
+import { UserProfile } from '../types';
 import { NavTab } from './BottomNav';
 import { ListenHubLogo } from './ListenHubLogo';
 import { triggerHaptic } from '../services/themeService';
 
 interface Props {
-  currentSong: Song | null;
-  onOpenSongPicker: () => void;
-  onOpenNowPlaying?: () => void;
-  isPlaying?: boolean;
   activeTab: NavTab;
   onSelectTab: (tab: NavTab) => void;
-  privacyMode?: PrivacyMode;
-  onChangePrivacyMode?: (mode: PrivacyMode) => void;
   onOpenInstallModal: () => void;
   userProfile?: UserProfile;
-  themeMode?: 'dark' | 'light';
-  onToggleTheme?: () => void;
-  liveListenersCount?: number;
 }
 
 export const TopHeader: React.FC<Props> = React.memo(({
@@ -58,11 +49,11 @@ export const TopHeader: React.FC<Props> = React.memo(({
               triggerHaptic(10);
               onOpenInstallModal();
             }}
-            className="w-8 h-8 rounded-full bg-white/[0.05] hover:bg-white/[0.11] border border-white/[0.10] text-white/70 hover:text-white flex items-center justify-center cursor-pointer active:scale-[0.94] transition"
+            className="w-9 h-9 rounded-full bg-white/[0.05] hover:bg-white/[0.11] border border-white/[0.10] text-white/70 hover:text-white flex items-center justify-center cursor-pointer active:scale-[0.94] transition-[transform,background-color,color] duration-150"
             title="Mobil Uygulama / APK İndir"
             aria-label="Uygulamayı İndir"
           >
-            <Download className="w-3.5 h-3.5" strokeWidth={1.85} />
+            <Download className="w-4 h-4" strokeWidth={1.85} />
           </button>
 
           {userProfile && (
@@ -72,7 +63,7 @@ export const TopHeader: React.FC<Props> = React.memo(({
                 triggerHaptic(10);
                 onSelectTab('profile');
               }}
-              className={`flex items-center justify-center cursor-pointer p-0.5 rounded-full ring-1 active:scale-[0.95] transition ${
+              className={`flex items-center justify-center cursor-pointer p-0.5 rounded-full ring-1 active:scale-[0.95] transition-[transform,box-shadow] duration-150 ${
                 activeTab === 'profile'
                   ? 'ring-[var(--m3-tonal-primary,#F3E2C4)]'
                   : 'ring-white/20 hover:ring-white/45'
@@ -80,11 +71,14 @@ export const TopHeader: React.FC<Props> = React.memo(({
               title="Ben"
               aria-label="Profil"
             >
-              <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 bg-[#1B1A18]">
+              <div className="w-9 h-9 rounded-full overflow-hidden shrink-0 bg-[#1B1A18]">
                 {userProfile.avatarUrl ? (
                   <img
                     src={userProfile.avatarUrl}
                     alt={userProfile.name}
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
                     className="w-full h-full object-cover object-top"
                   />
                 ) : (

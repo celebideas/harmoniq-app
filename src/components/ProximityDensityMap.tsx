@@ -503,24 +503,6 @@ export const ProximityDensityMap: React.FC<Props> = ({
     return (CITY_COORDS[activeCityKey] || CITY_COORDS.istanbul).center;
   }, [activeCityKey, myCity, gpsCoords]);
 
-  // Fallback sync with <html class="dark" | "light"> when themeMode prop is not provided
-  useEffect(() => {
-    if (themeMode !== undefined || typeof document === 'undefined') return;
-    const syncTheme = () => {
-      const next: 'dark' | 'light' = document.documentElement.classList.contains('light')
-        ? 'light'
-        : 'dark';
-      setObservedTheme(next);
-    };
-    syncTheme();
-    const observer = new MutationObserver(syncTheme);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class', 'data-theme'],
-    });
-    return () => observer.disconnect();
-  }, [themeMode]);
-
   const formatTime = (secs: number) => {
     const m = Math.floor(secs / 60);
     const s = Math.floor(secs % 60);

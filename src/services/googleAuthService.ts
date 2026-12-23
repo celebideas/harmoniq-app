@@ -1260,18 +1260,6 @@ export async function fetchUserSubscribedArtists(
     const musicArtists: string[] = [];
     const allSubscribedChannels: SubscribedChannelDetail[] = [];
 
-    const nonMusicKeywords = [
-      'gaming', 'gameplay', 'oyun', 'oyunları', 'tech', 'teknoloji', 'podcast',
-      'haber', 'haberleri', 'vlog', 'vlogs', 'review', 'inceleme', 'tutorial',
-      'ders', 'kodlama', 'software', 'film', 'cinema', 'sinema', 'komedi',
-      'comedy', 'caps', 'dizi', 'fragman', 'trailer', 'fitness', 'spor', 'akademi'
-    ];
-
-    const musicKeywords = [
-      'records', 'music', 'müzik', 'orkestra', 'orchestra', 'sound', 'band',
-      'official audio', 'official music', 'album', 'single', 'şarkı', 'yapım'
-    ];
-
     const knownLibraryArtistArray = Array.from(knownLibraryArtists);
 
     for (const ch of rawChannels) {

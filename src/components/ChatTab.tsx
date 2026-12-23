@@ -7,7 +7,6 @@ import {
   Music,
   Zap,
   Play,
-  Sparkles,
   Plus,
   Search,
   X,
@@ -119,7 +118,6 @@ export const ChatTab: React.FC<Props> = React.memo(({
   const [selectedSongToShare, setSelectedSongToShare] = useState<Song | null>(null);
   const [songComment, setSongComment] = useState('');
   const [shareTimestampSecond, setShareTimestampSecond] = useState<number>(0);
-  const [isCoListeningActive, setIsCoListeningActive] = useState<boolean>(false);
   const [showSafetyMenu, setShowSafetyMenu] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
   const [localBlockedIds, setLocalBlockedIds] = useState<string[]>([]);
@@ -1265,7 +1263,6 @@ export const ChatTab: React.FC<Props> = React.memo(({
                           } else {
                             onPlayMoment?.(activeConv.matchedTrack, encounterSec);
                           }
-                          setIsCoListeningActive(true);
                         }}
                         className="studio-btn-primary px-3 py-2 rounded-xl bg-[#111113] dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-[#0B0B0D] font-semibold text-xs flex items-center gap-1.5 transition cursor-pointer shrink-0 active:scale-95 min-h-[38px] shadow-sm"
                       >

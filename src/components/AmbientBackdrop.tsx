@@ -24,15 +24,24 @@ export const AmbientBackdrop: React.FC<AmbientBackdropProps> = React.memo(
       });
     }, [normalizedCover, songId]);
 
+    // Unmount faded-out previous cover texture once crossfade completes so only 1 blurred image stays in GPU memory
+    useEffect(() => {
+      if (!ambientCover.prev) return;
+      const timer = window.setTimeout(() => {
+        setAmbientCover((curr) => (curr.prev ? { ...curr, prev: null } : curr));
+      }, 760);
+      return () => window.clearTimeout(timer);
+    }, [ambientCover.prev]);
+
     return (
       <div
-        className="fixed inset-0 z-0 pointer-events-none overflow-hidden select-none will-change-transform transform-gpu bg-[#09090B]"
+        className="fixed inset-0 z-0 pointer-events-none overflow-hidden select-none bg-[#09090B]"
         style={{ contain: 'layout paint' }}
         aria-hidden="true"
       >
         {/* Yön 1 Warm Cinematic Vinyl Halo radiating softly behind the stage */}
         <div
-          className="absolute inset-0 transition-all duration-700"
+          className="absolute inset-0 transition-opacity duration-700"
           style={{
             background: extractedColor
               ? `radial-gradient(ellipse 58% 52% at 46% 32%, rgba(var(--m3-tonal-primary-rgb, 243, 226, 196), 0.22) 0%, rgba(var(--m3-tonal-secondary-rgb, 200, 174, 130), 0.08) 42%, transparent 74%), radial-gradient(ellipse 48% 42% at 50% 24%, ${extractedColor}20 0%, transparent 68%)`
@@ -44,7 +53,10 @@ export const AmbientBackdrop: React.FC<AmbientBackdropProps> = React.memo(
             src={ambientCover.prev}
             alt=""
             decoding="async"
-            className="absolute inset-0 w-full h-full object-cover blur-[96px] scale-125 opacity-0 transition-opacity duration-700 ease-out transform-gpu will-change-[opacity]"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
+            }}
+            className="absolute inset-0 w-full h-full object-cover blur-[64px] lg:blur-[96px] scale-125 opacity-0 transition-opacity duration-700 ease-out transform-gpu"
           />
         )}
         {ambientCover.active && (
@@ -53,7 +65,10 @@ export const AmbientBackdrop: React.FC<AmbientBackdropProps> = React.memo(
             src={ambientCover.active}
             alt=""
             decoding="async"
-            className="absolute inset-0 w-full h-full object-cover blur-[104px] scale-125 opacity-[0.24] saturate-110 transition-opacity duration-700 ease-out transform-gpu will-change-[opacity]"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
+            }}
+            className="absolute inset-0 w-full h-full object-cover blur-[68px] lg:blur-[104px] scale-125 opacity-[0.24] saturate-110 transition-opacity duration-700 ease-out transform-gpu"
           />
         )}
         {/* Deep Vinyl Studio Vignette — keeps center warm and outer edges ultra-quiet */}
@@ -64,8 +79,8 @@ export const AmbientBackdrop: React.FC<AmbientBackdropProps> = React.memo(
               'radial-gradient(ellipse 75% 68% at 48% 34%, rgba(9, 9, 11, 0.18) 0%, rgba(9, 9, 11, 0.72) 66%, rgba(9, 9, 11, 0.96) 100%)',
           }}
         />
-        {/* Fine analog film grain */}
-        <div className="lh-grain absolute inset-0" />
+        {/* Fine analog film grain (desktop only to keep mobile GPU cool) */}
+        <div className="lh-grain hidden lg:block absolute inset-0" />
       </div>
     );
   }

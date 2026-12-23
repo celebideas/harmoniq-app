@@ -44,6 +44,15 @@ export const LiveRoomListenersModal: React.FC<Props> = ({
     setCoverError(false);
   }, [song.coverUrl, song.id]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isOpen, onClose]);
+
   const isLight =
     themeMode === 'light' ||
     (!themeMode &&

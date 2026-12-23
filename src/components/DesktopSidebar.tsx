@@ -6,7 +6,7 @@ import {
   User,
   Smartphone,
 } from 'lucide-react';
-import { PrivacyMode, Song, UserPlaylist, UserProfile } from '../types';
+import { UserProfile } from '../types';
 import { NavTab } from './BottomNav';
 import { ListenHubLogo } from './ListenHubLogo';
 import { triggerHaptic } from '../services/themeService';
@@ -17,16 +17,7 @@ interface Props {
   onOpenSettings?: () => void;
   onOpenInstallModal?: () => void;
   unreadCount: number;
-  liveListenersCount: number;
-  isPlaying: boolean;
-  privacyMode?: PrivacyMode;
-  onChangePrivacyMode?: (mode: PrivacyMode) => void;
   userProfile: UserProfile;
-  themeMode?: 'dark' | 'light';
-  onToggleTheme?: () => void;
-  syncedPlaylists?: UserPlaylist[];
-  onPlayPlaylist?: (playlist: UserPlaylist) => void;
-  onSelectQuickSong?: (song: Song) => void;
 }
 
 export const DesktopSidebar: React.FC<Props> = React.memo(({
@@ -82,7 +73,7 @@ export const DesktopSidebar: React.FC<Props> = React.memo(({
             triggerHaptic(10);
             onSelectTab('lounge');
           }}
-          className="w-full flex items-center gap-2.5 px-2 py-1 rounded-xl cursor-pointer active:scale-[0.97] transition text-left"
+          className="w-full flex items-center gap-2.5 px-2 py-1 rounded-xl cursor-pointer active:scale-[0.97] transition-transform duration-150 text-left"
         >
           <span
             className="w-7 h-7 flex items-center justify-center shrink-0"
@@ -109,7 +100,7 @@ export const DesktopSidebar: React.FC<Props> = React.memo(({
                   onSelectTab(item.id);
                 }}
                 aria-current={isActive ? 'page' : undefined}
-                className={`w-full px-3.5 py-2.5 rounded-[14px] text-sm flex items-center justify-between gap-3 active:scale-[0.97] transition-all duration-150 cursor-pointer border ${
+                className={`w-full px-3.5 py-2.5 rounded-[14px] text-sm flex items-center justify-between gap-3 active:scale-[0.97] transition-[transform,background-color,border-color,color] duration-150 cursor-pointer border ${
                   isActive
                     ? 'bg-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.14)] border-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.32)] text-[#FFF7E8] font-medium shadow-[inset_0_1px_0_rgba(255,248,230,0.14)]'
                     : 'text-white/55 hover:text-white hover:bg-white/[0.04] font-normal border-transparent'

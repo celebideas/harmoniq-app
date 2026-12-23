@@ -11,7 +11,7 @@ import {
   AudioLines,
   Users,
 } from 'lucide-react';
-import { LoungeUser, Song } from '../types';
+import { Song } from '../types';
 import { soundEngine } from '../services/soundEngine';
 import { triggerHaptic } from '../services/themeService';
 import {
@@ -21,6 +21,7 @@ import {
   getExternalSourceShortName,
 } from '../services/externalSyncService';
 import { usePlaybackTime } from '../services/playbackTimeStore';
+import { useIsDesktop } from '../hooks/useIsDesktop';
 import { MorphPlayButton } from './MorphPlayButton';
 
 interface Props {
@@ -29,11 +30,9 @@ interface Props {
   isAudioLoading?: boolean;
   currentSecond?: number;
   isFavorite: boolean;
-  themeMode?: 'dark' | 'light';
   externalSyncSource?: ExternalPlaybackSource | null;
   externalSyncState?: ExternalPlaybackState | null;
   audioOutputMode?: AudioOutputMode;
-  roomListeners?: LoungeUser[];
   onOpenRoomListeners?: () => void;
   onPullAudioToListenHub?: () => void;
   onReleaseAudioToExternal?: () => void;
@@ -51,6 +50,100 @@ const formatTime = (secs: number) => {
   const s = safe % 60;
   return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
 };
+
+/**
+ * Isolated playback scrubber subscribing to 4Hz playback ticks so DesktopPlayerBar stays static.
+ */
+const DesktopPlayerScrubber = React.memo<{
+  durationSeconds: number;
+  propCurrentSecond?: number;
+  onSeekSecond: (sec: number) => void;
+}>(({ durationSeconds, propCurrentSecond, onSeekSecond }) => {
+  const { currentTime: storeTime, duration: storeDuration } = usePlaybackTime();
+  const currentSecond = propCurrentSecond ?? Math.floor(storeTime);
+  const [isDragging, setIsDragging] = useState<boolean>(false);
+  const [dragSecond, setDragSecond] = useState<number>(currentSecond);
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  const duration = Math.max(1, durationSeconds || storeDuration || 210);
+  const displaySecond = isDragging ? dragSecond : currentSecond;
+  const progressRatio = Math.min(1, Math.max(0, displaySecond / duration));
+  const progressPct = progressRatio * 100;
+
+  const computeSecondFromClientX = (clientX: number) => {
+    if (!trackRef.current) return displaySecond;
+    const rect = trackRef.current.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    return Math.round(ratio * duration);
+  };
+
+  return (
+    <div className="w-full flex items-center gap-3">
+      <span className="text-[11px] tabular-nums w-9 text-right shrink-0 text-white/45">
+        {formatTime(displaySecond)}
+      </span>
+
+      <div
+        ref={trackRef}
+        tabIndex={0}
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture(e.pointerId);
+          const nextSec = computeSecondFromClientX(e.clientX);
+          setIsDragging(true);
+          setDragSecond(nextSec);
+        }}
+        onPointerMove={(e) => {
+          if (!isDragging) return;
+          setDragSecond(computeSecondFromClientX(e.clientX));
+        }}
+        onPointerUp={(e) => {
+          if (!isDragging) return;
+          const finalSec = computeSecondFromClientX(e.clientX);
+          setIsDragging(false);
+          onSeekSecond(finalSec);
+        }}
+        onPointerCancel={() => setIsDragging(false)}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            onSeekSecond(Math.min(duration, displaySecond + 5));
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            onSeekSecond(Math.max(0, displaySecond - 5));
+          }
+        }}
+        className="flex-1 py-2 cursor-pointer touch-none group rounded"
+        role="slider"
+        aria-label="Şarkı ilerleme çubuğu"
+        aria-valuemin={0}
+        aria-valuemax={duration}
+        aria-valuenow={displaySecond}
+      >
+        <div className="h-[3px] w-full rounded-full relative bg-white/[0.14]">
+          <div
+            className="h-full w-full rounded-full origin-left will-change-transform"
+            style={{
+              transform: `scaleX(${progressRatio})`,
+              backgroundColor: 'var(--m3-tonal-primary, #F3E2C4)',
+            }}
+          />
+          <div
+            className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-[#FFF9EE] pointer-events-none transition-transform group-hover:scale-125"
+            style={{
+              left: `${progressPct}%`,
+              boxShadow: '0 0 10px rgba(var(--m3-tonal-primary-rgb, 243, 226, 196), 0.9)',
+            }}
+          />
+        </div>
+      </div>
+
+      <span className="text-[11px] tabular-nums w-9 shrink-0 text-white/45">
+        {formatTime(duration)}
+      </span>
+    </div>
+  );
+});
+DesktopPlayerScrubber.displayName = 'DesktopPlayerScrubber';
 
 export const DesktopPlayerBar: React.FC<Props> = React.memo(({
   currentSong,
@@ -71,9 +164,7 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
   onToggleFavorite,
   onOpenNowPlaying,
 }) => {
-  const { currentTime: storeTime, duration: storeDuration } = usePlaybackTime();
-  const currentSecond = propCurrentSecond ?? Math.floor(storeTime);
-
+  const isDesktop = useIsDesktop();
   const [volume, setVolume] = useState<number>(() =>
     Math.round(soundEngine.getVolume() * 100)
   );
@@ -81,43 +172,9 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
     const v = Math.round(soundEngine.getVolume() * 100);
     return v > 0 ? v : 80;
   });
-  const [isDragging, setIsDragging] = useState<boolean>(false);
-  const [dragSecond, setDragSecond] = useState<number>(currentSecond);
   const [isHeartPopping, setIsHeartPopping] = useState<boolean>(false);
-  const trackRef = useRef<HTMLDivElement>(null);
 
-  const duration = Math.max(1, currentSong?.durationSeconds || storeDuration || 210);
-  const displaySecond = isDragging ? dragSecond : currentSecond;
-  const progressRatio = Math.min(1, Math.max(0, displaySecond / duration));
-  const progressPct = progressRatio * 100;
-
-  if (!currentSong) return null;
-
-  const computeSecondFromClientX = (clientX: number) => {
-    if (!trackRef.current) return displaySecond;
-    const rect = trackRef.current.getBoundingClientRect();
-    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-    return Math.round(ratio * duration);
-  };
-
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    e.currentTarget.setPointerCapture(e.pointerId);
-    const nextSec = computeSecondFromClientX(e.clientX);
-    setIsDragging(true);
-    setDragSecond(nextSec);
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDragging) return;
-    setDragSecond(computeSecondFromClientX(e.clientX));
-  };
-
-  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDragging) return;
-    const finalSec = computeSecondFromClientX(e.clientX);
-    setIsDragging(false);
-    onSeekSecond(finalSec);
-  };
+  if (!isDesktop || !currentSong) return null;
 
   const handleVolumeChange = (nextVal: number) => {
     const clamped = Math.max(0, Math.min(100, nextVal));
@@ -271,7 +328,7 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
                 triggerHaptic(18);
                 onTogglePlay();
               }}
-              className="!w-9 !h-9 !rounded-full"
+              className="!w-9 !h-9"
             />
 
             <button
@@ -288,46 +345,11 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
             </button>
           </div>
 
-          <div className="w-full flex items-center gap-3">
-            <span className="text-[11px] tabular-nums w-9 text-right shrink-0 text-white/45">
-              {formatTime(displaySecond)}
-            </span>
-
-            <div
-              ref={trackRef}
-              onPointerDown={handlePointerDown}
-              onPointerMove={handlePointerMove}
-              onPointerUp={handlePointerUp}
-              onPointerCancel={() => setIsDragging(false)}
-              className="flex-1 py-2 cursor-pointer touch-none group"
-              role="slider"
-              aria-label="Şarkı ilerleme çubuğu"
-              aria-valuemin={0}
-              aria-valuemax={duration}
-              aria-valuenow={displaySecond}
-            >
-              <div className="h-[3px] w-full rounded-full relative bg-white/[0.14]">
-                <div
-                  className="h-full w-full rounded-full origin-left will-change-transform"
-                  style={{
-                    transform: `scaleX(${progressRatio})`,
-                    backgroundColor: 'var(--m3-tonal-primary, #F3E2C4)',
-                  }}
-                />
-                <div
-                  className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-[#FFF9EE] pointer-events-none transition-transform group-hover:scale-125"
-                  style={{
-                    left: `${progressPct}%`,
-                    boxShadow: '0 0 10px rgba(var(--m3-tonal-primary-rgb, 243, 226, 196), 0.9)',
-                  }}
-                />
-              </div>
-            </div>
-
-            <span className="text-[11px] tabular-nums w-9 shrink-0 text-white/45">
-              {formatTime(duration)}
-            </span>
-          </div>
+          <DesktopPlayerScrubber
+            durationSeconds={currentSong.durationSeconds || 210}
+            propCurrentSecond={propCurrentSecond}
+            onSeekSecond={onSeekSecond}
+          />
         </div>
 
         {/* RIGHT (w-[28%] justify-end): Volume + Room Listeners + Fullscreen + Subtle Champagne Lossless/Live Badge */}

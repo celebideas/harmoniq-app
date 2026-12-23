@@ -3,7 +3,7 @@ import {
   getQueryParam,
   resolveYouTubePlaylist,
   sendJsonResponse,
-} from './_lib/youtubeServerResolver';
+} from './_lib/youtubeServerResolver.js';
 
 export default async function handler(req: any, res: any) {
   try {
