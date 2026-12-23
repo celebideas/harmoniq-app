@@ -40,19 +40,22 @@ export const InstallAppModal: React.FC<Props> = ({
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [updateFeedback, setUpdateFeedback] = useState<string | null>(null);
 
-  // Public Shared App URL (Accessible on any mobile phone without Google Cloud 403 Forbidden login)
-  const PUBLIC_APP_URL = 'https://ais-pre-s47peuj6c7jqizv66k3tps-689522803659.europe-west1.run.app/';
+  // Public Production App URL
+  const PUBLIC_APP_URL = 'https://harmoniq-app-fawn.vercel.app/';
 
-  // Compute clean URL: automatically convert any ais-dev- domain into ais-pre-
+  // Use current HTTPS origin when live, otherwise fall back to production URL
   const cleanPublicUrl =
-    typeof window !== 'undefined' && window.location.href && !window.location.href.includes('about:')
-      ? window.location.href.split('#')[0].replace('ais-dev-', 'ais-pre-')
+    typeof window !== 'undefined' &&
+    window.location.href &&
+    /^https:\/\//.test(window.location.href) &&
+    !window.location.href.includes('ais-dev-')
+      ? window.location.href.split('#')[0]
       : PUBLIC_APP_URL;
 
   const [customUrl, setCustomUrl] = useState<string>('');
   const [useCustomUrl, setUseCustomUrl] = useState<boolean>(false);
 
-  // Active URL to scan or copy: always default to the public 403-free ais-pre URL
+  // Active URL to scan or copy
   const activeUrl = useCustomUrl && customUrl.trim() ? customUrl.trim() : cleanPublicUrl;
 
   useEffect(() => {
@@ -306,6 +309,12 @@ export const InstallAppModal: React.FC<Props> = ({
                   </span>
                 </li>
               </ol>
+              <div className="pt-2.5 border-t border-neutral-800 text-neutral-400 leading-relaxed">
+                <span className="text-neutral-200 font-semibold block mb-1">
+                  Doğrudan Android APK Kurulumu:
+                </span>
+                İmzalı <code className="text-neutral-200">ListenHub-v2.2.0.apk</code> dosyasını kurduğunda Spotify, YouTube Music, Apple Music ve Deezer dinlemelerini arka planda otomatik yakalamak için Android <strong className="text-white">Ayarlar → Bildirim Erişimi</strong> menüsünden <em>ListenHub Canlı Müzik Algılama</em> iznini açabilirsin.
+              </div>
             </div>
           )}
 

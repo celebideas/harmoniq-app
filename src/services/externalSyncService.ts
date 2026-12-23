@@ -65,6 +65,12 @@ declare global {
         };
       };
     };
+    ListenHubAndroid?: {
+      controlPlayback?: (action: string, timeSec: number) => void;
+      setExternalMuted?: (muted: boolean) => void;
+      hasMediaAccess?: () => boolean;
+      openMediaAccessSettings?: () => void;
+    };
     Capacitor?: {
       isNativePlatform?: () => boolean;
       getPlatform?: () => string;
@@ -265,6 +271,9 @@ class ExternalSyncService {
       if (cap?.isNativePlatform?.()) {
         return true;
       }
+      if (window.ListenHubAndroid) {
+        return true;
+      }
       if (window.webkit?.messageHandlers?.listenhub) {
         return true;
       }
@@ -285,6 +294,11 @@ class ExternalSyncService {
       window.ListenHubNative?.setExternalMuted?.(message.muted);
     } catch {
       // ignore native bridge errors
+    }
+    try {
+      window.ListenHubAndroid?.setExternalMuted?.(message.muted);
+    } catch {
+      // ignore Android JavascriptInterface errors
     }
     // iOS (Swift WKWebView) bridge
     try {
@@ -339,6 +353,12 @@ class ExternalSyncService {
       }
     } catch {
       // ignore Android/Capacitor bridge errors
+    }
+
+    try {
+      window.ListenHubAndroid?.controlPlayback?.(action, time ?? 0);
+    } catch {
+      // ignore Android JavascriptInterface errors
     }
 
     try {

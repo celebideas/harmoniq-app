@@ -1,4 +1,5 @@
 import React from 'react';
+import { Download } from 'lucide-react';
 import { Song, PrivacyMode, UserProfile } from '../types';
 import { NavTab } from './BottomNav';
 import { ListenHubLogo } from './ListenHubLogo';
@@ -23,6 +24,7 @@ interface Props {
 export const TopHeader: React.FC<Props> = React.memo(({
   activeTab,
   onSelectTab,
+  onOpenInstallModal,
   userProfile,
 }) => {
   return (
@@ -50,8 +52,20 @@ export const TopHeader: React.FC<Props> = React.memo(({
           </div>
         </button>
 
-        {/* RIGHT: User Avatar */}
+        {/* RIGHT: Install / APK Button + User Avatar */}
         <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic(10);
+              onOpenInstallModal();
+            }}
+            className="w-8 h-8 rounded-xl bg-[#141418] hover:bg-[#1C1C22] border border-white/[0.08] text-[#D1D1D6] hover:text-white flex items-center justify-center cursor-pointer active:scale-[0.96] transition-transform duration-100 ease-out"
+            title="Uygulamayı İndir / Kur"
+            aria-label="Uygulamayı İndir"
+          >
+            <Download className="w-4 h-4" strokeWidth={1.85} />
+          </button>
           {userProfile && (
             <button
               type="button"

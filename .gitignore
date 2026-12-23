@@ -7,3 +7,13 @@ coverage/
 .env*
 !.env.example
 server.js
+
+# Android build & signing artifacts
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.aab
+*.jks
+*.keystore

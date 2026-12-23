@@ -28,7 +28,12 @@ import {
   getHarmonicPaletteFromSeed,
   rgbToHsl,
 } from '../src/services/colorExtractor';
-import { extractYouTubeVideoId } from '../src/services/musicResolver';
+import {
+  extractYouTubeVideoId,
+  generateRadioForSong,
+  getSimilarArtistsFor,
+  isTurkishRockContext,
+} from '../src/services/musicResolver';
 import { externalStateToSong } from '../src/services/externalSyncService';
 import { Song, UserPlaylist } from '../src/types';
 
@@ -373,5 +378,123 @@ test('colorExtractor returns WCAG-safe non-purple studio tonal palettes for acti
     assert.ok(lum >= 0.52, `Expected tonalPrimary ${p.tonalPrimary} luminance >= 0.52, got ${lum}`);
     const [ph] = rgbToHsl(pr, pg, pb);
     assert.equal(ph >= 268 && ph <= 308, false, `Expected non-purple tonalPrimary hue, got ${ph}`);
+  }
+});
+
+test('getSimilarArtistsFor and isTurkishRockContext isolate genres and avoid Turkish Rock leakage', () => {
+  assert.equal(isTurkishRockContext('Duman'), true);
+  assert.equal(isTurkishRockContext('Mor ve Ötesi'), true);
+  assert.equal(isTurkishRockContext('Logic', 'Hip-Hop/Rap'), false);
+
+  const logicPeers = getSimilarArtistsFor('Logic', 'Hip-Hop/Rap');
+  assert.ok(logicPeers.includes('Joyner Lucas'));
+  assert.ok(logicPeers.includes('J. Cole'));
+  assert.ok(logicPeers.includes('Kendrick Lamar'));
+  for (const banned of ['Mor ve Ötesi', 'Duman', 'Adamlar', 'Teoman']) {
+    assert.equal(logicPeers.includes(banned), false, `Unexpected template artist ${banned} in Logic peers`);
+  }
+
+  const synthPeers = getSimilarArtistsFor('Unknown Synth Artist', 'Electronic', ['Fred again..']);
+  assert.equal(synthPeers[0], 'Fred again..');
+  for (const banned of ['Mor ve Ötesi', 'Duman', 'Adamlar', 'Teoman']) {
+    assert.equal(synthPeers.includes(banned), false, `Unexpected template artist ${banned} in Electronic peers`);
+  }
+
+  // Unknown artist with no genre and no collaborators must return empty list instead of Mor ve Ötesi
+  assert.deepEqual(getSimilarArtistsFor('Obscure Mystery Artist'), []);
+});
+
+test('generateRadioForSong for Logic never injects Mor ve Ötesi, Duman, or Özel Canlı Kayıt', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async (input: string | URL | Request) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+    if (url.includes('entity=musicArtist')) {
+      return new Response(
+        JSON.stringify({
+          results: [
+            {
+              wrapperType: 'artist',
+              artistId: 30865945,
+              artistName: 'Logic',
+              primaryGenreName: 'Hip-Hop/Rap',
+            },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+    if (url.includes('/lookup?id=30865945')) {
+      return new Response(
+        JSON.stringify({
+          results: [
+            {
+              wrapperType: 'track',
+              trackId: 1001,
+              artistName: 'Logic',
+              trackName: 'Homicide (feat. Eminem)',
+              primaryGenreName: 'Hip-Hop/Rap',
+              trackTimeMillis: 245000,
+              collectionName: 'Confessions of a Dangerous Mind',
+            },
+            {
+              wrapperType: 'track',
+              trackId: 1002,
+              artistName: 'Logic',
+              trackName: '44 More',
+              primaryGenreName: 'Hip-Hop/Rap',
+              trackTimeMillis: 188000,
+              collectionName: 'Bobby Tarantino II',
+            },
+            {
+              wrapperType: 'track',
+              trackId: 1003,
+              artistName: 'Logic',
+              trackName: '1-800-273-8255 (feat. Alessia Cara & Khalid)',
+              primaryGenreName: 'Hip-Hop/Rap',
+              trackTimeMillis: 250000,
+              collectionName: 'Everybody',
+            },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+    if (url.includes('term=Eminem')) {
+      return new Response(
+        JSON.stringify({
+          results: [
+            {
+              trackId: 2001,
+              artistName: 'Eminem',
+              trackName: 'Lucky You (feat. Joyner Lucas)',
+              primaryGenreName: 'Hip-Hop/Rap',
+              trackTimeMillis: 244000,
+            },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+    return new Response(JSON.stringify({ results: [] }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }) as typeof fetch;
+
+  try {
+    const radio = await generateRadioForSong('Logic');
+    assert.ok(radio.tracks.length >= 3, `Expected >= 3 tracks, got ${radio.tracks.length}`);
+    assert.ok(radio.tracks.every((t) => t.title !== 'Özel Canlı Kayıt'));
+    for (const bannedArtist of ['Mor ve Ötesi', 'Duman', 'Adamlar', 'Teoman', 'Şebnem Ferah']) {
+      assert.equal(
+        radio.tracks.some((t) => t.artist.toLowerCase().includes(bannedArtist.toLowerCase())),
+        false,
+        `Found leaked template artist ${bannedArtist} in Logic radio`
+      );
+    }
+    assert.equal(radio.tracks[0].artist, 'Logic');
+    assert.equal(radio.tracks[1].artist, 'Logic');
+  } finally {
+    globalThis.fetch = originalFetch;
   }
 });

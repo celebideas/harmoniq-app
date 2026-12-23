@@ -5,6 +5,7 @@ import {
   MessageCircle,
   User,
   Settings,
+  Smartphone,
 } from 'lucide-react';
 import { PrivacyMode, UserProfile } from '../types';
 import { NavTab } from './BottomNav';
@@ -15,6 +16,7 @@ interface Props {
   activeTab: NavTab;
   onSelectTab: (tab: NavTab) => void;
   onOpenSettings?: () => void;
+  onOpenInstallModal?: () => void;
   unreadCount: number;
   liveListenersCount: number;
   isPlaying: boolean;
@@ -29,6 +31,7 @@ export const DesktopSidebar: React.FC<Props> = React.memo(({
   activeTab,
   onSelectTab,
   onOpenSettings,
+  onOpenInstallModal,
   unreadCount,
   liveListenersCount,
   userProfile,
@@ -137,8 +140,21 @@ export const DesktopSidebar: React.FC<Props> = React.memo(({
         </nav>
       </div>
 
-      {/* BOTTOM: User Settings Card */}
-      <div className="pt-4 border-t border-white/[0.08]">
+      {/* BOTTOM: Optional Install/APK Trigger + User Settings Card */}
+      <div className="pt-4 border-t border-white/[0.08] space-y-2.5">
+        {onOpenInstallModal && (
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic(10);
+              onOpenInstallModal();
+            }}
+            className="w-full px-3.5 py-2.5 rounded-xl bg-[#141418] hover:bg-[#1C1C22] border border-white/[0.08] text-[#D1D1D6] hover:text-white flex items-center gap-2.5 text-xs font-semibold transition-transform duration-100 ease-out active:scale-[0.97] cursor-pointer"
+          >
+            <Smartphone className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+            <span className="truncate">Mobil Uygulama / APK</span>
+          </button>
+        )}
         <button
           type="button"
           onClick={() => {

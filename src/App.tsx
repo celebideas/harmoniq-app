@@ -375,6 +375,7 @@ export default function App() {
   );
   const isFetchingMoreRadioRef = useRef<boolean>(false);
   const currentRadioSeedRef = useRef<Song | null>(initialPlaybackRef.current?.song ?? null);
+  const radioRequestIdRef = useRef<number>(0);
 
   const [showNowPlayingModal, setShowNowPlayingModal] = useState<boolean>(false);
   const [showRoomListenersModal, setShowRoomListenersModal] = useState<boolean>(false);
@@ -1115,7 +1116,12 @@ export default function App() {
     }
   }, []);
 
-  const handleSelectSong = async (song: Song, autoPlay = true, startSecond = 0) => {
+  const handleSelectSong = async (
+    song: Song,
+    autoPlay = true,
+    startSecond = 0,
+    preserveQueue = false
+  ) => {
     if (externalPlaybackActiveRef.current) {
       externalPlaybackActiveRef.current = false;
       externalPlaybackStateRef.current = null;
@@ -1161,6 +1167,34 @@ export default function App() {
     playedSongTitlesRef.current.add(playableSong.title.toLowerCase());
     resetPlaybackTime(safeStart, playableSong.durationSeconds || 210);
 
+    if (!preserveQueue) {
+      const isAlreadyInQueue = activeQueue.some(
+        (s) =>
+          s.id === playableSong.id ||
+          (s.title.toLowerCase() === playableSong.title.toLowerCase() &&
+            s.artist.toLowerCase() === playableSong.artist.toLowerCase())
+      );
+      if (!isAlreadyInQueue) {
+        const reqId = ++radioRequestIdRef.current;
+        playedSongTitlesRef.current = new Set([playableSong.title.toLowerCase()]);
+        setActiveQueue([playableSong]);
+        setNextRadioSong(null);
+        fetchArtistRadio(playableSong)
+          .then((res) => {
+            if (radioRequestIdRef.current !== reqId) return;
+            const freshTracks = (res.tracks || []).filter(
+              (t) =>
+                t.id !== playableSong.id &&
+                t.title.toLowerCase() !== playableSong.title.toLowerCase()
+            );
+            const nextQueue = [playableSong, ...freshTracks];
+            setActiveQueue(nextQueue);
+            setNextRadioSong(nextQueue[1] || null);
+          })
+          .catch(() => {});
+      }
+    }
+
     if (activeCoListenRef.current && !isApplyingRemoteCoListenRef.current) {
       realtimePresence.broadcastCoListenEvent({
         type: 'songChange',
@@ -1182,28 +1216,42 @@ export default function App() {
     },
   });
 
-  const handleStartRadioStation = async (seedSong?: Song) => {
-    const seed = seedSong || currentSong;
-    if (!seed) {
+  const handleStartRadioStation = async (seedOrArtist?: Song | string) => {
+    const target = seedOrArtist ?? currentSong;
+    if (!target) {
       setShowSongPickerModal(true);
       return;
     }
-    currentRadioSeedRef.current = seed;
-    playedSongTitlesRef.current = new Set([seed.title.toLowerCase()]);
-    showToast(`${seed.artist} radyosu hazırlanıyor...`, 3500);
+    const reqId = ++radioRequestIdRef.current;
+    const artistLabel = typeof target === 'string' ? target.trim() : target.artist;
+    if (!artistLabel) {
+      setShowSongPickerModal(true);
+      return;
+    }
+    if (typeof target !== 'string') {
+      currentRadioSeedRef.current = target;
+      playedSongTitlesRef.current = new Set([target.title.toLowerCase()]);
+    } else {
+      currentRadioSeedRef.current = null;
+      playedSongTitlesRef.current = new Set();
+    }
+    showToast(`${artistLabel} radyosu hazırlanıyor...`, 3500);
 
     try {
-      const res = await fetchArtistRadio(seed);
+      const res = await fetchArtistRadio(target);
+      if (radioRequestIdRef.current !== reqId) return;
       if (res.tracks && res.tracks.length > 0) {
-        setActiveQueue(res.tracks);
         const firstSong = res.tracks[0];
         const secondSong = res.tracks[1] || null;
+        currentRadioSeedRef.current = firstSong;
+        playedSongTitlesRef.current = new Set([firstSong.title.toLowerCase()]);
+        setActiveQueue(res.tracks);
         setNextRadioSong(secondSong);
-        await handleSelectSong(firstSong, true);
+        await handleSelectSong(firstSong, true, 0, true);
         showToast(`${res.stationName} başlatıldı (${res.tracks.length} parça)`, 3500);
         return res;
       }
-      showToast(`${seed.artist} için radyo parçaları bulunamadı.`, 3500);
+      showToast(`${artistLabel} için radyo parçaları bulunamadı.`, 3500);
     } catch (e: unknown) {
       const message = e instanceof Error ? e.message : 'Bağlantı hatası';
       showToast(`Radyo istasyonu başlatılamadı: ${message}`, 4000);
@@ -1213,11 +1261,12 @@ export default function App() {
   const handleStartPersonalRadio = async () => {
     const res = generatePersonalizedRadioQueue(personalTaste, syncedPlaylists, favoriteSongs);
     if (res.tracks && res.tracks.length > 0) {
+      ++radioRequestIdRef.current;
       setActiveQueue(res.tracks);
       const firstSong = res.tracks[0];
       const secondSong = res.tracks[1] || null;
       setNextRadioSong(secondSong);
-      await handleSelectSong(firstSong, true);
+      await handleSelectSong(firstSong, true, 0, true);
       showToast(`${res.stationName} başlatıldı (${res.tracks.length} parça)`, 3500);
     } else if (currentSong) {
       await handleStartRadioStation(currentSong);
@@ -1228,6 +1277,7 @@ export default function App() {
 
   const handlePlayPlaylist = async (playlist: UserPlaylist, shuffle?: boolean) => {
     if (!playlist.tracks || playlist.tracks.length === 0) return;
+    ++radioRequestIdRef.current;
     const tracksToPlay = shuffle
       ? [...playlist.tracks].sort(() => Math.random() - 0.5)
       : playlist.tracks;
@@ -1235,94 +1285,41 @@ export default function App() {
     const firstSong = tracksToPlay[0];
     const secondSong = tracksToPlay[1] || null;
     setNextRadioSong(secondSong);
-    await handleSelectSong(firstSong, true);
+    await handleSelectSong(firstSong, true, 0, true);
     showToast(`"${playlist.title}" çalıyor (${playlist.tracks.length} parça)`, 3500);
   };
 
   const handlePlaySongsList = async (songs: Song[], shuffle?: boolean) => {
     if (!songs || songs.length === 0) return;
+    ++radioRequestIdRef.current;
     const queue = shuffle ? [...songs].sort(() => Math.random() - 0.5) : [...songs];
     setActiveQueue(queue);
     const firstSong = queue[0];
     const secondSong = queue[1] || null;
     setNextRadioSong(secondSong);
-    await handleSelectSong(firstSong, true);
+    await handleSelectSong(firstSong, true, 0, true);
     showToast(`${queue.length} parça çalınıyor`, 3000);
   };
 
   const handleStartArtistRadioByName = async (artistName: string) => {
-    const allKnownTracks = [
-      ...SAMPLE_SONGS,
-      ...syncedPlaylists.flatMap((p) => p.tracks || []),
+    const cleanArtist = artistName.trim();
+    const lowerArtist = cleanArtist.toLowerCase();
+    const userTracks = [
       ...favoriteSongs,
+      ...syncedPlaylists.flatMap((p) => p.tracks || []),
     ];
-    const matchingTrack = allKnownTracks.find(
+    const matchingUserTrack = userTracks.find(
       (t) =>
-        (t.artist.toLowerCase().includes(artistName.toLowerCase()) ||
-          artistName.toLowerCase().includes(t.artist.toLowerCase())) &&
-        t.title.toLowerCase() !== t.artist.toLowerCase() &&
-        !t.title.includes('Radyosu')
+        t.artist.trim().toLowerCase() === lowerArtist &&
+        !t.title.includes('Radyosu') &&
+        t.title !== 'Özel Canlı Kayıt'
     );
 
-    const matchingPool = TURKISH_ROCK_RADIO_POOL.find(
-      (t) =>
-        t.artist.toLowerCase().includes(artistName.toLowerCase()) ||
-        artistName.toLowerCase().includes(t.artist.toLowerCase())
-    );
-
-    let seed: Song;
-    if (matchingTrack) {
-      seed = matchingTrack;
-    } else if (matchingPool) {
-      const dur = matchingPool.durationSeconds;
-      seed = {
-        id: `seed_${matchingPool.id}`,
-        title: matchingPool.title,
-        artist: matchingPool.artist,
-        album: matchingPool.album,
-        genre: matchingPool.genre,
-        rawMediaTitle: `${matchingPool.artist} - ${matchingPool.title}`,
-        coverGradient: matchingPool.coverGradient,
-        durationSeconds: dur,
-        bpm: matchingPool.bpm,
-        keyNote: matchingPool.keyNote,
-        catalogNumber: `RAD-${matchingPool.id.toUpperCase()}`,
-        releaseYear: 2023,
-        soundType: matchingPool.soundType,
-        timelineMarkers: [
-          { second: Math.round(dur * 0.1), label: 'Giriş', emoji: '⚡' },
-          { second: Math.round(dur * 0.32), label: 'Vokal', emoji: '🎙️' },
-          { second: Math.round(dur * 0.5), label: 'Nakarat', emoji: '🔥' },
-          { second: Math.round(dur * 0.7), label: 'Gitar Solosu', emoji: '🎸' },
-          { second: Math.round(dur * 0.88), label: 'Kapanış', emoji: '✨' },
-        ],
-      };
+    if (matchingUserTrack) {
+      await handleStartRadioStation(matchingUserTrack);
     } else {
-      seed = {
-        id: `seed_${artistName.toLowerCase().replace(/[^a-z0-9]/g, '')}`,
-        title: 'Özel Canlı Kayıt',
-        artist: artistName,
-        album: `${artistName} Koleksiyonu`,
-        genre: 'Türkçe Rock & Alternatif',
-        rawMediaTitle: `${artistName} - Canlı Performans`,
-        coverGradient: 'from-zinc-800 via-zinc-900 to-black',
-        durationSeconds: 235,
-        bpm: 120,
-        keyNote: 'Am',
-        catalogNumber: 'RAD-01',
-        releaseYear: 2024,
-        soundType: 'rock',
-        timelineMarkers: [
-          { second: 24, label: 'Giriş', emoji: '⚡' },
-          { second: 75, label: 'Vokal', emoji: '🎙️' },
-          { second: 120, label: 'Nakarat', emoji: '🔥' },
-          { second: 165, label: 'Gitar Solosu', emoji: '🎸' },
-          { second: 210, label: 'Kapanış', emoji: '✨' },
-        ],
-      };
+      await handleStartRadioStation(cleanArtist);
     }
-
-    await handleStartRadioStation(seed);
   };
 
   const handleGoogleSignIn = async (): Promise<{ errorCode?: string; success?: boolean }> => {
@@ -1873,7 +1870,30 @@ export default function App() {
     const currentIdx = queue.findIndex(
       (s) => s.id === currentSong.id || s.title.toLowerCase() === currentSong.title.toLowerCase()
     );
-    const nextIdx = currentIdx !== -1 ? currentIdx + 1 : 0;
+
+    if (currentIdx === -1) {
+      const reqId = ++radioRequestIdRef.current;
+      const res = await fetchArtistRadio(currentSong);
+      if (radioRequestIdRef.current !== reqId) return;
+      const freshTracks = (res.tracks || []).filter(
+        (t) =>
+          t.id !== currentSong.id &&
+          t.title.toLowerCase() !== currentSong.title.toLowerCase()
+      );
+      if (freshTracks.length > 0) {
+        const nextQueue = [currentSong, ...freshTracks];
+        setActiveQueue(nextQueue);
+        const nextSong = freshTracks[0];
+        playedSongTitlesRef.current.add(nextSong.title.toLowerCase());
+        setNextRadioSong(freshTracks[1] || null);
+        await handleSelectSong(nextSong, true, 0, true);
+      } else {
+        showToast(`${currentSong.artist} için sıradaki parça bulunamadı.`, 3000);
+      }
+      return;
+    }
+
+    const nextIdx = currentIdx + 1;
     const radioSeed = currentRadioSeedRef.current || currentSong;
 
     if (queue.length - nextIdx <= 4 && !isFetchingMoreRadioRef.current) {
@@ -1909,7 +1929,7 @@ export default function App() {
       const nextSong = queue[nextIdx];
       playedSongTitlesRef.current.add(nextSong.title.toLowerCase());
       setNextRadioSong(queue[nextIdx + 1] || null);
-      await handleSelectSong(nextSong, true);
+      await handleSelectSong(nextSong, true, 0, true);
     } else {
       const more = await fetchMoreRadioRecommendations(radioSeed, playedSongTitlesRef.current);
       if (more.length > 0) {
@@ -1932,9 +1952,9 @@ export default function App() {
         const nextSong = more[0];
         playedSongTitlesRef.current.add(nextSong.title.toLowerCase());
         setNextRadioSong(more[1] || null);
-        await handleSelectSong(nextSong, true);
+        await handleSelectSong(nextSong, true, 0, true);
       } else {
-        await handleSelectSong(queue[0], true);
+        await handleSelectSong(queue[0], true, 0, true);
       }
     }
   };
@@ -1947,7 +1967,7 @@ export default function App() {
     );
     if (currentIdx > 0) {
       const prevSong = queue[currentIdx - 1];
-      await handleSelectSong(prevSong, true);
+      await handleSelectSong(prevSong, true, 0, true);
     } else {
       handleSeekSecond(0);
     }
@@ -3073,6 +3093,7 @@ export default function App() {
           activeTab={activeTab}
           onSelectTab={handleSelectTab}
           onOpenSettings={stableHandleOpenSettings}
+          onOpenInstallModal={stableHandleOpenInstallModal}
           unreadCount={totalUnread}
           liveListenersCount={liveListenersCount}
           isPlaying={isPlaying}
