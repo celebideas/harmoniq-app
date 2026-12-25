@@ -37,7 +37,7 @@ const MiniPlayerProgressBar: React.FC<MiniPlayerProgressBarProps> = React.memo(
       >
         <div className="h-[2.5px] w-full overflow-hidden bg-white/10">
           <div
-            className="h-full w-full origin-left will-change-transform lh-rail-gradient"
+            className="h-full w-full origin-left will-change-transform ls-rail-gradient"
             style={{ transform: `scaleX(${progressRatio})` }}
           />
         </div>
@@ -102,7 +102,7 @@ export const BottomNav: React.FC<Props> = React.memo(({
       />
       <nav
         aria-label="Birleşik Medya ve Navigasyon Konsolu"
-        className="lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-4 right-4 z-40 max-w-md mx-auto rounded-[28px] lh-pill-dock overflow-hidden select-none text-[#F6F5F1]"
+        className="lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-4 right-4 z-40 max-w-md mx-auto rounded-[28px] ls-pill-dock overflow-hidden select-none text-[#F6F5F1]"
       >
         {/* UPPER TIER: MINI PLAYER STRIP (when off Sahne) */}
         {showMiniPlayerStrip && currentSong && (

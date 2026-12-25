@@ -250,7 +250,7 @@ export default function App() {
   }
 
   const [blockedUserIds, setBlockedUserIds] = useState<string[]>(() => {
-    const parsed = safeLocalStorageGet<string[]>('listenhub_blocked_users', []);
+    const parsed = safeLocalStorageGet<string[]>('lisphere_blocked_users', []);
     return Array.isArray(parsed) ? parsed : [];
   });
   const [activePlatform, setActivePlatform] = useState<PlatformType>('youtube_music');
@@ -353,7 +353,7 @@ export default function App() {
     if (typeof window !== 'undefined') {
       const existingSession = getStoredAuthSession();
       if (!existingSession || existingSession.isGuest) return false;
-      return !localStorage.getItem('listenhub_onboarding_completed');
+      return !localStorage.getItem('lisphere_onboarding_completed');
     }
     return false;
   });
@@ -481,7 +481,7 @@ export default function App() {
     }));
     if (typeof localStorage !== 'undefined') {
       try {
-        localStorage.setItem('listenhub_onboarding_completed', 'true');
+        localStorage.setItem('lisphere_onboarding_completed', 'true');
         safeLocalStorageSet(STORAGE_KEYS.ACCOUNT, acc);
         if (data.avatarUrl) {
           localStorage.setItem(STORAGE_KEYS.AVATAR, data.avatarUrl);
@@ -499,7 +499,7 @@ export default function App() {
   const handleOnboardingSkip = () => {
     if (typeof localStorage !== 'undefined' && authSession && !authSession.isGuest) {
       try {
-        localStorage.setItem('listenhub_onboarding_completed', 'true');
+        localStorage.setItem('lisphere_onboarding_completed', 'true');
       } catch {
         // ignore
       }
@@ -525,10 +525,10 @@ export default function App() {
           STORAGE_KEYS.ACCOUNT,
           STORAGE_KEYS.AVATAR,
           STORAGE_KEYS.BIO,
-          'listenhub_onboarding_completed',
-          'listenhub_youtube_connected',
-          'listenhub_yt_connected_account',
-          'listenhub_yt_synced_library',
+          'lisphere_onboarding_completed',
+          'lisphere_youtube_connected',
+          'lisphere_yt_connected_account',
+          'lisphere_yt_synced_library',
         ].forEach((k) => {
           try {
             localStorage.removeItem(k);
@@ -570,7 +570,7 @@ export default function App() {
     } else if (isNewSignup) {
       if (typeof window !== 'undefined') {
         try {
-          localStorage.removeItem('listenhub_onboarding_completed');
+          localStorage.removeItem('lisphere_onboarding_completed');
         } catch {
           // ignore
         }
@@ -579,7 +579,7 @@ export default function App() {
     } else {
       if (typeof window !== 'undefined') {
         try {
-          localStorage.setItem('listenhub_onboarding_completed', 'true');
+          localStorage.setItem('lisphere_onboarding_completed', 'true');
         } catch {
           // ignore
         }
@@ -642,8 +642,8 @@ export default function App() {
   const externalPlaybackActiveRef = useRef<boolean>(false);
   const externalPlaybackStateRef = useRef<ExternalPlaybackState | null>(null);
   const audioOutputModeRef = useRef<AudioOutputMode>('external');
-  const lastListenHubSyncedTrackSigRef = useRef<string>('');
-  const lastListenHubSyncedPlayingRef = useRef<boolean | null>(null);
+  const lastLisphereSyncedTrackSigRef = useRef<string>('');
+  const lastLisphereSyncedPlayingRef = useRef<boolean | null>(null);
   const lastLocalExternalControlAtRef = useRef<number>(0);
   const trackedSongRef = useRef<Song | null>(currentSong);
 
@@ -651,7 +651,7 @@ export default function App() {
     trackedSongRef.current = currentSong;
   }, [currentSong]);
 
-  const playExternalTrackInListenHub = useCallback(async (ext: ExternalPlaybackState) => {
+  const playExternalTrackInLisphere = useCallback(async (ext: ExternalPlaybackState) => {
     const startSec = Math.max(0, Math.floor(ext.currentSecond || 0));
     const baseSong = externalStateToSong(ext, trackedSongRef.current);
     let playableSong = baseSong;
@@ -669,7 +669,7 @@ export default function App() {
       }
     }
 
-    if (audioOutputModeRef.current !== 'listenhub') return;
+    if (audioOutputModeRef.current !== 'lisphere') return;
 
     const latestExt = externalPlaybackStateRef.current;
     const syncedSecond =
@@ -688,10 +688,10 @@ export default function App() {
     setCurrentSong(playableSong);
     resetPlaybackTime(syncedSecond, playableSong.durationSeconds || ext.durationSec || 210);
     setIsPlaying(true);
-    lastListenHubSyncedTrackSigRef.current = `${ext.title.toLowerCase().trim()}::${ext.artist
+    lastLisphereSyncedTrackSigRef.current = `${ext.title.toLowerCase().trim()}::${ext.artist
       .toLowerCase()
       .trim()}`;
-    lastListenHubSyncedPlayingRef.current = true;
+    lastLisphereSyncedPlayingRef.current = true;
     if (
       !ext.isPlaying &&
       (externalPlaybackActiveRef.current || externalSyncService.isExternalPlaybackActive())
@@ -701,21 +701,21 @@ export default function App() {
     await soundEngine.playSong(playableSong, syncedSecond);
   }, []);
 
-  const stableHandlePullAudioToListenHub = useCallback(() => {
-    const ext = externalSyncService.pullAudioToListenHub() || externalPlaybackStateRef.current;
+  const stableHandlePullAudioToLisphere = useCallback(() => {
+    const ext = externalSyncService.pullAudioToLisphere() || externalPlaybackStateRef.current;
     if (!ext) return;
     lastLocalExternalControlAtRef.current = Date.now();
-    audioOutputModeRef.current = 'listenhub';
-    setAudioOutputMode('listenhub');
-    void playExternalTrackInListenHub(ext);
-  }, [playExternalTrackInListenHub]);
+    audioOutputModeRef.current = 'lisphere';
+    setAudioOutputMode('lisphere');
+    void playExternalTrackInLisphere(ext);
+  }, [playExternalTrackInLisphere]);
 
   const stableHandleReleaseAudioToExternal = useCallback(() => {
     const now = Date.now();
     const liveSec = Math.max(0, Math.floor(getPlaybackTime().currentTime));
     const wasPlaying =
-      lastListenHubSyncedPlayingRef.current !== null
-        ? lastListenHubSyncedPlayingRef.current
+      lastLisphereSyncedPlayingRef.current !== null
+        ? lastLisphereSyncedPlayingRef.current
         : soundEngine.getIsPlaying();
     const isExtActive =
       externalPlaybackActiveRef.current || externalSyncService.isExternalPlaybackActive();
@@ -723,8 +723,8 @@ export default function App() {
     lastLocalExternalControlAtRef.current = now;
     audioOutputModeRef.current = 'external';
     setAudioOutputMode('external');
-    lastListenHubSyncedTrackSigRef.current = '';
-    lastListenHubSyncedPlayingRef.current = null;
+    lastLisphereSyncedTrackSigRef.current = '';
+    lastLisphereSyncedPlayingRef.current = null;
 
     if (isExtActive) {
       externalSyncService.sendExternalSeek(liveSec);
@@ -756,8 +756,8 @@ export default function App() {
     externalPlaybackActiveRef.current = false;
     externalPlaybackStateRef.current = null;
     audioOutputModeRef.current = 'external';
-    lastListenHubSyncedTrackSigRef.current = '';
-    lastListenHubSyncedPlayingRef.current = null;
+    lastLisphereSyncedTrackSigRef.current = '';
+    lastLisphereSyncedPlayingRef.current = null;
     setExternalSyncSource(null);
     setExternalSyncState(null);
     setAudioOutputMode('external');
@@ -777,8 +777,8 @@ export default function App() {
       if (!snapshot.active || !snapshot.state) {
         setExternalSyncSource((prev) => (prev === null ? prev : null));
         setExternalSyncState((prev) => (prev === null ? prev : null));
-        lastListenHubSyncedTrackSigRef.current = '';
-        lastListenHubSyncedPlayingRef.current = null;
+        lastLisphereSyncedTrackSigRef.current = '';
+        lastLisphereSyncedPlayingRef.current = null;
         return;
       }
 
@@ -834,20 +834,20 @@ export default function App() {
           .toLowerCase()
           .trim()}`;
         if (
-          lastListenHubSyncedTrackSigRef.current &&
-          lastListenHubSyncedTrackSigRef.current !== incomingSig
+          lastLisphereSyncedTrackSigRef.current &&
+          lastLisphereSyncedTrackSigRef.current !== incomingSig
         ) {
-          void playExternalTrackInListenHub(ext);
+          void playExternalTrackInLisphere(ext);
           return;
         }
 
         const sinceLocalControl = Date.now() - lastLocalExternalControlAtRef.current;
         if (
           sinceLocalControl > 1500 &&
-          lastListenHubSyncedPlayingRef.current !== null &&
-          lastListenHubSyncedPlayingRef.current !== ext.isPlaying
+          lastLisphereSyncedPlayingRef.current !== null &&
+          lastLisphereSyncedPlayingRef.current !== ext.isPlaying
         ) {
-          lastListenHubSyncedPlayingRef.current = ext.isPlaying;
+          lastLisphereSyncedPlayingRef.current = ext.isPlaying;
           lastPlayIntentRef.current = { playing: ext.isPlaying, time: Date.now() };
           if (ext.isPlaying) {
             if (!soundEngine.getIsPlaying()) {
@@ -873,7 +873,7 @@ export default function App() {
     });
 
     return unsub;
-  }, [playExternalTrackInListenHub]);
+  }, [playExternalTrackInLisphere]);
 
   // Smooth 1s timeline progression between external sync polls when external player owns audio output
   useEffect(() => {
@@ -927,11 +927,11 @@ export default function App() {
         externalPlaybackActiveRef.current || externalSyncService.isExternalPlaybackActive();
       if (
         isExtActive &&
-        audioOutputModeRef.current === 'listenhub' &&
-        lastListenHubSyncedPlayingRef.current !== playing &&
+        audioOutputModeRef.current === 'lisphere' &&
+        lastLisphereSyncedPlayingRef.current !== playing &&
         now - lastLocalExternalControlAtRef.current > 600
       ) {
-        lastListenHubSyncedPlayingRef.current = playing;
+        lastLisphereSyncedPlayingRef.current = playing;
         lastLocalExternalControlAtRef.current = now;
         const liveSec = Math.max(0, Math.floor(getPlaybackTime().currentTime));
         if (externalPlaybackStateRef.current) {
@@ -995,7 +995,7 @@ export default function App() {
   const handleBlockUser = (targetUser: LoungeUser) => {
     setBlockedUserIds((prev) => {
       const next = prev.includes(targetUser.id) ? prev : [...prev, targetUser.id];
-      safeLocalStorageSet('listenhub_blocked_users', next);
+      safeLocalStorageSet('lisphere_blocked_users', next);
       return next;
     });
     setActiveChatUser((prev) => (prev?.id === targetUser.id ? null : prev));
@@ -1128,8 +1128,8 @@ export default function App() {
       externalPlaybackActiveRef.current = false;
       externalPlaybackStateRef.current = null;
       audioOutputModeRef.current = 'external';
-      lastListenHubSyncedTrackSigRef.current = '';
-      lastListenHubSyncedPlayingRef.current = null;
+      lastLisphereSyncedTrackSigRef.current = '';
+      lastLisphereSyncedPlayingRef.current = null;
       setExternalSyncSource(null);
       setExternalSyncState(null);
       setAudioOutputMode('external');
@@ -1568,16 +1568,16 @@ export default function App() {
 
     if (typeof window !== 'undefined') {
       const keysToRemove = [
-        'listenhub_auth_session',
-        'listenhub_onboarding_completed',
-        'listenhub_youtube_connected',
-        'listenhub_yt_connected_account',
-        'listenhub_yt_synced_library',
-        'listenhub_play_history',
+        'lisphere_auth_session',
+        'lisphere_onboarding_completed',
+        'lisphere_youtube_connected',
+        'lisphere_yt_connected_account',
+        'lisphere_yt_synced_library',
+        'lisphere_play_history',
         LAST_PLAYED_SONG_KEY,
         LAST_PLAYED_SECOND_KEY,
-        'listenhub_vibe_notes_by_song',
-        'listenhub_custom_top4_vitrin',
+        'lisphere_vibe_notes_by_song',
+        'lisphere_custom_top4_vitrin',
         ...Object.values(STORAGE_KEYS),
       ];
       keysToRemove.forEach((key) => {
@@ -1728,8 +1728,8 @@ export default function App() {
         externalPlaybackStateRef.current = updatedExt;
         setExternalSyncState(updatedExt);
       }
-      if (audioOutputModeRef.current === 'listenhub') {
-        lastListenHubSyncedPlayingRef.current = nextPlaying;
+      if (audioOutputModeRef.current === 'lisphere') {
+        lastLisphereSyncedPlayingRef.current = nextPlaying;
       }
       if (nextPlaying) {
         externalSyncService.sendExternalPlay();
@@ -1791,7 +1791,7 @@ export default function App() {
     const isExternalActive =
       externalPlaybackActiveRef.current || externalSyncService.isExternalPlaybackActive();
 
-    if (!isExternalActive || audioOutputModeRef.current === 'listenhub') {
+    if (!isExternalActive || audioOutputModeRef.current === 'lisphere') {
       pendingStartSecondRef.current = safeSec > 0 ? safeSec : null;
       pendingStartTimestampRef.current = now;
       soundEngine.seek(safeSec);
@@ -2057,8 +2057,8 @@ export default function App() {
             externalPlaybackStateRef.current = updatedExt;
             setExternalSyncState(updatedExt);
           }
-          if (audioOutputModeRef.current === 'listenhub') {
-            lastListenHubSyncedPlayingRef.current = play;
+          if (audioOutputModeRef.current === 'lisphere') {
+            lastLisphereSyncedPlayingRef.current = play;
           }
           if (play) {
             externalSyncService.sendExternalPlay();
@@ -2122,7 +2122,7 @@ export default function App() {
             targetUid: user.id,
             songContext: currentSong
               ? `${currentSong.artist} - ${currentSong.title}`
-              : 'ListenHub Ağı',
+              : 'Lisphere Ağı',
           });
           showToast(`${user.name} için gerçek arkadaşlık isteği gönderildi.`, 3500);
         }
@@ -2247,7 +2247,7 @@ export default function App() {
           icebreakerText ||
           (currentSong
             ? `Selam ${user.name}! ${currentSong.title} şarkısında aynı frekansta karşılaştık.`
-            : `Selam ${user.name}! ListenHub'da aynı frekansta karşılaştık.`);
+            : `Selam ${user.name}! Lisphere'de aynı frekansta karşılaştık.`);
         try {
           await sendOrStartCloudMessage({
             myUid: firebaseUser.uid,
@@ -2277,23 +2277,23 @@ export default function App() {
       icebreakerText ||
       (currentSong
         ? `Selam ${user.name}! ${currentSong.title} şarkısında aynı frekansta karşılaştık.`
-        : `Selam ${user.name}! ListenHub'da aynı frekansta karşılaştık.`);
+        : `Selam ${user.name}! Lisphere'de aynı frekansta karşılaştık.`);
 
     if (!existing) {
       const fallbackTrack: Song =
         currentSong ||
         user.currentSong || {
-          id: 'listenhub-chat',
-          title: 'ListenHub Frekansı',
+          id: 'lisphere-chat',
+          title: 'Lisphere Frekansı',
           artist: 'Canlı Sohbet',
-          album: 'ListenHub',
+          album: 'Lisphere',
           genre: 'Müzik',
-          rawMediaTitle: 'ListenHub',
+          rawMediaTitle: 'Lisphere',
           coverGradient: 'from-zinc-700 to-zinc-900',
           durationSeconds: 180,
           bpm: 110,
           keyNote: 'Am',
-          catalogNumber: 'LH-CHAT',
+          catalogNumber: 'LS-CHAT',
           releaseYear: new Date().getFullYear(),
           soundType: 'indie',
           timelineMarkers: [],
@@ -2306,7 +2306,7 @@ export default function App() {
         matchedPlatform: activePlatform,
         contextBanner: currentSong
           ? `${currentSong.artist} - ${currentSong.title}`
-          : 'ListenHub Ağı',
+          : 'Lisphere Ağı',
         lastMessage: initialText,
         lastMessageTime: 'Şimdi',
         unreadCount: 0,
@@ -2511,8 +2511,8 @@ export default function App() {
         externalPlaybackStateRef.current = updatedExt;
         setExternalSyncState(updatedExt);
       }
-      if (audioOutputModeRef.current === 'listenhub') {
-        lastListenHubSyncedPlayingRef.current = true;
+      if (audioOutputModeRef.current === 'lisphere') {
+        lastLisphereSyncedPlayingRef.current = true;
       }
 
       externalSyncService.sendExternalSeek(targetSecond);
@@ -2644,8 +2644,8 @@ export default function App() {
           }
           if (isExtActive) {
             lastLocalExternalControlAtRef.current = Date.now();
-            if (audioOutputModeRef.current === 'listenhub') {
-              lastListenHubSyncedPlayingRef.current = false;
+            if (audioOutputModeRef.current === 'lisphere') {
+              lastLisphereSyncedPlayingRef.current = false;
             }
             externalSyncService.sendExternalPause();
           }
@@ -2667,8 +2667,8 @@ export default function App() {
           }
           if (isExtActive) {
             lastLocalExternalControlAtRef.current = Date.now();
-            if (audioOutputModeRef.current === 'listenhub') {
-              lastListenHubSyncedPlayingRef.current = true;
+            if (audioOutputModeRef.current === 'lisphere') {
+              lastLisphereSyncedPlayingRef.current = true;
             }
             if (safeSec !== null) {
               externalSyncService.sendExternalSeek(safeSec);
@@ -3203,7 +3203,7 @@ export default function App() {
                 );
               })()}
 
-            <div className={activeTab === 'lounge' ? 'flex-1 flex flex-col lh-tab-enter' : 'hidden'}>
+            <div className={activeTab === 'lounge' ? 'flex-1 flex flex-col ls-tab-enter' : 'hidden'}>
               <LiveLoungeTab
                 currentSong={currentSong}
                 users={activeSongListeners}
@@ -3243,14 +3243,14 @@ export default function App() {
                 externalSyncSource={externalSyncSource}
                 externalSyncState={externalSyncState}
                 audioOutputMode={audioOutputMode}
-                onPullAudioToListenHub={stableHandlePullAudioToListenHub}
+                onPullAudioToLisphere={stableHandlePullAudioToLisphere}
                 onReleaseAudioToExternal={stableHandleReleaseAudioToExternal}
                 onReleaseExternalSync={stableHandleReleaseExternalSync}
               />
             </div>
 
             {visitedTabs.has('rooms') && (
-              <div className={activeTab === 'rooms' ? 'flex-1 flex flex-col lh-tab-enter' : 'hidden'}>
+              <div className={activeTab === 'rooms' ? 'flex-1 flex flex-col ls-tab-enter' : 'hidden'}>
                 <Suspense fallback={<TabLoadingFallback />}>
                   <RoomsTab
                     currentSong={currentSong}
@@ -3275,7 +3275,7 @@ export default function App() {
             )}
 
             {visitedTabs.has('chat') && (
-              <div className={activeTab === 'chat' ? 'flex-1 flex flex-col lh-tab-enter' : 'hidden'}>
+              <div className={activeTab === 'chat' ? 'flex-1 flex flex-col ls-tab-enter' : 'hidden'}>
                 <Suspense fallback={<TabLoadingFallback />}>
                   <ChatTab
                     conversations={mergedConversations}
@@ -3315,7 +3315,7 @@ export default function App() {
             )}
 
             {visitedTabs.has('profile') && (
-              <div className={activeTab === 'profile' ? 'flex-1 flex flex-col lh-tab-enter' : 'hidden'}>
+              <div className={activeTab === 'profile' ? 'flex-1 flex flex-col ls-tab-enter' : 'hidden'}>
                 <Suspense fallback={<TabLoadingFallback />}>
                   <ProfileTab
                     userProfile={profileTabUserProfile}
@@ -3396,14 +3396,14 @@ export default function App() {
           />
 
           {toastMessage && (
-            <div className="fixed top-16 lg:top-5 left-1/2 -translate-x-1/2 z-[130] pointer-events-none lh-vinyl-glass text-[#F6F5F1] px-4 py-2 rounded-full shadow-2xl text-xs font-medium flex items-center gap-2 lh-toast-enter max-w-[90vw]">
+            <div className="fixed top-16 lg:top-5 left-1/2 -translate-x-1/2 z-[130] pointer-events-none ls-vinyl-glass text-[#F6F5F1] px-4 py-2 rounded-full shadow-2xl text-xs font-medium flex items-center gap-2 ls-toast-enter max-w-[90vw]">
               <span className="w-1.5 h-1.5 rounded-full bg-[var(--m3-tonal-primary,#F3E2C4)] shrink-0" />
               <span className="truncate">{toastMessage}</span>
             </div>
           )}
 
           {silentSyncNotice && !toastMessage && (
-            <div className="fixed top-16 lg:bottom-28 lg:top-auto right-4 z-[130] pointer-events-none bg-[#141418]/95 backdrop-blur-md border border-[#22C55E]/35 text-[#22C55E] px-3.5 py-2 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 lh-toast-enter">
+            <div className="fixed top-16 lg:bottom-28 lg:top-auto right-4 z-[130] pointer-events-none bg-[#141418]/95 backdrop-blur-md border border-[#22C55E]/35 text-[#22C55E] px-3.5 py-2 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 ls-toast-enter">
               <span>{silentSyncNotice}</span>
             </div>
           )}
@@ -3430,7 +3430,7 @@ export default function App() {
             externalSyncState={externalSyncState}
             audioOutputMode={audioOutputMode}
             onOpenRoomListeners={stableHandleOpenRoomListeners}
-            onPullAudioToListenHub={stableHandlePullAudioToListenHub}
+            onPullAudioToLisphere={stableHandlePullAudioToLisphere}
             onReleaseAudioToExternal={stableHandleReleaseAudioToExternal}
             onTogglePlay={stableHandleTogglePlay}
             onNextSong={stableHandleNextSong}
@@ -3495,13 +3495,13 @@ export default function App() {
               if (signatureSlotTarget !== null) {
                 const targetIdx = signatureSlotTarget;
                 const arr = safeLocalStorageGet<(Song | null)[]>(
-                  'listenhub_custom_top4_vitrin',
+                  'lisphere_custom_top4_vitrin',
                   [null, null, null, null]
                 );
                 const nextArr =
                   Array.isArray(arr) && arr.length === 4 ? [...arr] : [null, null, null, null];
                 nextArr[targetIdx] = song;
-                safeLocalStorageSet('listenhub_custom_top4_vitrin', nextArr);
+                safeLocalStorageSet('lisphere_custom_top4_vitrin', nextArr);
                 setSignatureVitrinVersion((v) => v + 1);
                 setSignatureSlotTarget(null);
                 showToast(`"${song.title}" #${targetIdx + 1} imza vitrinine eklendi.`, 2800);
@@ -3537,7 +3537,7 @@ export default function App() {
             onClose={() => setShowInstallModal(false)}
             deferredPrompt={deferredPrompt}
             onInstallSuccess={() => {
-              showToast('ListenHub ana ekranınıza kuruldu.', 3000);
+              showToast('Lisphere ana ekranınıza kuruldu.', 3000);
             }}
             onCheckForUpdates={pwa.checkForUpdates}
             isCheckingUpdates={pwa.isChecking}

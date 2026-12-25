@@ -1,8 +1,9 @@
-const LISTENHUB_TAB_PATTERNS = [
+const LISPHERE_TAB_PATTERNS = [
+  'https://lisphere.app/*',
+  'https://*.lisphere.app/*',
   'https://harmoniq-app-fawn.vercel.app/*',
-  'https://listenhub*.vercel.app/*',
+  'https://lisphere*.vercel.app/*',
   'http://localhost/*',
-  'https://*.listenhub.app/*',
   'https://*.run.app/*',
 ];
 
@@ -13,8 +14,8 @@ const YOUTUBE_TAB_PATTERNS = [
 
 const ALLOWED_CONTROL_ACTIONS = new Set(['play', 'pause', 'seek', 'mute', 'unmute']);
 
-const SESSION_PLAYBACK_KEY = 'listenhub_last_playback_payload';
-const SESSION_YT_TAB_KEY = 'listenhub_last_youtube_tab_id';
+const SESSION_PLAYBACK_KEY = 'lisphere_last_playback_payload';
+const SESSION_YT_TAB_KEY = 'lisphere_last_youtube_tab_id';
 
 let lastPlaybackPayload = null;
 let lastYoutubeTabId = null;
@@ -57,8 +58,8 @@ async function restoreSessionState() {
   return { payload: lastPlaybackPayload, tabId: lastYoutubeTabId };
 }
 
-function broadcastToListenHubTabs(message) {
-  chrome.tabs.query({ url: LISTENHUB_TAB_PATTERNS }, (tabs) => {
+function broadcastToLisphereTabs(message) {
+  chrome.tabs.query({ url: LISPHERE_TAB_PATTERNS }, (tabs) => {
     if (chrome.runtime.lastError || !Array.isArray(tabs)) return;
     for (const tab of tabs) {
       if (typeof tab.id !== 'number') continue;
@@ -72,7 +73,7 @@ function broadcastToListenHubTabs(message) {
 function broadcastControlToYouTubeTabs(action, time) {
   const sentIds = new Set();
   const payload = {
-    type: 'LISTENHUB_CONTROL_EXTERNAL',
+    type: 'LISPHERE_CONTROL_EXTERNAL',
     action,
     ...(typeof time === 'number' && Number.isFinite(time) ? { time } : {}),
   };
@@ -113,8 +114,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       lastYoutubeTabId = sender.tab.id;
     }
     persistSessionState(lastPlaybackPayload, lastYoutubeTabId);
-    broadcastToListenHubTabs({
-      type: 'LISTENHUB_EXT_PLAYBACK',
+    broadcastToLisphereTabs({
+      type: 'LISPHERE_EXT_PLAYBACK',
       payload: message.payload,
     });
     sendResponse({ ok: true });
@@ -122,7 +123,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (
-    message.type === 'LISTENHUB_CONTROL_EXTERNAL' &&
+    message.type === 'LISPHERE_CONTROL_EXTERNAL' &&
     ALLOWED_CONTROL_ACTIONS.has(message.action)
   ) {
     const safeTime =
@@ -134,7 +135,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return false;
   }
 
-  if (message.type === 'LISTENHUB_EXT_HELLO') {
+  if (message.type === 'LISPHERE_EXT_HELLO') {
     if (lastPlaybackPayload !== null) {
       sendResponse({
         ok: true,

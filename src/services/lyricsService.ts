@@ -29,7 +29,7 @@ interface LrcLibApiItem {
   syncedLyrics?: string | null;
 }
 
-const LYRICS_CACHE_STORAGE_KEY = 'listenhub_lyrics_cache_v1';
+const LYRICS_CACHE_STORAGE_KEY = 'lisphere_lyrics_cache_v1';
 const MAX_CACHED_LYRICS = 60;
 
 const memoryCache = new Map<string, LyricsResult>();

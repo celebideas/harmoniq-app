@@ -44,7 +44,7 @@ export interface ReactionBroadcastEvent {
 }
 
 const PRESENCE_TTL_MS = 45000; // 45 seconds timeout
-const CHANNEL_NAME = 'listenhub_live_presence';
+const CHANNEL_NAME = 'lisphere_live_presence';
 
 /**
  * Local multi-tab real-time heartbeat channel (BroadcastChannel).
@@ -236,7 +236,7 @@ class RealtimePresenceService {
         currentSecond: user.currentSecond,
         statusBubble: user.statusBubble || 'Canlı frekansta dinliyor',
         topArtists: [user.currentSongTitle],
-        bio: 'Gerçek zamanlı ListenHub dinleyicisi.',
+        bio: 'Gerçek zamanlı Lisphere dinleyicisi.',
         trustScore: Math.max(90, user.trustScore || 99),
         lastHeartbeatAgoSeconds: Math.floor((now - user.lastSeen) / 1000),
         isOnline: true,

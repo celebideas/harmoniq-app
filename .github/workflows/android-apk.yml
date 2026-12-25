@@ -1,4 +1,4 @@
-name: Build ListenHub Android APK
+name: Build Lisphere Android APK
 
 on:
   workflow_dispatch:
@@ -49,42 +49,48 @@ jobs:
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/listenhub-release.jks"
-            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/listenhub-release.jks" >> "$GITHUB_ENV"
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/lisphere-release.jks"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/lisphere-release.jks" >> "$GITHUB_ENV"
             echo "ANDROID_KEYSTORE_PASSWORD=$KEYSTORE_PASS" >> "$GITHUB_ENV"
-            echo "ANDROID_KEY_ALIAS=${KEY_ALIAS:-listenhub}" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_ALIAS=${KEY_ALIAS:-lisphere}" >> "$GITHUB_ENV"
             echo "ANDROID_KEY_PASSWORD=${KEY_PASS:-$KEYSTORE_PASS}" >> "$GITHUB_ENV"
           else
             keytool -genkeypair -v \
-              -keystore "$RUNNER_TEMP/listenhub-release.jks" \
+              -keystore "$RUNNER_TEMP/lisphere-release.jks" \
               -storetype PKCS12 \
               -keyalg RSA -keysize 2048 -validity 10000 \
-              -alias listenhub \
-              -storepass listenhub2026 \
-              -keypass listenhub2026 \
-              -dname "CN=ListenHub, O=ListenHub, C=TR"
-            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/listenhub-release.jks" >> "$GITHUB_ENV"
-            echo "ANDROID_KEYSTORE_PASSWORD=listenhub2026" >> "$GITHUB_ENV"
-            echo "ANDROID_KEY_ALIAS=listenhub" >> "$GITHUB_ENV"
-            echo "ANDROID_KEY_PASSWORD=listenhub2026" >> "$GITHUB_ENV"
+              -alias lisphere \
+              -storepass lisphere2026 \
+              -keypass lisphere2026 \
+              -dname "CN=Lisphere, O=Lisphere, C=TR"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/lisphere-release.jks" >> "$GITHUB_ENV"
+            echo "ANDROID_KEYSTORE_PASSWORD=lisphere2026" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_ALIAS=lisphere" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_PASSWORD=lisphere2026" >> "$GITHUB_ENV"
           fi
 
-      - name: Build signed release APK
+      - name: Build signed release APK & AAB
         working-directory: android
-        run: gradle assembleRelease --no-daemon
+        run: gradle assembleRelease bundleRelease --no-daemon
 
-      - name: Stage APK artifact
-        run: cp android/app/build/outputs/apk/release/app-release.apk ListenHub-v2.2.0.apk
+      - name: Stage APK and AAB artifacts
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk Lisphere-v2.3.0.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab Lisphere-v2.3.0.aab
 
-      - name: Upload APK artifact
+      - name: Upload Android artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ListenHub-Android-APK
-          path: ListenHub-v2.2.0.apk
+          name: Lisphere-Android-Release
+          path: |
+            Lisphere-v2.3.0.apk
+            Lisphere-v2.3.0.aab
           retention-days: 90
 
       - name: Attach APK to GitHub Release on tag
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: ListenHub-v2.2.0.apk
+          files: |
+            Lisphere-v2.3.0.apk
+            Lisphere-v2.3.0.aab

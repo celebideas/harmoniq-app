@@ -10,6 +10,7 @@ import {
   Copy,
   QrCode,
 } from 'lucide-react';
+import { LisphereLogo } from './LisphereLogo';
 
 interface Props {
   isOpen: boolean;
@@ -31,7 +32,7 @@ export const InstallAppModal: React.FC<Props> = ({
   const [isStandalone, setIsStandalone] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
 
-  // Public Production App URL
+  // Public Production App URL (automatically uses https://lisphere.app once custom domain is attached)
   const PUBLIC_APP_URL = 'https://harmoniq-app-fawn.vercel.app/';
 
   // Use current HTTPS origin when live, otherwise fall back to production URL
@@ -60,7 +61,6 @@ export const InstallAppModal: React.FC<Props> = ({
 
   useEffect(() => {
     if (!isOpen) return;
-    // Detect OS
     const ua = navigator.userAgent || '';
     if (/iPad|iPhone|iPod/.test(ua)) {
       setActiveOsTab('ios');
@@ -68,24 +68,22 @@ export const InstallAppModal: React.FC<Props> = ({
       setActiveOsTab('android');
     }
 
-    // Check if running as standalone PWA
     const isStandaloneMode =
       window.matchMedia('(display-mode: standalone)').matches ||
       (window.navigator as any).standalone === true;
     setIsStandalone(isStandaloneMode);
 
-    // Generate REAL scannable QR Code
     QRCode.toDataURL(activeUrl, {
       width: 260,
       margin: 2,
       color: {
-        dark: '#000000',
-        light: '#ffffff',
+        dark: '#09090B',
+        light: '#FFFDF8',
       },
       errorCorrectionLevel: 'M',
     })
       .then((url) => setQrDataUrl(url))
-      .catch((err) => console.error('Failed to generate real QR code:', err));
+      .catch((err) => console.error('Failed to generate QR code:', err));
   }, [isOpen, activeUrl]);
 
   if (!isOpen) return null;
@@ -112,13 +110,13 @@ export const InstallAppModal: React.FC<Props> = ({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="ListenHub Mobil Kurulum"
+      aria-label="Lisphere Mobil Kurulum"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md lh-modal-enter"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md ls-modal-enter"
     >
-      <div className="relative w-full max-w-lg lh-vinyl-glass rounded-3xl p-6 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto no-scrollbar">
+      <div className="relative w-full max-w-lg ls-vinyl-glass rounded-3xl p-6 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto no-scrollbar text-[#F6F5F1]">
         {/* Close Button */}
         <button
           type="button"
@@ -131,65 +129,69 @@ export const InstallAppModal: React.FC<Props> = ({
 
         {/* Modal Header */}
         <div className="flex items-center gap-3.5 pr-8">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-lime-400 to-emerald-500 text-neutral-950 flex items-center justify-center shadow-lg shrink-0">
-            <Smartphone className="w-6 h-6 stroke-[2.2]" />
+          <div
+            className="w-12 h-12 rounded-2xl ls-glass-panel flex items-center justify-center shadow-lg shrink-0"
+            style={{ color: 'var(--m3-tonal-primary, #F3E2C4)' }}
+          >
+            <LisphereLogo className="w-6 h-6" />
           </div>
           <div>
-            <h3 className="text-lg font-heading font-extrabold text-white tracking-tight flex items-center gap-2">
+            <h3 className="text-lg font-editorial font-bold text-white tracking-tight flex items-center gap-2 flex-wrap">
               <span>Telefona Yükle</span>
-              <span className="px-2 py-0.5 rounded-full bg-lime-400/20 text-lime-400 text-xs font-bold">
+              <span className="px-2.5 py-0.5 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.14)] border border-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.28)] text-[var(--m3-tonal-primary,#F3E2C4)] text-[11px] font-sans font-semibold">
                 Mobil Uygulama
               </span>
             </h3>
-            <p className="text-xs text-neutral-400 mt-0.5">
-              ListenHub'ı akıllı telefonunda tam ekran, reklamsız ve bağımsız uygulama olarak kullanın.
+            <p className="text-xs text-white/55 mt-0.5">
+              Lisphere'i telefonunda tam ekran, reklamsız ve bağımsız uygulama olarak kullan.
             </p>
           </div>
         </div>
 
         {/* Status: Standalone Mode */}
         {isStandalone ? (
-          <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center gap-3">
-            <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0" />
+          <div className="p-4 rounded-2xl bg-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.10)] border border-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.26)] flex items-center gap-3">
+            <CheckCircle2 className="w-5 h-5 text-[var(--m3-tonal-primary,#F3E2C4)] shrink-0" />
             <div className="text-xs">
-              <span className="font-bold text-emerald-300 block">
-                Uygulama Zaten Ana Ekranınızda!
+              <span className="font-semibold text-white block">
+                Lisphere Zaten Ana Ekranında
               </span>
-              <span className="text-neutral-300">
-                Şu anda bağımsız mobil modda çalışıyorsunuz. Kesintisiz müzik ve odalar hazır.
+              <span className="text-white/65">
+                Şu anda bağımsız mobil modda çalışıyorsun. Kesintisiz müzik ve frekans odaları hazır.
               </span>
             </div>
           </div>
         ) : (
-          /* Direct 1-Click Install Button if supported by browser */
           deferredPrompt && (
             <button
+              type="button"
               onClick={handleDirectInstall}
-              className="w-full py-3.5 px-4 rounded-2xl bg-lime-400 hover:bg-lime-300 text-neutral-950 font-heading font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg hover:shadow-lime-400/20 transition group"
+              className="m3-tonal-cta w-full py-3.5 px-4 rounded-full font-semibold text-sm flex items-center justify-center gap-2 shadow-lg transition active:scale-[0.98] cursor-pointer group"
             >
-              <Download className="w-5 h-5 stroke-[2.5] group-hover:translate-y-0.5 transition-transform" />
+              <Download className="w-4 h-4 stroke-[2.2] group-hover:translate-y-0.5 transition-transform" />
               <span>Tek Tıkla Telefona Kur</span>
             </button>
           )
         )}
 
-        {/* 2. REAL SCANNABLE QR CODE & DIRECT LINK ZONE */}
-        <div className="p-4 rounded-2xl bg-neutral-950 border border-neutral-800 space-y-3">
+        {/* Scannable QR Code & Direct Link Zone */}
+        <div className="p-4 rounded-2xl bg-black/35 border border-white/[0.08] space-y-3">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-neutral-200 font-bold flex items-center gap-1.5">
-              <QrCode className="w-4 h-4 text-lime-400" />
-              <span>Telefon Kamerasıyla Tara & Başlat:</span>
+            <span className="text-white/90 font-semibold flex items-center gap-1.5">
+              <QrCode className="w-4 h-4 text-[var(--m3-tonal-primary,#F3E2C4)]" />
+              <span>Kamera ile Tara & Başlat</span>
             </span>
-            <span className="text-xs text-lime-400 font-medium">Canlı QR Kod</span>
+            <span className="text-[11px] text-[var(--m3-tonal-primary,#F3E2C4)] font-medium">
+              Canlı QR
+            </span>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center gap-4 bg-neutral-900/80 p-3 rounded-2xl border border-neutral-800/80">
-            {/* Real scannable QR Code image */}
-            <div className="p-2 bg-white rounded-2xl shadow-xl shrink-0 flex items-center justify-center">
+          <div className="flex flex-col sm:flex-row items-center gap-4 bg-white/[0.03] p-3 rounded-2xl border border-white/[0.06]">
+            <div className="p-2 bg-[#FFFDF8] rounded-2xl shadow-xl shrink-0 flex items-center justify-center">
               {qrDataUrl ? (
                 <img
                   src={qrDataUrl}
-                  alt="ListenHub Uygulaması QR Kodu"
+                  alt="Lisphere Uygulaması QR Kodu"
                   className="w-36 h-36 object-contain"
                 />
               ) : (
@@ -200,19 +202,20 @@ export const InstallAppModal: React.FC<Props> = ({
             </div>
 
             <div className="flex-1 space-y-2.5 text-center sm:text-left w-full">
-              <p className="text-xs text-neutral-300 leading-relaxed">
-                Telefonunuzun <strong>kamerasını</strong> bu QR koda tutun veya aşağıdaki butona tıklayarak bağlantıyı doğrudan kopyalayın:
+              <p className="text-xs text-white/70 leading-relaxed">
+                Telefonunun <strong className="text-white">kamerasını</strong> bu QR koda tut veya bağlantıyı doğrudan kopyala:
               </p>
 
               <div className="flex flex-col gap-2">
                 <button
+                  type="button"
                   onClick={handleCopyLink}
-                  className="w-full py-2.5 px-3 rounded-xl bg-lime-400 hover:bg-lime-300 text-neutral-950 text-xs font-bold flex items-center justify-center gap-1.5 transition shadow"
+                  className="m3-tonal-cta w-full py-2.5 px-3 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-[0.98] cursor-pointer shadow"
                 >
                   {copied ? (
                     <>
-                      <CheckCircle2 className="w-4 h-4 text-neutral-950" />
-                      <span>Bağlantı Panoya Kopyalandı!</span>
+                      <CheckCircle2 className="w-4 h-4" />
+                      <span>Bağlantı Kopyalandı</span>
                     </>
                   ) : (
                     <>
@@ -222,30 +225,32 @@ export const InstallAppModal: React.FC<Props> = ({
                   )}
                 </button>
 
-                <div className="p-2 rounded-xl bg-neutral-950 border border-neutral-800 text-xs tabular-nums text-neutral-400 truncate max-w-full text-left">
+                <div className="p-2 rounded-xl bg-black/45 border border-white/[0.07] text-[11px] tabular-nums text-white/55 truncate max-w-full text-left">
                   {activeUrl}
                 </div>
 
-                {/* Custom URL Option for Shared Links */}
-                <div className="pt-1">
+                <div className="pt-0.5">
                   <button
+                    type="button"
                     onClick={() => setUseCustomUrl(!useCustomUrl)}
-                    className="text-xs text-neutral-400 hover:text-lime-400 underline transition"
+                    className="text-[11px] text-white/50 hover:text-[var(--m3-tonal-primary,#F3E2C4)] underline transition cursor-pointer"
                   >
-                    {useCustomUrl ? 'Geliştirme Linkine Dön' : 'Farklı Bir Paylaşım Linki mi Kullanıyorsunuz? (QR Değiştir)'}
+                    {useCustomUrl
+                      ? 'Varsayılan Linke Dön'
+                      : 'Farklı bir alan adı veya paylaşım linki kullan (QR Değiştir)'}
                   </button>
 
                   {useCustomUrl && (
                     <div className="mt-2 space-y-1.5">
                       <input
                         type="url"
-                        placeholder="Örn: AI Studio Share Linkini Yapıştırın"
+                        placeholder="Örn: https://lisphere.app"
                         value={customUrl}
                         onChange={(e) => setCustomUrl(e.target.value)}
-                        className="w-full px-3 py-1.5 rounded-xl bg-neutral-950 border border-neutral-700 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-lime-400"
+                        className="w-full px-3 py-1.5 rounded-xl bg-black/50 border border-white/[0.12] text-xs text-white placeholder-white/35 focus:outline-none focus:border-[var(--m3-tonal-primary,#F3E2C4)]"
                       />
-                      <span className="text-xs text-neutral-400 block text-left">
-                        Yapıştırdığınız linke göre QR kod anında yeniden üretilecektir.
+                      <span className="text-[11px] text-white/45 block text-left">
+                        Yapıştırdığın linke göre QR kod anında yeniden üretilir.
                       </span>
                     </div>
                   )}
@@ -255,98 +260,99 @@ export const InstallAppModal: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* 3. OS Platform Installation Steps */}
+        {/* OS Platform Installation Steps */}
         <div className="space-y-3">
-          <div className="flex rounded-xl bg-neutral-950 p-1 border border-neutral-800">
+          <div className="flex rounded-full bg-black/40 p-1 border border-white/[0.08]">
             <button
+              type="button"
               onClick={() => setActiveOsTab('android')}
-              className={`flex-1 py-2 text-xs font-bold rounded-lg transition ${
+              className={`flex-1 py-2 text-xs font-semibold rounded-full transition cursor-pointer flex items-center justify-center gap-1.5 ${
                 activeOsTab === 'android'
-                  ? 'bg-neutral-800 text-lime-400 shadow'
-                  : 'text-neutral-400 hover:text-white'
+                  ? 'bg-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.16)] text-[var(--m3-tonal-primary,#F3E2C4)] border border-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.28)]'
+                  : 'text-white/55 hover:text-white border border-transparent'
               }`}
             >
-              Android (Chrome / Samsung)
+              <Smartphone className="w-3.5 h-3.5" />
+              <span>Android (APK / Chrome)</span>
             </button>
             <button
+              type="button"
               onClick={() => setActiveOsTab('ios')}
-              className={`flex-1 py-2 text-xs font-bold rounded-lg transition ${
+              className={`flex-1 py-2 text-xs font-semibold rounded-full transition cursor-pointer ${
                 activeOsTab === 'ios'
-                  ? 'bg-neutral-800 text-lime-400 shadow'
-                  : 'text-neutral-400 hover:text-white'
+                  ? 'bg-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.16)] text-[var(--m3-tonal-primary,#F3E2C4)] border border-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.28)]'
+                  : 'text-white/55 hover:text-white border border-transparent'
               }`}
             >
               iPhone / iPad (Safari)
             </button>
           </div>
 
-          {/* Android Steps */}
           {activeOsTab === 'android' && (
-            <div className="p-4 rounded-2xl bg-neutral-950 border border-neutral-800/80 space-y-3 text-xs">
-              <span className="text-neutral-300 font-bold block">
+            <div className="p-4 rounded-2xl bg-black/35 border border-white/[0.08] space-y-3 text-xs">
+              <span className="text-white/90 font-semibold block">
                 Android'de 2 Adımda Ana Ekrana Ekleme:
               </span>
-              <ol className="space-y-2.5 text-neutral-400">
+              <ol className="space-y-2.5 text-white/65">
                 <li className="flex items-start gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-lime-400 text-neutral-950 font-bold flex items-center justify-center shrink-0 text-xs">
+                  <span className="w-5 h-5 rounded-full bg-[var(--m3-tonal-primary,#F3E2C4)] text-[#09090B] font-bold flex items-center justify-center shrink-0 text-[11px]">
                     1
                   </span>
                   <span>
-                    Chrome veya tarayıcınızın sağ üstündeki{' '}
-                    <strong className="text-white">üç nokta (⋮)</strong> menüsüne dokunun.
+                    Chrome veya tarayıcının sağ üstündeki{' '}
+                    <strong className="text-white">üç nokta (⋮)</strong> menüsüne dokun.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-lime-400 text-neutral-950 font-bold flex items-center justify-center shrink-0 text-xs">
+                  <span className="w-5 h-5 rounded-full bg-[var(--m3-tonal-primary,#F3E2C4)] text-[#09090B] font-bold flex items-center justify-center shrink-0 text-[11px]">
                     2
                   </span>
                   <span>
                     Açılan listeden{' '}
                     <strong className="text-white">"Uygulamayı Yükle"</strong> veya{' '}
-                    <strong className="text-white">"Ana Ekrana Ekle"</strong> butonuna dokunun.
+                    <strong className="text-white">"Ana Ekrana Ekle"</strong> seçeneğine dokun.
                   </span>
                 </li>
               </ol>
-              <div className="pt-2.5 border-t border-neutral-800 text-neutral-400 leading-relaxed">
-                <span className="text-neutral-200 font-semibold block mb-1">
+              <div className="pt-2.5 border-t border-white/[0.08] text-white/60 leading-relaxed">
+                <span className="text-white/90 font-semibold block mb-1">
                   Doğrudan Android APK Kurulumu:
                 </span>
-                İmzalı <code className="text-neutral-200">ListenHub-v2.2.0.apk</code> dosyasını kurduğunda Spotify, YouTube Music, Apple Music ve Deezer dinlemelerini arka planda otomatik yakalamak için Android <strong className="text-white">Ayarlar → Bildirim Erişimi</strong> menüsünden <em>ListenHub Canlı Müzik Algılama</em> iznini açabilirsin.
+                İmzalı <code className="text-[var(--m3-tonal-primary,#F3E2C4)]">Lisphere-v2.3.0.apk</code> dosyasını kurduğunda Spotify, YouTube Music, Apple Music ve Deezer dinlemelerini arka planda otomatik yakalamak için Android <strong className="text-white">Ayarlar → Bildirim Erişimi</strong> menüsünden <em>Lisphere Canlı Müzik Algılama</em> iznini açabilirsin.
               </div>
             </div>
           )}
 
-          {/* iOS Steps */}
           {activeOsTab === 'ios' && (
-            <div className="p-4 rounded-2xl bg-neutral-950 border border-neutral-800/80 space-y-3 text-xs">
-              <span className="text-neutral-300 font-bold block">
+            <div className="p-4 rounded-2xl bg-black/35 border border-white/[0.08] space-y-3 text-xs">
+              <span className="text-white/90 font-semibold block">
                 iOS Safari'de 2 Adımda Ana Ekrana Ekleme:
               </span>
-              <ol className="space-y-2.5 text-neutral-400">
+              <ol className="space-y-2.5 text-white/65">
                 <li className="flex items-start gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-lime-400 text-neutral-950 font-bold flex items-center justify-center shrink-0 text-xs">
+                  <span className="w-5 h-5 rounded-full bg-[var(--m3-tonal-primary,#F3E2C4)] text-[#09090B] font-bold flex items-center justify-center shrink-0 text-[11px]">
                     1
                   </span>
                   <span className="flex items-center gap-1.5 flex-wrap">
                     <span>Safari'nin alt menüsündeki</span>
                     <strong className="text-white flex items-center gap-1">
-                      <Share2 className="w-3.5 h-3.5 text-lime-400 inline" />
+                      <Share2 className="w-3.5 h-3.5 text-[var(--m3-tonal-primary,#F3E2C4)] inline" />
                       Paylaş
                     </strong>
-                    <span>butonuna dokunun.</span>
+                    <span>butonuna dokun.</span>
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-lime-400 text-neutral-950 font-bold flex items-center justify-center shrink-0 text-xs">
+                  <span className="w-5 h-5 rounded-full bg-[var(--m3-tonal-primary,#F3E2C4)] text-[#09090B] font-bold flex items-center justify-center shrink-0 text-[11px]">
                     2
                   </span>
                   <span className="flex items-center gap-1.5 flex-wrap">
                     <span>Açılan menüde aşağı kaydırıp</span>
                     <strong className="text-white flex items-center gap-1">
-                      <PlusSquare className="w-3.5 h-3.5 text-lime-400 inline" />
+                      <PlusSquare className="w-3.5 h-3.5 text-[var(--m3-tonal-primary,#F3E2C4)] inline" />
                       Ana Ekrana Ekle
                     </strong>
-                    <span>seçeneğini seçin.</span>
+                    <span>seçeneğini seç.</span>
                   </span>
                 </li>
               </ol>
@@ -357,8 +363,9 @@ export const InstallAppModal: React.FC<Props> = ({
         {/* Dismiss Button */}
         <div className="pt-1">
           <button
+            type="button"
             onClick={onClose}
-            className="w-full py-2.5 rounded-2xl bg-neutral-800 hover:bg-neutral-700 text-neutral-300 font-semibold text-xs transition"
+            className="w-full py-2.5 rounded-full ls-glass-chip text-white/80 hover:text-white font-semibold text-xs transition cursor-pointer"
           >
             Anladım, Uygulamaya Devam Et
           </button>

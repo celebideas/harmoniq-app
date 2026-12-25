@@ -41,7 +41,7 @@ const SPOTIFY_CALLBACK_HTML = `<!doctype html>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>ListenHub · Spotify Bağlantısı</title>
+    <title>Lisphere · Spotify Bağlantısı</title>
     <style>
       body {
         margin: 0;
@@ -49,20 +49,21 @@ const SPOTIFY_CALLBACK_HTML = `<!doctype html>
         display: flex;
         align-items: center;
         justify-content: center;
-        background: #0b0b0d;
-        color: #f5f5f7;
-        font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+        background: #09090b;
+        color: #f6f5f1;
+        font-family: -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", sans-serif;
         text-align: center;
         padding: 24px;
       }
       .card {
         max-width: 340px;
-        padding: 20px 24px;
-        border-radius: 16px;
-        background: #141418;
-        border: 1px solid rgba(255,255,255,0.08);
+        padding: 22px 26px;
+        border-radius: 20px;
+        background: rgba(20, 19, 17, 0.92);
+        border: 1px solid rgba(243, 226, 196, 0.16);
       }
-      p { margin: 8px 0 0; font-size: 13px; color: #8e8e98; }
+      strong { color: #f3e2c4; }
+      p { margin: 8px 0 0; font-size: 13px; color: rgba(246, 245, 241, 0.62); }
     </style>
   </head>
   <body>
@@ -79,7 +80,7 @@ const SPOTIFY_CALLBACK_HTML = `<!doctype html>
         if (window.opener && !window.opener.closed) {
           try {
             window.opener.postMessage(
-              { type: 'LISTENHUB_SPOTIFY_AUTH_CALLBACK', code: code, state: state, error: error },
+              { type: 'LISPHERE_SPOTIFY_AUTH_CALLBACK', code: code, state: state, error: error },
               window.location.origin
             );
           } catch (e) {}
@@ -138,7 +139,7 @@ async function startServer() {
           res
             .status(200)
             .send(
-              '<!doctype html><html lang="tr"><head><title>ListenHub</title></head><body>ListenHub yükleniyor...</body></html>'
+              '<!doctype html><html lang="tr"><head><title>Lisphere</title></head><body>Lisphere yükleniyor...</body></html>'
             );
         }
       });
@@ -147,7 +148,7 @@ async function startServer() {
 
   if (process.env.NODE_ENV !== 'test') {
     app.listen(port, '0.0.0.0', () => {
-      console.log(`ListenHub server listening on port ${port}`);
+      console.log(`Lisphere server listening on port ${port}`);
     });
   }
 }

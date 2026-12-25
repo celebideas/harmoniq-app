@@ -53,7 +53,7 @@ interface VibeNote {
   userRef?: LoungeUser;
 }
 
-const VIBE_NOTES_STORAGE_KEY = 'listenhub_vibe_notes_by_song';
+const VIBE_NOTES_STORAGE_KEY = 'lisphere_vibe_notes_by_song';
 
 const formatTimeShort = (secs: number) => {
   const safe = Math.max(0, Math.floor(secs || 0));
@@ -95,7 +95,7 @@ const KlipControlStrip: React.FC<KlipControlStripProps> = React.memo(
       <div
         onTouchStart={(e) => e.stopPropagation()}
         onTouchEnd={(e) => e.stopPropagation()}
-        className="mb-4 rounded-2xl p-3 lh-vinyl-glass space-y-2.5"
+        className="mb-4 rounded-2xl p-3 ls-vinyl-glass space-y-2.5"
       >
         <div className="flex items-center gap-2.5">
           <input
@@ -124,7 +124,7 @@ const KlipControlStrip: React.FC<KlipControlStripProps> = React.memo(
                 triggerHaptic(12);
                 handleVideoSeek(clampedSec - 10);
               }}
-              className="h-9 px-2.5 rounded-full lh-vinyl-join-btn text-xs font-medium active:scale-[0.96] cursor-pointer flex items-center gap-1"
+              className="h-9 px-2.5 rounded-full ls-vinyl-join-btn text-xs font-medium active:scale-[0.96] cursor-pointer flex items-center gap-1"
               title="10 saniye geri sar"
             >
               <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.8} />
@@ -155,7 +155,7 @@ const KlipControlStrip: React.FC<KlipControlStripProps> = React.memo(
                 triggerHaptic(12);
                 handleVideoSeek(clampedSec + 10);
               }}
-              className="h-9 px-2.5 rounded-full lh-vinyl-join-btn text-xs font-medium active:scale-[0.96] cursor-pointer flex items-center gap-1"
+              className="h-9 px-2.5 rounded-full ls-vinyl-join-btn text-xs font-medium active:scale-[0.96] cursor-pointer flex items-center gap-1"
               title="10 saniye ileri sar"
             >
               <RotateCw className="w-3.5 h-3.5" strokeWidth={1.8} />
@@ -169,7 +169,7 @@ const KlipControlStrip: React.FC<KlipControlStripProps> = React.memo(
               triggerHaptic(12);
               onCloseKlip();
             }}
-            className="h-9 px-3 rounded-full lh-vinyl-join-btn text-xs font-medium active:scale-[0.96] cursor-pointer flex items-center gap-1.5 shrink-0"
+            className="h-9 px-3 rounded-full ls-vinyl-join-btn text-xs font-medium active:scale-[0.96] cursor-pointer flex items-center gap-1.5 shrink-0"
           >
             <Headphones className="w-3.5 h-3.5" strokeWidth={1.8} />
             <span>Sese Dön</span>
@@ -181,7 +181,7 @@ const KlipControlStrip: React.FC<KlipControlStripProps> = React.memo(
 );
 KlipControlStrip.displayName = 'KlipControlStrip';
 
-const REACTIONS_STORAGE_KEY = 'listenhub_song_reactions_v1';
+const REACTIONS_STORAGE_KEY = 'lisphere_song_reactions_v1';
 
 const REACTION_ITEMS: ReadonlyArray<{
   key: 'fire' | 'guitar' | 'heart' | 'bolt';
@@ -455,7 +455,7 @@ interface Props {
   externalSyncSource?: ExternalPlaybackSource | null;
   externalSyncState?: ExternalPlaybackState | null;
   audioOutputMode?: AudioOutputMode;
-  onPullAudioToListenHub?: () => void;
+  onPullAudioToLisphere?: () => void;
   onReleaseAudioToExternal?: () => void;
   onReleaseExternalSync?: () => void;
 }
@@ -493,7 +493,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
   externalSyncSource = null,
   externalSyncState = null,
   audioOutputMode = 'external',
-  onPullAudioToListenHub,
+  onPullAudioToLisphere,
   onReleaseAudioToExternal,
   onReleaseExternalSync,
 }) => {
@@ -744,7 +744,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
           aria-label="Sahnen Hazır"
           className="text-center flex flex-col items-center justify-center space-y-5 py-4"
         >
-          <div className="w-20 h-20 rounded-[24px] lh-vinyl-glass flex items-center justify-center shadow-[0_24px_60px_rgba(0,0,0,0.6)]">
+          <div className="w-20 h-20 rounded-[24px] ls-vinyl-glass flex items-center justify-center shadow-[0_24px_60px_rgba(0,0,0,0.6)]">
             <Disc3
               className="w-9 h-9"
               style={{ color: 'var(--m3-tonal-primary, #F3E2C4)' }}
@@ -781,7 +781,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                   triggerHaptic(15);
                   onOpenYouTubeConnect();
                 }}
-                className="lh-vinyl-join-btn w-full sm:w-auto min-h-[46px] px-6 py-2.5 rounded-full font-medium text-sm active:scale-[0.97] cursor-pointer flex items-center justify-center gap-2"
+                className="ls-vinyl-join-btn w-full sm:w-auto min-h-[46px] px-6 py-2.5 rounded-full font-medium text-sm active:scale-[0.97] cursor-pointer flex items-center justify-center gap-2"
               >
                 <Link2 className="w-4 h-4" strokeWidth={1.8} />
                 <span>YouTube Music Bağla</span>
@@ -864,7 +864,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
             }}
             src={ytIframeSrc}
             onLoad={() => ytController.sendListeningHandshake()}
-            title="ListenHub YouTube Music Player"
+            title="Lisphere YouTube Music Player"
             className="w-full h-full border-0"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
@@ -888,7 +888,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
       {/* Swipe Visual Feedback */}
       {swipeHint && (
         <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center pointer-events-none">
-          <div className="px-5 py-2.5 rounded-full lh-vinyl-glass text-white font-medium text-xs flex items-center gap-2">
+          <div className="px-5 py-2.5 rounded-full ls-vinyl-glass text-white font-medium text-xs flex items-center gap-2">
             {swipeHint === 'next' ? (
               <>
                 <span>Sonraki Şarkı</span>
@@ -906,7 +906,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
 
       {/* Active Co-Listen Bar (only shown during live co-listening) */}
       {activeCoListen && (
-        <div className="mb-4 px-4 py-2 rounded-full lh-vinyl-glass flex items-center justify-between gap-3 max-w-2xl mx-auto lg:mx-0 w-full">
+        <div className="mb-4 px-4 py-2 rounded-full ls-vinyl-glass flex items-center justify-between gap-3 max-w-2xl mx-auto lg:mx-0 w-full">
           <div className="flex items-center gap-2 min-w-0">
             <span className="w-1.5 h-1.5 rounded-full bg-[var(--m3-tonal-primary,#F3E2C4)] animate-pulse shrink-0" />
             <span className="text-xs font-medium text-white/90 truncate">
@@ -921,7 +921,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                   triggerHaptic(12);
                   onSuggestCoListenSong();
                 }}
-                className="px-2.5 py-1 rounded-full lh-vinyl-join-btn text-[11px] font-medium cursor-pointer flex items-center gap-1"
+                className="px-2.5 py-1 rounded-full ls-vinyl-join-btn text-[11px] font-medium cursor-pointer flex items-center gap-1"
               >
                 <Music className="w-3 h-3" />
                 <span>Öner</span>
@@ -1082,7 +1082,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
         <section
           ref={mobileMemoriesRef}
           aria-label="Saniye Anıları"
-          className="w-full rounded-[22px] lh-vinyl-glass p-3.5 sm:p-4 space-y-2.5 scroll-mb-36"
+          className="w-full rounded-[22px] ls-vinyl-glass p-3.5 sm:p-4 space-y-2.5 scroll-mb-36"
         >
           <div
             onClick={() => {
@@ -1187,15 +1187,15 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                   setIsMobileMemoriesOpen(true);
                 }
               }}
-              className="lh-vinyl-join-btn px-4 py-1.5 rounded-full text-xs font-medium shrink-0 cursor-pointer active:scale-95"
+              className="ls-vinyl-join-btn px-4 py-1.5 rounded-full text-xs font-medium shrink-0 cursor-pointer active:scale-95"
             >
               Katıl
             </button>
           </div>
 
           {/* Smooth CSS Grid Accordion: Expandable Memories Composer + Quiet Reactions + Klip + Radio */}
-          <div className="lh-accordion-grid" data-open={isMobileMemoriesOpen ? 'true' : 'false'}>
-            <div className="lh-accordion-inner">
+          <div className="ls-accordion-grid" data-open={isMobileMemoriesOpen ? 'true' : 'false'}>
+            <div className="ls-accordion-inner">
               {isMobileMemoriesOpen && (
                 <div className="pt-3 border-t border-white/[0.07] space-y-3">
                   {editorialMemories.slice(1).map((mem) => (
@@ -1228,7 +1228,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                         <button
                           type="button"
                           onClick={() => setShowKlipMode((prev) => !prev)}
-                          className="lh-vinyl-join-btn px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer flex items-center gap-1"
+                          className="ls-vinyl-join-btn px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer flex items-center gap-1"
                         >
                           <Video className="w-3 h-3" />
                           <span>Klip</span>
@@ -1439,13 +1439,13 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
             const isExternalOutput = audioOutputMode === 'external';
 
             return (
-              <div className="mt-4 px-4 py-2.5 rounded-full lh-vinyl-glass flex items-center justify-between gap-3">
+              <div className="mt-4 px-4 py-2.5 rounded-full ls-vinyl-glass flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
                   <span className="text-xs font-medium text-white/80 truncate">
                     {isExternalOutput
                       ? `${sourceName} üzerinden dinleniyor`
-                      : `ListenHub üzerinden dinleniyor (${sourceName} senkron)`}
+                      : `Lisphere üzerinden dinleniyor (${sourceName} senkron)`}
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
@@ -1454,7 +1454,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                       type="button"
                       onClick={() => {
                         triggerHaptic(18);
-                        onPullAudioToListenHub?.();
+                        onPullAudioToLisphere?.();
                       }}
                       className="m3-tonal-cta px-3 py-1 rounded-full text-xs font-semibold cursor-pointer"
                     >
@@ -1467,7 +1467,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                         triggerHaptic(15);
                         onReleaseAudioToExternal?.();
                       }}
-                      className="lh-vinyl-join-btn px-3 py-1 rounded-full text-xs font-medium cursor-pointer"
+                      className="ls-vinyl-join-btn px-3 py-1 rounded-full text-xs font-medium cursor-pointer"
                     >
                       Sesi Geri Bırak
                     </button>
@@ -1490,7 +1490,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
 
         {/* RIGHT COLUMN (4 cols): SINGLE FLOATING SMOKED-GLASS PANEL ("Saniye Anıları" + "Aynı Frekansta") */}
         <aside className="lg:col-span-4 min-w-0">
-          <div className="rounded-[24px] lh-vinyl-glass p-6 space-y-6">
+          <div className="rounded-[24px] ls-vinyl-glass p-6 space-y-6">
             {/* Section A: Saniye Anıları (Editorial Timestamp List) */}
             <section aria-label="Saniye Anıları" className="space-y-3.5">
               <div className="flex items-center justify-between gap-2">
@@ -1598,7 +1598,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                           onSelectSong(roomSong);
                         }
                       }}
-                      className="lh-vinyl-join-btn px-3.5 py-1.5 rounded-lg text-xs font-medium shrink-0 cursor-pointer active:scale-95"
+                      className="ls-vinyl-join-btn px-3.5 py-1.5 rounded-lg text-xs font-medium shrink-0 cursor-pointer active:scale-95"
                     >
                       Katıl
                     </button>

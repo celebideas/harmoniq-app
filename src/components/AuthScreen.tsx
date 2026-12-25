@@ -11,7 +11,7 @@ import {
   Compass,
 } from 'lucide-react';
 import { triggerHaptic } from '../services/themeService';
-import { ListenHubLogo } from './ListenHubLogo';
+import { LisphereLogo } from './LisphereLogo';
 
 export interface AuthSession {
   userId: string;
@@ -33,8 +33,8 @@ interface LocalAccountRecord {
   createdAt: string;
 }
 
-export const AUTH_SESSION_KEY = 'listenhub_auth_session';
-const LOCAL_ACCOUNTS_KEY = 'listenhub_local_accounts_v1';
+export const AUTH_SESSION_KEY = 'lisphere_auth_session';
+const LOCAL_ACCOUNTS_KEY = 'lisphere_local_accounts_v1';
 
 export const getStoredAuthSession = (): AuthSession | null => {
   if (typeof window === 'undefined') return null;
@@ -72,7 +72,7 @@ export const clearAuthSession = (): void => {
 const hashPassword = async (
   password: string,
   salt: string,
-  tag: string = 'listenhub_v1'
+  tag: string = 'lisphere_v1'
 ): Promise<string> => {
   const input = `${salt.toLowerCase()}::${tag}::${password}`;
   if (typeof window !== 'undefined' && window.crypto?.subtle) {
@@ -197,7 +197,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         }
 
         const newRecord: LocalAccountRecord = {
-          userId: `lh_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          userId: `ls_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
           name: trimmedName,
           email: trimmedEmail,
           handle: buildHandleFromNameOrEmail(trimmedName, trimmedEmail),
@@ -220,8 +220,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         onAuthSuccess(session, true);
       } else {
         if (existing && existing.passwordHash !== hashed) {
-          const legacyHashed = await hashPassword(password, trimmedEmail, 'harmoniq_v1');
-          if (existing.passwordHash === legacyHashed) {
+          const legacyListenHub = await hashPassword(password, trimmedEmail, 'listenhub_v1');
+          const legacyHarmoniq = await hashPassword(password, trimmedEmail, 'harmoniq_v1');
+          if (existing.passwordHash === legacyListenHub || existing.passwordHash === legacyHarmoniq) {
             existing.passwordHash = hashed;
             saveLocalAccounts(accounts);
           } else {
@@ -239,7 +240,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             .replace(/\b\w/g, (c) => c.toUpperCase());
 
         const session: AuthSession = {
-          userId: existing?.userId || `lh_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          userId: existing?.userId || `ls_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
           name: resolvedName,
           email: trimmedEmail,
           handle: existing?.handle || buildHandleFromNameOrEmail(resolvedName, trimmedEmail),
@@ -283,7 +284,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         const alreadyOnboarded =
           !wasGuest &&
           typeof window !== 'undefined' &&
-          localStorage.getItem('listenhub_onboarding_completed') === 'true';
+          localStorage.getItem('lisphere_onboarding_completed') === 'true';
         const session: AuthSession = {
           userId: `google_${result.user.email.toLowerCase()}`,
           name: result.user.name || 'Müzik Kaşifi',
@@ -330,7 +331,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               'radial-gradient(ellipse 62% 48% at 50% 18%, rgba(243, 226, 196, 0.18) 0%, rgba(180, 146, 98, 0.06) 44%, transparent 74%)',
           }}
         />
-        <div className="lh-grain absolute inset-0" />
+        <div className="ls-grain absolute inset-0" />
       </div>
 
       {/* Main Content Container */}
@@ -338,15 +339,15 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         {/* Top Brand & Editorial Value Proposition */}
         <div className="flex flex-col items-center text-center space-y-3.5">
           <div
-            className="w-14 h-14 rounded-2xl lh-vinyl-glass flex items-center justify-center shadow-lg"
+            className="w-14 h-14 rounded-2xl ls-vinyl-glass flex items-center justify-center shadow-lg"
             style={{ color: 'var(--m3-tonal-primary, #F3E2C4)' }}
           >
-            <ListenHubLogo className="w-7 h-7" />
+            <LisphereLogo className="w-7 h-7" />
           </div>
 
           <div className="space-y-1.5">
             <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-white">
-              ListenHub
+              Lisphere
             </h1>
             <p className="text-sm sm:text-[15px] text-white/55 leading-relaxed max-w-xs mx-auto [text-wrap:balance]">
               Aynı şarkının aynı saniyesinde, gerçekten orada olanlarla.
@@ -354,8 +355,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           </div>
         </div>
 
-        {/* Frosted Yön 3 Atmospheric Auth Card */}
-        <div className="rounded-[28px] lh-hero-stage p-5 sm:p-6 space-y-4">
+        {/* Frosted Yön 1 Atmospheric Auth Card */}
+        <div className="rounded-[28px] ls-hero-stage p-5 sm:p-6 space-y-4">
           {/* Segmented Tab Switcher */}
           <div
             role="tablist"
@@ -509,7 +510,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               type="button"
               onClick={handleGoogleClick}
               disabled={isGoogleLoading || isSubmitting}
-              className="w-full min-h-[46px] px-4 rounded-full lh-glass-chip text-white font-semibold text-sm flex items-center justify-center gap-2.5 transition active:scale-[0.98] disabled:opacity-60 cursor-pointer"
+              className="w-full min-h-[46px] px-4 rounded-full ls-glass-chip text-white font-semibold text-sm flex items-center justify-center gap-2.5 transition active:scale-[0.98] disabled:opacity-60 cursor-pointer"
             >
               {isGoogleLoading ? (
                 <>

@@ -609,7 +609,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
         currentSecond: progressSeconds,
         statusBubble: 'Aynı frekanstayız',
         topArtists: ['Duman', 'Mor ve Ötesi'],
-        bio: 'ListenHub canlı dinleyicisi.',
+        bio: 'Lisphere canlı dinleyicisi.',
         trustScore: 98,
         lastHeartbeatAgoSeconds: 1,
         isOnline: true,
@@ -728,14 +728,14 @@ const NowPlayingModalInner: React.FC<Props> = ({
     const shareUrl = `${window.location.origin}/?track=${encodeURIComponent(
       song.title
     )}&artist=${encodeURIComponent(song.artist)}&t=${Math.floor(progressSeconds)}`;
-    const shareText = `ListenHub'da ${song.artist} – ${song.title} (${formatTime(
+    const shareText = `Lisphere'de ${song.artist} – ${song.title} (${formatTime(
       progressSeconds
     )}) anına katıl!`;
 
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
         await navigator.share({
-          title: 'ListenHub',
+          title: 'Lisphere',
           text: shareText,
           url: shareUrl,
         });
@@ -1440,7 +1440,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
             </span>
           </div>
 
-          {/* Right: Share ListenHub Moment + Queue/Song Picker */}
+          {/* Right: Share Lisphere Moment + Queue/Song Picker */}
           <div className="flex items-center gap-1">
             <div className="relative flex items-center">
               {shareCopied && (
@@ -1450,7 +1450,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
                   className="absolute right-full mr-2 top-1/2 -translate-y-1/2 z-[130] whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-semibold bg-white dark:bg-[#1C1C22] text-[#111113] dark:text-[#F5F5F7] border border-[#16A34A]/35 dark:border-[#22C55E]/35 shadow-lg flex items-center gap-1.5 pointer-events-none"
                 >
                   <Check className="w-3 h-3 text-[#16A34A] dark:text-[#22C55E] shrink-0" strokeWidth={2.5} />
-                  <span>ListenHub an bağlantısı kopyalandı</span>
+                  <span>Lisphere an bağlantısı kopyalandı</span>
                 </div>
               )}
               <button
@@ -1461,8 +1461,8 @@ const NowPlayingModalInner: React.FC<Props> = ({
                     ? 'bg-[#16A34A]/15 dark:bg-[#22C55E]/15 text-[#16A34A] dark:text-[#22C55E]'
                     : 'text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-[#F5F5F7] hover:bg-[#F1EFEA] dark:hover:bg-white/[0.08]'
                 }`}
-                title={shareCopied ? 'ListenHub an bağlantısı kopyalandı' : 'ListenHub Anını Paylaş'}
-                aria-label="ListenHub Anını Paylaş"
+                title={shareCopied ? 'Lisphere an bağlantısı kopyalandı' : 'Lisphere Anını Paylaş'}
+                aria-label="Lisphere Anını Paylaş"
               >
                 {shareCopied ? (
                   <Check className="w-4 h-4 text-[#16A34A] dark:text-[#22C55E]" strokeWidth={2.25} />
@@ -1544,7 +1544,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
         </section>
 
         {/* RIGHT COLUMN: Full-Height Scrollable Studio Panel (Sözler | Sıradaki | Radyo | Oda (X)) */}
-        <section className="lg:col-span-6 h-[calc(100dvh-132px)] max-h-[680px] flex flex-col rounded-2xl lh-vinyl-glass overflow-hidden">
+        <section className="lg:col-span-6 h-[calc(100dvh-132px)] max-h-[680px] flex flex-col rounded-2xl ls-vinyl-glass overflow-hidden">
           {/* Clean Single-Line 4-Tab Bar */}
           <div
             role="tablist"

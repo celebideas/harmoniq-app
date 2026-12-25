@@ -20,7 +20,7 @@ import {
 import { LoungeUser, Song } from '../types';
 import { sanitizeFormattedLocation } from '../services/locationService';
 
-const BLOCKED_USERS_STORAGE_KEY = 'listenhub_blocked_users';
+const BLOCKED_USERS_STORAGE_KEY = 'lisphere_blocked_users';
 const REPORT_CATEGORIES = ['Spam / Bot', 'Rahatsız Edici Dil', 'Sahte Profil'] as const;
 
 interface Props {
@@ -145,7 +145,7 @@ export const MiniProfileDrawer: React.FC<Props> = ({
       case 'apple_music':
         return { name: 'Apple Music', color: isLight ? 'text-pink-600' : 'text-pink-400' };
       default:
-        return { name: 'ListenHub', color: isLight ? 'text-[#63636B]' : 'text-[#8E8E98]' };
+        return { name: 'Lisphere', color: isLight ? 'text-[#63636B]' : 'text-[#8E8E98]' };
     }
   };
 
@@ -432,7 +432,7 @@ export const MiniProfileDrawer: React.FC<Props> = ({
                 {displaySong?.title || 'Canlı Dinleme'}
               </div>
               <div className={`text-xs truncate ${isLight ? 'text-[#63636B]' : 'text-[#8E8E98]'}`}>
-                {displaySong ? `${displaySong.artist} · ${displaySong.genre}` : 'ListenHub Ağı'}
+                {displaySong ? `${displaySong.artist} · ${displaySong.genre}` : 'Lisphere Ağı'}
               </div>
             </div>
           </div>
@@ -495,7 +495,7 @@ export const MiniProfileDrawer: React.FC<Props> = ({
               isLight ? 'text-[#63636B]' : 'text-[#8E8E98]'
             }`}
           >
-            <span className="truncate">{displaySong?.album || 'ListenHub'}</span>
+            <span className="truncate">{displaySong?.album || 'Lisphere'}</span>
             <span
               className={`flex items-center gap-1.5 font-medium shrink-0 ${
                 isLight ? 'text-[#16A34A]' : 'text-[#22C55E]'

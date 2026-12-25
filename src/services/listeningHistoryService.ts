@@ -1,13 +1,13 @@
 /**
  * Real-Time Listening History & Analytics Service
- * Persists genuine playback pulses and scrobbles into localStorage (`listenhub_play_history`)
+ * Persists genuine playback pulses and scrobbles into localStorage (`lisphere_play_history`)
  * and notifies subscribers live so Profile Weekly Insights & Musical Aura update in real time.
  */
 
 import { Song } from '../types';
 
-export const PLAY_HISTORY_STORAGE_KEY = 'listenhub_play_history';
-const HISTORY_UPDATED_EVENT = 'listenhub:play-history-updated';
+export const PLAY_HISTORY_STORAGE_KEY = 'lisphere_play_history';
+const HISTORY_UPDATED_EVENT = 'lisphere:play-history-updated';
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
 export interface TrackPlayRecord {
@@ -480,7 +480,7 @@ export function subscribeListeningHistory(callback: (history: ListeningHistorySt
 }
 
 /**
- * Compute authentic 7-day weekly summary from real listenhub_play_history
+ * Compute authentic 7-day weekly summary from real lisphere_play_history
  */
 export function computeWeeklyHistoryStats(history: ListeningHistoryStore) {
   const cutoff = Date.now() - SEVEN_DAYS_MS;

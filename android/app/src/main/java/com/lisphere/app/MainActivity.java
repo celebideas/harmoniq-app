@@ -1,4 +1,4 @@
-package com.listenhub.app;
+package com.lisphere.app;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
@@ -27,18 +27,19 @@ import org.json.JSONObject;
 
 public class MainActivity extends Activity {
 
+    // Active production URL (switch to "https://lisphere.app/" once custom domain DNS is live)
     private static final String APP_URL = "https://harmoniq-app-fawn.vercel.app/";
-    private static final String OBSIDIAN_BG = "#0B0B0D";
+    private static final String OBSIDIAN_BG = "#09090B";
     private static final int LOCATION_PERMISSION_CODE = 1001;
 
     private WebView webView;
     private String pendingGeoOrigin;
     private GeolocationPermissions.Callback pendingGeoCallback;
 
-    private final class ListenHubBridge {
+    private final class LisphereBridge {
         @JavascriptInterface
         public void controlPlayback(String action, double timeSec) {
-            ListenHubMediaListenerService.dispatchControl(action, timeSec);
+            LisphereMediaListenerService.dispatchControl(action, timeSec);
         }
 
         @JavascriptInterface
@@ -94,7 +95,7 @@ public class MainActivity extends Activity {
         // Strip `; wv` marker so Google OAuth flows remain compatible inside the wrapper
         String defaultUa = settings.getUserAgentString();
         if (defaultUa != null) {
-            settings.setUserAgentString(defaultUa.replace("; wv", "") + " ListenHubAndroid/2.2.0");
+            settings.setUserAgentString(defaultUa.replace("; wv", "") + " LisphereAndroid/2.3.0");
         }
 
         CookieManager cookieManager = CookieManager.getInstance();
@@ -103,7 +104,7 @@ public class MainActivity extends Activity {
             cookieManager.setAcceptThirdPartyCookies(webView, true);
         }
 
-        webView.addJavascriptInterface(new ListenHubBridge(), "ListenHubAndroid");
+        webView.addJavascriptInterface(new LisphereBridge(), "LisphereAndroid");
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
@@ -112,8 +113,8 @@ public class MainActivity extends Activity {
                 if (uri == null) return false;
                 String host = uri.getHost() != null ? uri.getHost().toLowerCase() : "";
                 if (
+                    host.endsWith("lisphere.app") ||
                     host.endsWith("harmoniq-app-fawn.vercel.app") ||
-                    host.endsWith("listenhub.app") ||
                     host.contains("vercel.app") ||
                     host.contains("accounts.google.com") ||
                     host.contains("firebaseapp.com") ||
@@ -170,7 +171,7 @@ public class MainActivity extends Activity {
             webView.loadUrl(APP_URL);
         }
 
-        ListenHubMediaListenerService.setListener(
+        LisphereMediaListenerService.setListener(
             (title, artist, album, durationSec, positionSec, isPlaying) -> {
                 try {
                     JSONObject payload = new JSONObject();
@@ -183,8 +184,8 @@ public class MainActivity extends Activity {
                     payload.put("isPlaying", isPlaying);
                     payload.put("updatedAt", System.currentTimeMillis());
                     String js =
-                        "window.ListenHubNative && window.ListenHubNative.onPlaybackUpdate && " +
-                        "window.ListenHubNative.onPlaybackUpdate(" + payload.toString() + ");";
+                        "window.LisphereNative && window.LisphereNative.onPlaybackUpdate && " +
+                        "window.LisphereNative.onPlaybackUpdate(" + payload.toString() + ");";
                     runOnUiThread(() -> {
                         if (webView != null) {
                             webView.evaluateJavascript(js, null);
@@ -217,13 +218,17 @@ public class MainActivity extends Activity {
             "<meta name='viewport' content='width=device-width,initial-scale=1'/>" +
             "<style>" +
             "body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;" +
-            "background:#0B0B0D;color:#F5F5F7;font-family:system-ui,-apple-system,sans-serif;padding:24px;text-align:center}" +
-            ".card{max-width:340px;background:#141418;border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:28px}" +
-            "h1{font-size:20px;margin:0 0 8px}p{font-size:14px;color:#8E8E98;margin:0 0 20px;line-height:1.5}" +
-            "a{display:inline-block;background:#F5F5F7;color:#0B0B0D;text-decoration:none;font-weight:700;" +
-            "font-size:14px;padding:12px 22px;border-radius:12px}" +
-            "</style></head><body><div class='card'><h1>Bağlantı Kurulamadı</h1>" +
-            "<p>ListenHub şu an çevrimdışı görünüyor. İnternet bağlantını kontrol edip tekrar dene.</p>" +
+            "background:radial-gradient(ellipse 70% 50% at 50% 18%,rgba(243,226,196,0.14),transparent 70%),#09090B;" +
+            "color:#F6F5F1;font-family:system-ui,-apple-system,sans-serif;padding:24px;text-align:center}" +
+            ".card{max-width:340px;background:rgba(22,21,19,0.9);border:1px solid rgba(243,226,196,0.16);" +
+            "border-radius:24px;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,0.65)}" +
+            ".brand{font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#F3E2C4;margin-bottom:10px;font-weight:700}" +
+            "h1{font-size:20px;margin:0 0 8px;font-weight:700}p{font-size:14px;color:rgba(246,245,241,0.62);margin:0 0 22px;line-height:1.5}" +
+            "a{display:inline-block;background:#F3E2C4;color:#09090B;text-decoration:none;font-weight:700;" +
+            "font-size:14px;padding:12px 24px;border-radius:999px}" +
+            "</style></head><body><div class='card'><div class='brand'>Lisphere</div>" +
+            "<h1>Bağlantı Kurulamadı</h1>" +
+            "<p>Lisphere şu an çevrimdışı görünüyor. İnternet bağlantını kontrol edip tekrar dene.</p>" +
             "<a href='" + APP_URL + "'>Tekrar Dene</a></div></body></html>";
         webView.loadDataWithBaseURL(APP_URL, html, "text/html", "UTF-8", null);
     }
@@ -260,7 +265,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        ListenHubMediaListenerService.setListener(null);
+        LisphereMediaListenerService.setListener(null);
         if (webView != null) {
             webView.destroy();
             webView = null;

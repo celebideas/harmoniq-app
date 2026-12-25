@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "ListenHub",
-  "short_name": "ListenHub",
-  "description": "ListenHub – Canlı frekans odaları ve senkronize zaman çizelgesiyle gerçek zamanlı sosyal müzik ağı.",
+  "name": "Lisphere",
+  "short_name": "Lisphere",
+  "description": "Lisphere – Canlı frekans odaları ve senkronize zaman çizelgesiyle gerçek zamanlı sosyal müzik ağı.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

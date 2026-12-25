@@ -32,8 +32,8 @@ import {
   derivePersonalTasteFromData,
 } from '../services/tasteSyncService';
 
-export const LAST_PLAYED_SONG_KEY = 'listenhub_last_played_song';
-export const LAST_PLAYED_SECOND_KEY = 'listenhub_last_played_second';
+export const LAST_PLAYED_SONG_KEY = 'lisphere_last_played_song';
+export const LAST_PLAYED_SECOND_KEY = 'lisphere_last_played_second';
 
 export function isTemplatePlaylist(id: string): boolean {
   return id === 'pl-yc-liked' || id === 'pl-yc-mix' || id === 'pl-yc-night';
@@ -185,7 +185,7 @@ export function useMusicLibrary({
   const [isYouTubeConnected, setIsYouTubeConnected] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
       const persisted = getPersistentYouTubeAccount();
-      return Boolean(persisted) || localStorage.getItem('listenhub_youtube_connected') === 'true';
+      return Boolean(persisted) || localStorage.getItem('lisphere_youtube_connected') === 'true';
     }
     return false;
   });

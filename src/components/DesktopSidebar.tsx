@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { UserProfile } from '../types';
 import { NavTab } from './BottomNav';
-import { ListenHubLogo } from './ListenHubLogo';
+import { LisphereLogo } from './LisphereLogo';
 import { triggerHaptic } from '../services/themeService';
 
 interface Props {
@@ -63,9 +63,9 @@ export const DesktopSidebar: React.FC<Props> = React.memo(({
   return (
     <aside
       aria-label="Masaüstü Navigasyon"
-      className="hidden lg:flex flex-col fixed left-4 top-4 bottom-[96px] w-[216px] z-30 rounded-[24px] lh-vinyl-glass px-4 py-5 select-none justify-between text-[#F6F5F1]"
+      className="hidden lg:flex flex-col fixed left-4 top-4 bottom-[96px] w-[216px] z-30 rounded-[24px] ls-vinyl-glass px-4 py-5 select-none justify-between text-[#F6F5F1]"
     >
-      {/* TOP: Quiet ListenHub Brand + Translucent Active Champagne Nav (Matches yon1_masaustu_sahne) */}
+      {/* TOP: Quiet Lisphere Brand + Translucent Active Champagne Nav (Matches yon1_masaustu_sahne) */}
       <div className="space-y-4">
         <button
           type="button"
@@ -79,10 +79,10 @@ export const DesktopSidebar: React.FC<Props> = React.memo(({
             className="w-7 h-7 flex items-center justify-center shrink-0"
             style={{ color: 'var(--m3-tonal-primary, #F3E2C4)' }}
           >
-            <ListenHubLogo className="w-6 h-6" />
+            <LisphereLogo className="w-6 h-6" />
           </span>
           <span className="text-[18px] font-semibold tracking-tight text-white leading-none">
-            ListenHub
+            Lisphere
           </span>
         </button>
 

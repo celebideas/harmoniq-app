@@ -2,7 +2,7 @@ import React from 'react';
 import { Download } from 'lucide-react';
 import { UserProfile } from '../types';
 import { NavTab } from './BottomNav';
-import { ListenHubLogo } from './ListenHubLogo';
+import { LisphereLogo } from './LisphereLogo';
 import { triggerHaptic } from '../services/themeService';
 
 interface Props {
@@ -21,7 +21,7 @@ export const TopHeader: React.FC<Props> = React.memo(({
   return (
     <header className="lg:hidden sticky top-0 z-40 pt-[env(safe-area-inset-top)] backdrop-blur-md select-none bg-[#09090B]/40 text-[#F6F5F1]">
       <div className="max-w-md mx-auto px-5 h-14 flex items-center justify-between gap-2">
-        {/* LEFT: Minimal Yön 1 ListenHub Brand Mark */}
+        {/* LEFT: Minimal Yön 1 Lisphere Brand Mark */}
         <button
           type="button"
           onClick={() => {
@@ -34,10 +34,10 @@ export const TopHeader: React.FC<Props> = React.memo(({
             className="w-6 h-6 flex items-center justify-center shrink-0"
             style={{ color: 'var(--m3-tonal-primary, #F3E2C4)' }}
           >
-            <ListenHubLogo className="w-6 h-6" />
+            <LisphereLogo className="w-6 h-6" />
           </span>
           <span className="text-[17px] font-semibold tracking-tight text-white leading-none">
-            ListenHub
+            Lisphere
           </span>
         </button>
 

@@ -1,4 +1,4 @@
-# ListenHub - Canlı Frekans Odaları (Lounge) & Evrensel Müzik Eşleşme
+# Lisphere - Canlı Frekans Odaları (Lounge) & Evrensel Müzik Eşleşme
 ## Ürün Gereksinim Dokümanı (PRD) & Mimari Şartname
 
 ### 1. Stratejik Analiz: Makromusic'in Hataları, Çıkarılacaklar ve Eklenecekler

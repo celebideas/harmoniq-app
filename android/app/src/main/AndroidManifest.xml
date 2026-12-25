@@ -7,7 +7,7 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
     <application
-        android:label="ListenHub"
+        android:label="Lisphere"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:hardwareAccelerated="true"
@@ -26,8 +26,8 @@
         </activity>
 
         <service
-            android:name=".ListenHubMediaListenerService"
-            android:label="ListenHub Canlı Müzik Algılama"
+            android:name=".LisphereMediaListenerService"
+            android:label="Lisphere Canlı Müzik Algılama"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
             android:exported="true">
             <intent-filter>
