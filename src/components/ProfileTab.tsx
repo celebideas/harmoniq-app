@@ -32,12 +32,12 @@ import {
   Navigation,
   Settings,
   CheckCircle2,
-  Download,
   LogOut,
-  Copy,
   Pencil,
   Smartphone,
   Puzzle,
+  Shield,
+  Ban,
 } from 'lucide-react';
 import {
   externalSyncService,
@@ -46,10 +46,9 @@ import {
 import {
   spotifySyncService,
   getConfiguredSpotifyClientId,
-  saveCustomSpotifyClientId,
-  getSpotifyRedirectUri,
-  hasEnvSpotifyClientId,
 } from '../services/spotifySyncService';
+import { MomentAuraShareModal } from './MomentAuraShareModal';
+import { getTotalMomentDropsCount } from '../services/momentDropsService';
 import {
   detectLocationByIP,
   setManualLocation,
@@ -137,6 +136,9 @@ interface Props {
   onToggleDynamicTone?: (enabled: boolean) => void;
   onLoadPopularCollection?: () => void;
   onLogout?: () => void;
+  blockedUserIds?: string[];
+  onUnblockUser?: (userId: string) => void;
+  onDeleteAccount?: () => Promise<{ ok: boolean; error?: string }>;
   shouldOpenSettings?: boolean;
   onConsumeOpenSettings?: () => void;
   onPickSongForSignatureSlot?: (slotIndex: number) => void;
@@ -459,6 +461,9 @@ export const ProfileTab: React.FC<Props> = React.memo(({
   onToggleDynamicTone,
   onLoadPopularCollection,
   onLogout,
+  blockedUserIds = [],
+  onUnblockUser,
+  onDeleteAccount,
   shouldOpenSettings = false,
   onConsumeOpenSettings,
   onPickSongForSignatureSlot,
@@ -468,8 +473,10 @@ export const ProfileTab: React.FC<Props> = React.memo(({
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [settingsTab, setSettingsTab] = useState<'profile' | 'account'>('profile');
   const [showStoryCardModal, setShowStoryCardModal] = useState(false);
-  const [isGeneratingStoryImage, setIsGeneratingStoryImage] = useState(false);
-  const [storyActionSuccess, setStoryActionSuccess] = useState<string | null>(null);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+  const [deleteAccountError, setDeleteAccountError] = useState<string | null>(null);
   const [toastNotice, setToastNotice] = useState<string | null>(null);
   const [viewingPlaylist, setViewingPlaylist] = useState<UserPlaylist | null>(null);
   const [isSyncingNow, setIsSyncingNow] = useState(false);
@@ -484,17 +491,12 @@ export const ProfileTab: React.FC<Props> = React.memo(({
   const [tempBio, setTempBio] = useState(userProfile.bio);
   const [tempCity, setTempCity] = useState(userProfile.city);
 
-  // Live External Player Sync states (Spotify PKCE, Chrome Extension, Android Bridge)
+  // Live External Player Sync states (Spotify OAuth, Chrome Extension, Android Bridge)
   const [externalChannels, setExternalChannels] = useState<ExternalSyncChannelStatus>(() =>
     externalSyncService.getChannelStatus()
   );
   const [spotifyConnecting, setSpotifyConnecting] = useState(false);
   const [spotifyError, setSpotifyError] = useState<string | null>(null);
-  const [showSpotifyClientIdBox, setShowSpotifyClientIdBox] = useState(false);
-  const [spotifyClientIdInput, setSpotifyClientIdInput] = useState<string>(() =>
-    getConfiguredSpotifyClientId()
-  );
-  const [copiedRedirectUri, setCopiedRedirectUri] = useState(false);
 
   useEffect(() => {
     const unsub = externalSyncService.subscribe((snapshot) => {
@@ -506,15 +508,16 @@ export const ProfileTab: React.FC<Props> = React.memo(({
   const handleConnectSpotify = async () => {
     triggerHaptic(15);
     setSpotifyError(null);
-    const activeClientId = (spotifyClientIdInput || getConfiguredSpotifyClientId()).trim();
+    const activeClientId = getConfiguredSpotifyClientId().trim();
     if (!activeClientId) {
-      setShowSpotifyClientIdBox(true);
+      setSpotifyError(
+        'Spotify otomatik OAuth yakında açılacak. Şimdilik Android uygulamada otomatik takip ve sahnedeki "Spotify\'da Aç" bağlantısı aktif.'
+      );
       return;
     }
     setSpotifyConnecting(true);
     try {
       await spotifySyncService.connect(activeClientId);
-      setShowSpotifyClientIdBox(false);
       setToastNotice('Spotify canlı takip bağlandı.');
       window.setTimeout(() => setToastNotice(null), 3000);
     } catch (err: any) {
@@ -532,13 +535,18 @@ export const ProfileTab: React.FC<Props> = React.memo(({
     window.setTimeout(() => setToastNotice(null), 2600);
   };
 
-  const handleCopySpotifyRedirectUri = () => {
-    const uri = getSpotifyRedirectUri();
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(uri).catch(() => {});
+  const handleConfirmDeleteAccount = async () => {
+    if (!onDeleteAccount || deleteConfirmText.trim().toUpperCase() !== 'SIL') return;
+    setIsDeletingAccount(true);
+    setDeleteAccountError(null);
+    const res = await onDeleteAccount();
+    setIsDeletingAccount(false);
+    if (!res.ok) {
+      setDeleteAccountError(res.error || 'Hesap silinemedi, tekrar deneyin.');
+      return;
     }
-    setCopiedRedirectUri(true);
-    window.setTimeout(() => setCopiedRedirectUri(false), 2000);
+    setDeleteConfirmOpen(false);
+    setShowSettingsModal(false);
   };
 
   const handleLoadPopularCollection = () => {
@@ -768,13 +776,6 @@ export const ProfileTab: React.FC<Props> = React.memo(({
       setIsSyncingNow(false);
     }
   };
-
-  const totalLibraryTracks = useMemo(
-    () =>
-      syncedPlaylists.reduce((acc, p) => acc + (p.tracks?.length || p.trackCount || 0), 0) +
-      favoriteSongs.length,
-    [syncedPlaylists, favoriteSongs.length]
-  );
 
   const formatDuration = (secs: number) => {
     const m = Math.floor(secs / 60);
@@ -1128,7 +1129,6 @@ export const ProfileTab: React.FC<Props> = React.memo(({
   }, [liveWeeklyHistory, allWeeklyTracks, sanitizedFavoriteArtists, favoriteSongs]);
 
   // 100% Authentic Weekly Duration & Scrobble Counters (zero synthetic 22 saat / 1071 fallback)
-  const totalLibraryCount = totalLibraryTracks;
   const weeklyScrobbleCount = liveWeeklyHistory.weeklyScrobbles;
   const weeklyTotalSeconds = liveWeeklyHistory.weeklySeconds;
   const weeklyHours = Math.floor(weeklyTotalSeconds / 3600);
@@ -1312,440 +1312,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
     };
   }, [sortedWeeklyArtists, sanitizedFavoriteArtists, subscribedChannels]);
 
-  // CORS-safe image loader for HTML5 canvas export without tainted canvas errors
-  const loadSafeImage = (url?: string): Promise<HTMLImageElement | null> => {
-    if (!url) return Promise.resolve(null);
-    return new Promise((resolve) => {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      let done = false;
-      const timer = setTimeout(() => {
-        if (!done) {
-          done = true;
-          resolve(null);
-        }
-      }, 2500);
-
-      img.onload = () => {
-        if (!done) {
-          done = true;
-          clearTimeout(timer);
-          resolve(img);
-        }
-      };
-      img.onerror = () => {
-        if (!done) {
-          done = true;
-          clearTimeout(timer);
-          resolve(null);
-        }
-      };
-      img.src = url;
-    });
-  };
-
-  // High-Resolution 1080x1920 Instagram Story Canvas Renderer
-  const renderStoryCanvas = async (includeExternalImages: boolean = true): Promise<HTMLCanvasElement> => {
-    const canvas = document.createElement('canvas');
-    canvas.width = 1080;
-    canvas.height = 1920;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return canvas;
-
-    // Load images safely in parallel
-    let avatarImg: HTMLImageElement | null = null;
-    let top4Imgs: (HTMLImageElement | null)[] = [null, null, null, null];
-
-    if (includeExternalImages) {
-      try {
-        [avatarImg, ...top4Imgs] = await Promise.all([
-          loadSafeImage(userProfile.avatarUrl || googleUser?.photoUrl),
-          ...displayedTop4Tracks.map((t) => loadSafeImage(t?.coverUrl)),
-        ]);
-      } catch {
-        // Fallback gracefully without external images
-      }
-    }
-
-    // Helper: Rounded Rectangle with optional clip or stroke
-    const fillRoundRect = (
-      x: number,
-      y: number,
-      w: number,
-      h: number,
-      r: number,
-      fillStyle: string | CanvasGradient,
-      strokeStyle?: string
-    ) => {
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
-      ctx.fillStyle = fillStyle;
-      ctx.fill();
-      if (strokeStyle) {
-        ctx.strokeStyle = strokeStyle;
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      }
-      ctx.restore();
-    };
-
-    // 1. Dark Gradient Mesh Background
-    const bgGrad = ctx.createLinearGradient(0, 0, 1080, 1920);
-    bgGrad.addColorStop(0, '#04130e');
-    bgGrad.addColorStop(0.35, '#090a0f');
-    bgGrad.addColorStop(0.7, '#070913');
-    bgGrad.addColorStop(1, '#0e0b1f');
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, 1080, 1920);
-
-    // Glowing Ambient Orbs
-    const orb1 = ctx.createRadialGradient(880, 260, 20, 880, 260, 520);
-    orb1.addColorStop(0, 'rgba(16, 185, 129, 0.35)');
-    orb1.addColorStop(1, 'rgba(16, 185, 129, 0)');
-    ctx.fillStyle = orb1;
-    ctx.fillRect(360, 0, 720, 780);
-
-    const orb2 = ctx.createRadialGradient(200, 1680, 20, 200, 1680, 600);
-    orb2.addColorStop(0, 'rgba(99, 102, 241, 0.3)');
-    orb2.addColorStop(1, 'rgba(99, 102, 241, 0)');
-    ctx.fillStyle = orb2;
-    ctx.fillRect(0, 1080, 800, 840);
-
-    // Outer subtle border
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(50, 50, 980, 1820);
-
-    // Top Header: LISPHERE • FREKANS KİMLİK KARTI
-    ctx.font = 'bold 34px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#D8EE78';
-    ctx.fillText('🎧 LISPHERE • FREKANS KİMLİK KARTI', 90, 125);
-
-    // User Profile Box
-    fillRoundRect(90, 165, 900, 165, 28, 'rgba(255, 255, 255, 0.04)', 'rgba(255, 255, 255, 0.08)');
-
-    // User Avatar Drawing (with real image or stylish initial gradient)
-    if (avatarImg) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(175, 247, 48, 0, Math.PI * 2);
-      ctx.clip();
-      ctx.drawImage(avatarImg, 127, 199, 96, 96);
-      ctx.restore();
-      ctx.strokeStyle = '#10b981';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(175, 247, 48, 0, Math.PI * 2);
-      ctx.stroke();
-    } else {
-      const avatarGrad = ctx.createLinearGradient(130, 205, 230, 305);
-      avatarGrad.addColorStop(0, '#10b981');
-      avatarGrad.addColorStop(1, '#06b6d4');
-      ctx.fillStyle = avatarGrad;
-      ctx.beginPath();
-      ctx.arc(175, 247, 48, 0, Math.PI * 2);
-      ctx.fill();
-
-      const initials = (userProfile.youtubeAccount?.name || userProfile.name || 'YC')
-        .split(' ')
-        .map((n) => n[0])
-        .join('')
-        .slice(0, 2)
-        .toUpperCase();
-      ctx.font = 'bold 36px system-ui, -apple-system, sans-serif';
-      ctx.fillStyle = '#052e16';
-      ctx.textAlign = 'center';
-      ctx.fillText(initials, 175, 260);
-      ctx.textAlign = 'left';
-    }
-
-    // User Name & Handle
-    ctx.font = 'bold 38px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(userProfile.youtubeAccount?.name || userProfile.name, 245, 235);
-
-    ctx.font = '500 24px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
-    ctx.fillText(userProfile.youtubeAccount?.handle || '@lisphere_user', 245, 275);
-
-    // 2. MÜZİKAL AURA HERO BANNER
-    fillRoundRect(90, 360, 900, 330, 32, 'rgba(16, 185, 129, 0.08)', 'rgba(16, 185, 129, 0.28)');
-
-    // Aura Tag
-    fillRoundRect(130, 395, 210, 36, 18, 'rgba(16, 185, 129, 0.25)', 'rgba(16, 185, 129, 0.5)');
-    ctx.font = 'bold 18px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#6ee7b7';
-    ctx.fillText('✨ MÜZİKAL AURA', 148, 420);
-
-    // Persona Title
-    ctx.font = '900 58px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(weeklyPersona, 130, 505);
-
-    // Persona Description
-    ctx.font = '400 26px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
-    const words = weeklyPersonaDesc.split(' ');
-    let line = '';
-    let y = 560;
-    for (let i = 0; i < words.length; i++) {
-      const testLine = line + words[i] + ' ';
-      const metrics = ctx.measureText(testLine);
-      if (metrics.width > 820 && i > 0) {
-        ctx.fillText(line, 130, y);
-        line = words[i] + ' ';
-        y += 36;
-      } else {
-        line = testLine;
-      }
-    }
-    ctx.fillText(line, 130, y);
-
-    // 3. 📌 İMZA PARÇALARIM (TOP 4 VİTRİN)
-    fillRoundRect(90, 715, 900, 320, 28, 'rgba(255, 255, 255, 0.03)', 'rgba(255, 255, 255, 0.07)');
-    ctx.font = 'bold 24px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText('📌 İmza Parçalarım (Top 4 Vitrin)', 130, 755);
-
-    // 4 Vitrin Kartı Çizimi
-    const vitrinY = 780;
-    const cardW = 195;
-    const cardH = 225;
-    const gap = 25;
-    const startX = 120;
-
-    displayedTop4Tracks.forEach((t, i) => {
-      const cx = startX + i * (cardW + gap);
-      const img = top4Imgs[i];
-
-      fillRoundRect(cx, vitrinY, cardW, cardH, 18, 'rgba(0, 0, 0, 0.4)', 'rgba(255, 255, 255, 0.12)');
-
-      // Draw Album Cover if loaded, or stylized gradient
-      if (img) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(cx + 16, vitrinY);
-        ctx.arcTo(cx + cardW, vitrinY, cx + cardW, vitrinY + 140, 16);
-        ctx.arcTo(cx + cardW, vitrinY + 140, cx, vitrinY + 140, 0);
-        ctx.arcTo(cx, vitrinY + 140, cx, vitrinY, 0);
-        ctx.arcTo(cx, vitrinY, cx + cardW, vitrinY, 16);
-        ctx.closePath();
-        ctx.clip();
-        ctx.drawImage(img, cx, vitrinY, cardW, 140);
-        ctx.restore();
-      } else {
-        const coverGrad = ctx.createLinearGradient(cx, vitrinY, cx + cardW, vitrinY + 140);
-        coverGrad.addColorStop(0, i === 0 ? '#27272A' : i === 1 ? '#312e81' : i === 2 ? '#065f46' : '#3f3f46');
-        coverGrad.addColorStop(1, '#121210');
-        fillRoundRect(cx, vitrinY, cardW, 140, 16, coverGrad);
-        ctx.font = 'bold 36px system-ui, -apple-system, sans-serif';
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
-        ctx.textAlign = 'center';
-        ctx.fillText('♪', cx + cardW / 2, vitrinY + 85);
-        ctx.textAlign = 'left';
-      }
-
-      // Rank Badge (#1..#4)
-      fillRoundRect(cx + 8, vitrinY + 8, 38, 26, 8, i === 0 ? '#F6F5F1' : 'rgba(0, 0, 0, 0.75)');
-      ctx.font = 'bold 15px system-ui, -apple-system, sans-serif';
-      ctx.fillStyle = i === 0 ? '#121210' : '#ffffff';
-      ctx.textAlign = 'center';
-      ctx.fillText(`#${i + 1}`, cx + 27, vitrinY + 26);
-      ctx.textAlign = 'left';
-
-      // Title & Artist
-      ctx.font = 'bold 17px system-ui, -apple-system, sans-serif';
-      ctx.fillStyle = '#ffffff';
-      const maxTitleW = cardW - 20;
-      let tName = t?.title || (t === null ? 'Boş Vitrin' : 'Şarkı');
-      if (ctx.measureText(tName).width > maxTitleW) {
-        while (tName.length > 3 && ctx.measureText(tName + '...').width > maxTitleW) {
-          tName = tName.slice(0, -1);
-        }
-        tName += '...';
-      }
-      ctx.fillText(tName, cx + 10, vitrinY + 172);
-
-      ctx.font = '400 15px system-ui, -apple-system, sans-serif';
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
-      let aName = t?.artist || (t === null ? 'Seçilmedi' : 'Sanatçı');
-      if (ctx.measureText(aName).width > maxTitleW) {
-        aName = aName.slice(0, 12) + '...';
-      }
-      ctx.fillText(aName, cx + 10, vitrinY + 200);
-    });
-
-    // 4. KEY WRAPPED METRICS
-    // Box 1: Listening Time
-    fillRoundRect(90, 1060, 900, 130, 24, 'rgba(255, 255, 255, 0.04)', 'rgba(255, 255, 255, 0.08)');
-    ctx.font = '500 20px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
-    ctx.fillText('🎧 HAFTALIK DİNLEME SÜRESİ', 130, 1100);
-    ctx.font = 'bold 42px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#a3e635';
-    ctx.fillText(`${weeklyHours} saat ${weeklyRemainingMinutes} dakika`, 130, 1155);
-    ctx.font = '400 20px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-    ctx.textAlign = 'right';
-    ctx.fillText(`${weeklyScrobbleCount} parça dinlendi`, 950, 1155);
-    ctx.textAlign = 'left';
-
-    // Box 2: #1 Artist
-    fillRoundRect(90, 1215, 900, 130, 24, 'rgba(255, 255, 255, 0.04)', 'rgba(255, 255, 255, 0.08)');
-    ctx.font = '500 20px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
-    ctx.fillText('👑 1 NUMARALI SANATÇI', 130, 1255);
-    ctx.font = 'bold 42px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#fde047';
-    ctx.fillText(topArtistName, 130, 1310);
-    ctx.font = '400 20px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-    ctx.textAlign = 'right';
-    ctx.fillText(`${sortedWeeklyArtists[0]?.tracksCount || 24} parça tekrarlandı`, 950, 1310);
-    ctx.textAlign = 'left';
-
-    // Box 3: Dominant Genre
-    fillRoundRect(90, 1370, 900, 130, 24, 'rgba(255, 255, 255, 0.04)', 'rgba(255, 255, 255, 0.08)');
-    ctx.font = '500 20px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
-    ctx.fillText('📊 BASKIN MÜZİK TÜRÜ', 130, 1410);
-    ctx.font = 'bold 42px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillText(topGenreName, 130, 1465);
-    ctx.font = '400 20px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-    ctx.textAlign = 'right';
-    ctx.fillText(`Haftalık akışın %${sortedWeeklyGenres[0]?.percentage || 42}'si`, 950, 1465);
-    ctx.textAlign = 'left';
-
-    // 5. WAVEFORM SOUNDBAR
-    const barStartX = 90;
-    const barStartY = 1530;
-    const totalBars = 36;
-    for (let i = 0; i < totalBars; i++) {
-      const heightMultiplier = Math.sin((i / totalBars) * Math.PI * 3) * 0.5 + 0.5;
-      const bHeight = 15 + heightMultiplier * 55;
-      const bx = barStartX + i * 25;
-      const by = barStartY + (70 - bHeight) / 2;
-      ctx.fillStyle = i % 3 === 0 ? 'rgba(16, 185, 129, 0.85)' : 'rgba(255, 255, 255, 0.25)';
-      fillRoundRect(bx, by, 12, bHeight, 6, ctx.fillStyle);
-    }
-
-    // 6. FOOTER BRANDING & REZONANS
-    fillRoundRect(90, 1630, 900, 160, 28, 'rgba(0, 0, 0, 0.55)', 'rgba(216, 238, 120, 0.18)');
-    ctx.font = 'bold 28px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#F6F5F1';
-    ctx.fillText('lisphere.app • Dinleme Frekansı', 130, 1695);
-
-    ctx.font = '500 20px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-    ctx.fillText('Dinleme zevkini doğrula, frekansını keşfet.', 130, 1740);
-
-    ctx.textAlign = 'right';
-    ctx.font = 'bold 24px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#D8EE78';
-    ctx.fillText('Senkronize Dinle ⚡', 950, 1715);
-    ctx.textAlign = 'left';
-
-    return canvas;
-  };
-
-  const handleDownloadStoryCard = async () => {
-    setIsGeneratingStoryImage(true);
-    setStoryActionSuccess(null);
-    try {
-      let canvas: HTMLCanvasElement;
-      let dataUrl: string = '';
-
-      try {
-        // Attempt high-res render with CORS-loaded album covers
-        canvas = await renderStoryCanvas(true);
-        dataUrl = canvas.toDataURL('image/png');
-      } catch (corsErr) {
-        console.warn('Canvas tainted by external image CORS, switching to guaranteed vector render:', corsErr);
-        // Guaranteed fallback: renders pure vectors and gradients without external images, completely immune to CORS
-        canvas = await renderStoryCanvas(false);
-        dataUrl = canvas.toDataURL('image/png');
-      }
-
-      const a = document.createElement('a');
-      a.download = 'lisphere-aura-karti.png';
-      a.href = dataUrl;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-
-      setStoryActionSuccess('Görsel başarıyla galerinize / cihazınıza indirildi! (1080x1920 PNG)');
-      setTimeout(() => setStoryActionSuccess(null), 4000);
-    } catch (e: any) {
-      console.error('Failed to download story image:', e);
-      setStoryActionSuccess('İndirme sırasında bir sorun oluştu, lütfen tekrar deneyin.');
-    } finally {
-      setIsGeneratingStoryImage(false);
-    }
-  };
-
-  const handleShareStoryCard = async () => {
-    setIsGeneratingStoryImage(true);
-    try {
-      let canvas: HTMLCanvasElement;
-      try {
-        canvas = await renderStoryCanvas(true);
-      } catch {
-        canvas = await renderStoryCanvas(false);
-      }
-
-      canvas.toBlob(async (blob) => {
-        if (!blob) {
-          handleCopyWeeklySummary();
-          setIsGeneratingStoryImage(false);
-          return;
-        }
-        const file = new File([blob], 'lisphere-aura-karti.png', { type: 'image/png' });
-        if (typeof navigator !== 'undefined' && navigator.canShare && navigator.canShare({ files: [file] })) {
-          try {
-            await navigator.share({
-              title: `Lisphere Frekans Kimliği · ${weeklyPersona}`,
-              text: `🎧 Bu haftaki Lisphere Müzikal Auram: ${weeklyPersona}! Toplam ${weeklyHours} saat dinleme, #1 sanatçı ${topArtistName}.`,
-              files: [file],
-            });
-          } catch {
-            // Share cancelled or not supported
-          }
-        } else {
-          handleDownloadStoryCard();
-        }
-        setIsGeneratingStoryImage(false);
-      }, 'image/png');
-    } catch {
-      handleDownloadStoryCard();
-    }
-  };
-
-  const handleCopyWeeklySummary = () => {
-    const genresList = sortedWeeklyGenres.map((g) => `${g.genre} (%${g.percentage})`).join(', ');
-    const artistsList = sortedWeeklyArtists.map((a) => `#${a.rank} ${a.name}`).join(' · ');
-    const anthemLine = weeklyAnthemSong
-      ? `\nHaftanın Şarkısı: ${weeklyAnthemSong.artist} - ${weeklyAnthemSong.title}`
-      : '';
-    const summaryText = `Lisphere · Haftalık Müzik Özeti\n${
-      userProfile.youtubeAccount?.name || userProfile.name
-    } (${userProfile.youtubeAccount?.handle || '@muziksever'})\nToplam Dinleme: ${weeklyHours} saat ${weeklyRemainingMinutes} dakika (${weeklyScrobbleCount} haftalık parça · Kütüphane Toplamı: ${totalLibraryCount})\nMüzik Personası: ${weeklyPersona}\nEn Çok Dinlenen Türler: ${genresList}\nZirvedeki Sanatçılar: ${artistsList}${anthemLine}\nFrekansı keşfet: https://lisphere.app`;
-
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(summaryText);
-      setStoryActionSuccess('Özet metni panoya kopyalandı!');
-      setTimeout(() => {
-        setStoryActionSuccess(null);
-      }, 3000);
-    }
-  };
+  // Story Card rendering & export now live in MomentAuraShareModal.tsx
 
   const openSettingsModal = (initialTab: 'profile' | 'account' = 'profile') => {
     setTempName(userProfile.youtubeAccount?.name || userProfile.name);
@@ -3728,58 +3295,13 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                           </div>
                         </div>
 
-                        {!externalChannels.spotifyConnected && showSpotifyClientIdBox && (
-                          <div className="pt-2.5 border-t border-white/[0.06] space-y-2">
-                            <div className="flex items-center justify-between gap-2">
-                              <label
-                                htmlFor="spotify-client-id-input"
-                                className="text-[11px] font-medium text-zinc-300"
-                              >
-                                Spotify App Client ID {!hasEnvSpotifyClientId() ? '(PKCE)' : ''}
-                              </label>
-                              <button
-                                type="button"
-                                onClick={handleCopySpotifyRedirectUri}
-                                className="text-[11px] text-emerald-400 hover:text-emerald-300 flex items-center gap-1 cursor-pointer"
-                              >
-                                <Copy className="w-3 h-3" />
-                                <span>{copiedRedirectUri ? 'Redirect URI Kopyalandı' : 'Redirect URI Kopyala'}</span>
-                              </button>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <input
-                                id="spotify-client-id-input"
-                                type="text"
-                                value={spotifyClientIdInput}
-                                onChange={(e) => {
-                                  setSpotifyClientIdInput(e.target.value);
-                                  saveCustomSpotifyClientId(e.target.value);
-                                }}
-                                placeholder="Spotify Developer Client ID yapıştır..."
-                                className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#121210] border border-white/[0.1] text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500/50"
-                              />
-                              <button
-                                type="button"
-                                disabled={spotifyConnecting || !spotifyClientIdInput.trim()}
-                                onClick={handleConnectSpotify}
-                                className="m3-tonal-cta px-3.5 py-2 rounded-full text-xs font-semibold transition cursor-pointer disabled:opacity-40 shrink-0 shadow-sm"
-                              >
-                                Devam
-                              </button>
-                            </div>
-                            <p className="text-[11px] text-zinc-500 break-all">
-                              Callback URI: {getSpotifyRedirectUri()}
-                            </p>
-                          </div>
-                        )}
-
                         {spotifyError && (
-                          <div className="p-2 rounded-lg bg-rose-500/10 border border-rose-500/20 text-[11px] text-rose-300 flex items-center justify-between gap-2">
+                          <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-[11px] text-[#ABA79E] flex items-center justify-between gap-2">
                             <span>{spotifyError}</span>
                             <button
                               type="button"
                               onClick={() => setSpotifyError(null)}
-                              className="text-zinc-400 hover:text-white cursor-pointer"
+                              className="text-zinc-400 hover:text-white cursor-pointer shrink-0"
                             >
                               <X className="w-3 h-3" />
                             </button>
@@ -3818,7 +3340,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                         )}
                       </div>
 
-                      {/* 3) Mobil Uygulama Köprüsü (iOS & Android) */}
+                      {/* 3) Mobil Uygulama Köprüsü (Android Otomatik Dinleme) */}
                       <div className="p-3.5 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
                           <div className="w-9 h-9 rounded-xl bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.28)] flex items-center justify-center text-[var(--m3-tonal-primary,#D8EE78)] shrink-0">
@@ -3826,12 +3348,12 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                           </div>
                           <div className="min-w-0">
                             <div className="text-xs font-semibold text-white truncate">
-                              Mobil Uygulama Köprüsü (iOS &amp; Android)
+                              Android Eşlikçi Köprüsü
                             </div>
                             <div className="text-xs text-zinc-400 truncate">
                               {externalChannels.mobileBridgeLive
-                                ? 'Cihazdan Canlı Senkron aktif (iOS & Android)'
-                                : 'YouTube Music, Spotify ve Apple Music sistem bildirimi'}
+                                ? 'Cihazdan canlı şarkı yakalama aktif'
+                                : 'Spotify ve YouTube Music çalan parçayı otomatik algılar'}
                             </div>
                           </div>
                         </div>
@@ -3843,16 +3365,73 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                           </span>
                         ) : (
                           <span className="px-2.5 py-1 rounded-lg bg-white/[0.05] border border-white/[0.08] text-zinc-400 text-[11px] font-medium shrink-0 text-right">
-                            PWA/Web Modu (Uygulamada Otomatik Aktif)
+                            Web Modu
                           </span>
                         )}
                       </div>
                     </div>
                   </div>
 
-                  {/* Section 3: Account Sign-Out */}
-                  {onLogout && (
-                    <div className="pt-4 border-t border-zinc-200 dark:border-white/[0.08]">
+                  {/* Section 3: Güvenlik, Engellenenler & KVKK (Store Compliance) */}
+                  <div className="space-y-3 pt-4 border-t border-white/[0.08]">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-[#F6F5F1]">
+                      <Shield className="w-4 h-4 text-[var(--m3-tonal-primary,#D8EE78)]" />
+                      <span>Güvenlik, Engellenenler &amp; Gizlilik</span>
+                    </div>
+
+                    <div className="rounded-2xl bg-white/[0.03] border border-white/[0.08] p-3.5 space-y-3">
+                      <p className="text-[11px] text-[#ABA79E] leading-relaxed">
+                        Lisphere hassas GPS konum takibi yapmaz; profil görünürlüğün ve saniye
+                        izlerin tamamen kendi kontrolündedir. İstediğin kişiyi engelleyebilir veya
+                        hesabını tek dokunuşla kalıcı olarak silebilirsin.
+                      </p>
+
+                      {/* Blocked Users Management */}
+                      <div className="pt-2 border-t border-white/[0.06] space-y-2">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-medium text-[#F6F5F1] flex items-center gap-1.5">
+                            <Ban className="w-3.5 h-3.5 text-[#ABA79E]" />
+                            <span>Engellenen Kullanıcılar</span>
+                          </span>
+                          <span className="text-[#ABA79E] tabular-nums">
+                            {blockedUserIds.length} kişi
+                          </span>
+                        </div>
+
+                        {blockedUserIds.length === 0 ? (
+                          <div className="text-[11px] text-[#ABA79E]/80">
+                            Engellenmiş kullanıcı bulunmuyor.
+                          </div>
+                        ) : (
+                          <div className="space-y-1.5 max-h-32 overflow-y-auto no-scrollbar">
+                            {blockedUserIds.map((blockedId) => (
+                              <div
+                                key={blockedId}
+                                className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[#121210]/60 border border-white/[0.06]"
+                              >
+                                <span className="text-xs text-[#F6F5F1] truncate">
+                                  Kullanıcı ({blockedId.slice(0, 12)})
+                                </span>
+                                {onUnblockUser && (
+                                  <button
+                                    type="button"
+                                    onClick={() => onUnblockUser(blockedId)}
+                                    className="text-[11px] font-semibold text-[var(--m3-tonal-primary,#D8EE78)] hover:underline cursor-pointer shrink-0"
+                                  >
+                                    Engeli Kaldır
+                                  </button>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Section 4: Account Sign-Out & Permanent Deletion (Apple 5.1.1v / Google Play Data Deletion) */}
+                  <div className="pt-4 border-t border-white/[0.08] space-y-2.5">
+                    {onLogout && (
                       <button
                         type="button"
                         onClick={() => {
@@ -3860,13 +3439,78 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                           setShowSettingsModal(false);
                           onLogout();
                         }}
-                        className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-rose-500/12 hover:bg-rose-500/20 border border-rose-500/30 text-rose-600 dark:text-rose-400 font-semibold text-xs flex items-center justify-center gap-2 transition active:scale-[0.98] cursor-pointer"
+                        className="w-full min-h-[44px] py-2.5 px-4 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.1] text-[#F6F5F1] font-semibold text-xs flex items-center justify-center gap-2 transition active:scale-[0.98] cursor-pointer"
                       >
                         <LogOut className="w-4 h-4" />
                         <span>Çıkış Yap</span>
                       </button>
-                    </div>
-                  )}
+                    )}
+
+                    {onDeleteAccount && (
+                      <div className="space-y-2">
+                        {!deleteConfirmOpen ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              triggerHaptic(16);
+                              setDeleteConfirmOpen(true);
+                              setDeleteConfirmText('');
+                              setDeleteAccountError(null);
+                            }}
+                            className="w-full min-h-[42px] py-2.5 px-4 rounded-full bg-rose-500/10 hover:bg-rose-500/18 border border-rose-500/25 text-rose-400 font-semibold text-xs flex items-center justify-center gap-2 transition cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                            <span>Hesabımı ve Tüm Verilerimi Kalıcı Olarak Sil</span>
+                          </button>
+                        ) : (
+                          <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 space-y-2.5">
+                            <div className="text-xs font-bold text-rose-300">
+                              Hesabını kalıcı olarak silmek istediğine emin misin?
+                            </div>
+                            <p className="text-[11px] text-rose-200/80 leading-relaxed">
+                              Bu işlem geri alınamaz. Bulut profilin, saniye izlerin ve yerel
+                              kayıtların silinir. Onaylamak için aşağıya <strong>SIL</strong> yaz.
+                            </p>
+                            <input
+                              type="text"
+                              value={deleteConfirmText}
+                              onChange={(e) => setDeleteConfirmText(e.target.value)}
+                              placeholder="Onaylamak için SIL yaz..."
+                              className="w-full px-3 py-2 rounded-xl bg-[#121210] border border-rose-500/35 text-xs text-white placeholder:text-zinc-500 focus:outline-none"
+                            />
+                            {deleteAccountError && (
+                              <p className="text-[11px] text-rose-300">{deleteAccountError}</p>
+                            )}
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setDeleteConfirmOpen(false)}
+                                className="flex-1 py-2 rounded-full bg-white/[0.08] text-xs font-semibold text-white cursor-pointer"
+                              >
+                                Vazgeç
+                              </button>
+                              <button
+                                type="button"
+                                disabled={
+                                  isDeletingAccount ||
+                                  deleteConfirmText.trim().toUpperCase() !== 'SIL'
+                                }
+                                onClick={handleConfirmDeleteAccount}
+                                className="flex-1 py-2 rounded-full bg-rose-500 hover:bg-rose-400 disabled:opacity-40 text-xs font-bold text-white cursor-pointer flex items-center justify-center gap-1.5"
+                              >
+                                {isDeletingAccount ? (
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                ) : (
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                )}
+                                <span>Kalıcı Olarak Sil</span>
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </>
               )}
             </div>
@@ -3893,187 +3537,27 @@ export const ProfileTab: React.FC<Props> = React.memo(({
       )}
 
       {/* =====================================================================
-          MODAL: MÜZİKAL AURA & FREKANS KİMLİK KARTI (SHAREABLE STORY CARD)
+          MODAL: M3E MÜZİKAL AURA & FREKANS KİMLİK KARTI (9:16 PNG STORY)
          ===================================================================== */}
-      {showStoryCardModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto">
-          <div className="relative w-full max-w-2xl bg-zinc-950/95 border border-white/[0.12] rounded-3xl p-5 sm:p-7 shadow-[0_25px_80px_rgba(0,0,0,0.85)] max-h-[94vh] overflow-y-auto no-scrollbar flex flex-col md:flex-row items-center gap-6">
-            {/* Top Close Button (Mobile & Desktop) */}
-            <button
-              type="button"
-              onClick={() => setShowStoryCardModal(false)}
-              className="absolute top-4 right-4 p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.08] transition cursor-pointer z-20"
-              title="Kapat"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            {/* Left Column: 9:16 Vertical Story Card Preview */}
-            <div className="shrink-0 w-full max-w-[280px] sm:max-w-[310px] aspect-[9/16] rounded-3xl overflow-hidden relative border border-white/20 p-5 flex flex-col justify-between text-white select-none shadow-[0_15px_45px_rgba(16,185,129,0.18)] bg-gradient-to-b from-[#04130e] via-[#090a0f] to-[#0e0b1f]">
-              {/* Vibrant Ambient Glow Orbs */}
-              <div className="absolute -top-12 -right-12 w-48 h-48 bg-emerald-400/25 blur-3xl rounded-full pointer-events-none" />
-              <div className="absolute -bottom-12 -left-12 w-48 h-48 bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.18)] blur-3xl rounded-full pointer-events-none" />
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-36 h-36 bg-cyan-400/10 blur-2xl rounded-full pointer-events-none" />
-
-              {/* Card Header */}
-              <div className="relative z-10 space-y-3">
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-xs font-black tracking-wider text-[var(--m3-tonal-primary,#D8EE78)] flex items-center gap-1 truncate">
-                    <Headphones className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate">LISPHERE • FREKANS KİMLİK KARTI</span>
-                  </span>
-                </div>
-
-                {/* User Block */}
-                <div className="p-3 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#D8EE78] to-[#C8A46B] text-[#121210] font-bold text-xs flex items-center justify-center shrink-0 shadow-md">
-                    {(userProfile.youtubeAccount?.name || userProfile.name || 'YC')
-                      .split(' ')
-                      .map((n) => n[0])
-                      .join('')
-                      .slice(0, 2)
-                      .toUpperCase()}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-xs font-bold text-white truncate">
-                      {userProfile.youtubeAccount?.name || userProfile.name}
-                    </div>
-                    <div className="text-xs text-zinc-400 truncate">
-                      {userProfile.youtubeAccount?.handle || '@muziksever'}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card Center: Aura Banner */}
-              <div className="relative z-10 py-1 space-y-1.5">
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] text-[var(--m3-tonal-primary,#D8EE78)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.28)] text-xs font-bold">
-                  <Sparkles className="w-2.5 h-2.5" />
-                  <span>Müzikal Aura</span>
-                </span>
-                <h3 className="text-xl sm:text-2xl font-heading font-black text-white tracking-tight leading-snug">
-                  {weeklyPersona}
-                </h3>
-                <p className="text-xs text-zinc-300/80 leading-relaxed line-clamp-2">
-                  {weeklyPersonaDesc}
-                </p>
-              </div>
-
-              {/* Card Bottom: Core Wrapped Metrics & Waveform */}
-              <div className="relative z-10 space-y-2">
-                <div className="p-2.5 rounded-2xl bg-white/[0.03] border border-white/[0.06] space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-zinc-400">Dinleme Süresi</span>
-                    <span className="text-[var(--m3-tonal-primary,#D8EE78)] font-bold tabular-nums">
-                      {weeklyHours}s {weeklyRemainingMinutes}d
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-zinc-400">#1 Sanatçı</span>
-                    <span className="text-[#F6F5F1] font-bold truncate max-w-[130px]">
-                      {topArtistName}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-zinc-400">Baskın Tür</span>
-                    <span className="text-white/90 font-bold truncate max-w-[130px]">
-                      {topGenreName}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Micro Soundwave Bar */}
-                <div className="flex items-center justify-center gap-1 py-1">
-                  {[12, 22, 34, 18, 28, 14, 30, 24, 16, 26, 32, 20, 15, 27].map((h, i) => (
-                    <div
-                      key={i}
-                      style={{ height: `${h}px` }}
-                      className={`w-1 rounded-full ${
-                        i % 2 === 0 ? 'bg-[var(--m3-tonal-primary,#D8EE78)]/85' : 'bg-white/25'
-                      }`}
-                    />
-                  ))}
-                </div>
-
-                <div className="text-center text-xs text-zinc-400 tabular-nums">
-                  lisphere.app • Dinleme Frekansı
-                </div>
-              </div>
-            </div>
-
-            {/* Right Column: Actions & Details */}
-            <div className="flex-1 w-full flex flex-col justify-between space-y-5">
-              <div className="space-y-2">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.28)] text-[var(--m3-tonal-primary,#D8EE78)] text-xs font-bold">
-                  <Sparkles className="w-3.5 h-3.5 animate-pulse" />
-                  <span>Instagram Story / Spotify Wrapped Modu</span>
-                </div>
-
-                <h3 className="text-xl font-heading font-extrabold text-white">
-                  Frekans Kimlik Kartı
-                </h3>
-
-                <p className="text-xs text-zinc-400 leading-relaxed">
-                  Haftalık dinleme süreniz, müzikal aura unvanınız ve zirvedeki sanatçınızla oluşturulan 9:16 oranında yüksek çözünürlüklü hikaye kartı.
-                </p>
-              </div>
-
-              {/* Status Message */}
-              {storyActionSuccess && (
-                <div className="p-3 rounded-2xl bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.12)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.28)] text-[var(--m3-tonal-primary,#D8EE78)] text-xs flex items-center gap-2 animate-in fade-in">
-                  <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>{storyActionSuccess}</span>
-                </div>
-              )}
-
-              {/* Action Buttons */}
-              <div className="space-y-2.5">
-                <button
-                  type="button"
-                  onClick={handleDownloadStoryCard}
-                  disabled={isGeneratingStoryImage}
-                  className="m3-tonal-cta w-full py-3 px-4 rounded-full font-bold text-xs transition cursor-pointer flex items-center justify-center gap-2 shadow-lg active:scale-95 disabled:opacity-50"
-                >
-                  {isGeneratingStoryImage ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Kart Üretiliyor...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Download className="w-4 h-4" />
-                      <span>Görsel Olarak İndir (1080x1920 PNG)</span>
-                    </>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleShareStoryCard}
-                  disabled={isGeneratingStoryImage}
-                  className="w-full py-3 px-4 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 hover:text-white border border-white/[0.08] font-semibold text-xs transition cursor-pointer flex items-center justify-center gap-2 active:scale-95"
-                >
-                  <Share2 className="w-4 h-4 text-[var(--m3-tonal-primary,#D8EE78)]" />
-                  <span>Hikayede Paylaş / Menüyü Aç</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleCopyWeeklySummary}
-                  className="w-full py-2.5 px-4 rounded-full bg-white/[0.03] hover:bg-white/[0.07] text-zinc-400 hover:text-zinc-200 border border-white/[0.05] font-medium text-xs transition cursor-pointer flex items-center justify-center gap-2"
-                >
-                  <Copy className="w-3.5 h-3.5 text-zinc-400" />
-                  <span>Özet Metnini Kopyala</span>
-                </button>
-              </div>
-
-              <div className="pt-2 border-t border-white/[0.06] flex items-center justify-end text-xs text-zinc-500">
-                <span>Lisphere Frekans Motoru</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      <MomentAuraShareModal
+        isOpen={showStoryCardModal}
+        mode="aura"
+        auraData={{
+          userName: userProfile.youtubeAccount?.name || userProfile.name || 'Dinleyici',
+          userHandle: userProfile.youtubeAccount?.handle || '@lisphere',
+          auraTitle: weeklyPersona,
+          auraDesc: weeklyPersonaDesc,
+          topGenres: sortedWeeklyGenres.map((g) => g.genre),
+          topArtists: sortedWeeklyArtists.map((a) => a.name),
+          weeklyMinutes: weeklyHours * 60 + weeklyRemainingMinutes,
+          momentsCount: getTotalMomentDropsCount(),
+        }}
+        onClose={() => setShowStoryCardModal(false)}
+        onShowToast={(msg) => {
+          setToastNotice(msg);
+          window.setTimeout(() => setToastNotice(null), 3000);
+        }}
+      />
 
       {/* =====================================================================
           TOP 4 VİTRİN ŞARKI SEÇİCİ MODAL

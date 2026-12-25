@@ -33,6 +33,7 @@ import {
 import { usePlaybackTime } from '../services/playbackTimeStore';
 import { useIsDesktop } from '../hooks/useIsDesktop';
 import { MorphPlayButton } from './MorphPlayButton';
+import { getCompanionPlatformLinks } from '../services/canonicalTrackService';
 
 interface Props {
   isOpen: boolean;
@@ -392,275 +393,16 @@ const NowPlayingModalInner: React.FC<Props> = ({
     }
   }, [progressSeconds, desktopTab, mobileHeroMode, lyricsData?.status]);
 
-  // Active room listeners list
+  // Active room listeners list — strictly genuine real-time listeners (zero fabricated bots)
   const activeRoomListeners: LoungeUser[] = useMemo(() => {
-    if (listeners && listeners.length >= 14) {
-      return listeners;
-    }
-    const seed = [
-      ...(listeners || []),
-      {
-        id: 'user-mert-room',
-        name: 'Mert Arslan',
-        age: 24,
-        city: 'İstanbul, Kadıköy',
-        avatarSeed: 'mert',
-        avatarGradient: 'from-emerald-500 to-teal-700',
-        platform: 'youtube_music' as PlatformType,
-        currentSecond: Math.max(0, progressSeconds - 8),
-        statusBubble: 'Gitar solosu tüyler ürpertiyor',
-        topArtists: ['Duman', 'Mor ve Ötesi', 'Teoman'],
-        bio: 'Kadıköy sahilinde indie & rock dinleyicisi.',
-        trustScore: 98,
-        lastHeartbeatAgoSeconds: 3,
-        isOnline: true,
-        distanceKm: 0.8,
-        compatibilityScore: 96,
-      },
-      {
-        id: 'user-selin-room',
-        name: 'Selin Kaya',
-        age: 22,
-        city: 'İstanbul, Kadıköy',
-        avatarSeed: 'selin',
-        avatarGradient: 'from-purple-500 to-pink-600',
-        platform: 'youtube_music' as PlatformType,
-        currentSecond: progressSeconds,
-        statusBubble: 'Aynı saniyedeyiz!',
-        topArtists: ['Duman', 'Arctic Monkeys', 'Jakuzi'],
-        bio: 'Konserlerde ön sıralarda buluşalım.',
-        trustScore: 95,
-        lastHeartbeatAgoSeconds: 2,
-        isOnline: true,
-        distanceKm: 1.2,
-        compatibilityScore: 94,
-      },
-      {
-        id: 'user-burak-room',
-        name: 'Burak Çelik',
-        age: 26,
-        city: 'İstanbul, Beşiktaş',
-        avatarSeed: 'burak',
-        avatarGradient: 'from-zinc-600 to-zinc-800',
-        platform: 'youtube_music' as PlatformType,
-        currentSecond: Math.min(song.durationSeconds, progressSeconds + 12),
-        statusBubble: 'Bas yürüyüşleri çok temiz',
-        topArtists: ['Duman', 'Yüzyüzeyken Konuşuruz'],
-        bio: 'Analog ses tutkunu.',
-        trustScore: 92,
-        lastHeartbeatAgoSeconds: 5,
-        isOnline: true,
-        distanceKm: 3.5,
-        compatibilityScore: 91,
-      },
-      {
-        id: 'user-ezgi-room',
-        name: 'Ezgi Demir',
-        age: 23,
-        city: 'İstanbul, Beyoğlu',
-        avatarSeed: 'ezgi',
-        avatarGradient: 'from-blue-500 to-indigo-600',
-        platform: 'youtube_music' as PlatformType,
-        currentSecond: Math.max(0, progressSeconds - 20),
-        statusBubble: 'Sözleri ezbere bilenler derneği',
-        topArtists: ['Duman', 'Büyük Ev Ablukada'],
-        bio: 'Kahve & plak günleri.',
-        trustScore: 94,
-        lastHeartbeatAgoSeconds: 4,
-        isOnline: true,
-        distanceKm: 4.1,
-        compatibilityScore: 89,
-      },
-      {
-        id: 'user-can-room',
-        name: 'Can Yılmaz',
-        age: 25,
-        city: 'İstanbul, Kadıköy',
-        avatarSeed: 'can',
-        avatarGradient: 'from-rose-500 to-red-700',
-        platform: 'youtube_music' as PlatformType,
-        currentSecond: 85,
-        statusBubble: 'Nakarat bekleyenler',
-        topArtists: ['Duman', 'Kurban'],
-        bio: 'Elektro gitar çalıyorum.',
-        trustScore: 90,
-        lastHeartbeatAgoSeconds: 8,
-        isOnline: true,
-        distanceKm: 1.5,
-        compatibilityScore: 88,
-      },
-      {
-        id: 'user-deniz-room',
-        name: 'Deniz Aksoy',
-        age: 21,
-        city: 'İstanbul, Üsküdar',
-        avatarSeed: 'deniz',
-        avatarGradient: 'from-cyan-500 to-blue-600',
-        platform: 'youtube_music' as PlatformType,
-        currentSecond: 142,
-        statusBubble: 'Soloda durdum bekliyorum',
-        topArtists: ['Duman', 'Athena'],
-        bio: 'Müzik zevkim hayatım.',
-        trustScore: 96,
-        lastHeartbeatAgoSeconds: 1,
-        isOnline: true,
-        distanceKm: 2.8,
-        compatibilityScore: 92,
-      },
-      {
-        id: 'user-alp-room',
-        name: 'Alp Eren',
-        age: 27,
-        city: 'İstanbul, Bakırköy',
-        avatarSeed: 'alp',
-        avatarGradient: 'from-teal-500 to-emerald-700',
-        platform: 'youtube_music' as PlatformType,
-        currentSecond: 28,
-        statusBubble: 'Giriş riffi efsanedir',
-        topArtists: ['Duman', 'Pentagram'],
-        bio: 'Canlı performans sevdalısı.',
-        trustScore: 91,
-        lastHeartbeatAgoSeconds: 9,
-        isOnline: true,
-        distanceKm: 11.0,
-        compatibilityScore: 85,
-      },
-      {
-        id: 'user-yagmur-room',
-        name: 'Yağmur Tan',
-        age: 23,
-        city: 'İstanbul, Kadıköy',
-        avatarSeed: 'yagmur',
-        avatarGradient: 'from-violet-500 to-purple-800',
-        platform: 'youtube_music' as PlatformType,
-        currentSecond: Math.max(0, progressSeconds - 5),
-        statusBubble: 'Sürekli replay',
-        topArtists: ['Duman', 'Son Feci Bisiklet'],
-        bio: 'Gündüz öğrenci, gece indie dinleyicisi.',
-        trustScore: 93,
-        lastHeartbeatAgoSeconds: 6,
-        isOnline: true,
-        distanceKm: 0.9,
-        compatibilityScore: 95,
-      },
-      {
-        id: 'user-onur-room',
-        name: 'Onur Şahin',
-        age: 28,
-        city: 'İstanbul, Şişli',
-        avatarSeed: 'onur',
-        avatarGradient: 'from-slate-600 to-zinc-800',
-        platform: 'youtube_music' as PlatformType,
-        currentSecond: 74,
-        statusBubble: 'Kulaklıkla yüksek ses',
-        topArtists: ['Duman', 'Manga'],
-        bio: 'Prodüksiyon ve miksajla ilgileniyorum.',
-        trustScore: 89,
-        lastHeartbeatAgoSeconds: 12,
-        isOnline: true,
-        distanceKm: 6.2,
-        compatibilityScore: 84,
-      },
-      {
-        id: 'user-zeynep-room',
-        name: 'Zeynep Koç',
-        age: 22,
-        city: 'İstanbul, Kadıköy',
-        avatarSeed: 'zeynep',
-        avatarGradient: 'from-fuchsia-500 to-pink-700',
-        platform: 'youtube_music' as PlatformType,
-        currentSecond: progressSeconds,
-        statusBubble: 'Tam bu saniye harika',
-        topArtists: ['Duman', 'Jakuzi', 'Palmiyeler'],
-        bio: 'Kadıköy sahil buluşmaları & indie rock.',
-        trustScore: 97,
-        lastHeartbeatAgoSeconds: 2,
-        isOnline: true,
-        distanceKm: 1.1,
-        compatibilityScore: 97,
-      },
-      {
-        id: 'user-berk-room',
-        name: 'Berk Aydın',
-        age: 24,
-        city: 'İstanbul, Ataşehir',
-        avatarSeed: 'berk',
-        avatarGradient: 'from-sky-500 to-blue-700',
-        platform: 'youtube_music' as PlatformType,
-        currentSecond: 120,
-        statusBubble: 'Albüm baştan sona başyapıt',
-        topArtists: ['Duman', 'Adamlar'],
-        bio: 'Kod yazarken arka planda Türkçe Rock.',
-        trustScore: 92,
-        lastHeartbeatAgoSeconds: 7,
-        isOnline: true,
-        distanceKm: 8.5,
-        compatibilityScore: 87,
-      },
-      {
-        id: 'user-irem-room',
-        name: 'İrem Vural',
-        age: 25,
-        city: 'İstanbul, Beyoğlu',
-        avatarSeed: 'irem',
-        avatarGradient: 'from-indigo-500 to-slate-700',
-        platform: 'youtube_music' as PlatformType,
-        currentSecond: 180,
-        statusBubble: 'Bırak dönsün devran',
-        topArtists: ['Duman', 'Gripin'],
-        bio: 'Tasarımcı & müzik gurmesi.',
-        trustScore: 95,
-        lastHeartbeatAgoSeconds: 3,
-        isOnline: true,
-        distanceKm: 5.0,
-        compatibilityScore: 90,
-      },
-      {
-        id: 'user-tolga-room',
-        name: 'Tolga Çetin',
-        age: 29,
-        city: 'İstanbul, Kadıköy',
-        avatarSeed: 'tolga',
-        avatarGradient: 'from-stone-500 to-zinc-700',
-        platform: 'youtube_music' as PlatformType,
-        currentSecond: 215,
-        statusBubble: 'Kapanış riffleri',
-        topArtists: ['Duman', 'Redd'],
-        bio: 'Konser biletleri koleksiyoneri.',
-        trustScore: 94,
-        lastHeartbeatAgoSeconds: 10,
-        isOnline: true,
-        distanceKm: 7.2,
-        compatibilityScore: 86,
-      },
-      {
-        id: 'user-asli-room',
-        name: 'Aslı Güneş',
-        age: 23,
-        city: 'İstanbul, Kadıköy',
-        avatarSeed: 'asli',
-        avatarGradient: 'from-rose-500 to-pink-700',
-        platform: 'youtube_music' as PlatformType,
-        currentSecond: progressSeconds,
-        statusBubble: 'Aynı frekanstayız',
-        topArtists: ['Duman', 'Mor ve Ötesi'],
-        bio: 'Lisphere canlı dinleyicisi.',
-        trustScore: 98,
-        lastHeartbeatAgoSeconds: 1,
-        isOnline: true,
-        distanceKm: 0.6,
-        compatibilityScore: 98,
-      },
-    ];
-
     const uniqueMap = new Map<string, LoungeUser>();
-    for (const u of seed) {
-      if (!uniqueMap.has(u.id)) {
+    for (const u of listeners || []) {
+      if (u?.id && !uniqueMap.has(u.id)) {
         uniqueMap.set(u.id, u);
       }
     }
-    return Array.from(uniqueMap.values()).slice(0, 14);
-  }, [listeners, progressSeconds, song.durationSeconds]);
+    return Array.from(uniqueMap.values());
+  }, [listeners]);
 
   const filteredListeners = useMemo(() => {
     return activeRoomListeners.filter((user) => {
@@ -1177,38 +919,45 @@ const NowPlayingModalInner: React.FC<Props> = ({
             <Zap className="w-3 h-3" />
             <span>Aynı Saniyede (±15s)</span>
           </button>
-          <button
-            type="button"
-            onClick={() => setListenerFilter('kadikoy')}
-            className={`px-2.5 py-1 rounded-lg font-medium transition shrink-0 border cursor-pointer ${
-              listenerFilter === 'kadikoy'
-                ? 'bg-[#111113]/[0.08] dark:bg-white/[0.10] text-[#111113] dark:text-white border-[#111113]/15 dark:border-white/20 font-semibold'
-                : 'bg-white dark:bg-[#272522] text-[#63636B] dark:text-[#ABA79E] hover:text-[#111113] dark:hover:text-[#F6F5F1] border-[#E6E4DF] dark:border-white/[0.06]'
-            }`}
-          >
-            Kadıköy / Moda
-          </button>
         </div>
       </div>
 
       {/* Fixed Summary Row */}
       <div className="flex items-center justify-between gap-2 px-1 pt-0.5 text-xs">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="w-2 h-2 rounded-full bg-[#16A34A] dark:bg-[#22C55E] shrink-0" />
-          <span className="font-semibold text-[#111113] dark:text-[#F6F5F1] truncate">
-            {filteredListeners.length} kişi şu an bu parçada
+          <span className="m3e-tone-transition w-2 h-2 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)] shrink-0" />
+          <span className="font-semibold text-[#F6F5F1] truncate">
+            {filteredListeners.length > 0
+              ? `${filteredListeners.length} kişi şu an bu parçada`
+              : 'Bu parçada şu an yalnızca sen varsın'}
           </span>
         </div>
-        <span className="text-xs font-medium text-[#63636B] dark:text-[#ABA79E] shrink-0">
-          Sırala: Saniye
-        </span>
+        {filteredListeners.length > 0 && (
+          <span className="text-xs font-medium text-[#ABA79E] shrink-0">
+            Sırala: Saniye
+          </span>
+        )}
       </div>
 
-      {/* Symmetric 3-Column Studio Listener Rows */}
+      {/* Symmetric Studio Listener Rows or Honest Invite Empty State */}
       <div className="space-y-2">
         {filteredListeners.length === 0 ? (
-          <div className="py-10 text-center text-xs text-[#63636B] dark:text-[#ABA79E]">
-            Arama kriterine uygun dinleyici bulunamadı.
+          <div className="py-9 px-5 rounded-2xl bg-white/[0.03] border border-white/[0.06] text-center space-y-3">
+            <p className="text-xs text-[#ABA79E] leading-relaxed">
+              {activeRoomListeners.length === 0
+                ? 'Bu parçada şu an başka canlı dinleyici yok. Bulunduğun saniyenin bağlantısını arkadaşına gönderip birlikte dinleyebilirsin.'
+                : 'Arama kriterine uygun dinleyici bulunamadı.'}
+            </p>
+            {activeRoomListeners.length === 0 && (
+              <button
+                type="button"
+                onClick={handleShare}
+                className="m3-tonal-cta inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold cursor-pointer shadow-sm"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                <span>Bu Saniyeyi Paylaş</span>
+              </button>
+            )}
           </div>
         ) : (
           filteredListeners.map((user) => (
@@ -1587,7 +1336,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
           <div className="w-full max-w-[340px] space-y-3">
             {renderTrackMeta()}
 
-            {/* Live Room Counter Quick Jump */}
+            {/* Honest Live Room Counter Quick Jump */}
             <button
               type="button"
               onClick={() => {
@@ -1597,8 +1346,14 @@ const NowPlayingModalInner: React.FC<Props> = ({
               className="m3e-tone-transition text-xs font-medium text-[var(--m3-tonal-primary,#D8EE78)] hover:underline underline-offset-2 flex items-center gap-1.5 transition cursor-pointer"
             >
               <span className="m3e-tone-transition w-1.5 h-1.5 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)]" />
-              <span className="tabular-nums">{activeRoomListeners.length}</span>
-              <span>kişi şu an bu odada</span>
+              {activeRoomListeners.length > 0 ? (
+                <>
+                  <span className="tabular-nums">{activeRoomListeners.length}</span>
+                  <span>kişi şu an bu odada</span>
+                </>
+              ) : (
+                <span>Senkron oda hazır · Arkadaşını davet et</span>
+              )}
             </button>
 
             {/* Seek Bar */}
@@ -1606,6 +1361,22 @@ const NowPlayingModalInner: React.FC<Props> = ({
 
             {/* Connected Transport Controls */}
             <div className="pt-1">{renderTransportControls()}</div>
+
+            {/* Companion Streaming Platform Handoff */}
+            <div className="pt-2 flex items-center justify-center gap-1.5 flex-wrap">
+              {getCompanionPlatformLinks(song).map((link) => (
+                <a
+                  key={link.id}
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-white/[0.10] border border-white/[0.08] text-[11px] font-medium text-[#ABA79E] hover:text-[#F6F5F1] transition"
+                >
+                  <span>{link.shortLabel}</span>
+                  <ExternalLink className="w-2.5 h-2.5 opacity-70" />
+                </a>
+              ))}
+            </div>
           </div>
         </section>
 

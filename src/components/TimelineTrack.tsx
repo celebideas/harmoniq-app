@@ -15,11 +15,13 @@ import {
 import { triggerHaptic } from '../services/themeService';
 import { SAMPLE_SONGS } from '../data/mockData';
 import { usePlaybackTime } from '../services/playbackTimeStore';
+import { MomentDrop } from '../services/momentDropsService';
 
 interface Props {
   song: Song;
   mySecond?: number;
   users: LoungeUser[];
+  momentDrops?: MomentDrop[];
   isPlaying?: boolean;
   privacyMode?: PrivacyMode;
   variant?: 'waveform' | 'embedded' | 'card';
@@ -86,6 +88,7 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
   song,
   mySecond: propMySecond,
   users,
+  momentDrops = [],
   isPlaying = true,
   privacyMode = 'public',
   variant = 'waveform',
@@ -102,6 +105,7 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
   const containerRef = useRef<HTMLDivElement>(null);
   const waveRef = useRef<HTMLDivElement>(null);
   const [activeClusterId, setActiveClusterId] = useState<string | null>(null);
+  const [activeMomentDropId, setActiveMomentDropId] = useState<string | null>(null);
   const [syncedUser, setSyncedUser] = useState<LoungeUser | null>(null);
   const [whisperUserId, setWhisperUserId] = useState<string | null>(null);
   const [whisperedNotice, setWhisperedNotice] = useState<{ userId: string; songTitle: string } | null>(null);
@@ -438,6 +442,39 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
           <WavyProgressTrack isPlaying={isPlaying && !isScrubbing} />
         </div>
 
+        {/* Clickable Async Saniye İzi (Moment Drop) Pins along the waveform */}
+        {momentDrops.slice(0, 12).map((drop) => {
+          const dropPct = Math.min(97, Math.max(3, getPercent(drop.second)));
+          const isNearPlayhead = Math.abs(drop.second - displaySecond) <= 3;
+          const isSelected = activeMomentDropId === drop.id;
+          return (
+            <button
+              key={drop.id}
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                triggerHaptic(12);
+                setActiveClusterId(null);
+                setActiveMomentDropId((prev) => (prev === drop.id ? null : drop.id));
+                onSeekSecond?.(drop.second);
+              }}
+              style={{ left: `${dropPct}%` }}
+              title={`${formatTime(drop.second)} · ${drop.authorName}: "${drop.text}"`}
+              aria-label={`${formatTime(drop.second)} saniye izi: ${drop.text}`}
+              className={`absolute bottom-0.5 -translate-x-1/2 z-20 p-1.5 -m-1.5 cursor-pointer group/drop focus:outline-none`}
+            >
+              <span
+                className={`m3e-tone-transition block rounded-full transition-transform duration-200 ${
+                  isSelected || isNearPlayhead
+                    ? 'w-2.5 h-2.5 scale-125 bg-[var(--m3-tonal-primary,#D8EE78)] ring-2 ring-[#121210] shadow-[0_0_12px_rgba(var(--m3-tonal-primary-rgb,216,238,120),0.9)]'
+                    : 'w-2 h-2 bg-[#F6F5F1]/75 group-hover/drop:scale-125 group-hover/drop:bg-[var(--m3-tonal-primary,#D8EE78)] ring-1 ring-[#121210]'
+                }`}
+              />
+            </button>
+          );
+        })}
+
         {/* M3E Vertical Capsule Scrubber Thumb */}
         <div
           aria-hidden="true"
@@ -458,8 +495,49 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
       {/* 3. QUIET TIMESTAMPS DIRECTLY BENEATH THE WAVY SCRUBBER */}
       <div className="flex items-center justify-between text-xs tabular-nums text-[#ABA79E] font-medium">
         <span className="text-[#F6F5F1]/85">{formatTime(displaySecond)}</span>
+        {momentDrops.length > 0 && (
+          <span className="text-[11px] text-[#ABA79E]/80">
+            {momentDrops.length} saniye izi
+          </span>
+        )}
         <span className="text-[#ABA79E]/75">{formatTime(duration)}</span>
       </div>
+
+      {/* Live / Clicked Saniye İzi Whisper Pill */}
+      {(() => {
+        const revealedDrop =
+          momentDrops.find((d) => d.id === activeMomentDropId) ||
+          momentDrops.find((d) => Math.abs(d.second - displaySecond) <= 2);
+        if (!revealedDrop) return null;
+        return (
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="mt-1.5 px-3.5 py-2 rounded-2xl ls-vinyl-glass flex items-center justify-between gap-2.5 text-xs animate-in fade-in duration-200"
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="m3e-tone-transition px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.16)] text-[var(--m3-tonal-primary,#D8EE78)] shrink-0">
+                {formatTime(revealedDrop.second)}
+              </span>
+              <span className="text-[#F6F5F1]/90 italic truncate">
+                “{revealedDrop.text}”
+              </span>
+              <span className="text-[#ABA79E] shrink-0 hidden sm:inline">
+                — {revealedDrop.authorName}
+              </span>
+            </div>
+            {activeMomentDropId === revealedDrop.id && (
+              <button
+                type="button"
+                onClick={() => setActiveMomentDropId(null)}
+                className="text-white/45 hover:text-white p-0.5 cursor-pointer shrink-0"
+                aria-label="Kapat"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        );
+      })()}
 
       {/* 4. TONAL GLASS LISTENER POPOVER (Opens on clicking any floating portrait) */}
       {activeCluster && (

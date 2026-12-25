@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { LoungeUser, Song } from '../types';
 import { sanitizeFormattedLocation } from '../services/locationService';
+import { submitSafetyReport } from '../services/momentDropsService';
 
 const BLOCKED_USERS_STORAGE_KEY = 'lisphere_blocked_users';
 const REPORT_CATEGORIES = ['Spam / Bot', 'Rahatsız Edici Dil', 'Sahte Profil'] as const;
@@ -121,10 +122,15 @@ export const MiniProfileDrawer: React.FC<Props> = ({
     onClose();
   };
 
-  const handleSubmitReport = (_category: string) => {
+  const handleSubmitReport = (category: string) => {
+    submitSafetyReport({
+      targetUserId: user.id,
+      targetUserName: user.name,
+      category,
+    });
     setShowReportModal(false);
     setShowSafetyMenu(false);
-    onShowToast?.('Şikayetin alındı, teşekkürler');
+    onShowToast?.('Şikayetin kaydedildi, incelemeye alındı');
   };
 
   const displayCity = sanitizeFormattedLocation(user.city);
