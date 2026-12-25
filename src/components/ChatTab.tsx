@@ -360,7 +360,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
       <div
         className={`${sizeClass} rounded-full bg-gradient-to-tr ${user.avatarGradient} flex items-center justify-center text-white font-bold text-xs overflow-hidden ${
           user.isOnline
-            ? 'ring-[1.5px] ring-emerald-500/80 ring-offset-2 ring-offset-white dark:ring-offset-[#141418]'
+            ? 'ring-[1.5px] ring-emerald-500/80 ring-offset-2 ring-offset-white dark:ring-offset-[#1E1D1A]'
             : 'border border-[#E6E4DF] dark:border-white/[0.08]'
         }`}
         title={user.isOnline ? 'Şu an dinliyor' : undefined}
@@ -399,7 +399,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
             e.stopPropagation();
             onCancelSentRequest && onCancelSentRequest(user.id);
           }}
-          className="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-[#111113]/[0.07] dark:bg-white/[0.09] text-[#63636B] dark:text-[#8E8E98] border border-[#E6E4DF] dark:border-white/15 hover:bg-[#111113]/[0.12] dark:hover:bg-white/15 transition cursor-pointer min-h-[36px] flex items-center gap-1"
+          className="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-[#111113]/[0.07] dark:bg-white/[0.09] text-[#63636B] dark:text-[#ABA79E] border border-[#E6E4DF] dark:border-white/15 hover:bg-[#111113]/[0.12] dark:hover:bg-white/15 transition cursor-pointer min-h-[36px] flex items-center gap-1"
           title="İsteği geri çek"
         >
           <Clock className="w-3.5 h-3.5" />
@@ -418,7 +418,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
               onAcceptFriendRequest(matchingReq.id);
             }
           }}
-          className="studio-btn-primary px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#111113] dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-[#0B0B0D] transition cursor-pointer min-h-[36px] flex items-center gap-1 shadow-sm"
+          className="m3-tonal-cta px-2.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer min-h-[36px] flex items-center gap-1 shadow-sm"
         >
           <Check className="w-3.5 h-3.5" />
           <span>Kabul Et</span>
@@ -432,7 +432,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
           e.stopPropagation();
           onToggleFriend && onToggleFriend(user);
         }}
-        className="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-[#F1EFEA] hover:bg-[#111113]/[0.08] dark:bg-white/[0.10] hover:text-[#111113] dark:bg-[#1C1C22] dark:hover:bg-[#111113]/[0.10] dark:bg-white/[0.12] dark:hover:text-[#F5F5F7] text-[#111113] dark:text-[#F5F5F7] border border-[#E2DFD9] dark:border-white/[0.08] transition cursor-pointer min-h-[36px] flex items-center gap-1"
+        className="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-[#F1EFEA] hover:bg-[#111113]/[0.08] dark:bg-white/[0.10] hover:text-[#111113] dark:bg-[#272522] dark:hover:bg-[#111113]/[0.10] dark:bg-white/[0.12] dark:hover:text-[#F6F5F1] text-[#111113] dark:text-[#F6F5F1] border border-[#E2DFD9] dark:border-white/[0.08] transition cursor-pointer min-h-[36px] flex items-center gap-1"
       >
         <UserPlus className="w-3.5 h-3.5" />
         <span>Ekle</span>
@@ -493,7 +493,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                 <h1 className="m3-display-title text-xl sm:text-2xl text-white tracking-tight">
                   Sohbet
                 </h1>
-                <p className="text-xs text-[#63636B] dark:text-[#8E8E98]">
+                <p className="text-xs text-[#63636B] dark:text-[#ABA79E]">
                   {isCloudAuthenticated
                     ? 'Bulut senkronizasyonu aktif · Gerçek zamanlı'
                     : 'Aynı şarkıdan başlayan sohbetler'}
@@ -509,13 +509,13 @@ export const ChatTab: React.FC<Props> = React.memo(({
 
             {/* Mobile-Only Single Cloud Connect Action */}
             {!isCloudAuthenticated && onGoogleSignIn && (
-              <div className="lg:hidden p-3 rounded-xl bg-[#F1EFEA] dark:bg-[#1C1C22] border border-[#E2DFD9] dark:border-white/[0.08] flex items-center justify-between gap-2.5">
+              <div className="lg:hidden p-3 rounded-xl bg-[#F1EFEA] dark:bg-[#272522] border border-[#E2DFD9] dark:border-white/[0.08] flex items-center justify-between gap-2.5">
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-[#111113] dark:text-[#F5F5F7] flex items-center gap-1.5">
+                  <div className="text-xs font-bold text-[#111113] dark:text-[#F6F5F1] flex items-center gap-1.5">
                     <Cloud className="w-3.5 h-3.5 text-[#16A34A] dark:text-[#22C55E] shrink-0" strokeWidth={1.75} />
                     <span className="truncate">Bulut Sohbeti Aç</span>
                   </div>
-                  <p className="text-xs text-[#63636B] dark:text-[#8E8E98] mt-0.5 truncate">
+                  <p className="text-xs text-[#63636B] dark:text-[#ABA79E] mt-0.5 truncate">
                     Cihazlar arası anlık mesajlaşma
                   </p>
                 </div>
@@ -523,7 +523,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                   type="button"
                   onClick={onGoogleSignIn}
                   disabled={isAuthLoading}
-                  className="studio-btn-primary px-3 py-2 rounded-xl bg-[#111113] dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:opacity-60 text-white dark:text-[#0B0B0D] font-semibold text-xs flex items-center gap-1.5 active:scale-[0.96] transition-transform duration-100 ease-out shrink-0 min-h-[40px] cursor-pointer shadow-sm"
+                  className="m3-tonal-cta px-3 py-2 rounded-xl disabled:opacity-60 font-semibold text-xs flex items-center gap-1.5 active:scale-[0.96] transition-transform duration-100 ease-out shrink-0 min-h-[40px] cursor-pointer shadow-sm"
                 >
                   {isAuthLoading ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={1.75} />
@@ -537,19 +537,19 @@ export const ChatTab: React.FC<Props> = React.memo(({
 
             {/* Unified Search Input */}
             <div className="relative">
-              <Search className="w-4 h-4 text-[#63636B] dark:text-[#8E8E98] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.75} />
+              <Search className="w-4 h-4 text-[#63636B] dark:text-[#ABA79E] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.75} />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Kullanıcı adı, isim veya şehir ara..."
-                className="w-full pl-9 pr-8 py-2.5 rounded-xl bg-[#F1EFEA] dark:bg-[#1C1C22] border border-[#E2DFD9] dark:border-white/[0.08] text-xs text-[#111113] dark:text-[#F5F5F7] placeholder:text-[#63636B] dark:placeholder:text-[#8E8E98] focus:outline-none focus:border-[#111113]/40 dark:focus:border-white/30 transition min-h-[42px]"
+                className="w-full pl-9 pr-8 py-2.5 rounded-xl bg-[#F1EFEA] dark:bg-[#272522] border border-[#E2DFD9] dark:border-white/[0.08] text-xs text-[#111113] dark:text-[#F6F5F1] placeholder:text-[#63636B] dark:placeholder:text-[#ABA79E] focus:outline-none focus:border-[#111113]/40 dark:focus:border-white/30 transition min-h-[42px]"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-[#F5F5F7] cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#63636B] dark:text-[#ABA79E] hover:text-[#111113] dark:hover:text-[#F6F5F1] cursor-pointer"
                   aria-label="Aramayı temizle"
                 >
                   <X className="w-3.5 h-3.5" strokeWidth={1.75} />
@@ -558,14 +558,14 @@ export const ChatTab: React.FC<Props> = React.memo(({
             </div>
 
             {/* Segmented Tabs: Tümü | Arkadaşlar | İstekler (Zero truncation on narrow sidebar) */}
-            <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#F1EFEA] dark:bg-[#1C1C22] border border-[#E2DFD9] dark:border-white/[0.06]">
+            <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#F1EFEA] dark:bg-[#272522] border border-[#E2DFD9] dark:border-white/[0.06]">
               <button
                 type="button"
                 onClick={() => setSocialTab('chats')}
                 className={`px-2 py-1.5 text-xs font-medium whitespace-nowrap rounded-lg flex items-center justify-center gap-1 active:scale-[0.96] transition-transform duration-100 ease-out cursor-pointer min-h-[36px] border ${
                   socialTab === 'chats'
-                    ? 'bg-[#111113]/[0.08] dark:bg-white/[0.10] text-[#111113] dark:text-[#F5F5F7] font-semibold border-[#111113]/15 dark:border-white/15'
-                    : 'text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-[#F5F5F7] border-transparent'
+                    ? 'bg-[#111113]/[0.08] dark:bg-white/[0.10] text-[#111113] dark:text-[#F6F5F1] font-semibold border-[#111113]/15 dark:border-white/15'
+                    : 'text-[#63636B] dark:text-[#ABA79E] hover:text-[#111113] dark:hover:text-[#F6F5F1] border-transparent'
                 }`}
               >
                 <span>Tümü</span>
@@ -576,8 +576,8 @@ export const ChatTab: React.FC<Props> = React.memo(({
                 onClick={() => setSocialTab('friends')}
                 className={`px-2 py-1.5 text-xs font-medium whitespace-nowrap rounded-lg flex items-center justify-center gap-1 active:scale-[0.96] transition-transform duration-100 ease-out cursor-pointer min-h-[36px] border ${
                   socialTab === 'friends'
-                    ? 'bg-[#111113]/[0.08] dark:bg-white/[0.10] text-[#111113] dark:text-[#F5F5F7] font-semibold border-[#111113]/15 dark:border-white/15'
-                    : 'text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-[#F5F5F7] border-transparent'
+                    ? 'bg-[#111113]/[0.08] dark:bg-white/[0.10] text-[#111113] dark:text-[#F6F5F1] font-semibold border-[#111113]/15 dark:border-white/15'
+                    : 'text-[#63636B] dark:text-[#ABA79E] hover:text-[#111113] dark:hover:text-[#F6F5F1] border-transparent'
                 }`}
               >
                 <span>Arkadaşlar</span>
@@ -593,13 +593,13 @@ export const ChatTab: React.FC<Props> = React.memo(({
                 onClick={() => setSocialTab('requests')}
                 className={`px-2 py-1.5 text-xs font-medium whitespace-nowrap rounded-lg flex items-center justify-center gap-1 transition cursor-pointer min-h-[36px] border ${
                   socialTab === 'requests'
-                    ? 'bg-[#111113]/[0.08] dark:bg-white/[0.10] text-[#111113] dark:text-[#F5F5F7] font-semibold border-[#111113]/15 dark:border-white/15'
-                    : 'text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-[#F5F5F7] border-transparent'
+                    ? 'bg-[#111113]/[0.08] dark:bg-white/[0.10] text-[#111113] dark:text-[#F6F5F1] font-semibold border-[#111113]/15 dark:border-white/15'
+                    : 'text-[#63636B] dark:text-[#ABA79E] hover:text-[#111113] dark:hover:text-[#F6F5F1] border-transparent'
                 }`}
               >
                 <span>İstekler</span>
                 {incomingRequests.length > 0 && (
-                  <span className="px-1.5 py-0.5 rounded-full bg-[#111113] dark:bg-white text-white dark:text-[#0B0B0D] text-xs font-bold tabular-nums shrink-0">
+                  <span className="px-1.5 py-0.5 rounded-full bg-[#111113] dark:bg-white text-white dark:text-[#121210] text-xs font-bold tabular-nums shrink-0">
                     {incomingRequests.length}
                   </span>
                 )}
@@ -648,7 +648,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                                 e.stopPropagation();
                                 onStartChatWithUser(user);
                               }}
-                              className="studio-btn-primary p-2 rounded-xl bg-[#111113] dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-[#0B0B0D] transition cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center shadow-sm"
+                              className="m3-tonal-cta p-2 rounded-xl transition cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center shadow-sm"
                               title="Mesaj Gönder"
                             >
                               <Send className="w-3.5 h-3.5" />
@@ -669,8 +669,8 @@ export const ChatTab: React.FC<Props> = React.memo(({
                 {!normalizedQuery && activeFrequencyUsers.length > 0 && (
                   <div className="space-y-2">
                     <div className="flex items-center justify-between px-1">
-                      <span className="text-xs font-bold uppercase tracking-wider text-[#63636B] dark:text-[#8E8E98] flex items-center gap-1.5">
-                        <Zap className="w-3.5 h-3.5 text-[#111113] dark:text-[#F5F5F7]" strokeWidth={1.75} />
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#63636B] dark:text-[#ABA79E] flex items-center gap-1.5">
+                        <Zap className="w-3.5 h-3.5 text-[#111113] dark:text-[#F6F5F1]" strokeWidth={1.75} />
                         <span>Şu An Frekansta</span>
                       </span>
                       <span className="text-xs font-semibold text-[#16A34A] dark:text-[#22C55E] tabular-nums">
@@ -697,7 +697,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                             className="flex flex-col items-center gap-1 shrink-0 group cursor-pointer active:scale-[0.96] transition-transform duration-100 ease-out"
                           >
                             <div
-                              className={`w-12 h-12 rounded-full bg-gradient-to-tr ${user.avatarGradient} flex items-center justify-center text-white font-bold text-xs overflow-hidden ring-[1.5px] ring-emerald-500/80 ring-offset-2 ring-offset-white dark:ring-offset-[#141418]`}
+                              className={`w-12 h-12 rounded-full bg-gradient-to-tr ${user.avatarGradient} flex items-center justify-center text-white font-bold text-xs overflow-hidden ring-[1.5px] ring-emerald-500/80 ring-offset-2 ring-offset-white dark:ring-offset-[#1E1D1A]`}
                             >
                               {user.avatarUrl ? (
                                 <img
@@ -710,7 +710,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                                 user.avatarSeed
                               )}
                             </div>
-                            <span className="text-xs font-medium text-[#111113] dark:text-[#F5F5F7] max-w-[64px] truncate">
+                            <span className="text-xs font-medium text-[#111113] dark:text-[#F6F5F1] max-w-[64px] truncate">
                               {user.name.split(' ')[0]}
                             </span>
                           </button>
@@ -723,17 +723,17 @@ export const ChatTab: React.FC<Props> = React.memo(({
 
                 {/* Conversation List */}
                 <div className="space-y-1.5">
-                  <div className="text-xs font-bold uppercase tracking-wider text-[#63636B] dark:text-[#8E8E98] px-1">
+                  <div className="text-xs font-bold uppercase tracking-wider text-[#63636B] dark:text-[#ABA79E] px-1">
                     Gelen Kutusu
                   </div>
 
                   {filteredConversations.length === 0 ? (
-                    <div className="p-6 rounded-2xl bg-[#F1EFEA]/70 dark:bg-[#1C1C22] border border-[#E2DFD9] dark:border-white/[0.06] text-center space-y-2">
-                      <MessageSquare className="w-7 h-7 text-[#63636B] dark:text-[#8E8E98] mx-auto" />
-                      <p className="text-xs font-semibold text-[#111113] dark:text-[#F5F5F7]">
+                    <div className="p-6 rounded-2xl bg-[#F1EFEA]/70 dark:bg-[#272522] border border-[#E2DFD9] dark:border-white/[0.06] text-center space-y-2">
+                      <MessageSquare className="w-7 h-7 text-[#63636B] dark:text-[#ABA79E] mx-auto" />
+                      <p className="text-xs font-semibold text-[#111113] dark:text-[#F6F5F1]">
                         Henüz eşleşen sohbet yok
                       </p>
-                      <p className="text-xs text-[#63636B] dark:text-[#8E8E98]">
+                      <p className="text-xs text-[#63636B] dark:text-[#ABA79E]">
                         Arkadaşlar sekmesinden gerçek üyeleri keşfet veya Canlı odadan bir dinleyiciye dokun.
                       </p>
                     </div>
@@ -748,7 +748,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                           className={`w-full text-left p-3 rounded-2xl flex items-center justify-between gap-3 transition cursor-pointer border ${
                             isSelected
                               ? 'bg-[#111113]/[0.08] dark:bg-white/[0.10] border-[#111113]/20 dark:border-white/20 shadow-xs'
-                              : 'bg-transparent hover:bg-[#F1EFEA]/70 dark:hover:bg-[#1C1C22] border-transparent'
+                              : 'bg-transparent hover:bg-[#F1EFEA]/70 dark:hover:bg-[#272522] border-transparent'
                           }`}
                         >
                           <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -757,7 +757,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center justify-between gap-2">
                                 <div className="flex items-center gap-1.5 min-w-0">
-                                  <span className="text-sm font-semibold text-[#111113] dark:text-[#F5F5F7] truncate">
+                                  <span className="text-sm font-semibold text-[#111113] dark:text-[#F6F5F1] truncate">
                                     {conv.user.name}
                                   </span>
                                   {conv.isCloudConversation && (
@@ -766,19 +766,19 @@ export const ChatTab: React.FC<Props> = React.memo(({
                                     </span>
                                   )}
                                 </div>
-                                <span className="text-xs text-[#63636B] dark:text-[#8E8E98] tabular-nums shrink-0">
+                                <span className="text-xs text-[#63636B] dark:text-[#ABA79E] tabular-nums shrink-0">
                                   {conv.lastMessageTime}
                                 </span>
                               </div>
 
-                              <div className="text-xs text-[#63636B] dark:text-[#8E8E98] truncate mt-0.5 flex items-center gap-1">
-                                <Music className="w-3 h-3 text-[#111113] dark:text-[#F5F5F7] shrink-0" />
+                              <div className="text-xs text-[#63636B] dark:text-[#ABA79E] truncate mt-0.5 flex items-center gap-1">
+                                <Music className="w-3 h-3 text-[#111113] dark:text-[#F6F5F1] shrink-0" />
                                 <span className="truncate">
                                   {conv.matchedTrack.title} · <span className="tabular-nums">{formatTime(conv.matchedSecond)}</span>
                                 </span>
                               </div>
 
-                              <div className="text-xs text-[#63636B] dark:text-[#8E8E98] truncate mt-0.5">
+                              <div className="text-xs text-[#63636B] dark:text-[#ABA79E] truncate mt-0.5">
                                 {conv.lastMessage}
                               </div>
                             </div>
@@ -786,11 +786,11 @@ export const ChatTab: React.FC<Props> = React.memo(({
 
                           <div className="flex items-center gap-1.5 shrink-0">
                             {conv.unreadCount > 0 && (
-                              <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#111113] dark:bg-white text-white dark:text-[#0B0B0D] text-xs font-extrabold flex items-center justify-center tabular-nums">
+                              <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#111113] dark:bg-white text-white dark:text-[#121210] text-xs font-extrabold flex items-center justify-center tabular-nums">
                                 {conv.unreadCount}
                               </span>
                             )}
-                            <ChevronRight className="w-4 h-4 text-[#63636B] dark:text-[#8E8E98] lg:hidden" />
+                            <ChevronRight className="w-4 h-4 text-[#63636B] dark:text-[#ABA79E] lg:hidden" />
                           </div>
                         </button>
                       );
@@ -854,7 +854,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                                   e.stopPropagation();
                                   onStartChatWithUser(friend);
                                 }}
-                                className="studio-btn-primary px-2.5 py-1.5 rounded-xl bg-[#111113] dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-[#0B0B0D] font-bold text-xs transition cursor-pointer min-h-[36px] flex items-center gap-1 shadow-sm"
+                                className="m3-tonal-cta px-2.5 py-1.5 rounded-xl font-bold text-xs transition cursor-pointer min-h-[36px] flex items-center gap-1 shadow-sm"
                               >
                                 <Send className="w-3 h-3" />
                                 <span>Mesaj</span>
@@ -867,7 +867,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                                   e.stopPropagation();
                                   onToggleFriend(friend);
                                 }}
-                                className="p-2 rounded-xl text-[#63636B] dark:text-[#8E8E98] hover:text-red-500 hover:bg-red-500/10 transition cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center"
+                                className="p-2 rounded-xl text-[#63636B] dark:text-[#ABA79E] hover:text-red-500 hover:bg-red-500/10 transition cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center"
                                 title="Arkadaşlıktan çıkar"
                               >
                                 <UserMinus className="w-3.5 h-3.5" />
@@ -889,7 +889,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                     </div>
 
                     {filteredCloudDirectory.length === 0 ? (
-                      <div className="p-4 rounded-2xl bg-[#F1EFEA]/70 dark:bg-[#1C1C22] border border-[#E2DFD9] dark:border-white/[0.06] text-xs text-[#63636B] dark:text-[#8E8E98]">
+                      <div className="p-4 rounded-2xl bg-[#F1EFEA]/70 dark:bg-[#272522] border border-[#E2DFD9] dark:border-white/[0.06] text-xs text-[#63636B] dark:text-[#ABA79E]">
                         Şu an başka keşfedilebilir üye yok. Başka bir cihazdan veya arkadaşının Google hesabıyla giriş yapıldığında burada anında görünür.
                       </div>
                     ) : (
@@ -898,15 +898,15 @@ export const ChatTab: React.FC<Props> = React.memo(({
                           <div
                             key={user.id}
                             onClick={() => onOpenUserProfile && onOpenUserProfile(user)}
-                            className="p-2.5 rounded-2xl bg-[#F1EFEA]/70 dark:bg-[#1C1C22] hover:bg-[#E6E4DF] dark:hover:bg-white/[0.06] border border-[#E2DFD9] dark:border-white/[0.06] flex items-center justify-between gap-2.5 transition cursor-pointer"
+                            className="p-2.5 rounded-2xl bg-[#F1EFEA]/70 dark:bg-[#272522] hover:bg-[#E6E4DF] dark:hover:bg-white/[0.06] border border-[#E2DFD9] dark:border-white/[0.06] flex items-center justify-between gap-2.5 transition cursor-pointer"
                           >
                             <div className="flex items-center gap-2.5 min-w-0 flex-1">
                               {renderUserAvatar(user, 'w-10 h-10')}
                               <div className="min-w-0">
-                                <div className="text-xs font-bold text-[#111113] dark:text-[#F5F5F7] truncate">
+                                <div className="text-xs font-bold text-[#111113] dark:text-[#F6F5F1] truncate">
                                   {user.name}
                                 </div>
-                                <div className="text-xs text-[#63636B] dark:text-[#8E8E98] truncate">
+                                <div className="text-xs text-[#63636B] dark:text-[#ABA79E] truncate">
                                   {user.handle} · {user.city}
                                 </div>
                               </div>
@@ -920,7 +920,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                                     e.stopPropagation();
                                     onStartChatWithUser(user);
                                   }}
-                                  className="p-2 rounded-xl bg-white hover:bg-[#111113]/[0.08] dark:bg-white/[0.10] hover:text-[#111113] dark:bg-[#141418] dark:hover:bg-[#111113]/[0.10] dark:bg-white/[0.12] dark:hover:text-[#F5F5F7] text-[#111113] dark:text-[#F5F5F7] border border-[#E6E4DF] dark:border-white/[0.08] transition cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center"
+                                  className="p-2 rounded-xl bg-white hover:bg-[#111113]/[0.08] dark:bg-white/[0.10] hover:text-[#111113] dark:bg-[#1E1D1A] dark:hover:bg-[#111113]/[0.10] dark:bg-white/[0.12] dark:hover:text-[#F6F5F1] text-[#111113] dark:text-[#F6F5F1] border border-[#E6E4DF] dark:border-white/[0.08] transition cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center"
                                   title="Sohbet Başlat"
                                 >
                                   <MessageSquare className="w-3.5 h-3.5" />
@@ -941,13 +941,13 @@ export const ChatTab: React.FC<Props> = React.memo(({
               <div className="space-y-4">
                 {/* Incoming Requests */}
                 <div className="space-y-2">
-                  <div className="text-xs font-bold uppercase tracking-wider text-[#63636B] dark:text-[#8E8E98] px-1 flex items-center justify-between">
+                  <div className="text-xs font-bold uppercase tracking-wider text-[#63636B] dark:text-[#ABA79E] px-1 flex items-center justify-between">
                     <span>Gelen İstekler</span>
                     <span className="tabular-nums">{incomingRequests.length}</span>
                   </div>
 
                   {incomingRequests.length === 0 ? (
-                    <div className="p-4 rounded-2xl bg-[#F1EFEA]/70 dark:bg-[#1C1C22] border border-[#E2DFD9] dark:border-white/[0.06] text-xs text-[#63636B] dark:text-[#8E8E98] text-center">
+                    <div className="p-4 rounded-2xl bg-[#F1EFEA]/70 dark:bg-[#272522] border border-[#E2DFD9] dark:border-white/[0.06] text-xs text-[#63636B] dark:text-[#ABA79E] text-center">
                       Bekleyen gelen arkadaşlık isteğin yok.
                     </div>
                   ) : (
@@ -955,20 +955,20 @@ export const ChatTab: React.FC<Props> = React.memo(({
                       {incomingRequests.map((req) => (
                         <div
                           key={req.id}
-                          className="p-3 rounded-2xl bg-[#F1EFEA]/70 dark:bg-[#1C1C22] border border-[#E2DFD9] dark:border-white/[0.08] space-y-2.5"
+                          className="p-3 rounded-2xl bg-[#F1EFEA]/70 dark:bg-[#272522] border border-[#E2DFD9] dark:border-white/[0.08] space-y-2.5"
                         >
                           <div className="flex items-center gap-2.5">
                             {renderUserAvatar(req.fromUser, 'w-10 h-10')}
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center justify-between gap-2">
-                                <span className="text-xs font-bold text-[#111113] dark:text-[#F5F5F7] truncate">
+                                <span className="text-xs font-bold text-[#111113] dark:text-[#F6F5F1] truncate">
                                   {req.fromUser.name}
                                 </span>
-                                <span className="text-xs text-[#63636B] dark:text-[#8E8E98] tabular-nums shrink-0">
+                                <span className="text-xs text-[#63636B] dark:text-[#ABA79E] tabular-nums shrink-0">
                                   {req.timestamp}
                                 </span>
                               </div>
-                              <div className="text-xs text-[#63636B] dark:text-[#8E8E98] truncate">
+                              <div className="text-xs text-[#63636B] dark:text-[#ABA79E] truncate">
                                 {req.fromUser.city}
                                 {req.songContext ? ` · ${req.songContext}` : ''}
                               </div>
@@ -978,7 +978,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                             <button
                               type="button"
                               onClick={() => onAcceptFriendRequest && onAcceptFriendRequest(req.id)}
-                              className="studio-btn-primary py-2 px-3 rounded-xl bg-[#111113] dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-[#0B0B0D] font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer min-h-[40px] shadow-sm"
+                              className="m3-tonal-cta py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer min-h-[40px] shadow-sm"
                             >
                               <Check className="w-3.5 h-3.5" />
                               <span>Kabul Et</span>
@@ -986,7 +986,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                             <button
                               type="button"
                               onClick={() => onDeclineFriendRequest && onDeclineFriendRequest(req.id)}
-                              className="py-2 px-3 rounded-xl bg-white hover:bg-[#E6E4DF] dark:bg-[#141418] dark:hover:bg-white/[0.08] text-[#111113] dark:text-[#F5F5F7] border border-[#E6E4DF] dark:border-white/[0.08] font-semibold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer min-h-[40px]"
+                              className="py-2 px-3 rounded-xl bg-white hover:bg-[#E6E4DF] dark:bg-[#1E1D1A] dark:hover:bg-white/[0.08] text-[#111113] dark:text-[#F6F5F1] border border-[#E6E4DF] dark:border-white/[0.08] font-semibold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer min-h-[40px]"
                             >
                               <X className="w-3.5 h-3.5" />
                               <span>Reddet</span>
@@ -1063,7 +1063,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                   <button
                     type="button"
                     onClick={onBackToList}
-                    className="lg:hidden px-2.5 sm:px-3 py-2 text-[#111113] dark:text-[#F5F5F7] rounded-xl bg-[#F1EFEA] dark:bg-[#1C1C22] hover:bg-[#E6E4DF] dark:hover:bg-white/10 transition cursor-pointer min-h-[40px] flex items-center gap-1 text-xs font-semibold shrink-0"
+                    className="lg:hidden px-2.5 sm:px-3 py-2 text-[#111113] dark:text-[#F6F5F1] rounded-xl bg-[#F1EFEA] dark:bg-[#272522] hover:bg-[#E6E4DF] dark:hover:bg-white/10 transition cursor-pointer min-h-[40px] flex items-center gap-1 text-xs font-semibold shrink-0"
                     aria-label="Geri Dön"
                   >
                     <ArrowLeft className="w-4 h-4" strokeWidth={1.75} />
@@ -1077,11 +1077,11 @@ export const ChatTab: React.FC<Props> = React.memo(({
                     {renderUserAvatar(activeChatUser, 'w-9 h-9 sm:w-10 sm:h-10')}
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-[#111113] dark:text-[#F5F5F7] truncate">
+                        <span className="text-sm font-bold text-[#111113] dark:text-[#F6F5F1] truncate">
                           {activeChatUser.name}
                         </span>
                       </div>
-                      <div className="text-xs text-[#63636B] dark:text-[#8E8E98] truncate flex items-center gap-1.5">
+                      <div className="text-xs text-[#63636B] dark:text-[#ABA79E] truncate flex items-center gap-1.5">
                         <span>{activeChatUser.city}</span>
                         <span>·</span>
                         <span>{activeChatUser.isOnline ? 'Şu an dinliyor' : 'Çevrimdışı'}</span>
@@ -1096,7 +1096,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                     <button
                       type="button"
                       onClick={() => onOpenUserProfile(activeChatUser)}
-                      className="hidden sm:inline-flex items-center px-3 py-2 rounded-xl bg-[#F1EFEA] hover:bg-[#E5E2DC] dark:bg-[#1C1C22] dark:hover:bg-white/10 border border-[#E2DFD9] dark:border-white/[0.06] text-xs font-semibold text-[#111113] dark:text-[#F5F5F7] transition cursor-pointer min-h-[38px]"
+                      className="hidden sm:inline-flex items-center px-3 py-2 rounded-xl bg-[#F1EFEA] hover:bg-[#E5E2DC] dark:bg-[#272522] dark:hover:bg-white/10 border border-[#E2DFD9] dark:border-white/[0.06] text-xs font-semibold text-[#111113] dark:text-[#F6F5F1] transition cursor-pointer min-h-[38px]"
                     >
                       Profil
                     </button>
@@ -1107,7 +1107,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                     <button
                       type="button"
                       onClick={() => setShowSafetyMenu((prev) => !prev)}
-                      className="w-9 h-9 rounded-xl bg-[#F1EFEA] hover:bg-[#E5E2DC] dark:bg-[#1C1C22] dark:hover:bg-white/10 border border-[#E2DFD9] dark:border-white/[0.06] text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-[#F5F5F7] flex items-center justify-center transition cursor-pointer"
+                      className="w-9 h-9 rounded-xl bg-[#F1EFEA] hover:bg-[#E5E2DC] dark:bg-[#272522] dark:hover:bg-white/10 border border-[#E2DFD9] dark:border-white/[0.06] text-[#63636B] dark:text-[#ABA79E] hover:text-[#111113] dark:hover:text-[#F6F5F1] flex items-center justify-center transition cursor-pointer"
                       title="Sohbet güvenlik seçenekleri"
                       aria-label="Sohbet güvenlik seçenekleri"
                       aria-expanded={showSafetyMenu}
@@ -1116,7 +1116,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                     </button>
 
                     {showSafetyMenu && (
-                      <div className="absolute right-0 mt-1.5 w-56 rounded-xl bg-white dark:bg-[#1C1C22] border border-[#E6E4DF] dark:border-white/[0.1] shadow-xl p-1.5 z-50 space-y-1">
+                      <div className="absolute right-0 mt-1.5 w-56 rounded-xl bg-white dark:bg-[#272522] border border-[#E6E4DF] dark:border-white/[0.1] shadow-xl p-1.5 z-50 space-y-1">
                         {onOpenUserProfile && (
                           <button
                             type="button"
@@ -1124,7 +1124,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                               setShowSafetyMenu(false);
                               onOpenUserProfile(activeChatUser);
                             }}
-                            className="sm:hidden w-full px-3 py-2.5 rounded-lg text-left text-xs font-semibold text-[#111113] dark:text-[#F5F5F7] hover:bg-[#F1EFEA] dark:hover:bg-white/10 transition cursor-pointer flex items-center gap-2.5"
+                            className="sm:hidden w-full px-3 py-2.5 rounded-lg text-left text-xs font-semibold text-[#111113] dark:text-[#F6F5F1] hover:bg-[#F1EFEA] dark:hover:bg-white/10 transition cursor-pointer flex items-center gap-2.5"
                           >
                             <Users className="w-3.5 h-3.5 shrink-0" strokeWidth={1.85} />
                             <span>Profili Gör</span>
@@ -1144,9 +1144,9 @@ export const ChatTab: React.FC<Props> = React.memo(({
                             setShowSafetyMenu(false);
                             setShowReportModal(true);
                           }}
-                          className="w-full px-3 py-2.5 rounded-lg text-left text-xs font-semibold text-[#F5F5F7] hover:bg-white/10 transition cursor-pointer flex items-center gap-2.5"
+                          className="w-full px-3 py-2.5 rounded-lg text-left text-xs font-semibold text-[#F6F5F1] hover:bg-white/10 transition cursor-pointer flex items-center gap-2.5"
                         >
-                          <Flag className="w-3.5 h-3.5 text-[#F5F5F7] shrink-0" strokeWidth={1.85} />
+                          <Flag className="w-3.5 h-3.5 text-[#F6F5F1] shrink-0" strokeWidth={1.85} />
                           <span>Şikayet Et</span>
                         </button>
                       </div>
@@ -1163,18 +1163,18 @@ export const ChatTab: React.FC<Props> = React.memo(({
                 >
                   <div
                     onClick={(e) => e.stopPropagation()}
-                    className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#141418] border border-[#E6E4DF] dark:border-white/[0.1] shadow-2xl p-5 space-y-4 animate-modal-enter"
+                    className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#1E1D1A] border border-[#E6E4DF] dark:border-white/[0.1] shadow-2xl p-5 space-y-4 animate-modal-enter"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-9 h-9 rounded-xl bg-white/[0.10] text-[#F5F5F7] flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-xl bg-white/[0.10] text-[#F6F5F1] flex items-center justify-center shrink-0">
                           <Flag className="w-4 h-4" strokeWidth={1.85} />
                         </div>
                         <div>
-                          <h4 className="text-sm font-semibold text-[#F5F5F7]">
+                          <h4 className="text-sm font-semibold text-[#F6F5F1]">
                             Şikayet Et
                           </h4>
-                          <p className="text-xs text-[#8E8E98]">
+                          <p className="text-xs text-[#ABA79E]">
                             {activeChatUser.name} için şikayet nedenini seç
                           </p>
                         </div>
@@ -1182,7 +1182,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                       <button
                         type="button"
                         onClick={() => setShowReportModal(false)}
-                        className="w-8 h-8 rounded-lg bg-[#F1EFEA] dark:bg-[#1C1C22] text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-[#F5F5F7] flex items-center justify-center cursor-pointer"
+                        className="w-8 h-8 rounded-lg bg-[#F1EFEA] dark:bg-[#272522] text-[#63636B] dark:text-[#ABA79E] hover:text-[#111113] dark:hover:text-[#F6F5F1] flex items-center justify-center cursor-pointer"
                         aria-label="Kapat"
                       >
                         <X className="w-4 h-4" />
@@ -1195,10 +1195,10 @@ export const ChatTab: React.FC<Props> = React.memo(({
                           key={category}
                           type="button"
                           onClick={() => handleSubmitReport(category)}
-                          className="w-full px-3.5 py-3 rounded-xl bg-[#FAF9F6] dark:bg-[#1C1C22] hover:bg-[#F1EFEA] dark:hover:bg-white/[0.08] border border-[#E6E4DF] dark:border-white/[0.08] hover:border-[#111113]/25 dark:hover:border-white/25 text-left text-xs font-semibold text-[#111113] dark:text-[#F5F5F7] transition cursor-pointer flex items-center justify-between"
+                          className="w-full px-3.5 py-3 rounded-xl bg-[#FAF9F6] dark:bg-[#272522] hover:bg-[#F1EFEA] dark:hover:bg-white/[0.08] border border-[#E6E4DF] dark:border-white/[0.08] hover:border-[#111113]/25 dark:hover:border-white/25 text-left text-xs font-semibold text-[#111113] dark:text-[#F6F5F1] transition cursor-pointer flex items-center justify-between"
                         >
                           <span>{category}</span>
-                          <ChevronRight className="w-3.5 h-3.5 text-[#63636B] dark:text-[#8E8E98]" />
+                          <ChevronRight className="w-3.5 h-3.5 text-[#63636B] dark:text-[#ABA79E]" />
                         </button>
                       ))}
                     </div>
@@ -1219,9 +1219,9 @@ export const ChatTab: React.FC<Props> = React.memo(({
                 );
 
                 return (
-                  <div className="mx-3.5 mt-3 p-2.5 rounded-xl bg-[#F1EFEA] dark:bg-[#1C1C22] border border-[#E2DFD9] dark:border-white/[0.08] flex items-center justify-between gap-3 shrink-0">
+                  <div className="mx-3.5 mt-3 p-2.5 rounded-xl bg-[#F1EFEA] dark:bg-[#272522] border border-[#E2DFD9] dark:border-white/[0.08] flex items-center justify-between gap-3 shrink-0">
                     <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                      <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-[#141418] shrink-0">
+                      <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-[#1E1D1A] shrink-0">
                         {activeConv.matchedTrack.coverUrl ? (
                           <img
                             src={activeConv.matchedTrack.coverUrl}
@@ -1241,7 +1241,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                         <div className="text-xs font-semibold uppercase tracking-wider text-[#16A34A] dark:text-[#22C55E]">
                           Tanışma Anı
                         </div>
-                        <div className="text-xs font-semibold text-[#111113] dark:text-[#F5F5F7] truncate">
+                        <div className="text-xs font-semibold text-[#111113] dark:text-[#F6F5F1] truncate">
                           {activeConv.matchedTrack.title} ·{' '}
                           <span className="tabular-nums">{formattedEncounterTime}</span>
                         </div>
@@ -1264,7 +1264,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                             onPlayMoment?.(activeConv.matchedTrack, encounterSec);
                           }
                         }}
-                        className="studio-btn-primary px-3 py-2 rounded-xl bg-[#111113] dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-[#0B0B0D] font-semibold text-xs flex items-center gap-1.5 transition cursor-pointer shrink-0 active:scale-95 min-h-[38px] shadow-sm"
+                        className="m3-tonal-cta px-3 py-2 rounded-xl font-semibold text-xs flex items-center gap-1.5 transition cursor-pointer shrink-0 active:scale-95 min-h-[38px] shadow-sm"
                       >
                         <Headphones className="w-3.5 h-3.5" strokeWidth={1.85} />
                         <span>
@@ -1285,11 +1285,11 @@ export const ChatTab: React.FC<Props> = React.memo(({
               >
                 {activeConv.messages.length === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center text-center py-8 space-y-2">
-                    <Headphones className="w-8 h-8 text-[#63636B] dark:text-[#8E8E98]" strokeWidth={1.5} />
-                    <p className="text-sm font-semibold text-[#111113] dark:text-[#F5F5F7]">
+                    <Headphones className="w-8 h-8 text-[#63636B] dark:text-[#ABA79E]" strokeWidth={1.5} />
+                    <p className="text-sm font-semibold text-[#111113] dark:text-[#F6F5F1]">
                       {activeChatUser.name} ile sohbeti başlat
                     </p>
-                    <p className="text-xs text-[#63636B] dark:text-[#8E8E98] max-w-xs">
+                    <p className="text-xs text-[#63636B] dark:text-[#ABA79E] max-w-xs">
                       Şu an çalan şarkının bir saniyesini paylaş veya doğrudan yaz.
                     </p>
                   </div>
@@ -1304,10 +1304,10 @@ export const ChatTab: React.FC<Props> = React.memo(({
                         className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}
                       >
                         <div
-                          className={`max-w-[85%] sm:max-w-[75%] rounded-2xl text-xs leading-relaxed p-3.5 ${
+                          className={`max-w-[85%] sm:max-w-[75%] rounded-[22px] text-xs leading-relaxed p-3.5 ${
                             isMe
-                              ? 'studio-btn-primary bg-[#111113] dark:bg-white text-white dark:text-[#0B0B0D] font-medium rounded-br-sm shadow-sm'
-                              : 'bg-[#F1EFEA] dark:bg-[#1C1C22] border border-[#E2DFD9] dark:border-white/[0.06] text-[#111113] dark:text-[#F5F5F7] rounded-bl-sm'
+                              ? 'm3-tonal-cta font-medium rounded-br-[6px] shadow-sm'
+                              : 'bg-[#272522] border border-white/[0.08] text-[#F6F5F1] rounded-bl-[6px]'
                           }`}
                         >
                           {shouldShowSharedSongCard && msg.sharedSong && (
@@ -1324,10 +1324,10 @@ export const ChatTab: React.FC<Props> = React.memo(({
                                   onPlaySong(msg.sharedSong!);
                                 }
                               }}
-                              className="keep-dark mb-2.5 p-2.5 rounded-xl flex items-center justify-between gap-2.5 cursor-pointer transition border bg-[#0B0B0D] border-white/[0.12] text-white hover:border-white/30"
+                              className="keep-dark mb-2.5 p-2.5 rounded-2xl flex items-center justify-between gap-2.5 cursor-pointer transition border bg-[#121210] border-white/[0.12] text-white hover:border-white/30"
                             >
                               <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                                <div className="relative w-9 h-9 rounded-lg overflow-hidden bg-[#1C1C22] shrink-0">
+                                <div className="relative w-9 h-9 rounded-xl overflow-hidden bg-[#272522] shrink-0">
                                   {msg.sharedSong.coverUrl ? (
                                     <img
                                       src={msg.sharedSong.coverUrl}
@@ -1350,18 +1350,18 @@ export const ChatTab: React.FC<Props> = React.memo(({
                                       {msg.sharedSong.title}
                                     </span>
                                     {msg.sharedTimestampSecond !== undefined && (
-                                      <span className="text-xs font-semibold text-[#22C55E] shrink-0 tabular-nums">
+                                      <span className="m3e-tone-transition text-xs font-semibold text-[var(--m3-tonal-primary,#D8EE78)] shrink-0 tabular-nums">
                                         {formatTime(msg.sharedTimestampSecond)}
                                       </span>
                                     )}
                                   </div>
-                                  <div className="text-xs text-[#8E8E98] truncate">
+                                  <div className="text-xs text-[#ABA79E] truncate">
                                     {msg.sharedSong.artist}
                                   </div>
                                 </div>
                               </div>
 
-                              <span className="px-2.5 py-1 rounded-lg bg-white/15 border border-white/20 text-white font-semibold text-xs shrink-0">
+                              <span className="px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-white font-semibold text-xs shrink-0">
                                 Dinle
                               </span>
                             </div>
@@ -1370,7 +1370,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                           <p className="whitespace-pre-wrap break-words">{msg.text}</p>
                         </div>
 
-                        <span className="text-xs text-[#63636B] dark:text-[#8E8E98] mt-1 px-1 flex items-center gap-1 tabular-nums">
+                        <span className="text-xs text-[#ABA79E] mt-1 px-1 flex items-center gap-1 tabular-nums">
                           <span>{msg.timestamp}</span>
                         </span>
                       </div>
@@ -1380,8 +1380,8 @@ export const ChatTab: React.FC<Props> = React.memo(({
               </div>
 
               {/* Musical Icebreakers Bar */}
-              <div className="px-3 py-2 border-t border-[#E6E4DF] dark:border-white/[0.06] bg-[#FAF9F6] dark:bg-[#0B0B0D]/40 flex items-center gap-2 shrink-0">
-                <span className="text-xs font-semibold text-[#63636B] dark:text-[#8E8E98] uppercase tracking-wider shrink-0 pl-1">
+              <div className="px-3 py-2 border-t border-white/[0.06] bg-[#121210]/45 flex items-center gap-2 shrink-0">
+                <span className="text-xs font-semibold text-[#ABA79E] uppercase tracking-wider shrink-0 pl-1">
                   Hızlı Başlangıç
                 </span>
                 <div className="flex-1 min-w-0 flex items-center gap-2 overflow-x-auto no-scrollbar pr-6 [mask-image:linear-gradient(to_right,black_88%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,black_88%,transparent_100%)]">
@@ -1394,7 +1394,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                       key={prompt}
                       type="button"
                       onClick={() => handleSendIcebreaker(prompt)}
-                      className="px-3 py-1.5 rounded-xl bg-white hover:bg-[#F1EFEA] dark:bg-[#1C1C22] dark:hover:bg-white/10 text-[#111113] dark:text-[#F5F5F7] text-xs shrink-0 whitespace-nowrap transition cursor-pointer border border-[#E6E4DF] dark:border-white/[0.08]"
+                      className="px-3.5 py-1.5 rounded-full bg-[#272522] hover:bg-white/10 text-[#F6F5F1] text-xs shrink-0 whitespace-nowrap transition cursor-pointer border border-white/[0.09]"
                     >
                       {prompt}
                     </button>
@@ -1405,7 +1405,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
               {/* Composer */}
               <form
                 onSubmit={handleSend}
-                className="p-3 sm:p-3.5 border-t border-[#E6E4DF] dark:border-white/[0.08] flex items-center gap-2 bg-[#FAF9F6] dark:bg-[#141418] shrink-0"
+                className="p-3 sm:p-3.5 border-t border-white/[0.08] flex items-center gap-2 bg-[#1E1D1A] shrink-0"
               >
                 <button
                   type="button"
@@ -1417,10 +1417,10 @@ export const ChatTab: React.FC<Props> = React.memo(({
                     setSongComment(`Bu şarkının ${formatTime(sec)} saniyesini dinle.`);
                     setShowSongPickerModal(true);
                   }}
-                  className="px-3 py-2.5 rounded-xl bg-[#F1EFEA] hover:bg-[#E5E2DC] dark:bg-[#1C1C22] dark:hover:bg-white/10 text-[#111113] dark:text-[#F5F5F7] border border-[#E2DFD9] dark:border-white/[0.08] transition cursor-pointer flex items-center gap-1.5 shrink-0 min-h-[44px]"
+                  className="px-3.5 py-2.5 rounded-full bg-[#272522] hover:bg-white/10 text-[#F6F5F1] border border-white/[0.09] transition cursor-pointer flex items-center gap-1.5 shrink-0 min-h-[44px]"
                   title="Şarkı ve saniye paylaş"
                 >
-                  <Music className="w-4 h-4 text-[#111113] dark:text-[#F5F5F7]" strokeWidth={1.75} />
+                  <Music className="m3e-tone-transition w-4 h-4 text-[var(--m3-tonal-primary,#D8EE78)]" strokeWidth={1.75} />
                   <span className="text-xs font-semibold hidden sm:inline">An Paylaş</span>
                   <Plus className="w-3.5 h-3.5" strokeWidth={1.75} />
                 </button>
@@ -1430,30 +1430,30 @@ export const ChatTab: React.FC<Props> = React.memo(({
                   value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
                   placeholder="Mesaj yaz..."
-                  className="flex-1 py-2.5 px-4 bg-white dark:bg-[#1C1C22] border border-[#E6E4DF] dark:border-white/[0.08] rounded-xl text-xs text-[#111113] dark:text-[#F5F5F7] placeholder:text-[#63636B] dark:placeholder:text-[#8E8E98] focus:outline-none focus:border-[#111113]/40 dark:focus:border-white/30 transition min-h-[44px]"
+                  className="flex-1 py-2.5 px-4 bg-[#272522] border border-white/[0.09] rounded-full text-xs text-[#F6F5F1] placeholder:text-[#ABA79E] focus:outline-none focus:border-[var(--m3-tonal-primary,#D8EE78)]/55 transition min-h-[44px]"
                 />
 
                 <button
                   type="submit"
                   disabled={!inputText.trim()}
-                  className="studio-btn-primary p-2.5 bg-[#111113] dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:opacity-30 disabled:pointer-events-none text-white dark:text-[#0B0B0D] font-bold rounded-xl transition cursor-pointer active:scale-95 shrink-0 min-w-[44px] min-h-[44px] flex items-center justify-center shadow-sm"
+                  className="m3-tonal-cta p-2.5 disabled:opacity-30 disabled:pointer-events-none font-bold rounded-full transition cursor-pointer active:scale-95 shrink-0 min-w-[44px] min-h-[44px] flex items-center justify-center shadow-sm"
                   aria-label="Gönder"
                 >
-                  <Send className="w-4 h-4" strokeWidth={1.75} />
+                  <Send className="w-4 h-4" strokeWidth={1.85} />
                 </button>
               </form>
             </>
           ) : (
             /* Desktop Empty State when no conversation is selected */
             <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-4">
-              <div className="w-14 h-14 rounded-2xl bg-[#F1EFEA] dark:bg-[#1C1C22] border border-[#E2DFD9] dark:border-white/[0.08] flex items-center justify-center text-[#111113] dark:text-[#F5F5F7]">
+              <div className="w-14 h-14 rounded-2xl bg-[#F1EFEA] dark:bg-[#272522] border border-[#E2DFD9] dark:border-white/[0.08] flex items-center justify-center text-[#111113] dark:text-[#F6F5F1]">
                 <MessageSquare className="w-6 h-6" strokeWidth={1.75} />
               </div>
               <div className="space-y-1.5 max-w-sm">
-                <h2 className="text-base font-bold text-[#111113] dark:text-[#F5F5F7]">
+                <h2 className="text-base font-bold text-[#111113] dark:text-[#F6F5F1]">
                   Bir Sohbet Seç
                 </h2>
-                <p className="text-xs text-[#63636B] dark:text-[#8E8E98] leading-relaxed">
+                <p className="text-xs text-[#63636B] dark:text-[#ABA79E] leading-relaxed">
                   Sol panelden devam eden konuşmalarını açabilir veya aynı saniyede karşılaştığın dinleyicilerle sohbet başlatabilirsin.
                 </p>
               </div>
@@ -1462,7 +1462,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                   type="button"
                   onClick={onGoogleSignIn}
                   disabled={isAuthLoading}
-                  className="studio-btn-primary px-5 py-3 rounded-xl bg-[#111113] dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-[#0B0B0D] font-semibold text-xs flex items-center gap-2 transition cursor-pointer min-h-[44px] shadow-sm"
+                  className="m3-tonal-cta px-5 py-3 rounded-xl font-semibold text-xs flex items-center gap-2 transition cursor-pointer min-h-[44px] shadow-sm"
                 >
                   {isAuthLoading ? (
                     <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.75} />
@@ -1485,18 +1485,18 @@ export const ChatTab: React.FC<Props> = React.memo(({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-lg bg-white dark:bg-[#141418] border border-[#E6E4DF] dark:border-white/[0.1] rounded-3xl flex flex-col shadow-2xl overflow-hidden max-h-[88vh]"
+            className="relative w-full max-w-lg bg-white dark:bg-[#1E1D1A] border border-[#E6E4DF] dark:border-white/[0.1] rounded-3xl flex flex-col shadow-2xl overflow-hidden max-h-[88vh]"
           >
             <div className="px-5 py-4 border-b border-[#E6E4DF] dark:border-white/[0.08] flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#111113]/[0.08] dark:bg-white/[0.10] border border-[#111113]/20 dark:border-white/20 text-[#111113] dark:text-[#F5F5F7] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-[#111113]/[0.08] dark:bg-white/[0.10] border border-[#111113]/20 dark:border-white/20 text-[#111113] dark:text-[#F6F5F1] flex items-center justify-center">
                   <Zap className="w-4 h-4" strokeWidth={1.75} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-[#111113] dark:text-[#F5F5F7]">
+                  <h3 className="text-sm font-bold text-[#111113] dark:text-[#F6F5F1]">
                     Şarkı Anı & Ses Kartı Gönder
                   </h3>
-                  <p className="text-xs text-[#63636B] dark:text-[#8E8E98]">
+                  <p className="text-xs text-[#63636B] dark:text-[#ABA79E]">
                     {activeChatUser?.name} ile oynatılabilir zaman damgalı şarkı paylaş
                   </p>
                 </div>
@@ -1504,7 +1504,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
               <button
                 type="button"
                 onClick={() => setShowSongPickerModal(false)}
-                className="p-2 rounded-xl text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-[#F5F5F7] transition cursor-pointer"
+                className="p-2 rounded-xl text-[#63636B] dark:text-[#ABA79E] hover:text-[#111113] dark:hover:text-[#F6F5F1] transition cursor-pointer"
                 aria-label="Kapat"
               >
                 <X className="w-5 h-5" />
@@ -1513,17 +1513,17 @@ export const ChatTab: React.FC<Props> = React.memo(({
 
             <div className="p-4 sm:p-5 overflow-y-auto space-y-4 no-scrollbar">
               {selectedSongToShare && (
-                <div className="p-4 rounded-2xl bg-[#F1EFEA] dark:bg-[#1C1C22] border border-[#E2DFD9] dark:border-white/[0.08] space-y-3">
+                <div className="p-4 rounded-2xl bg-[#F1EFEA] dark:bg-[#272522] border border-[#E2DFD9] dark:border-white/[0.08] space-y-3">
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="text-sm font-bold text-[#111113] dark:text-[#F5F5F7] truncate">
+                      <div className="text-sm font-bold text-[#111113] dark:text-[#F6F5F1] truncate">
                         {selectedSongToShare.title}
                       </div>
-                      <div className="text-xs text-[#63636B] dark:text-[#8E8E98] truncate">
+                      <div className="text-xs text-[#63636B] dark:text-[#ABA79E] truncate">
                         {selectedSongToShare.artist}
                       </div>
                     </div>
-                    <div className="px-2.5 py-1 rounded-xl bg-[#111113]/[0.08] dark:bg-white/[0.10] text-[#111113] dark:text-[#F5F5F7] font-bold text-xs tabular-nums flex items-center gap-1 shrink-0">
+                    <div className="px-2.5 py-1 rounded-xl bg-[#111113]/[0.08] dark:bg-white/[0.10] text-[#111113] dark:text-[#F6F5F1] font-bold text-xs tabular-nums flex items-center gap-1 shrink-0">
                       <Clock className="w-3.5 h-3.5" />
                       <span>{formatTime(shareTimestampSecond)}</span>
                     </div>
@@ -1542,7 +1542,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                       }}
                       className="w-full accent-[#111113] dark:accent-white cursor-pointer"
                     />
-                    <div className="flex justify-between text-xs text-[#63636B] dark:text-[#8E8E98] tabular-nums">
+                    <div className="flex justify-between text-xs text-[#63636B] dark:text-[#ABA79E] tabular-nums">
                       <span>00:00</span>
                       <span>{formatTime(selectedSongToShare.durationSeconds || 240)}</span>
                     </div>
@@ -1553,13 +1553,13 @@ export const ChatTab: React.FC<Props> = React.memo(({
                     value={songComment}
                     onChange={(e) => setSongComment(e.target.value)}
                     placeholder="Kısa bir not ekle..."
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#141418] border border-[#E6E4DF] dark:border-white/[0.1] text-xs text-[#111113] dark:text-[#F5F5F7] focus:outline-none focus:border-[#111113]/40 dark:focus:border-white/30"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#1E1D1A] border border-[#E6E4DF] dark:border-white/[0.1] text-xs text-[#111113] dark:text-[#F6F5F1] focus:outline-none focus:border-[#111113]/40 dark:focus:border-white/30"
                   />
 
                   <button
                     type="button"
                     onClick={handleShareSongConfirm}
-                    className="studio-btn-primary w-full py-3 rounded-xl bg-[#111113] dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-[#0B0B0D] font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer min-h-[44px] shadow-sm"
+                    className="m3-tonal-cta w-full py-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer min-h-[44px] shadow-sm"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>Ses Kartını Gönder ({formatTime(shareTimestampSecond)})</span>

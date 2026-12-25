@@ -659,9 +659,9 @@ export const RoomsTab: React.FC<Props> = React.memo(({
       {exploreLens === 'map' && (
         <Suspense
           fallback={
-            <div className="rounded-2xl bg-[#141418] border border-white/[0.08] p-8 flex flex-col items-center justify-center gap-3 min-h-[380px]">
+            <div className="rounded-2xl bg-[#1E1D1A] border border-white/[0.08] p-8 flex flex-col items-center justify-center gap-3 min-h-[380px]">
               <div className="w-7 h-7 rounded-full border-2 border-white/20 border-t-white animate-spin" />
-              <span className="text-xs text-[#8E8E98]">Harita katmanı yükleniyor...</span>
+              <span className="text-xs text-[#ABA79E]">Harita katmanı yükleniyor...</span>
             </div>
           }
         >
@@ -770,14 +770,14 @@ export const RoomsTab: React.FC<Props> = React.memo(({
                     : 'Zevkine özel canlı akış'}
                 </span>
               </div>
-              <ChevronRight className="w-4 h-4 text-[#63636B] dark:text-[#8E8E98] group-hover:text-[#111113] dark:text-[#F5F5F7] transition shrink-0" />
+              <ChevronRight className="w-4 h-4 text-[#63636B] dark:text-[#ABA79E] group-hover:text-[#111113] dark:text-[#F6F5F1] transition shrink-0" />
             </button>
           )}
 
           {/* Direct Section 1: Aktif Şarkı Odaları */}
           <section className="space-y-3">
-            <div className="flex items-center justify-between text-xs text-[#63636B] dark:text-[#8E8E98]">
-              <span className="font-bold text-[#111113] dark:text-[#F5F5F7]">
+            <div className="flex items-center justify-between text-xs text-[#63636B] dark:text-[#ABA79E]">
+              <span className="font-bold text-[#111113] dark:text-[#F6F5F1]">
                 Aktif Şarkı Odaları
               </span>
               <span className="tabular-nums text-xs">
@@ -786,7 +786,7 @@ export const RoomsTab: React.FC<Props> = React.memo(({
             </div>
 
             {filteredSongRooms.length === 0 ? (
-              <div className="py-6 text-center text-xs text-[#63636B] dark:text-[#8E8E98]">
+              <div className="py-6 text-center text-xs text-[#63636B] dark:text-[#ABA79E]">
                 Aramanıza uygun şarkı odası bulunamadı.
               </div>
             ) : (
@@ -819,7 +819,7 @@ export const RoomsTab: React.FC<Props> = React.memo(({
                     triggerHaptic(10);
                     setAllModeSongLimit((prev) => prev + 6);
                   }}
-                  className="w-full py-2.5 rounded-xl bg-white dark:bg-[#141418] hover:bg-[#F1EFEA] dark:hover:bg-[#1C1C22] border border-[#E6E4DF] dark:border-white/[0.08] text-xs font-semibold text-[#111113] dark:text-[#F5F5F7] transition cursor-pointer"
+                  className="w-full py-2.5 rounded-xl bg-white dark:bg-[#1E1D1A] hover:bg-[#F1EFEA] dark:hover:bg-[#272522] border border-[#E6E4DF] dark:border-white/[0.08] text-xs font-semibold text-[#111113] dark:text-[#F6F5F1] transition cursor-pointer"
                 >
                   Daha Fazla Oda Göster (+{filteredSongRooms.length - allModeSongLimit})
                 </button>
@@ -831,10 +831,10 @@ export const RoomsTab: React.FC<Props> = React.memo(({
           <section className="space-y-3 pt-1">
             <div className="flex items-center justify-between text-xs">
               <div className="flex items-center gap-2">
-                <span className="font-bold text-[#111113] dark:text-[#F5F5F7]">
+                <span className="font-bold text-[#111113] dark:text-[#F6F5F1]">
                   Sanatçı Frekansları
                 </span>
-                <span className="text-[#63636B] dark:text-[#8E8E98] tabular-nums">
+                <span className="text-[#63636B] dark:text-[#ABA79E] tabular-nums">
                   ({filteredArtistRooms.length})
                 </span>
               </div>
@@ -845,7 +845,7 @@ export const RoomsTab: React.FC<Props> = React.memo(({
                     triggerHaptic(10);
                     setVisibleArtistsCount((prev) => prev + 12);
                   }}
-                  className="text-[#111113] dark:text-[#F5F5F7] hover:underline font-semibold text-xs transition cursor-pointer"
+                  className="text-[#111113] dark:text-[#F6F5F1] hover:underline font-semibold text-xs transition cursor-pointer"
                 >
                   Daha Fazla (+{filteredArtistRooms.length - visibleArtistsCount})
                 </button>
@@ -853,7 +853,7 @@ export const RoomsTab: React.FC<Props> = React.memo(({
             </div>
 
             {filteredArtistRooms.length === 0 ? (
-              <div className="py-6 text-center text-xs text-[#63636B] dark:text-[#8E8E98]">
+              <div className="py-6 text-center text-xs text-[#63636B] dark:text-[#ABA79E]">
                 Aramanıza uygun müzik sanatçısı bulunamadı.
               </div>
             ) : (

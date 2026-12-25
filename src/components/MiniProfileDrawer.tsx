@@ -145,7 +145,7 @@ export const MiniProfileDrawer: React.FC<Props> = ({
       case 'apple_music':
         return { name: 'Apple Music', color: isLight ? 'text-pink-600' : 'text-pink-400' };
       default:
-        return { name: 'Lisphere', color: isLight ? 'text-[#63636B]' : 'text-[#8E8E98]' };
+        return { name: 'Lisphere', color: isLight ? 'text-[#63636B]' : 'text-[#ABA79E]' };
     }
   };
 
@@ -179,7 +179,7 @@ export const MiniProfileDrawer: React.FC<Props> = ({
         className={`relative w-full max-w-lg rounded-t-[28px] sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[86vh] overflow-y-auto no-scrollbar pb-[max(1.5rem,env(safe-area-inset-bottom))] border animate-modal-enter ${
           isLight
             ? 'bg-white border-[#E6E4DF] text-[#111113]'
-            : 'bg-[#141418] border-white/[0.08] text-[#F5F5F7]'
+            : 'bg-[#1E1D1A] border-white/[0.08] text-[#F6F5F1]'
         }`}
       >
         <div
@@ -196,7 +196,7 @@ export const MiniProfileDrawer: React.FC<Props> = ({
                 className={`avatar-circle w-14 h-14 rounded-full bg-gradient-to-tr ${user.avatarGradient} flex items-center justify-center text-white font-bold text-lg shadow-md overflow-hidden ${
                   user.isOnline
                     ? `ring-[1.5px] ring-emerald-500/80 ring-offset-2 ${
-                        isLight ? 'ring-offset-white' : 'ring-offset-[#141418]'
+                        isLight ? 'ring-offset-white' : 'ring-offset-[#1E1D1A]'
                       }`
                     : isLight
                     ? 'ring-1 ring-black/10'
@@ -215,7 +215,7 @@ export const MiniProfileDrawer: React.FC<Props> = ({
               <div className="flex items-center gap-2 flex-wrap">
                 <h3
                   className={`m3-display-title text-lg truncate ${
-                    isLight ? 'text-[#111113]' : 'text-[#F5F5F7]'
+                    isLight ? 'text-[#111113]' : 'text-[#F6F5F1]'
                   }`}
                 >
                   {user.name}
@@ -234,7 +234,7 @@ export const MiniProfileDrawer: React.FC<Props> = ({
 
               <div
                 className={`text-xs mt-0.5 flex items-center gap-1.5 flex-wrap ${
-                  isLight ? 'text-[#63636B]' : 'text-[#8E8E98]'
+                  isLight ? 'text-[#63636B]' : 'text-[#ABA79E]'
                 }`}
               >
                 {user.handle && <span className="tabular-nums text-xs">{user.handle}</span>}
@@ -258,17 +258,17 @@ export const MiniProfileDrawer: React.FC<Props> = ({
 
               <div
                 className={`text-xs mt-1 flex items-center gap-1.5 ${
-                  isLight ? 'text-[#63636B]' : 'text-[#8E8E98]'
+                  isLight ? 'text-[#63636B]' : 'text-[#ABA79E]'
                 }`}
               >
-                <MapPin className="w-3.5 h-3.5 shrink-0 text-[#111113] dark:text-[#F5F5F7]" />
+                <MapPin className="w-3.5 h-3.5 shrink-0 text-[#111113] dark:text-[#F6F5F1]" />
                 <span className="truncate">{displayCity}</span>
                 {!user.isRealUser && (
                   <>
                     <span>·</span>
                     <span
                       className={`font-semibold shrink-0 tabular-nums ${
-                        isLight ? 'text-[#111113]' : 'text-[#F5F5F7]'
+                        isLight ? 'text-[#111113]' : 'text-[#F6F5F1]'
                       }`}
                     >
                       {user.distanceKm} km yakında
@@ -289,14 +289,14 @@ export const MiniProfileDrawer: React.FC<Props> = ({
                     ? 'bg-emerald-500/12 border-emerald-500/30 text-emerald-700'
                     : 'bg-emerald-500/12 border-emerald-500/30 text-emerald-400'
                   : isPendingReceived
-                  ? 'studio-btn-primary bg-[#111113] dark:bg-white text-white dark:text-[#0B0B0D] border-[#111113]/35 dark:border-white/35 font-semibold'
+                  ? 'm3-tonal-cta border-[#111113]/35 dark:border-white/35 font-semibold'
                   : isPendingSent
                   ? isLight
                     ? 'bg-[#111113]/[0.08] dark:bg-white/[0.10] border-[#111113]/25 dark:border-white/25 text-[#111113]'
-                    : 'bg-[#111113]/[0.08] dark:bg-white/[0.10] border-[#111113]/25 dark:border-white/25 text-[#F5F5F7]'
+                    : 'bg-[#111113]/[0.08] dark:bg-white/[0.10] border-[#111113]/25 dark:border-white/25 text-[#F6F5F1]'
                   : isLight
                   ? 'bg-[#F1EFEA] hover:bg-[#E6E4DF] border-[#E2DFD9] text-[#111113]'
-                  : 'bg-[#1C1C22] hover:bg-[#24242C] border-white/10 text-[#F5F5F7]'
+                  : 'bg-[#272522] hover:bg-[#312E2A] border-white/10 text-[#F6F5F1]'
               }`}
               title={
                 isFriends
@@ -320,12 +320,12 @@ export const MiniProfileDrawer: React.FC<Props> = ({
                 </>
               ) : isPendingSent ? (
                 <>
-                  <Clock className="w-3.5 h-3.5 text-[#111113] dark:text-[#F5F5F7]" />
+                  <Clock className="w-3.5 h-3.5 text-[#111113] dark:text-[#F6F5F1]" />
                   <span>İstek Yollandı</span>
                 </>
               ) : (
                 <>
-                  <UserPlus className="w-3.5 h-3.5 text-[#111113] dark:text-[#F5F5F7]" />
+                  <UserPlus className="w-3.5 h-3.5 text-[#111113] dark:text-[#F6F5F1]" />
                   <span>Arkadaş Ekle</span>
                 </>
               )}
@@ -335,7 +335,7 @@ export const MiniProfileDrawer: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => setShowSafetyMenu((prev) => !prev)}
-                className="p-2 rounded-xl active:scale-[0.96] transition-transform duration-100 ease-out min-w-[42px] min-h-[42px] flex items-center justify-center cursor-pointer text-[#8E8E98] hover:text-[#F5F5F7] hover:bg-[#1C1C22]"
+                className="p-2 rounded-xl active:scale-[0.96] transition-transform duration-100 ease-out min-w-[42px] min-h-[42px] flex items-center justify-center cursor-pointer text-[#ABA79E] hover:text-[#F6F5F1] hover:bg-[#272522]"
                 aria-label="Güvenlik seçenekleri"
                 aria-expanded={showSafetyMenu}
                 title="Seçenekler"
@@ -344,7 +344,7 @@ export const MiniProfileDrawer: React.FC<Props> = ({
               </button>
 
               {showSafetyMenu && (
-                <div className="absolute right-0 mt-1.5 w-48 rounded-xl bg-[#1C1C22] border border-white/[0.1] shadow-2xl p-1.5 z-50 space-y-1">
+                <div className="absolute right-0 mt-1.5 w-48 rounded-xl bg-[#272522] border border-white/[0.1] shadow-2xl p-1.5 z-50 space-y-1">
                   <button
                     type="button"
                     onClick={handleBlockClick}
@@ -359,9 +359,9 @@ export const MiniProfileDrawer: React.FC<Props> = ({
                       setShowSafetyMenu(false);
                       setShowReportModal(true);
                     }}
-                    className="w-full px-3 py-2.5 rounded-lg text-left text-xs font-semibold text-[#F5F5F7] hover:bg-white/10 transition cursor-pointer flex items-center gap-2.5"
+                    className="w-full px-3 py-2.5 rounded-lg text-left text-xs font-semibold text-[#F6F5F1] hover:bg-white/10 transition cursor-pointer flex items-center gap-2.5"
                   >
-                    <Flag className="w-3.5 h-3.5 text-[#F5F5F7] shrink-0" strokeWidth={1.85} />
+                    <Flag className="w-3.5 h-3.5 text-[#F6F5F1] shrink-0" strokeWidth={1.85} />
                     <span>Şikayet Et</span>
                   </button>
                 </div>
@@ -371,7 +371,7 @@ export const MiniProfileDrawer: React.FC<Props> = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-xl active:scale-[0.96] transition-transform duration-100 ease-out min-w-[42px] min-h-[42px] flex items-center justify-center cursor-pointer text-[#8E8E98] hover:text-[#F5F5F7] hover:bg-[#1C1C22]"
+              className="p-2 rounded-xl active:scale-[0.96] transition-transform duration-100 ease-out min-w-[42px] min-h-[42px] flex items-center justify-center cursor-pointer text-[#ABA79E] hover:text-[#F6F5F1] hover:bg-[#272522]"
               aria-label="Kapat"
             >
               <X className="w-5 h-5" />
@@ -384,7 +384,7 @@ export const MiniProfileDrawer: React.FC<Props> = ({
           className={`p-4 rounded-2xl border space-y-3 ${
             isLight
               ? 'bg-[#FAF9F6] border-[#E6E4DF]'
-              : 'bg-[#1C1C22] border-white/[0.07]'
+              : 'bg-[#272522] border-white/[0.07]'
           }`}
         >
           <div className="flex items-center gap-3">
@@ -413,12 +413,12 @@ export const MiniProfileDrawer: React.FC<Props> = ({
 
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between text-xs">
-                <span className={`font-medium ${isLight ? 'text-[#63636B]' : 'text-[#8E8E98]'}`}>
+                <span className={`font-medium ${isLight ? 'text-[#63636B]' : 'text-[#ABA79E]'}`}>
                   Şarkıdaki Konumu
                 </span>
                 <span
                   className={` font-bold text-sm tabular-nums ${
-                    isLight ? 'text-[#111113]' : 'text-[#F5F5F7]'
+                    isLight ? 'text-[#111113]' : 'text-[#F6F5F1]'
                   }`}
                 >
                   {formatTime(user.currentSecond)} / {formatTime(displaySong?.durationSeconds || 220)}
@@ -426,12 +426,12 @@ export const MiniProfileDrawer: React.FC<Props> = ({
               </div>
               <div
                 className={`text-xs font-semibold truncate mt-0.5 ${
-                  isLight ? 'text-[#111113]' : 'text-[#F5F5F7]'
+                  isLight ? 'text-[#111113]' : 'text-[#F6F5F1]'
                 }`}
               >
                 {displaySong?.title || 'Canlı Dinleme'}
               </div>
-              <div className={`text-xs truncate ${isLight ? 'text-[#63636B]' : 'text-[#8E8E98]'}`}>
+              <div className={`text-xs truncate ${isLight ? 'text-[#63636B]' : 'text-[#ABA79E]'}`}>
                 {displaySong ? `${displaySong.artist} · ${displaySong.genre}` : 'Lisphere Ağı'}
               </div>
             </div>
@@ -442,12 +442,12 @@ export const MiniProfileDrawer: React.FC<Props> = ({
               className={`p-3 rounded-2xl border space-y-2 ${
                 isLight
                   ? 'bg-white border-[#E6E4DF]'
-                  : 'bg-[#141418] border-white/[0.07]'
+                  : 'bg-[#1E1D1A] border-white/[0.07]'
               }`}
             >
               <p
                 className={`text-xs font-medium leading-relaxed ${
-                  isLight ? 'text-[#111113]' : 'text-[#F5F5F7]'
+                  isLight ? 'text-[#111113]' : 'text-[#F6F5F1]'
                 }`}
               >
                 &ldquo;{cleanedStatusBubble}&rdquo;
@@ -459,7 +459,7 @@ export const MiniProfileDrawer: React.FC<Props> = ({
               >
                 <span
                   className={`text-xs tabular-nums ${
-                    isLight ? 'text-[#63636B]' : 'text-[#8E8E98]'
+                    isLight ? 'text-[#63636B]' : 'text-[#ABA79E]'
                   }`}
                 >
                   {statusLikesCount} dinleyici katıldı
@@ -477,10 +477,10 @@ export const MiniProfileDrawer: React.FC<Props> = ({
                   }}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-transform duration-100 ease-out active:scale-[0.96] cursor-pointer ${
                     hasLikedStatus
-                      ? 'studio-btn-primary bg-[#111113] dark:bg-white text-white dark:text-[#0B0B0D] shadow-sm'
+                      ? 'm3-tonal-cta shadow-sm'
                       : isLight
                       ? 'bg-[#F1EFEA] hover:bg-[#E6E4DF] text-[#111113]'
-                      : 'bg-[#1C1C22] hover:bg-[#24242C] text-[#F5F5F7]'
+                      : 'bg-[#272522] hover:bg-[#312E2A] text-[#F6F5F1]'
                   }`}
                 >
                   <span>{hasLikedStatus ? 'Katıldın' : '+1 Katılıyorum'}</span>
@@ -492,7 +492,7 @@ export const MiniProfileDrawer: React.FC<Props> = ({
 
           <div
             className={`flex items-center justify-between text-xs pt-0.5 ${
-              isLight ? 'text-[#63636B]' : 'text-[#8E8E98]'
+              isLight ? 'text-[#63636B]' : 'text-[#ABA79E]'
             }`}
           >
             <span className="truncate">{displaySong?.album || 'Lisphere'}</span>
@@ -516,21 +516,21 @@ export const MiniProfileDrawer: React.FC<Props> = ({
           className={`p-3.5 rounded-2xl border space-y-2 ${
             isLight
               ? 'bg-[#F1EFEA] border-[#E2DFD9]'
-              : 'bg-[#1C1C22] border-white/[0.08]'
+              : 'bg-[#272522] border-white/[0.08]'
           }`}
         >
           <div className="flex items-center justify-between text-xs">
             <span
               className={`font-bold flex items-center gap-1.5 ${
-                isLight ? 'text-[#111113]' : 'text-[#F5F5F7]'
+                isLight ? 'text-[#111113]' : 'text-[#F6F5F1]'
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#111113] dark:text-[#F5F5F7]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#111113] dark:text-[#F6F5F1]" />
               <span>Müzik Frekansı Uyumu</span>
             </span>
             <span
               className={`font-extrabold tabular-nums text-xs ${
-                isLight ? 'text-[#111113]' : 'text-[#F5F5F7]'
+                isLight ? 'text-[#111113]' : 'text-[#F6F5F1]'
               }`}
             >
               %{user.compatibilityScore || 94} Eşleşme
@@ -552,13 +552,13 @@ export const MiniProfileDrawer: React.FC<Props> = ({
 
           <div
             className={`text-xs flex items-center gap-1 ${
-              isLight ? 'text-[#63636B]' : 'text-[#8E8E98]'
+              isLight ? 'text-[#63636B]' : 'text-[#ABA79E]'
             }`}
           >
-            <span className={`font-semibold shrink-0 ${isLight ? 'text-[#111113]' : 'text-[#F5F5F7]'}`}>
+            <span className={`font-semibold shrink-0 ${isLight ? 'text-[#111113]' : 'text-[#F6F5F1]'}`}>
               Ortak Frekans:
             </span>
-            <span className={`font-medium truncate ${isLight ? 'text-[#111113]' : 'text-[#F5F5F7]'}`}>
+            <span className={`font-medium truncate ${isLight ? 'text-[#111113]' : 'text-[#F6F5F1]'}`}>
               {user.sharedWithUserArtists && user.sharedWithUserArtists.length > 0
                 ? user.sharedWithUserArtists.join(', ')
                 : user.topGenres && user.topGenres.length > 0
@@ -576,7 +576,7 @@ export const MiniProfileDrawer: React.FC<Props> = ({
         {/* Shared Artists / Genres */}
         {(user.topGenres?.length || user.topArtists.length) > 0 && (
           <div className="space-y-1.5 text-xs">
-            <span className={`text-xs font-semibold ${isLight ? 'text-[#63636B]' : 'text-[#8E8E98]'}`}>
+            <span className={`text-xs font-semibold ${isLight ? 'text-[#63636B]' : 'text-[#ABA79E]'}`}>
               {user.topGenres && user.topGenres.length > 0
                 ? 'Favori Türler & Sanatçılar'
                 : 'Favori Sanatçılar'}
@@ -589,7 +589,7 @@ export const MiniProfileDrawer: React.FC<Props> = ({
                     className={`px-2.5 py-1 rounded-lg border text-xs font-medium ${
                       isLight
                         ? 'bg-[#FAF9F6] border-[#E6E4DF] text-[#111113]'
-                        : 'bg-[#1C1C22] border-white/[0.08] text-[#F5F5F7]'
+                        : 'bg-[#272522] border-white/[0.08] text-[#F6F5F1]'
                     }`}
                   >
                     {item}
@@ -608,7 +608,7 @@ export const MiniProfileDrawer: React.FC<Props> = ({
         >
           <span
             className={`text-xs font-semibold block ${
-              isLight ? 'text-[#63636B]' : 'text-[#8E8E98]'
+              isLight ? 'text-[#63636B]' : 'text-[#ABA79E]'
             }`}
           >
             Hızlı Müzikal Buzkırıcı
@@ -625,7 +625,7 @@ export const MiniProfileDrawer: React.FC<Props> = ({
               className={`p-3 rounded-xl border text-left transition-transform duration-100 ease-out active:scale-[0.96] font-medium min-h-[44px] cursor-pointer ${
                 isLight
                   ? 'bg-[#FAF9F6] hover:bg-[#F1EFEA] border-[#E6E4DF] hover:border-[#111113]/30 dark:hover:border-white/30 text-[#111113]'
-                  : 'bg-[#1C1C22] hover:bg-[#24242C] border-white/[0.08] hover:border-[#111113]/30 dark:hover:border-white/30 text-[#F5F5F7]'
+                  : 'bg-[#272522] hover:bg-[#312E2A] border-white/[0.08] hover:border-[#111113]/30 dark:hover:border-white/30 text-[#F6F5F1]'
               }`}
             >
               &ldquo;Bu saniyede ben de varım!&rdquo;
@@ -638,7 +638,7 @@ export const MiniProfileDrawer: React.FC<Props> = ({
               className={`p-3 rounded-xl border text-left transition-transform duration-100 ease-out active:scale-[0.96] font-medium min-h-[44px] cursor-pointer ${
                 isLight
                   ? 'bg-[#FAF9F6] hover:bg-[#F1EFEA] border-[#E6E4DF] hover:border-[#111113]/30 dark:hover:border-white/30 text-[#111113]'
-                  : 'bg-[#1C1C22] hover:bg-[#24242C] border-white/[0.08] hover:border-[#111113]/30 dark:hover:border-white/30 text-[#F5F5F7]'
+                  : 'bg-[#272522] hover:bg-[#312E2A] border-white/[0.08] hover:border-[#111113]/30 dark:hover:border-white/30 text-[#F6F5F1]'
               }`}
             >
               &ldquo;Sıradaki şarkıyı sen öner&rdquo;
@@ -650,7 +650,7 @@ export const MiniProfileDrawer: React.FC<Props> = ({
         <button
           type="button"
           onClick={() => onSendFrequency(user)}
-          className="studio-btn-primary w-full py-3.5 px-4 rounded-xl bg-white hover:bg-zinc-200 text-[#0B0B0D] font-semibold text-xs uppercase tracking-wider transition-transform duration-100 ease-out flex items-center justify-center gap-2 shadow-sm active:scale-[0.96] min-h-[48px] cursor-pointer"
+          className="studio-btn-primary w-full py-3.5 px-4 rounded-xl m3-tonal-cta font-semibold text-xs uppercase tracking-wider transition-transform duration-100 ease-out flex items-center justify-center gap-2 shadow-sm active:scale-[0.96] min-h-[48px] cursor-pointer"
         >
           <Radio className="w-4 h-4 stroke-[2.25]" />
           <span>Frekans Gönder ve Sohbeti Aç</span>
@@ -668,18 +668,18 @@ export const MiniProfileDrawer: React.FC<Props> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-2xl bg-[#141418] border border-white/[0.1] shadow-2xl p-5 space-y-4 animate-modal-enter"
+            className="w-full max-w-sm rounded-2xl bg-[#1E1D1A] border border-white/[0.1] shadow-2xl p-5 space-y-4 animate-modal-enter"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-white/[0.10] text-[#F5F5F7] flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-white/[0.10] text-[#F6F5F1] flex items-center justify-center shrink-0">
                   <Flag className="w-4 h-4" strokeWidth={1.85} />
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold text-[#F5F5F7]">
+                  <h4 className="text-sm font-semibold text-[#F6F5F1]">
                     Şikayet Et
                   </h4>
-                  <p className="text-xs text-[#8E8E98]">
+                  <p className="text-xs text-[#ABA79E]">
                     {user.name} için şikayet nedenini seç
                   </p>
                 </div>
@@ -687,7 +687,7 @@ export const MiniProfileDrawer: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => setShowReportModal(false)}
-                className="w-8 h-8 rounded-lg bg-[#1C1C22] text-[#8E8E98] hover:text-[#F5F5F7] flex items-center justify-center cursor-pointer"
+                className="w-8 h-8 rounded-lg bg-[#272522] text-[#ABA79E] hover:text-[#F6F5F1] flex items-center justify-center cursor-pointer"
                 aria-label="Kapat"
               >
                 <X className="w-4 h-4" />
@@ -700,10 +700,10 @@ export const MiniProfileDrawer: React.FC<Props> = ({
                   key={category}
                   type="button"
                   onClick={() => handleSubmitReport(category)}
-                  className="w-full px-3.5 py-3 rounded-xl bg-[#1C1C22] hover:bg-white/[0.08] border border-white/[0.08] hover:border-white/25 text-left text-xs font-semibold text-[#F5F5F7] transition cursor-pointer flex items-center justify-between"
+                  className="w-full px-3.5 py-3 rounded-xl bg-[#272522] hover:bg-white/[0.08] border border-white/[0.08] hover:border-white/25 text-left text-xs font-semibold text-[#F6F5F1] transition cursor-pointer flex items-center justify-between"
                 >
                   <span>{category}</span>
-                  <ChevronRight className="w-3.5 h-3.5 text-[#8E8E98]" />
+                  <ChevronRight className="w-3.5 h-3.5 text-[#ABA79E]" />
                 </button>
               ))}
             </div>

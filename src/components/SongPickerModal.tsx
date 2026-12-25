@@ -273,10 +273,10 @@ export const SongPickerModal: React.FC<Props> = ({
           <div className="space-y-1.5 mb-1">
             <div
               className={`text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 ${
-                isLight ? 'text-[#111113]' : 'text-[#F5F5F7]'
+                isLight ? 'text-[#111113]' : 'text-[#F6F5F1]'
               }`}
             >
-              <Sparkles className="w-3 h-3 text-[#111113] dark:text-[#F5F5F7]" />
+              <Sparkles className="w-3 h-3 text-[#111113] dark:text-[#F6F5F1]" />
               <span>Senin Zevkine Göre Hızlı Parçalar</span>
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -294,7 +294,7 @@ export const SongPickerModal: React.FC<Props> = ({
                   className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium active:scale-[0.96] transition-transform duration-100 ease-out cursor-pointer ${
                     isLight
                       ? 'bg-[#FAF9F6] border-[#E6E4DF] hover:border-[#111113]/30 hover:bg-[#F1EFEA] text-[#111113]'
-                      : 'bg-[#1C1C22] border-white/[0.10] hover:border-white/25 hover:bg-[#24242C] text-[#F5F5F7]'
+                      : 'bg-[#272522] border-white/[0.10] hover:border-white/25 hover:bg-[#312E2A] text-[#F6F5F1]'
                   }`}
                 >
                   {query}
@@ -306,7 +306,7 @@ export const SongPickerModal: React.FC<Props> = ({
           <div className="flex items-center justify-between px-0.5 pt-1">
             <span
               className={`text-xs font-semibold ${
-                isLight ? 'text-[#63636B]' : 'text-[#8E8E98]'
+                isLight ? 'text-[#63636B]' : 'text-[#ABA79E]'
               }`}
             >
               {searchTerm.trim().length >= 2 ? 'Canlı Katalog Sonuçları:' : 'Önerilen Parçalar:'}
@@ -314,7 +314,7 @@ export const SongPickerModal: React.FC<Props> = ({
             {isSearchingCatalog && (
               <span
                 className={`inline-flex items-center gap-1.5 text-xs font-medium ${
-                  isLight ? 'text-[#111113]' : 'text-[#F5F5F7]'
+                  isLight ? 'text-[#111113]' : 'text-[#F6F5F1]'
                 }`}
               >
                 <Loader2 className="w-3 h-3 animate-spin" />
@@ -326,7 +326,7 @@ export const SongPickerModal: React.FC<Props> = ({
           {!isSearchingCatalog && searchTerm.trim().length >= 2 && filteredSongs.length === 0 && (
             <div
               className={`py-6 text-center text-xs ${
-                isLight ? 'text-[#63636B]' : 'text-[#8E8E98]'
+                isLight ? 'text-[#63636B]' : 'text-[#ABA79E]'
               }`}
             >
               &ldquo;{searchTerm.trim()}&rdquo; için sonuç bulunamadı. Yukarıdaki Eşle butonuyla
@@ -350,10 +350,10 @@ export const SongPickerModal: React.FC<Props> = ({
                   isSelected
                     ? isLight
                       ? 'bg-[#111113]/[0.08] dark:bg-white/[0.10] border-[#111113]/30 dark:border-white/30 text-[#111113]'
-                      : 'bg-[#111113]/[0.08] dark:bg-white/[0.10] border-[#111113]/30 dark:border-white/30 text-[#F5F5F7]'
+                      : 'bg-[#111113]/[0.08] dark:bg-white/[0.10] border-[#111113]/30 dark:border-white/30 text-[#F6F5F1]'
                     : isLight
                     ? 'bg-[#FAF9F6] border-[#E6E4DF] hover:border-[#111113]/25 dark:border-white/25 hover:bg-[#F1EFEA] text-[#111113]'
-                    : 'bg-[#1C1C22] border-white/[0.07] hover:border-[#111113]/25 dark:hover:border-white/25 hover:bg-[#24242C] text-[#F5F5F7]'
+                    : 'bg-[#272522] border-white/[0.07] hover:border-[#111113]/25 dark:hover:border-white/25 hover:bg-[#312E2A] text-[#F6F5F1]'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -382,14 +382,14 @@ export const SongPickerModal: React.FC<Props> = ({
                   <div className="min-w-0">
                     <div
                       className={`text-xs font-semibold truncate ${
-                        isLight ? 'text-[#111113]' : 'text-[#F5F5F7]'
+                        isLight ? 'text-[#111113]' : 'text-[#F6F5F1]'
                       }`}
                     >
                       {song.title}
                     </div>
                     <div
                       className={`text-xs truncate mt-0.5 ${
-                        isLight ? 'text-[#63636B]' : 'text-[#8E8E98]'
+                        isLight ? 'text-[#63636B]' : 'text-[#ABA79E]'
                       }`}
                     >
                       {song.artist} · {song.genre}
@@ -398,7 +398,7 @@ export const SongPickerModal: React.FC<Props> = ({
                 </div>
 
                 {isSelected ? (
-                  <div className="studio-btn-primary w-6 h-6 rounded-full bg-[#111113] dark:bg-white text-white dark:text-[#0B0B0D] flex items-center justify-center shrink-0 shadow-sm">
+                  <div className="m3-tonal-cta w-6 h-6 rounded-full flex items-center justify-center shrink-0 shadow-sm">
                     <Check className="w-3.5 h-3.5 stroke-[3]" />
                   </div>
                 ) : (
@@ -406,7 +406,7 @@ export const SongPickerModal: React.FC<Props> = ({
                     className={`text-xs font-semibold shrink-0 px-2.5 py-1 rounded-lg border ${
                       isLight
                         ? 'bg-white text-[#111113] border-[#E2DFD9]'
-                        : 'bg-[#141418] text-[#8E8E98] border-white/[0.08]'
+                        : 'bg-[#1E1D1A] text-[#ABA79E] border-white/[0.08]'
                     }`}
                   >
                     Seç
@@ -418,7 +418,7 @@ export const SongPickerModal: React.FC<Props> = ({
         </div>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#141418] via-[#141418]/70 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#1E1D1A] via-[#1E1D1A]/70 to-transparent"
         />
         </div>
 
@@ -427,10 +427,10 @@ export const SongPickerModal: React.FC<Props> = ({
           className={`px-5 py-3 border-t text-xs text-center flex items-center justify-center gap-2 ${
             isLight
               ? 'bg-[#FAF9F6] border-[#E6E4DF] text-[#63636B]'
-              : 'bg-[#141418] border-white/[0.08] text-[#8E8E98]'
+              : 'bg-[#1E1D1A] border-white/[0.08] text-[#ABA79E]'
           }`}
         >
-          <Link2 className="w-3.5 h-3.5 text-[#111113] dark:text-[#F5F5F7] shrink-0" />
+          <Link2 className="w-3.5 h-3.5 text-[#111113] dark:text-[#F6F5F1] shrink-0" />
           <span>YouTube Music veya Spotify linki yapıştırarak da şarkı çalabilirsiniz.</span>
         </div>
       </div>

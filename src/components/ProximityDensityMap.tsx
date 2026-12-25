@@ -53,14 +53,14 @@ export const RadiusSlider: React.FC<RadiusSliderProps> = ({
       className={`rounded-xl px-3 py-2.5 border space-y-2 transition-colors ${
         isLight
           ? 'bg-[#FAF9F6] border-[#E6E4DF] text-[#111113]'
-          : 'bg-[#1C1C22] border-white/[0.06] text-[#F5F5F7]'
+          : 'bg-[#272522] border-white/[0.06] text-[#F6F5F1]'
       }`}
     >
       {/* Top Row: Left label · Center monochrome mono badge · Right listener counter */}
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-xs">
         <span
           className={`font-medium truncate ${
-            isLight ? 'text-[#63636B]' : 'text-[#8E8E98]'
+            isLight ? 'text-[#63636B]' : 'text-[#ABA79E]'
           }`}
         >
           Mesafe Yarıçapı
@@ -78,7 +78,7 @@ export const RadiusSlider: React.FC<RadiusSliderProps> = ({
 
         <span
           className={`text-right tabular-nums text-xs font-medium truncate ${
-            isLight ? 'text-[#63636B]' : 'text-[#8E8E98]'
+            isLight ? 'text-[#63636B]' : 'text-[#ABA79E]'
           }`}
         >
           {listenerCount} dinleyici
@@ -115,7 +115,7 @@ export const RadiusSlider: React.FC<RadiusSliderProps> = ({
 
         <div
           className={`flex items-center justify-between text-xs tabular-nums ${
-            isLight ? 'text-[#63636B]' : 'text-[#8E8E98]'
+            isLight ? 'text-[#63636B]' : 'text-[#ABA79E]'
           }`}
         >
           <span>1 km</span>
@@ -750,9 +750,9 @@ export const ProximityDensityMap: React.FC<Props> = ({
 
       if (cfg.radiusMeters !== null) {
         const strokeColor =
-          radiusKm <= 2 ? '#22C55E' : effectiveTheme === 'light' ? '#111113' : '#F5F5F7';
+          radiusKm <= 2 ? '#22C55E' : effectiveTheme === 'light' ? '#111113' : '#F6F5F1';
         const fillColor =
-          radiusKm <= 2 ? '#22C55E' : effectiveTheme === 'light' ? '#111113' : '#F5F5F7';
+          radiusKm <= 2 ? '#22C55E' : effectiveTheme === 'light' ? '#111113' : '#F6F5F1';
         const fillOpacity = effectiveTheme === 'light' ? 0.08 : 0.1;
         if (circleRef.current) {
           circleRef.current
@@ -803,7 +803,7 @@ export const ProximityDensityMap: React.FC<Props> = ({
       const safeAvatarUrl = sanitizeImageUrl(user.avatarUrl);
       const gradientCss = resolveAvatarGradientCss(user.avatarGradient);
 
-      const ringOffsetColor = effectiveTheme === 'light' ? '#FAF9F6' : '#0B0B0D';
+      const ringOffsetColor = effectiveTheme === 'light' ? '#FAF9F6' : '#121210';
       const size = isSelected ? 40 : 34;
       const opacity = inActiveRange ? 1 : 0.36;
       const liveRingShadow = isSelected
@@ -910,7 +910,7 @@ export const ProximityDensityMap: React.FC<Props> = ({
         className={`relative rounded-2xl border p-4 sm:p-5 overflow-hidden select-none space-y-3.5 transition-colors duration-150 ${
           isLight
             ? 'bg-white border-[#E6E4DF] shadow-[0_2px_12px_rgba(17,17,19,0.04)] text-[#111113]'
-            : 'bg-[#141418] border-white/[0.08] shadow-none text-[#F5F5F7]'
+            : 'bg-[#1E1D1A] border-white/[0.08] shadow-none text-[#F6F5F1]'
         }`}
       >
         {/* Clean Header inside Map Card */}
@@ -928,7 +928,7 @@ export const ProximityDensityMap: React.FC<Props> = ({
               />
               <span
                 className={`font-bold text-sm tracking-tight ${
-                  isLight ? 'text-[#111113]' : 'text-[#F5F5F7]'
+                  isLight ? 'text-[#111113]' : 'text-[#F6F5F1]'
                 }`}
               >
                 Canlı Frekans & Yoğunluk Haritası
@@ -939,12 +939,12 @@ export const ProximityDensityMap: React.FC<Props> = ({
               className={`flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-xl border ${
                 isLight
                   ? 'text-[#63636B] bg-[#F1EFEA] border-[#E2DFD9]'
-                  : 'text-[#8E8E98] bg-[#1C1C22] border-white/[0.06]'
+                  : 'text-[#ABA79E] bg-[#272522] border-white/[0.06]'
               }`}
             >
               <Compass
                 className={`w-3.5 h-3.5 shrink-0 ${
-                  isLight ? 'text-[#111113]' : 'text-[#F5F5F7]'
+                  isLight ? 'text-[#111113]' : 'text-[#F6F5F1]'
                 }`}
                 strokeWidth={1.75}
               />
@@ -957,7 +957,7 @@ export const ProximityDensityMap: React.FC<Props> = ({
               className={`px-3 py-1.5 rounded-xl border text-xs flex items-center justify-between gap-2 ${
                 isLight
                   ? 'bg-[#F1EFEA] border-[#E2DFD9] text-[#111113]'
-                  : 'bg-[#1C1C22] border-white/[0.08] text-[#F5F5F7]'
+                  : 'bg-[#272522] border-white/[0.08] text-[#F6F5F1]'
               }`}
             >
               <span className="flex items-center gap-1.5 min-w-0">
@@ -970,7 +970,7 @@ export const ProximityDensityMap: React.FC<Props> = ({
                 className={`cursor-pointer shrink-0 transition ${
                   isLight
                     ? 'text-[#63636B] hover:text-[#111113]'
-                    : 'text-[#8E8E98] hover:text-[#F5F5F7]'
+                    : 'text-[#ABA79E] hover:text-[#F6F5F1]'
                 }`}
                 aria-label="Kapat"
               >
@@ -987,7 +987,7 @@ export const ProximityDensityMap: React.FC<Props> = ({
           } h-[340px] sm:h-[380px] rounded-xl overflow-hidden border relative z-10 ${
             isLight
               ? 'border-[#E6E4DF] bg-[#F1EFEA]'
-              : 'border-white/[0.08] bg-[#0B0B0D]'
+              : 'border-white/[0.08] bg-[#121210]'
           }`}
         >
           <div ref={mapContainerRef} className="w-full h-full z-0" />
@@ -998,10 +998,10 @@ export const ProximityDensityMap: React.FC<Props> = ({
             aria-label="Harita katman seçici"
             className={`absolute top-3 left-3 z-[450] p-0.5 rounded-xl border backdrop-blur-md shadow-md flex items-center gap-0.5 ${
               mapStyle === 'satellite'
-                ? 'keep-dark bg-[#141418]/88 border-white/15'
+                ? 'keep-dark bg-[#1E1D1A]/88 border-white/15'
                 : isLight
                 ? 'bg-white/95 border-[#E6E4DF]'
-                : 'bg-[#141418]/92 border-white/[0.1]'
+                : 'bg-[#1E1D1A]/92 border-white/[0.1]'
             }`}
           >
             <button
@@ -1013,13 +1013,13 @@ export const ProximityDensityMap: React.FC<Props> = ({
               className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
                 mapStyle === 'roadmap'
                   ? isLight
-                    ? 'studio-btn-primary bg-[#111113] text-white shadow-sm'
-                    : 'bg-white text-[#0B0B0D] shadow-sm'
+                    ? 'm3-tonal-cta shadow-sm'
+                    : 'm3-tonal-cta shadow-sm'
                   : mapStyle === 'satellite'
                   ? 'text-white/80 hover:text-white'
                   : isLight
                   ? 'text-[#63636B] hover:text-[#111113]'
-                  : 'text-[#8E8E98] hover:text-[#F5F5F7]'
+                  : 'text-[#ABA79E] hover:text-[#F6F5F1]'
               }`}
             >
               Harita
@@ -1032,10 +1032,10 @@ export const ProximityDensityMap: React.FC<Props> = ({
               }}
               className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
                 mapStyle === 'satellite'
-                  ? 'bg-white text-[#0B0B0D] shadow-sm'
+                  ? 'm3-tonal-cta shadow-sm'
                   : isLight
                   ? 'text-[#63636B] hover:text-[#111113]'
-                  : 'text-[#8E8E98] hover:text-[#F5F5F7]'
+                  : 'text-[#ABA79E] hover:text-[#F6F5F1]'
               }`}
             >
               Uydu
@@ -1046,10 +1046,10 @@ export const ProximityDensityMap: React.FC<Props> = ({
           <div
             className={`pointer-events-none absolute top-3 right-3 z-[420] px-2.5 py-1 rounded-xl border backdrop-blur-md text-xs tabular-nums font-medium shadow-sm flex items-center gap-1.5 ${
               mapStyle === 'satellite'
-                ? 'keep-dark bg-[#141418]/88 border-white/15 text-white'
+                ? 'keep-dark bg-[#1E1D1A]/88 border-white/15 text-white'
                 : isLight
                 ? 'bg-white/92 border-[#E6E4DF] text-[#111113]'
-                : 'bg-[#141418]/92 border-white/[0.08] text-[#F5F5F7]'
+                : 'bg-[#1E1D1A]/92 border-white/[0.08] text-[#F6F5F1]'
             }`}
           >
             <span
@@ -1068,7 +1068,7 @@ export const ProximityDensityMap: React.FC<Props> = ({
               className={`flex flex-col rounded-xl overflow-hidden border backdrop-blur-xl shadow-md ${
                 isLight
                   ? 'bg-white/95 border-[#E6E4DF]'
-                  : 'bg-[#141418]/95 border-white/[0.1]'
+                  : 'bg-[#1E1D1A]/95 border-white/[0.1]'
               }`}
             >
               <button
@@ -1077,7 +1077,7 @@ export const ProximityDensityMap: React.FC<Props> = ({
                 className={`w-9 h-9 flex items-center justify-center transition active:scale-95 cursor-pointer border-b ${
                   isLight
                     ? 'text-[#111113] hover:bg-[#F1EFEA] border-[#E6E4DF]'
-                    : 'text-[#F5F5F7] hover:bg-[#1C1C22] border-white/[0.08]'
+                    : 'text-[#F6F5F1] hover:bg-[#272522] border-white/[0.08]'
                 }`}
                 title="Yakınlaştır"
                 aria-label="Haritayı yakınlaştır"
@@ -1090,7 +1090,7 @@ export const ProximityDensityMap: React.FC<Props> = ({
                 className={`w-9 h-9 flex items-center justify-center transition active:scale-95 cursor-pointer ${
                   isLight
                     ? 'text-[#111113] hover:bg-[#F1EFEA]'
-                    : 'text-[#F5F5F7] hover:bg-[#1C1C22]'
+                    : 'text-[#F6F5F1] hover:bg-[#272522]'
                 }`}
                 title="Uzaklaştır"
                 aria-label="Haritayı uzaklaştır"
@@ -1106,7 +1106,7 @@ export const ProximityDensityMap: React.FC<Props> = ({
               className={`w-9 h-9 rounded-xl border backdrop-blur-xl shadow-md flex items-center justify-center transition active:scale-95 cursor-pointer disabled:opacity-60 ${
                 isLight
                   ? 'bg-white/95 border-[#E6E4DF] text-[#111113] hover:bg-[#F1EFEA]'
-                  : 'bg-[#141418]/95 border-white/[0.1] text-[#F5F5F7] hover:bg-[#1C1C22]'
+                  : 'bg-[#1E1D1A]/95 border-white/[0.1] text-[#F6F5F1] hover:bg-[#272522]'
               }`}
               title="GPS Konumumu Bul ve Odaklan"
               aria-label="GPS konumumu bul ve odaklan"
@@ -1126,7 +1126,7 @@ export const ProximityDensityMap: React.FC<Props> = ({
             className={`relative z-30 p-4 rounded-2xl border space-y-3 transition-colors duration-150 ${
               isLight
                 ? 'bg-[#FAF9F6] border-[#E6E4DF] text-[#111113]'
-                : 'bg-[#1C1C22] border-white/[0.08] text-[#F5F5F7]'
+                : 'bg-[#272522] border-white/[0.08] text-[#F6F5F1]'
             }`}
           >
             {/* Top Row */}
@@ -1140,7 +1140,7 @@ export const ProximityDensityMap: React.FC<Props> = ({
                     className={`w-11 h-11 rounded-full object-cover shrink-0 ${
                       selectedUser.isOnline
                         ? `ring-[1.5px] ring-emerald-500/80 ring-offset-2 ${
-                            isLight ? 'ring-offset-[#FAF9F6]' : 'ring-offset-[#1C1C22]'
+                            isLight ? 'ring-offset-[#FAF9F6]' : 'ring-offset-[#272522]'
                           }`
                         : isLight
                         ? 'border border-[#E6E4DF]'
@@ -1152,7 +1152,7 @@ export const ProximityDensityMap: React.FC<Props> = ({
                     className={`avatar-circle w-11 h-11 rounded-full bg-gradient-to-tr ${selectedUser.avatarGradient} flex items-center justify-center text-white font-bold text-sm shrink-0 ${
                       selectedUser.isOnline
                         ? `ring-[1.5px] ring-emerald-500/80 ring-offset-2 ${
-                            isLight ? 'ring-offset-[#FAF9F6]' : 'ring-offset-[#1C1C22]'
+                            isLight ? 'ring-offset-[#FAF9F6]' : 'ring-offset-[#272522]'
                           }`
                         : ''
                     }`}
@@ -1164,14 +1164,14 @@ export const ProximityDensityMap: React.FC<Props> = ({
                 <div className="min-w-0 flex-1">
                   <h4
                     className={`font-bold text-sm sm:text-base leading-tight truncate ${
-                      isLight ? 'text-[#111113]' : 'text-[#F5F5F7]'
+                      isLight ? 'text-[#111113]' : 'text-[#F6F5F1]'
                     }`}
                   >
                     {selectedUser.name}, {selectedUser.age}
                   </h4>
                   <p
                     className={`text-xs font-medium mt-0.5 flex items-center gap-1 ${
-                      isLight ? 'text-[#63636B]' : 'text-[#8E8E98]'
+                      isLight ? 'text-[#63636B]' : 'text-[#ABA79E]'
                     }`}
                   >
                     <MapPin className="w-3 h-3 shrink-0" strokeWidth={1.75} />
@@ -1185,7 +1185,7 @@ export const ProximityDensityMap: React.FC<Props> = ({
                   className={`px-2.5 py-1 rounded-lg border text-xs font-semibold tabular-nums ${
                     isLight
                       ? 'bg-white text-[#111113] border-[#E6E4DF]'
-                      : 'bg-[#141418] text-[#F5F5F7] border-white/[0.08]'
+                      : 'bg-[#1E1D1A] text-[#F6F5F1] border-white/[0.08]'
                   }`}
                 >
                   {selectedUser.distanceKm} km
@@ -1196,7 +1196,7 @@ export const ProximityDensityMap: React.FC<Props> = ({
                   className={`w-8 h-8 rounded-full border flex items-center justify-center transition cursor-pointer ${
                     isLight
                       ? 'bg-white border-[#E6E4DF] text-[#63636B] hover:text-[#111113]'
-                      : 'bg-[#141418] border-white/[0.08] text-[#8E8E98] hover:text-[#F5F5F7]'
+                      : 'bg-[#1E1D1A] border-white/[0.08] text-[#ABA79E] hover:text-[#F6F5F1]'
                   }`}
                   title="Kapat"
                   aria-label="Kullanıcı kartını kapat"
@@ -1229,10 +1229,10 @@ export const ProximityDensityMap: React.FC<Props> = ({
                 className={`px-2 py-0.5 rounded-lg border text-xs font-semibold flex items-center gap-1 shrink-0 tabular-nums ${
                   isLight
                     ? 'bg-white border-[#E6E4DF] text-[#111113]'
-                    : 'bg-[#141418] border-white/[0.08] text-[#F5F5F7]'
+                    : 'bg-[#1E1D1A] border-white/[0.08] text-[#F6F5F1]'
                 }`}
               >
-                <Zap className="w-3 h-3 text-[#63636B] dark:text-[#8E8E98]" strokeWidth={1.75} />
+                <Zap className="w-3 h-3 text-[#63636B] dark:text-[#ABA79E]" strokeWidth={1.75} />
                 <span>%{selectedUser.compatibilityScore || 94} Uyum</span>
               </span>
 
@@ -1240,10 +1240,10 @@ export const ProximityDensityMap: React.FC<Props> = ({
                 className={`px-2 py-0.5 rounded-lg border text-xs font-semibold flex items-center gap-1 shrink-0 tabular-nums ${
                   isLight
                     ? 'bg-white border-[#E6E4DF] text-[#111113]'
-                    : 'bg-[#141418] border-white/[0.08] text-[#F5F5F7]'
+                    : 'bg-[#1E1D1A] border-white/[0.08] text-[#F6F5F1]'
                 }`}
               >
-                <Music className="w-3 h-3 text-[#63636B] dark:text-[#8E8E98]" strokeWidth={1.75} />
+                <Music className="w-3 h-3 text-[#63636B] dark:text-[#ABA79E]" strokeWidth={1.75} />
                 <span>{formatTime(selectedUser.currentSecond)}</span>
               </span>
             </div>
@@ -1253,12 +1253,12 @@ export const ProximityDensityMap: React.FC<Props> = ({
               className={`p-2.5 rounded-xl border ${
                 isLight
                   ? 'bg-white border-[#E6E4DF]'
-                  : 'bg-[#141418] border-white/[0.08]'
+                  : 'bg-[#1E1D1A] border-white/[0.08]'
               }`}
             >
               <p
                 className={`text-xs italic leading-relaxed ${
-                  isLight ? 'text-[#111113]' : 'text-[#F5F5F7]'
+                  isLight ? 'text-[#111113]' : 'text-[#F6F5F1]'
                 }`}
               >
                 "{selectedUser.statusBubble || `${formatTime(selectedUser.currentSecond)} anında aynı frekansta dinliyor.`}"
@@ -1277,8 +1277,8 @@ export const ProximityDensityMap: React.FC<Props> = ({
                 }}
                 className={`min-h-[42px] py-2 px-3 rounded-xl font-semibold text-xs transition cursor-pointer flex items-center justify-center gap-1.5 active:scale-95 shadow-sm ${
                   isLight
-                    ? 'studio-btn-primary bg-[#111113] hover:bg-zinc-800 text-white'
-                    : 'bg-white hover:bg-zinc-200 text-[#0B0B0D]'
+                    ? 'm3-tonal-cta'
+                    : 'm3-tonal-cta'
                 }`}
               >
                 <span className="tabular-nums">
@@ -1299,7 +1299,7 @@ export const ProximityDensityMap: React.FC<Props> = ({
                 className={`min-h-[42px] py-2 px-3 rounded-xl border font-semibold text-xs transition cursor-pointer flex items-center justify-center gap-1.5 active:scale-95 ${
                   isLight
                     ? 'bg-white hover:bg-[#F1EFEA] text-[#111113] border-[#E6E4DF]'
-                    : 'bg-[#141418] hover:bg-white/10 text-[#F5F5F7] border-white/[0.08]'
+                    : 'bg-[#1E1D1A] hover:bg-white/10 text-[#F6F5F1] border-white/[0.08]'
                 }`}
               >
                 <MessageCircle className="w-3.5 h-3.5" strokeWidth={1.75} />
@@ -1317,12 +1317,12 @@ export const ProximityDensityMap: React.FC<Props> = ({
         >
           <div
             className={`flex items-center justify-between text-xs gap-2 ${
-              isLight ? 'text-[#63636B]' : 'text-[#8E8E98]'
+              isLight ? 'text-[#63636B]' : 'text-[#ABA79E]'
             }`}
           >
             <span
               className={`font-semibold ${
-                isLight ? 'text-[#111113]' : 'text-[#F5F5F7]'
+                isLight ? 'text-[#111113]' : 'text-[#F6F5F1]'
               }`}
             >
               Bölge Yoğunluğu ({myCity.split(',')[0].trim()})
@@ -1351,12 +1351,12 @@ export const ProximityDensityMap: React.FC<Props> = ({
                         : 'bg-white/[0.10] border-white/25 text-white'
                       : isLight
                       ? 'bg-[#FAF9F6] border-[#E6E4DF] text-[#111113] hover:bg-[#F1EFEA]'
-                      : 'bg-[#1C1C22] border-white/[0.06] text-[#F5F5F7] hover:bg-white/[0.08]'
+                      : 'bg-[#272522] border-white/[0.06] text-[#F6F5F1] hover:bg-white/[0.08]'
                   }`}
                 >
                   <div
                     className={`font-semibold text-xs leading-snug ${
-                      isLight ? 'text-[#111113]' : 'text-[#F5F5F7]'
+                      isLight ? 'text-[#111113]' : 'text-[#F6F5F1]'
                     }`}
                   >
                     {displayLabel}
@@ -1371,13 +1371,13 @@ export const ProximityDensityMap: React.FC<Props> = ({
                       >
                         {cluster.count} kişi
                       </span>
-                      <span className={isLight ? 'text-[#63636B]' : 'text-[#8E8E98]'}>
+                      <span className={isLight ? 'text-[#63636B]' : 'text-[#ABA79E]'}>
                         {cluster.avgDistance} km
                       </span>
                     </div>
                     <div
                       className={`text-xs font-medium ${
-                        isLight ? 'text-[#63636B]' : 'text-[#8E8E98]'
+                        isLight ? 'text-[#63636B]' : 'text-[#ABA79E]'
                       }`}
                     >
                       {isRemoteCluster
