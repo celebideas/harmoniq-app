@@ -333,7 +333,7 @@ export const YouTubeMusicConnectModal: React.FC<Props> = ({
 
                 <button
                   onClick={() => setIsEditingHandle(!isEditingHandle)}
-                  className="text-xs font-semibold text-lime-400 hover:text-lime-300 px-2.5 py-1 rounded-lg hover:bg-neutral-800 transition shrink-0"
+                  className="text-xs font-semibold text-[var(--m3-tonal-primary,#D8EE78)] hover:opacity-85 px-2.5 py-1 rounded-lg hover:bg-neutral-800 transition shrink-0"
                 >
                   {isEditingHandle ? 'Kapat' : 'Düzenle'}
                 </button>
@@ -346,7 +346,7 @@ export const YouTubeMusicConnectModal: React.FC<Props> = ({
                   onClick={handleTestLiveSync}
                   className="flex-1 py-2 px-3 rounded-xl bg-neutral-900 hover:bg-neutral-850 border border-neutral-700 text-xs font-bold text-neutral-200 transition flex items-center justify-center gap-1.5"
                 >
-                  <RefreshCw className={`w-3.5 h-3.5 text-lime-400 ${syncStatus === 'syncing' ? 'animate-spin' : ''}`} />
+                  <RefreshCw className={`w-3.5 h-3.5 text-[var(--m3-tonal-primary,#D8EE78)] ${syncStatus === 'syncing' ? 'animate-spin' : ''}`} />
                   <span>Canlı Senkronu Doğrula</span>
                 </button>
 
@@ -677,10 +677,10 @@ export const YouTubeMusicConnectModal: React.FC<Props> = ({
         <div className="p-4 rounded-2xl bg-neutral-950 border border-lime-400/30 space-y-3.5 relative overflow-hidden">
           <div className="flex items-center justify-between text-xs">
             <span className="text-white font-bold flex items-center gap-1.5">
-              <Library className="w-4 h-4 text-lime-400" />
+              <Library className="w-4 h-4 text-[var(--m3-tonal-primary,#D8EE78)]" />
               <span>Müzik Zevkimi & Listelerimi İçe Aktar</span>
             </span>
-            <span className="px-2 py-0.5 rounded-full bg-lime-400/15 border border-lime-400/30 text-lime-300 font-bold text-xs">
+            <span className="px-2 py-0.5 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.15)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.32)] text-[var(--m3-tonal-primary,#D8EE78)] font-bold text-xs">
               KİŞİSELLEŞTİRME AKTİF
             </span>
           </div>
@@ -693,10 +693,10 @@ export const YouTubeMusicConnectModal: React.FC<Props> = ({
           <div className="p-3 rounded-xl bg-neutral-900 border border-neutral-800 space-y-2.5">
             <div className="flex items-center justify-between text-xs">
               <span className="text-neutral-400 font-semibold flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-lime-400 animate-pulse" />
+                <span className="w-2 h-2 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)] animate-pulse" />
                 <span>İçe Aktarılan Müzik Verileri:</span>
               </span>
-              <span className="text-lime-300 tabular-nums text-xs font-bold">
+              <span className="text-[var(--m3-tonal-primary,#D8EE78)] tabular-nums text-xs font-bold">
                 {syncedPlaylists.length} Liste · {syncedPlaylists.reduce((acc, p) => acc + (p.tracks?.length || p.trackCount || 0), 0)} Parça
               </span>
             </div>
@@ -708,7 +708,7 @@ export const YouTubeMusicConnectModal: React.FC<Props> = ({
                 <div className="text-xs text-neutral-400">Çalma Listesi</div>
               </div>
               <div className="p-2 rounded-xl bg-neutral-950 border border-neutral-800/80">
-                <div className="text-xs font-bold text-lime-400">
+                <div className="text-xs font-bold text-[var(--m3-tonal-primary,#D8EE78)]">
                   {syncedPlaylists.length > 0
                     ? `${new Set(syncedPlaylists.flatMap((p) => p.tracks.map((t) => t.artist))).size} Sanatçı`
                     : '0 Sanatçı'}
@@ -757,7 +757,7 @@ export const YouTubeMusicConnectModal: React.FC<Props> = ({
                 type="checkbox"
                 checked={useTasteForMatching}
                 onChange={(e) => setUseTasteForMatching(e.target.checked)}
-                className="w-4 h-4 rounded text-lime-400 accent-lime-400"
+                className="w-4 h-4 rounded accent-[var(--m3-tonal-primary,#D8EE78)]"
               />
             </label>
             <label className="flex items-center justify-between text-neutral-300 cursor-pointer">
@@ -766,7 +766,7 @@ export const YouTubeMusicConnectModal: React.FC<Props> = ({
                 type="checkbox"
                 checked={feedRadioWithTaste}
                 onChange={(e) => setFeedRadioWithTaste(e.target.checked)}
-                className="w-4 h-4 rounded text-lime-400 accent-lime-400"
+                className="w-4 h-4 rounded accent-[var(--m3-tonal-primary,#D8EE78)]"
               />
             </label>
             <label className="flex items-center justify-between text-neutral-300 cursor-pointer">
@@ -775,7 +775,7 @@ export const YouTubeMusicConnectModal: React.FC<Props> = ({
                 type="checkbox"
                 checked={showPlaylistsOnProfile}
                 onChange={(e) => setShowPlaylistsOnProfile(e.target.checked)}
-                className="w-4 h-4 rounded text-lime-400 accent-lime-400"
+                className="w-4 h-4 rounded accent-[var(--m3-tonal-primary,#D8EE78)]"
               />
             </label>
           </div>
@@ -784,13 +784,13 @@ export const YouTubeMusicConnectModal: React.FC<Props> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
             <div className="py-2.5 px-3 rounded-xl bg-neutral-900 border border-lime-400/30 flex items-center justify-between text-xs min-h-[44px]">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-lime-400 animate-pulse shrink-0" />
+                <span className="w-2 h-2 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)] animate-pulse shrink-0" />
                 <div>
                   <span className="text-white font-bold block text-xs">Otomatik Senkronize</span>
                   <span className="text-xs text-neutral-400">Her 60 sn'de bir arka planda taranır</span>
                 </div>
               </div>
-              <span className="text-xs text-lime-400 tabular-nums font-bold px-2 py-0.5 rounded-full bg-lime-400/10 border border-lime-400/20 shrink-0">
+              <span className="text-xs text-[var(--m3-tonal-primary,#D8EE78)] tabular-nums font-bold px-2 py-0.5 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.12)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.24)] shrink-0">
                 Canlı
               </span>
             </div>
@@ -802,7 +802,7 @@ export const YouTubeMusicConnectModal: React.FC<Props> = ({
                   onClose();
                   onStartPersonalRadio();
                 }}
-                className="py-2.5 px-3 rounded-xl bg-lime-400 hover:bg-lime-300 text-neutral-950 font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer shadow"
+                className="m3-tonal-cta py-2.5 px-4 rounded-full font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer shadow"
               >
                 <Sparkles className="w-3.5 h-3.5 text-neutral-950" />
                 <span>Senin Özel Frekansını Başlat</span>
@@ -884,7 +884,7 @@ export const YouTubeMusicConnectModal: React.FC<Props> = ({
                   <div className={`w-full h-full bg-gradient-to-tr ${currentSong.coverGradient}`} />
                 )}
                 <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-80 group-hover:opacity-100 transition">
-                  {isPlaying ? <Pause className="w-4 h-4 text-white" /> : <Play className="w-4 h-4 text-lime-400 ml-0.5" />}
+                  {isPlaying ? <Pause className="w-4 h-4 text-white" /> : <Play className="w-4 h-4 text-[var(--m3-tonal-primary,#D8EE78)] ml-0.5" />}
                 </div>
               </div>
 
@@ -950,10 +950,10 @@ export const YouTubeMusicConnectModal: React.FC<Props> = ({
         <div className="p-4 rounded-2xl bg-neutral-950 border border-neutral-800 space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-white flex items-center gap-1.5">
-              <Link2 className="w-4 h-4 text-lime-400" />
+              <Link2 className="w-4 h-4 text-[var(--m3-tonal-primary,#D8EE78)]" />
               <span>YouTube Music Parça / Link Eşleme</span>
             </span>
-            <span className="text-xs text-lime-400 tabular-nums">Otomatik Çözümleyici Aktif</span>
+            <span className="text-xs text-[var(--m3-tonal-primary,#D8EE78)] tabular-nums">Otomatik Çözümleyici Aktif</span>
           </div>
 
           <p className="text-xs text-neutral-400">
@@ -1003,19 +1003,19 @@ export const YouTubeMusicConnectModal: React.FC<Props> = ({
 
           {/* Recently Matched Song Confirmation Banner */}
           {lastMatchedSong && (
-            <div className="p-3 rounded-xl bg-lime-400/10 border border-lime-400/30 flex items-center justify-between gap-3 text-xs animate-in fade-in">
+            <div className="p-3 rounded-xl bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.12)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.30)] flex items-center justify-between gap-3 text-xs animate-in fade-in">
               <div className="flex items-center gap-2.5 min-w-0">
-                <CheckCircle2 className="w-4 h-4 text-lime-400 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-[var(--m3-tonal-primary,#D8EE78)] shrink-0" />
                 <div className="min-w-0">
                   <div className="text-white font-bold truncate">
                     {lastMatchedSong.title}
                   </div>
-                  <div className="text-lime-300 text-xs truncate">
+                  <div className="text-[var(--m3-tonal-primary,#D8EE78)] text-xs truncate">
                     {lastMatchedSong.artist} · Canlı Akışa Başarıyla Bağlandı!
                   </div>
                 </div>
               </div>
-              <span className="px-2 py-0.5 rounded-full bg-lime-400 text-neutral-950 text-xs font-extrabold shrink-0">
+              <span className="px-2 py-0.5 rounded-full m3-tonal-cta text-xs font-extrabold shrink-0">
                 Yayında
               </span>
             </div>
@@ -1040,7 +1040,7 @@ export const YouTubeMusicConnectModal: React.FC<Props> = ({
             disabled={syncStatus === 'syncing'}
             className="flex-1 py-3 px-4 rounded-2xl bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-bold text-xs transition flex items-center justify-center gap-2"
           >
-            <RefreshCw className={`w-4 h-4 text-lime-400 ${syncStatus === 'syncing' ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 text-[var(--m3-tonal-primary,#D8EE78)] ${syncStatus === 'syncing' ? 'animate-spin' : ''}`} />
             <span>{syncStatus === 'syncing' ? 'Senkronize Ediliyor...' : 'Akış Nabzını Yenile'}</span>
           </button>
 

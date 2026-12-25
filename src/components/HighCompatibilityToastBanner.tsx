@@ -147,10 +147,10 @@ export function HighCompatibilityToastBanner({
       }}
       className="fixed top-[64px] left-3 right-3 lg:top-auto lg:bottom-[100px] lg:left-auto lg:right-6 z-[130] max-w-md lg:w-[390px] mx-auto lg:mx-0 pointer-events-auto animate-in fade-in slide-in-from-top-3 lg:slide-in-from-bottom-3 duration-300"
     >
-      <div className="relative rounded-2xl bg-white dark:bg-[#141418] text-[#111113] dark:text-[#F5F5F7] border border-[#E6E4DF] dark:border-white/10 shadow-2xl backdrop-blur-md p-3 sm:p-3.5 flex items-center justify-between gap-3 overflow-hidden">
-        <div className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[#16A34A]/15 dark:bg-[#22C55E]/15 overflow-hidden">
+      <div className="relative rounded-[24px] ls-vinyl-glass text-[#F6F5F1] shadow-2xl p-3 sm:p-3.5 flex items-center justify-between gap-3 overflow-hidden">
+        <div className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-white/10 overflow-hidden">
           <div
-            className="h-full bg-[#16A34A] dark:bg-[#22C55E] origin-left"
+            className="m3e-tone-transition h-full bg-[var(--m3-tonal-primary,#D8EE78)] origin-left"
             style={{
               animation: 'toastProgress 5s linear forwards',
             }}
@@ -167,7 +167,7 @@ export function HighCompatibilityToastBanner({
             className="relative cursor-pointer shrink-0 group/av"
             title="Profili Gör"
           >
-            <div className="w-11 h-11 rounded-full overflow-hidden ring-[1.5px] ring-emerald-500/80 ring-offset-2 ring-offset-white dark:ring-offset-[#141418]">
+            <div className="w-11 h-11 rounded-full overflow-hidden ring-[1.5px] ring-[var(--m3-tonal-primary,#D8EE78)]/80 ring-offset-2 ring-offset-[#1E1D1A]">
               {match.user.avatarUrl ? (
                 <img
                   src={match.user.avatarUrl}
@@ -186,15 +186,15 @@ export function HighCompatibilityToastBanner({
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-xs font-bold text-[#111113] dark:text-[#F5F5F7] truncate">
+              <span className="text-xs font-bold text-[#F6F5F1] truncate">
                 {match.user.name}
               </span>
-              <span className="m3-aura-metric text-xs font-semibold px-2 py-0.5 rounded-full bg-[#16A34A]/12 dark:bg-[#22C55E]/15 text-[#16A34A] dark:text-[#22C55E] border border-[#16A34A]/25 dark:border-[#22C55E]/30 flex items-center gap-1 shrink-0">
+              <span className="m3-aura-metric m3e-tone-transition text-xs font-semibold px-2 py-0.5 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.15)] text-[var(--m3-tonal-primary,#D8EE78)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.32)] flex items-center gap-1 shrink-0">
                 <Zap className="w-2.5 h-2.5 fill-current" />
                 <span>%{match.score} Uyum</span>
               </span>
             </div>
-            <p className="text-xs text-[#63636B] dark:text-[#8E8E98] truncate mt-0.5">
+            <p className="text-xs text-[#ABA79E] truncate mt-0.5">
               {match.reason}
             </p>
           </div>
@@ -208,7 +208,7 @@ export function HighCompatibilityToastBanner({
               onSendFrequency(match.user);
               dismissBanner();
             }}
-            className="studio-btn-primary px-2.5 py-1.5 rounded-xl bg-[#111113] dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-[#0B0B0D] font-bold text-xs transition active:scale-95 cursor-pointer shadow-sm flex items-center gap-1"
+            className="m3-tonal-cta px-3 py-1.5 rounded-full font-bold text-xs transition active:scale-95 cursor-pointer shadow-sm flex items-center gap-1"
             title="Frekans Gönder / Sohbet Başlat"
           >
             <Zap className="w-3 h-3 fill-current" />
@@ -221,7 +221,7 @@ export function HighCompatibilityToastBanner({
               onSelectUser(match.user);
               dismissBanner();
             }}
-            className="px-2.5 py-1.5 rounded-xl bg-[#F1EFEA] hover:bg-[#E6E4DF] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-[#111113] dark:text-[#F5F5F7] font-medium text-xs transition active:scale-95 cursor-pointer border border-[#E2DFD9] dark:border-white/10"
+            className="ls-vinyl-join-btn px-3 py-1.5 rounded-full font-medium text-xs transition active:scale-95 cursor-pointer"
           >
             Profil
           </button>

@@ -96,10 +96,10 @@ export const LiveRoomListenersModal: React.FC<Props> = ({
   if (!isOpen) return null;
 
   const activeChipClass =
-    'studio-btn-primary bg-[#111113] dark:bg-white text-white dark:text-[#0B0B0D] font-semibold rounded-xl shadow-sm border border-[#111113]/35 dark:border-white/35';
+    'm3-tonal-cta font-semibold rounded-xl shadow-sm border border-[#111113]/35 dark:border-white/35';
   const inactiveChipClass = isLight
     ? 'bg-[#F1EFEA] text-[#63636B] hover:text-[#111113] hover:bg-[#E6E4DF] border border-[#E2DFD9] rounded-xl font-semibold'
-    : 'bg-[#1C1C22] text-[#8E8E98] hover:text-[#F5F5F7] hover:bg-[#24242C] border border-white/[0.08] rounded-xl font-semibold';
+    : 'bg-[#272522] text-[#ABA79E] hover:text-[#F6F5F1] hover:bg-[#312E2A] border border-white/[0.08] rounded-xl font-semibold';
 
   const modalContent = (
     <div
@@ -111,7 +111,7 @@ export const LiveRoomListenersModal: React.FC<Props> = ({
         className={`relative w-full max-w-2xl rounded-3xl p-5 sm:p-7 shadow-2xl flex flex-col max-h-[92vh] overflow-hidden space-y-4 border animate-modal-enter ${
           isLight
             ? 'bg-white border-[#E6E4DF] text-[#111113]'
-            : 'bg-[#141418] border-white/[0.08] text-[#F5F5F7]'
+            : 'bg-[#1E1D1A] border-white/[0.08] text-[#F6F5F1]'
         }`}
       >
         {/* Top Header */}
@@ -154,7 +154,7 @@ export const LiveRoomListenersModal: React.FC<Props> = ({
                 />
                 <span
                   className={`text-xs font-bold uppercase tracking-wider ${
-                    isLight ? 'text-[#111113]' : 'text-[#F5F5F7]'
+                    isLight ? 'text-[#111113]' : 'text-[#F6F5F1]'
                   }`}
                 >
                   Canlı Dinleyici Odası
@@ -163,7 +163,7 @@ export const LiveRoomListenersModal: React.FC<Props> = ({
                   className={`px-2 py-0.5 rounded-full text-xs tabular-nums border ${
                     isLight
                       ? 'bg-[#F1EFEA] text-[#111113] border-[#E2DFD9]'
-                      : 'bg-[#1C1C22] text-[#F5F5F7] border-white/[0.08]'
+                      : 'bg-[#272522] text-[#F6F5F1] border-white/[0.08]'
                   }`}
                 >
                   {listeners.length} Dinleyici Aktif
@@ -171,11 +171,11 @@ export const LiveRoomListenersModal: React.FC<Props> = ({
               </div>
               <h3
                 className={`text-base sm:text-lg font-heading font-extrabold truncate mt-0.5 ${
-                  isLight ? 'text-[#111113]' : 'text-[#F5F5F7]'
+                  isLight ? 'text-[#111113]' : 'text-[#F6F5F1]'
                 }`}
               >
                 {song.title} ·{' '}
-                <span className={`font-normal ${isLight ? 'text-[#63636B]' : 'text-[#8E8E98]'}`}>
+                <span className={`font-normal ${isLight ? 'text-[#63636B]' : 'text-[#ABA79E]'}`}>
                   {song.artist}
                 </span>
               </h3>
@@ -188,7 +188,7 @@ export const LiveRoomListenersModal: React.FC<Props> = ({
             className={`p-2 rounded-xl active:scale-[0.96] transition-transform duration-100 ease-out cursor-pointer ${
               isLight
                 ? 'text-[#63636B] hover:text-[#111113] hover:bg-[#F1EFEA]'
-                : 'text-[#8E8E98] hover:text-[#F5F5F7] hover:bg-[#1C1C22]'
+                : 'text-[#ABA79E] hover:text-[#F6F5F1] hover:bg-[#272522]'
             }`}
             title="Kapat"
             aria-label="Kapat"
@@ -201,7 +201,7 @@ export const LiveRoomListenersModal: React.FC<Props> = ({
         <div className="relative">
           <Search
             className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 ${
-              isLight ? 'text-[#8E847A]' : 'text-[#8E8E98]'
+              isLight ? 'text-[#8E847A]' : 'text-[#ABA79E]'
             }`}
           />
           <input
@@ -212,7 +212,7 @@ export const LiveRoomListenersModal: React.FC<Props> = ({
             className={`w-full pl-10 pr-10 py-2.5 rounded-2xl text-xs border transition focus:outline-none focus:border-[#111113]/40 dark:focus:border-white/30 ${
               isLight
                 ? 'bg-[#FAF9F6] border-[#E6E4DF] text-[#111113] placeholder-[#8E847A]'
-                : 'bg-[#1C1C22] border-white/[0.08] text-[#F5F5F7] placeholder-[#8E8E98]'
+                : 'bg-[#272522] border-white/[0.08] text-[#F6F5F1] placeholder-[#ABA79E]'
             }`}
           />
           {searchQuery && (
@@ -220,7 +220,7 @@ export const LiveRoomListenersModal: React.FC<Props> = ({
               type="button"
               onClick={() => setSearchQuery('')}
               className={`absolute right-3.5 top-1/2 -translate-y-1/2 cursor-pointer ${
-                isLight ? 'text-[#63636B] hover:text-[#111113]' : 'text-[#8E8E98] hover:text-[#F5F5F7]'
+                isLight ? 'text-[#63636B] hover:text-[#111113]' : 'text-[#ABA79E] hover:text-[#F6F5F1]'
               }`}
               aria-label="Aramayı temizle"
             >
@@ -293,7 +293,7 @@ export const LiveRoomListenersModal: React.FC<Props> = ({
         {/* Fixed Top Summary Row */}
         <div
           className={`flex items-center justify-between gap-2 px-1 pt-0.5 text-xs ${
-            isLight ? 'text-[#63636B]' : 'text-[#8E8E98]'
+            isLight ? 'text-[#63636B]' : 'text-[#ABA79E]'
           }`}
         >
           <div className="flex items-center gap-2 min-w-0">
@@ -302,7 +302,7 @@ export const LiveRoomListenersModal: React.FC<Props> = ({
                 isLight ? 'bg-[#16A34A]' : 'bg-[#22C55E]'
               }`}
             />
-            <span className={`font-semibold truncate ${isLight ? 'text-[#111113]' : 'text-[#F5F5F7]'}`}>
+            <span className={`font-semibold truncate ${isLight ? 'text-[#111113]' : 'text-[#F6F5F1]'}`}>
               {filteredListeners.length} kişi şu an bu parçada
             </span>
           </div>
@@ -318,7 +318,7 @@ export const LiveRoomListenersModal: React.FC<Props> = ({
               return (
                 <div
                   key={user.id}
-                  className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#1C1C22]/60 border border-white/[0.05] transition hover:bg-[#1C1C22]"
+                  className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#272522]/60 border border-white/[0.05] transition hover:bg-[#272522]"
                 >
                   {/* Left: Thin Emerald Live Ring Avatar + Name + City, District */}
                   <button
@@ -335,13 +335,13 @@ export const LiveRoomListenersModal: React.FC<Props> = ({
                           src={user.avatarUrl}
                           alt={user.name}
                           className={`w-9 h-9 rounded-full object-cover ring-[1.5px] ring-emerald-500/80 ring-offset-2 ${
-                            isLight ? 'ring-offset-[#F1EFEA]' : 'ring-offset-[#1C1C22]'
+                            isLight ? 'ring-offset-[#F1EFEA]' : 'ring-offset-[#272522]'
                           }`}
                         />
                       ) : (
                         <div
                           className={`avatar-circle w-9 h-9 rounded-full bg-gradient-to-tr ${user.avatarGradient} flex items-center justify-center text-white font-bold text-xs ring-[1.5px] ring-emerald-500/80 ring-offset-2 ${
-                            isLight ? 'ring-offset-[#F1EFEA]' : 'ring-offset-[#1C1C22]'
+                            isLight ? 'ring-offset-[#F1EFEA]' : 'ring-offset-[#272522]'
                           }`}
                         >
                           {user.avatarSeed}
@@ -352,7 +352,7 @@ export const LiveRoomListenersModal: React.FC<Props> = ({
                     <div className="min-w-0 flex-1">
                       <div
                         className={`text-sm font-semibold truncate ${
-                          isLight ? 'text-[#111113]' : 'text-[#F5F5F7]'
+                          isLight ? 'text-[#111113]' : 'text-[#F6F5F1]'
                         }`}
                       >
                         {user.name}
@@ -365,7 +365,7 @@ export const LiveRoomListenersModal: React.FC<Props> = ({
 
                   {/* Middle/Right: Monospace Second Badge + Compact Equal Katıl & Chat Buttons */}
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-xs tabular-nums px-2 py-1 rounded-lg bg-white/[0.06] text-[#F5F5F7]">
+                    <span className="text-xs tabular-nums px-2 py-1 rounded-lg bg-white/[0.06] text-[#F6F5F1]">
                       {formatTime(user.currentSecond)}
                     </span>
 
@@ -379,7 +379,7 @@ export const LiveRoomListenersModal: React.FC<Props> = ({
                         }
                         onClose();
                       }}
-                      className="studio-btn-primary h-8 px-3 rounded-lg bg-[#111113] dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-[#0B0B0D] text-xs font-semibold transition active:scale-95 cursor-pointer"
+                      className="m3-tonal-cta h-8 px-3 rounded-lg text-xs font-semibold transition active:scale-95 cursor-pointer"
                       title={`${user.name} ile birlikte dinle`}
                     >
                       Katıl
@@ -394,7 +394,7 @@ export const LiveRoomListenersModal: React.FC<Props> = ({
                       className={`w-8 h-8 rounded-lg flex items-center justify-center border transition active:scale-95 cursor-pointer ${
                         isLight
                           ? 'bg-white hover:bg-[#E6E4DF] border-[#E2DFD9] text-[#111113]'
-                          : 'bg-[#141418] hover:bg-white/10 border-white/[0.08] text-[#F5F5F7]'
+                          : 'bg-[#1E1D1A] hover:bg-white/10 border-white/[0.08] text-[#F6F5F1]'
                       }`}
                       title={`${user.name} ile sohbet et`}
                       aria-label={`${user.name} ile sohbet et`}
@@ -410,10 +410,10 @@ export const LiveRoomListenersModal: React.FC<Props> = ({
               className={`p-8 text-center space-y-2 rounded-2xl border ${
                 isLight
                   ? 'bg-[#FAF9F6] border-[#E6E4DF]'
-                  : 'bg-[#1C1C22] border-white/[0.07]'
+                  : 'bg-[#272522] border-white/[0.07]'
               }`}
             >
-              <p className={`text-xs ${isLight ? 'text-[#63636B]' : 'text-[#8E8E98]'}`}>
+              <p className={`text-xs ${isLight ? 'text-[#63636B]' : 'text-[#ABA79E]'}`}>
                 {searchQuery
                   ? `"${searchQuery}" aramasına uygun dinleyici bulunamadı.`
                   : 'Seçili filtreye uygun dinleyici bulunamadı.'}
@@ -425,7 +425,7 @@ export const LiveRoomListenersModal: React.FC<Props> = ({
                   setFilterMode('all');
                 }}
                 className={`text-xs hover:underline font-semibold cursor-pointer ${
-                  isLight ? 'text-[#111113]' : 'text-[#F5F5F7]'
+                  isLight ? 'text-[#111113]' : 'text-[#F6F5F1]'
                 }`}
               >
                 Filtreleri Temizle
