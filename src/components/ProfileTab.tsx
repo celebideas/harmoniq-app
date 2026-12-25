@@ -133,6 +133,8 @@ interface Props {
   onClearSyncError?: () => void;
   themeMode?: ThemeMode;
   onChangeThemeMode?: (mode: ThemeMode) => void;
+  dynamicToneEnabled?: boolean;
+  onToggleDynamicTone?: (enabled: boolean) => void;
   onLoadPopularCollection?: () => void;
   onLogout?: () => void;
   shouldOpenSettings?: boolean;
@@ -169,13 +171,13 @@ const PlaylistRowItem = React.memo<{
             e.currentTarget.style.display = 'none';
           }}
           className={`w-11 h-11 rounded-xl object-cover shrink-0 bg-[#1C1C22] border ${
-            isPlaying ? 'border-[#F3E2C4]/35' : 'border-white/[0.08]'
+            isPlaying ? 'border-[#D8EE78]/35' : 'border-white/[0.08]'
           }`}
         />
       ) : (
         <div
           className={`w-11 h-11 rounded-xl shrink-0 bg-gradient-to-br from-[#27231E] to-[#141418] border flex items-center justify-center ${
-            isPlaying ? 'border-[#F3E2C4]/35 text-[#F3E2C4]' : 'border-white/[0.08] text-white/45'
+            isPlaying ? 'border-[#D8EE78]/35 text-[#D8EE78]' : 'border-white/[0.08] text-white/45'
           }`}
           aria-hidden="true"
         >
@@ -453,6 +455,8 @@ export const ProfileTab: React.FC<Props> = React.memo(({
   onUpdateCity,
   syncDiagnosticError = null,
   onClearSyncError,
+  dynamicToneEnabled = true,
+  onToggleDynamicTone,
   onLoadPopularCollection,
   onLogout,
   shouldOpenSettings = false,
@@ -943,9 +947,9 @@ export const ProfileTab: React.FC<Props> = React.memo(({
       {
         bar: 'bg-amber-300',
         glow: 'shadow-[0_0_12px_rgba(251,191,36,0.35)]',
-        text: 'text-[#F3E2C4]',
+        text: 'text-[#D8EE78]',
         dot: 'bg-amber-300',
-        badge: 'bg-amber-300/10 text-[#F3E2C4] border-amber-300/20',
+        badge: 'bg-amber-300/10 text-[#D8EE78] border-amber-300/20',
       },
       {
         bar: 'bg-rose-400',
@@ -1420,7 +1424,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
 
     // Top Header: LISPHERE • FREKANS KİMLİK KARTI
     ctx.font = 'bold 34px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#F3E2C4';
+    ctx.fillStyle = '#D8EE78';
     ctx.fillText('🎧 LISPHERE • FREKANS KİMLİK KARTI', 90, 125);
 
     // User Profile Box
@@ -1645,7 +1649,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
 
     ctx.textAlign = 'right';
     ctx.font = 'bold 24px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#F3E2C4';
+    ctx.fillStyle = '#D8EE78';
     ctx.fillText('Senkronize Dinle ⚡', 950, 1715);
     ctx.textAlign = 'left';
 
@@ -1889,7 +1893,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                     className="inline-flex items-center gap-1 text-white/85 hover:text-white hover:underline underline-offset-2 cursor-pointer"
                     title="Şehri güncelle"
                   >
-                    <MapPin className="w-3.5 h-3.5 text-[var(--m3-tonal-primary,#F3E2C4)]/80 shrink-0" strokeWidth={1.75} />
+                    <MapPin className="w-3.5 h-3.5 text-[var(--m3-tonal-primary,#D8EE78)]/80 shrink-0" strokeWidth={1.75} />
                     <span className="truncate">{userProfile.city}</span>
                   </button>
                 </div>
@@ -2821,7 +2825,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                     className="w-14 h-14 rounded-2xl object-cover shrink-0 bg-zinc-900"
                   />
                 ) : (
-                  <div className="w-14 h-14 rounded-2xl shrink-0 bg-gradient-to-br from-[#27231E] to-[#141418] border border-white/10 flex items-center justify-center text-[#F3E2C4]/75">
+                  <div className="w-14 h-14 rounded-2xl shrink-0 bg-gradient-to-br from-[#27231E] to-[#141418] border border-white/10 flex items-center justify-center text-[#D8EE78]/75">
                     <Music className="w-6 h-6" />
                   </div>
                 )}
@@ -3156,7 +3160,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
             <div className="px-6 pt-5 pb-4 border-b border-white/[0.08] space-y-4 shrink-0">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.14)] border border-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.26)] flex items-center justify-center text-[var(--m3-tonal-primary,#F3E2C4)]">
+                  <div className="w-9 h-9 rounded-xl bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.26)] flex items-center justify-center text-[var(--m3-tonal-primary,#D8EE78)]">
                     <Settings className="w-5 h-5" />
                   </div>
                   <div>
@@ -3372,6 +3376,49 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                       </p>
                     )}
                   </div>
+
+                  {/* Görünüm & Atmosfer — Dinamik Müzik Tonu (M3E 2s Slow Full-Page Wash Toggle) */}
+                  {onToggleDynamicTone && (
+                    <div className="pt-3 border-t border-white/[0.08]">
+                      <div className="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.09] flex items-center justify-between gap-3">
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#F6F5F1]">
+                            <Sparkles className="m3e-tone-transition w-3.5 h-3.5 text-[var(--m3-tonal-primary,#D8EE78)] shrink-0" />
+                            <span>Dinamik Müzik Tonu</span>
+                          </div>
+                          <p className="text-[11px] text-[#ABA79E] leading-relaxed">
+                            {dynamicToneEnabled
+                              ? 'Şarkı değiştikçe albüm kapağının renk tonu ~2 saniyede yumuşakça sayfayı kaplar.'
+                              : 'Sabit Lisphere Narenciye-Altın imza tonu aktif.'}
+                          </p>
+                        </div>
+
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={dynamicToneEnabled}
+                          aria-label="Dinamik Müzik Tonu"
+                          onClick={() => {
+                            triggerHaptic(14);
+                            onToggleDynamicTone(!dynamicToneEnabled);
+                          }}
+                          className={`m3e-tone-transition relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition cursor-pointer active:scale-95 ${
+                            dynamicToneEnabled
+                              ? 'bg-[var(--m3-tonal-primary,#D8EE78)] border-transparent'
+                              : 'bg-white/[0.12] border-white/[0.16]'
+                          }`}
+                        >
+                          <span
+                            className={`inline-block h-5 w-5 rounded-full shadow-sm transition-transform duration-200 ${
+                              dynamicToneEnabled
+                                ? 'translate-x-6 bg-[#161B06]'
+                                : 'translate-x-1 bg-[#F6F5F1]'
+                            }`}
+                          />
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </>
               ) : (
                 <>
@@ -3868,7 +3915,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
               {/* Card Header */}
               <div className="relative z-10 space-y-3">
                 <div className="flex items-center justify-between gap-1">
-                  <span className="text-xs font-black tracking-wider text-[var(--m3-tonal-primary,#F3E2C4)] flex items-center gap-1 truncate">
+                  <span className="text-xs font-black tracking-wider text-[var(--m3-tonal-primary,#D8EE78)] flex items-center gap-1 truncate">
                     <Headphones className="w-3.5 h-3.5 shrink-0" />
                     <span className="truncate">LISPHERE • FREKANS KİMLİK KARTI</span>
                   </span>
@@ -3876,7 +3923,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
 
                 {/* User Block */}
                 <div className="p-3 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#F3E2C4] to-[#C8A46B] text-[#09090B] font-bold text-xs flex items-center justify-center shrink-0 shadow-md">
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#D8EE78] to-[#C8A46B] text-[#09090B] font-bold text-xs flex items-center justify-center shrink-0 shadow-md">
                     {(userProfile.youtubeAccount?.name || userProfile.name || 'YC')
                       .split(' ')
                       .map((n) => n[0])
@@ -3897,7 +3944,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
 
               {/* Card Center: Aura Banner */}
               <div className="relative z-10 py-1 space-y-1.5">
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.14)] text-[var(--m3-tonal-primary,#F3E2C4)] border border-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.28)] text-xs font-bold">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] text-[var(--m3-tonal-primary,#D8EE78)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.28)] text-xs font-bold">
                   <Sparkles className="w-2.5 h-2.5" />
                   <span>Müzikal Aura</span>
                 </span>
@@ -3914,7 +3961,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                 <div className="p-2.5 rounded-2xl bg-white/[0.03] border border-white/[0.06] space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-zinc-400">Dinleme Süresi</span>
-                    <span className="text-[var(--m3-tonal-primary,#F3E2C4)] font-bold tabular-nums">
+                    <span className="text-[var(--m3-tonal-primary,#D8EE78)] font-bold tabular-nums">
                       {weeklyHours}s {weeklyRemainingMinutes}d
                     </span>
                   </div>
@@ -3939,7 +3986,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                       key={i}
                       style={{ height: `${h}px` }}
                       className={`w-1 rounded-full ${
-                        i % 2 === 0 ? 'bg-[var(--m3-tonal-primary,#F3E2C4)]/85' : 'bg-white/25'
+                        i % 2 === 0 ? 'bg-[var(--m3-tonal-primary,#D8EE78)]/85' : 'bg-white/25'
                       }`}
                     />
                   ))}
@@ -3954,7 +4001,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
             {/* Right Column: Actions & Details */}
             <div className="flex-1 w-full flex flex-col justify-between space-y-5">
               <div className="space-y-2">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.14)] border border-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.28)] text-[var(--m3-tonal-primary,#F3E2C4)] text-xs font-bold">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.28)] text-[var(--m3-tonal-primary,#D8EE78)] text-xs font-bold">
                   <Sparkles className="w-3.5 h-3.5 animate-pulse" />
                   <span>Instagram Story / Spotify Wrapped Modu</span>
                 </div>
@@ -3970,7 +4017,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
 
               {/* Status Message */}
               {storyActionSuccess && (
-                <div className="p-3 rounded-2xl bg-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.12)] border border-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.28)] text-[var(--m3-tonal-primary,#F3E2C4)] text-xs flex items-center gap-2 animate-in fade-in">
+                <div className="p-3 rounded-2xl bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.12)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.28)] text-[var(--m3-tonal-primary,#D8EE78)] text-xs flex items-center gap-2 animate-in fade-in">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>{storyActionSuccess}</span>
                 </div>
@@ -4003,7 +4050,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                   disabled={isGeneratingStoryImage}
                   className="w-full py-3 px-4 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 hover:text-white border border-white/[0.08] font-semibold text-xs transition cursor-pointer flex items-center justify-center gap-2 active:scale-95"
                 >
-                  <Share2 className="w-4 h-4 text-[var(--m3-tonal-primary,#F3E2C4)]" />
+                  <Share2 className="w-4 h-4 text-[var(--m3-tonal-primary,#D8EE78)]" />
                   <span>Hikayede Paylaş / Menüyü Aç</span>
                 </button>
 

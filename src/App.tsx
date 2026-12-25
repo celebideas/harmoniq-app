@@ -109,7 +109,11 @@ import {
   setManualLocation,
 } from './services/locationService';
 import { testFirestoreConnection } from './firebase';
-import { applyTheme } from './services/themeService';
+import {
+  applyTheme,
+  getDynamicToneEnabled,
+  setDynamicToneEnabled,
+} from './services/themeService';
 
 // Lazy-loaded secondary tabs and modals to keep initial lounge load fast and compact
 const RoomsTab = lazy(() =>
@@ -158,9 +162,18 @@ export default function App() {
   const { toastMessage, showToast } = useToast();
   const effectiveTheme = 'dark' as const;
 
-  // Permanently lock Obsidian Ink Dark Mode on mount
+  // Permanently lock Warm Espresso Obsidian Dark Mode on mount
   useEffect(() => {
     applyTheme('dark');
+  }, []);
+
+  const [dynamicToneEnabled, setDynamicToneEnabledState] = useState<boolean>(() =>
+    getDynamicToneEnabled()
+  );
+
+  const handleToggleDynamicTone = useCallback((next: boolean) => {
+    setDynamicToneEnabledState(next);
+    setDynamicToneEnabled(next);
   }, []);
 
   const [activeTab, setActiveTab] = useState<NavTab>(() => {
@@ -199,13 +212,12 @@ export default function App() {
   const [currentSong, setCurrentSong] = useState<Song | null>(initialPlaybackRef.current.song);
   const [activeTheme, setActiveTheme] = useState<ExtractedPalette>(DEFAULT_PALETTE);
 
-  // Dynamic Color Theme Engine: Extracts palette from album artwork only when song or cover changes
+  // Dynamic Color Theme Engine: Extracts refined M3E tonal palette from album artwork when track changes
   const lastExtractedSongRef = useRef<string>('');
   useEffect(() => {
     if (!currentSong) {
       lastExtractedSongRef.current = '';
       setActiveTheme(DEFAULT_PALETTE);
-      applyThemeToDocument(DEFAULT_PALETTE, effectiveTheme);
       return;
     }
     const key = `${currentSong.id}::${currentSong.coverUrl || ''}`;
@@ -216,7 +228,6 @@ export default function App() {
       (palette) => {
         if (!isCancelled) {
           setActiveTheme(palette);
-          applyThemeToDocument(palette, effectiveTheme);
         }
       }
     );
@@ -225,9 +236,11 @@ export default function App() {
     };
   }, [currentSong?.id, currentSong?.coverUrl, currentSong?.artist, currentSong?.title]);
 
+  const effectivePalette = dynamicToneEnabled ? activeTheme : DEFAULT_PALETTE;
+
   useEffect(() => {
-    applyThemeToDocument(activeTheme, effectiveTheme);
-  }, [activeTheme, effectiveTheme]);
+    applyThemeToDocument(effectivePalette, effectiveTheme);
+  }, [effectivePalette, effectiveTheme]);
 
   // Real-time "Birlikte Dinle" (Co-Listen) live sync session state
   const [activeCoListen, setActiveCoListen] = useState<ActiveCoListenSession | null>(null);
@@ -3134,11 +3147,14 @@ export default function App() {
 
   return (
     <>
-      <div className="min-h-screen bg-[#09090B] text-[#F6F5F1] flex flex-col font-sans selection:bg-[#F3E2C4]/25 selection:text-white relative overflow-x-clip">
+      <div className="min-h-screen bg-[#121210] text-[#F6F5F1] flex flex-col font-sans selection:bg-[#D8EE78]/25 selection:text-white relative overflow-x-clip">
         <AmbientBackdrop
           coverUrl={currentSong?.coverUrl}
           songId={currentSong?.id}
-          extractedColor={activeTheme.hex}
+          extractedColor={effectivePalette.hex}
+          tonalPrimaryRgb={effectivePalette.tonalPrimaryRgb}
+          tonalSecondaryRgb={effectivePalette.tonalSecondaryRgb}
+          dynamicToneEnabled={dynamicToneEnabled}
         />
 
         <DesktopSidebar
@@ -3150,7 +3166,7 @@ export default function App() {
           userProfile={currentUserProfile}
         />
 
-        <div className="w-full flex-1 flex flex-col lg:pl-[244px] bg-[#09090B]/10 relative z-10 transition-colors duration-300">
+        <div className="w-full flex-1 flex flex-col lg:pl-[244px] bg-[#121210]/10 relative z-10 transition-colors duration-300">
           <TopHeader
             activeTab={activeTab}
             onSelectTab={handleSelectTab}
@@ -3168,8 +3184,8 @@ export default function App() {
                   .padStart(2, '0')}`;
                 return (
                   <div className="px-4 sm:px-6 lg:px-8 pt-3 max-w-xl lg:max-w-6xl mx-auto w-full">
-                    <div className="px-3.5 py-2.5 rounded-2xl bg-white dark:bg-[#141418] border border-[#E6E4DF] dark:border-white/[0.12] shadow-[0_2px_12px_rgba(17,17,19,0.04)] dark:shadow-none flex flex-wrap items-center justify-between gap-2.5">
-                      <div className="flex items-center gap-2 min-w-0 text-xs text-[#111113] dark:text-[#F5F5F7]">
+                    <div className="px-3.5 py-2.5 rounded-2xl bg-white dark:bg-[#1E1D1A] border border-[#E6E4DF] dark:border-white/[0.12] shadow-[0_2px_12px_rgba(17,17,19,0.04)] dark:shadow-none flex flex-wrap items-center justify-between gap-2.5">
+                      <div className="flex items-center gap-2 min-w-0 text-xs text-[#111113] dark:text-[#F6F5F1]">
                         <span className="w-2 h-2 rounded-full bg-[#16A34A] dark:bg-[#22C55E] shrink-0" />
                         <span className="truncate font-medium">
                           Paylaşılan{' '}
@@ -3184,7 +3200,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={acceptDeepLinkInvite}
-                          className="studio-btn-primary px-3 py-1.5 rounded-xl bg-[#111113] dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-[#0B0B0D] text-xs font-semibold shadow-sm flex items-center gap-1.5 active:scale-[0.97] transition cursor-pointer"
+                          className="m3-tonal-cta px-3 py-1.5 rounded-full text-xs font-semibold shadow-sm flex items-center gap-1.5 active:scale-[0.97] transition cursor-pointer"
                         >
                           <Play className="w-3.5 h-3.5 fill-current" strokeWidth={1.85} />
                           <span className="tabular-nums">{formattedSec}'den Dinle</span>
@@ -3192,7 +3208,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={dismissDeepLinkInvite}
-                          className="w-7 h-7 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-[#63636B] dark:text-[#8E8E98] flex items-center justify-center transition cursor-pointer"
+                          className="w-7 h-7 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-[#63636B] dark:text-[#ABA79E] flex items-center justify-center transition cursor-pointer"
                           aria-label="Daveti kapat"
                         >
                           <X className="w-3.5 h-3.5" />
@@ -3362,6 +3378,8 @@ export default function App() {
                     syncDiagnosticError={syncDiagnosticError}
                     onClearSyncError={stableHandleClearSyncError}
                     themeMode={effectiveTheme}
+                    dynamicToneEnabled={dynamicToneEnabled}
+                    onToggleDynamicTone={handleToggleDynamicTone}
                     onLoadPopularCollection={stableHandleLoadPopularCollection}
                     onLogout={stableHandleFullLogout}
                     shouldOpenSettings={shouldOpenProfileSettings}
@@ -3375,12 +3393,12 @@ export default function App() {
           </main>
 
           {pwa.isUpdateAvailable && (
-            <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-zinc-900 border border-white/15 text-white px-4 py-2.5 rounded-2xl shadow-2xl flex items-center gap-3 max-w-sm w-11/12">
-              <RefreshCw className="w-4 h-4 text-lime-400 shrink-0" />
+            <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-[#1E1D1A] border border-white/15 text-white px-4 py-2.5 rounded-2xl shadow-2xl flex items-center gap-3 max-w-sm w-11/12">
+              <RefreshCw className="w-4 h-4 text-[var(--m3-tonal-primary,#D8EE78)] shrink-0" />
               <div className="text-xs flex-1 min-w-0 truncate">Yeni sürüm hazır.</div>
               <button
                 onClick={pwa.applyUpdate}
-                className="px-3 py-1 rounded-xl bg-lime-400 text-zinc-950 font-semibold text-xs shrink-0"
+                className="m3-tonal-cta px-3 py-1 rounded-full font-semibold text-xs shrink-0"
               >
                 Yenile
               </button>
@@ -3397,13 +3415,13 @@ export default function App() {
 
           {toastMessage && (
             <div className="fixed top-16 lg:top-5 left-1/2 -translate-x-1/2 z-[130] pointer-events-none ls-vinyl-glass text-[#F6F5F1] px-4 py-2 rounded-full shadow-2xl text-xs font-medium flex items-center gap-2 ls-toast-enter max-w-[90vw]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--m3-tonal-primary,#F3E2C4)] shrink-0" />
+              <span className="m3e-tone-transition w-1.5 h-1.5 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)] shrink-0" />
               <span className="truncate">{toastMessage}</span>
             </div>
           )}
 
           {silentSyncNotice && !toastMessage && (
-            <div className="fixed top-16 lg:bottom-28 lg:top-auto right-4 z-[130] pointer-events-none bg-[#141418]/95 backdrop-blur-md border border-[#22C55E]/35 text-[#22C55E] px-3.5 py-2 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 ls-toast-enter">
+            <div className="fixed top-16 lg:bottom-28 lg:top-auto right-4 z-[130] pointer-events-none bg-[#1E1D1A]/95 backdrop-blur-md border border-[#22C55E]/35 text-[#22C55E] px-3.5 py-2 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 ls-toast-enter">
               <span>{silentSyncNotice}</span>
             </div>
           )}
@@ -3419,6 +3437,7 @@ export default function App() {
             onNextSong={stableHandleNextSong}
             onOpenNowPlaying={stableHandleOpenNowPlayingDirect}
             onSeekSecond={stableHandleSeekSecond}
+            onOpenQuickAction={stableHandleOpenSongPicker}
           />
 
           <DesktopPlayerBar

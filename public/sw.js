@@ -1,5 +1,5 @@
 // Lisphere PWA Service Worker with Safe Production-Only Caching
-const APP_VERSION = 'lisphere-v2.6.0';
+const APP_VERSION = 'lisphere-v2.7.0';
 const CACHE_NAME = `lisphere-cache-${APP_VERSION}`;
 
 const CORE_ASSETS = [
@@ -125,7 +125,7 @@ self.addEventListener('fetch', (event) => {
           return (
             cachedPage ||
             new Response(
-              '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lisphere</title></head><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#09090B;color:#F6F5F1;font-family:system-ui,-apple-system,sans-serif;padding:24px;text-align:center;"><div style="max-width:340px;background:#141311;border:1px solid rgba(243,226,196,0.16);border-radius:20px;padding:24px;"><strong style="color:#F3E2C4;display:block;margin-bottom:8px;">Lisphere Çevrimdışı</strong><span style="font-size:14px;color:rgba(246,245,241,0.72);">Bağlantınızı kontrol edip sayfayı yenileyin.</span></div></body></html>',
+              '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lisphere</title></head><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#121210;color:#F6F5F1;font-family:system-ui,-apple-system,sans-serif;padding:24px;text-align:center;"><div style="max-width:340px;background:#1E1D1A;border:1px solid rgba(216,238,120,0.18);border-radius:24px;padding:24px;"><strong style="color:#D8EE78;display:block;margin-bottom:8px;">Lisphere Çevrimdışı</strong><span style="font-size:14px;color:rgba(246,245,241,0.72);">Bağlantınızı kontrol edip sayfayı yenileyin.</span></div></body></html>',
               {
                 status: 503,
                 headers: { 'Content-Type': 'text/html; charset=utf-8' },

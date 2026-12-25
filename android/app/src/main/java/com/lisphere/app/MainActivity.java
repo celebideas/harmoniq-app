@@ -29,7 +29,7 @@ public class MainActivity extends Activity {
 
     // Active production URL (switch to "https://lisphere.app/" once custom domain DNS is live)
     private static final String APP_URL = "https://harmoniq-app-fawn.vercel.app/";
-    private static final String OBSIDIAN_BG = "#09090B";
+    private static final String OBSIDIAN_BG = "#121210";
     private static final int LOCATION_PERMISSION_CODE = 1001;
 
     private WebView webView;
@@ -218,13 +218,13 @@ public class MainActivity extends Activity {
             "<meta name='viewport' content='width=device-width,initial-scale=1'/>" +
             "<style>" +
             "body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;" +
-            "background:radial-gradient(ellipse 70% 50% at 50% 18%,rgba(243,226,196,0.14),transparent 70%),#09090B;" +
+            "background:radial-gradient(ellipse 70% 50% at 50% 18%,rgba(216,238,120,0.14),transparent 70%),#121210;" +
             "color:#F6F5F1;font-family:system-ui,-apple-system,sans-serif;padding:24px;text-align:center}" +
-            ".card{max-width:340px;background:rgba(22,21,19,0.9);border:1px solid rgba(243,226,196,0.16);" +
-            "border-radius:24px;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,0.65)}" +
-            ".brand{font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#F3E2C4;margin-bottom:10px;font-weight:700}" +
-            "h1{font-size:20px;margin:0 0 8px;font-weight:700}p{font-size:14px;color:rgba(246,245,241,0.62);margin:0 0 22px;line-height:1.5}" +
-            "a{display:inline-block;background:#F3E2C4;color:#09090B;text-decoration:none;font-weight:700;" +
+            ".card{max-width:340px;background:rgba(30,29,26,0.92);border:1px solid rgba(216,238,120,0.18);" +
+            "border-radius:28px;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,0.65)}" +
+            ".brand{font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#D8EE78;margin-bottom:10px;font-weight:700}" +
+            "h1{font-size:20px;margin:0 0 8px;font-weight:700}p{font-size:14px;color:rgba(246,245,241,0.65);margin:0 0 22px;line-height:1.5}" +
+            "a{display:inline-block;background:#D8EE78;color:#161B06;text-decoration:none;font-weight:700;" +
             "font-size:14px;padding:12px 24px;border-radius:999px}" +
             "</style></head><body><div class='card'><div class='brand'>Lisphere</div>" +
             "<h1>Bağlantı Kurulamadı</h1>" +

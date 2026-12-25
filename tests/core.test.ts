@@ -363,8 +363,8 @@ test('storageService uses lisphere_* keys and migrates legacy listenhub_* and ha
 
 test('colorExtractor returns WCAG-safe non-purple studio tonal palettes for active seeds', () => {
   assert.equal(getHarmonicPaletteFromSeed(''), DEFAULT_PALETTE);
-  assert.equal(DEFAULT_PALETTE.tonalPrimary, '#F5F5F7');
-  assert.equal(DEFAULT_PALETTE.onTonalPrimary, '#0B0B0D');
+  assert.equal(DEFAULT_PALETTE.tonalPrimary, '#D8EE78');
+  assert.equal(DEFAULT_PALETTE.onTonalPrimary, '#161B06');
 
   // Verify every fallback seed avoids harsh violet/purple (268..308 deg)
   for (const [r, g, b] of STUDIO_FALLBACK_SEEDS) {
@@ -374,7 +374,7 @@ test('colorExtractor returns WCAG-safe non-purple studio tonal palettes for acti
 
   for (const seed of ['Duman', 'Mor ve Ötesi', 'Jakuzi', 'She Past Away', 'Sezen Aksu']) {
     const p = getHarmonicPaletteFromSeed(seed);
-    assert.equal(p.onTonalPrimary, '#0B0B0D');
+    assert.equal(p.onTonalPrimary, '#161B06');
     assert.match(p.tonalPrimary, /^#[0-9a-f]{6}$/i);
     const pr = parseInt(p.tonalPrimary.slice(1, 3), 16);
     const pg = parseInt(p.tonalPrimary.slice(3, 5), 16);
@@ -383,6 +383,37 @@ test('colorExtractor returns WCAG-safe non-purple studio tonal palettes for acti
     assert.ok(lum >= 0.52, `Expected tonalPrimary ${p.tonalPrimary} luminance >= 0.52, got ${lum}`);
     const [ph] = rgbToHsl(pr, pg, pb);
     assert.equal(ph >= 268 && ph <= 308, false, `Expected non-purple tonalPrimary hue, got ${ph}`);
+  }
+});
+
+test('themeService dynamic tone preference defaults to true and persists across toggles', async () => {
+  const { DYNAMIC_TONE_STORAGE_KEY, getDynamicToneEnabled, setDynamicToneEnabled } = await import(
+    '../src/services/themeService'
+  );
+  const backing = new Map<string, string>();
+  const mockStorage = {
+    getItem: (k: string) => backing.get(k) ?? null,
+    setItem: (k: string, v: string) => {
+      backing.set(k, v);
+    },
+    removeItem: (k: string) => {
+      backing.delete(k);
+    },
+  };
+  const prevWindow = (globalThis as any).window;
+  (globalThis as any).window = { localStorage: mockStorage };
+  (globalThis as any).localStorage = mockStorage;
+  try {
+    assert.equal(getDynamicToneEnabled(), true);
+    setDynamicToneEnabled(false);
+    assert.equal(backing.get(DYNAMIC_TONE_STORAGE_KEY), 'false');
+    assert.equal(getDynamicToneEnabled(), false);
+    setDynamicToneEnabled(true);
+    assert.equal(backing.get(DYNAMIC_TONE_STORAGE_KEY), 'true');
+    assert.equal(getDynamicToneEnabled(), true);
+  } finally {
+    (globalThis as any).window = prevWindow;
+    delete (globalThis as any).localStorage;
   }
 });
 
