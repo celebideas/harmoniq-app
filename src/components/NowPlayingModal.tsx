@@ -367,22 +367,28 @@ const NowPlayingModalInner: React.FC<Props> = ({
     };
   }, [isOpen, song.id, song.title, song.artist]);
 
-  // Auto-scroll active lyric line into view in Desktop Lyrics panel & Mobile Lyrics box
+  // Auto-scroll active lyric line smoothly inside its own scroll container (prevents outer layout shift or end-of-track clipping)
   useEffect(() => {
     if (lyricsData?.status !== 'synced') return;
 
-    if (desktopTab === 'lyrics' && desktopLyricsRef.current) {
-      const activeEl = desktopLyricsRef.current.querySelector('.active-lyric-line');
-      if (activeEl) {
-        activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
+    const scrollContainerToActive = (container: HTMLDivElement | null) => {
+      if (!container) return;
+      const activeEl = container.querySelector('.active-lyric-line') as HTMLElement | null;
+      if (!activeEl) return;
+      const targetTop =
+        activeEl.offsetTop - container.clientHeight / 2 + activeEl.clientHeight / 2;
+      container.scrollTo({
+        top: Math.max(0, targetTop),
+        behavior: 'smooth',
+      });
+    };
+
+    if (desktopTab === 'lyrics') {
+      scrollContainerToActive(desktopLyricsRef.current);
     }
 
-    if (mobileHeroMode === 'lyrics' && mobileLyricsRef.current) {
-      const activeEl = mobileLyricsRef.current.querySelector('.active-lyric-line');
-      if (activeEl) {
-        activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
+    if (mobileHeroMode === 'lyrics') {
+      scrollContainerToActive(mobileLyricsRef.current);
     }
   }, [progressSeconds, desktopTab, mobileHeroMode, lyricsData?.status]);
 
@@ -851,18 +857,26 @@ const NowPlayingModalInner: React.FC<Props> = ({
     }
 
     if (lyricsData?.status === 'synced') {
+      const lines = lyricsData.syncedLines;
+      let activeIdx = -1;
+      for (let i = lines.length - 1; i >= 0; i--) {
+        if (progressSeconds >= lines[i].second) {
+          activeIdx = i;
+          break;
+        }
+      }
+
       return (
         <div
           ref={scrollRef}
-          className={`flex-1 w-full overflow-y-auto no-scrollbar ${
-            compact ? 'py-8 px-4 text-center space-y-3' : 'py-10 px-6 text-left space-y-4'
-          } [mask-image:linear-gradient(to_bottom,transparent_0%,black_12%,black_88%,transparent_100%)]`}
+          className={`relative flex-1 w-full overflow-y-auto no-scrollbar ${
+            compact
+              ? 'pt-10 pb-24 px-4 text-center space-y-3'
+              : 'pt-14 pb-32 px-6 text-left space-y-4'
+          } [mask-image:linear-gradient(to_bottom,transparent_0%,black_8%,black_90%,transparent_100%)]`}
         >
-          {lyricsData.syncedLines.map((line, idx) => {
-            const nextLine = lyricsData.syncedLines[idx + 1];
-            const isActive =
-              progressSeconds >= line.second &&
-              (!nextLine || progressSeconds < nextLine.second);
+          {lines.map((line, idx) => {
+            const isActive = idx === activeIdx;
             return (
               <div
                 key={`${line.second}-${idx}`}
@@ -870,20 +884,26 @@ const NowPlayingModalInner: React.FC<Props> = ({
                   triggerHaptic(10);
                   onSeek(Math.floor(line.second));
                 }}
-                className={`cursor-pointer transition-colors duration-200 py-1 select-none ${
+                className={`cursor-pointer transition-colors duration-200 py-1.5 select-none leading-snug break-words ${
                   isActive
                     ? `active-lyric-line text-[#111113] dark:text-[#F6F5F1] ${
-                        compact ? 'text-lg justify-center' : 'text-xl lg:text-2xl justify-start'
-                      } font-bold flex items-center gap-2.5`
+                        compact
+                          ? 'text-lg justify-center items-center'
+                          : 'text-xl lg:text-2xl justify-start items-start'
+                      } font-bold flex gap-2.5`
                     : `${
                         compact ? 'text-sm' : 'text-base'
                       } font-medium text-[#63636B]/55 dark:text-white/35 hover:text-[#111113] dark:hover:text-white/80`
                 }`}
               >
                 {isActive && (
-                  <span className="w-2 h-2 rounded-full bg-[#16A34A] dark:bg-[#22C55E] shrink-0" />
+                  <span
+                    className={`m3e-tone-transition w-2 h-2 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)] shrink-0 ${
+                      compact ? '' : 'mt-2.5'
+                    }`}
+                  />
                 )}
-                <span>{line.text}</span>
+                <span className="min-w-0">{line.text}</span>
               </div>
             );
           })}
@@ -1427,16 +1447,25 @@ const NowPlayingModalInner: React.FC<Props> = ({
       aria-label="Tam Ekran Müzik Oynatıcı"
       className="fixed inset-0 z-[120] h-[100dvh] w-full flex flex-col bg-[#121210] text-[#F6F5F1] overflow-hidden"
     >
-      {/* GPU-Friendly Blurred Album Cover + Dynamic Tone Wash */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-80 z-0 overflow-hidden" aria-hidden="true">
+      {/* GPU-Friendly Blurred Album Cover + Calm Drifting Dynamic Tone Wash */}
+      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
         <div
-          className="m3e-tone-transition absolute inset-0"
+          key={`np-drift-a-${song.id}`}
+          className="m3e-tone-transition m3e-drift-primary absolute -inset-12 transform-gpu"
           style={{
             background:
-              'radial-gradient(ellipse 78% 68% at 50% 12%, rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.18) 0%, transparent 72%)',
+              'radial-gradient(ellipse 76% 54% at 38% 18%, rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.22) 0%, rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.06) 46%, transparent 74%)',
           }}
         />
-        <div className="relative max-w-2xl mx-auto h-80">
+        <div
+          key={`np-drift-b-${song.id}`}
+          className="m3e-tone-transition m3e-drift-secondary absolute -inset-12 transform-gpu"
+          style={{
+            background:
+              'radial-gradient(ellipse 68% 52% at 68% 66%, rgba(var(--m3-tonal-secondary-rgb, 168, 194, 120), 0.14) 0%, transparent 72%)',
+          }}
+        />
+        <div className="relative max-w-3xl mx-auto h-96">
           {song.coverUrl?.trim() && !coverError && (
             <img
               key={song.id}
@@ -1444,11 +1473,11 @@ const NowPlayingModalInner: React.FC<Props> = ({
               alt=""
               referrerPolicy="no-referrer"
               decoding="async"
-              className="w-full h-full object-cover blur-3xl opacity-[0.24] transform-gpu will-change-[opacity] select-none transition-opacity duration-1000 ease-in-out"
+              className="m3e-drift-cover w-full h-full object-cover blur-3xl opacity-[0.22] transform-gpu select-none transition-opacity duration-1000 ease-in-out"
             />
           )}
         </div>
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#121210]/65 to-[#121210]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#121210]/15 via-[#121210]/68 to-[#121210]/94" />
       </div>
 
       {/* TOP STUDIO HEADER BAR */}

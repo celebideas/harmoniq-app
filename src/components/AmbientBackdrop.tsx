@@ -111,8 +111,36 @@ export const AmbientBackdrop: React.FC<AmbientBackdropProps> = React.memo(
       return () => window.clearTimeout(timer);
     }, [layers.prev?.id]);
 
-    const renderWashBackground = (layer: WashLayer) =>
-      `radial-gradient(ellipse 88% 72% at 48% 26%, rgba(${layer.primaryRgb}, 0.24) 0%, rgba(${layer.secondaryRgb}, 0.13) 44%, rgba(${layer.primaryRgb}, 0.05) 72%, transparent 95%), radial-gradient(ellipse 68% 58% at 52% 62%, ${layer.accentHex}16 0%, transparent 78%)`;
+    const renderWashPools = (layer: WashLayer, coverOpacityClass: string) => (
+      <>
+        {/* Primary Tonal Halo — ultra-calm 26s GPU tide drift */}
+        <div
+          className="m3e-drift-primary absolute -inset-12 transform-gpu"
+          style={{
+            background: `radial-gradient(ellipse 76% 62% at 44% 24%, rgba(${layer.primaryRgb}, 0.26) 0%, rgba(${layer.primaryRgb}, 0.09) 48%, transparent 78%)`,
+          }}
+        />
+        {/* Secondary Companion Halo — counter-phase 34s organic drift */}
+        <div
+          className="m3e-drift-secondary absolute -inset-12 transform-gpu"
+          style={{
+            background: `radial-gradient(ellipse 68% 58% at 62% 62%, rgba(${layer.secondaryRgb}, 0.19) 0%, ${layer.accentHex}14 42%, transparent 76%)`,
+          }}
+        />
+        {/* Softly breathing album artwork aura */}
+        {layer.coverUrl && (
+          <img
+            src={layer.coverUrl}
+            alt=""
+            decoding="async"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
+            }}
+            className={`m3e-drift-cover absolute inset-0 w-full h-full object-cover blur-[76px] lg:blur-[112px] ${coverOpacityClass} saturate-115`}
+          />
+        )}
+      </>
+    );
 
     return (
       <div
@@ -126,46 +154,24 @@ export const AmbientBackdrop: React.FC<AmbientBackdropProps> = React.memo(
             key={`prev-${layers.prev.id}`}
             className="m3e-ambient-wash absolute -inset-12 will-change-[opacity,transform] transform-gpu"
             style={{
-              background: renderWashBackground(layers.prev),
               opacity: layers.active.entering ? 1 : 0,
               transform: layers.active.entering ? 'scale(1)' : 'scale(1.06)',
             }}
           >
-            {layers.prev.coverUrl && (
-              <img
-                src={layers.prev.coverUrl}
-                alt=""
-                decoding="async"
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
-                }}
-                className="absolute inset-0 w-full h-full object-cover blur-[76px] lg:blur-[112px] scale-125 opacity-[0.20] saturate-110"
-              />
-            )}
+            {renderWashPools(layers.prev, 'opacity-[0.19]')}
           </div>
         )}
 
-        {/* Incoming slow full-page atmospheric wash blooming from center over 2.0s */}
+        {/* Incoming slow full-page atmospheric wash blooming from center over 2.0s, then drifting calmly */}
         <div
           key={`active-${layers.active.id}`}
           className="m3e-ambient-wash absolute -inset-12 will-change-[opacity,transform] transform-gpu"
           style={{
-            background: renderWashBackground(layers.active),
             opacity: layers.active.entering ? 0 : 1,
             transform: layers.active.entering ? 'scale(0.86)' : 'scale(1)',
           }}
         >
-          {layers.active.coverUrl && (
-            <img
-              src={layers.active.coverUrl}
-              alt=""
-              decoding="async"
-              onError={(e) => {
-                e.currentTarget.style.display = 'none';
-              }}
-              className="absolute inset-0 w-full h-full object-cover blur-[76px] lg:blur-[112px] scale-125 opacity-[0.22] saturate-115"
-            />
-          )}
+          {renderWashPools(layers.active, 'opacity-[0.21]')}
         </div>
 
         {/* Deep Espresso Tonal Vignette — preserves calm edges and guaranteed off-white readability */}

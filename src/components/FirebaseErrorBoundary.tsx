@@ -54,30 +54,30 @@ export class FirebaseErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#0A090F] text-[#F4F3F8] flex items-center justify-center p-6">
-          <div className="max-w-md w-full rounded-2xl bg-[#14121E] border border-white/10 p-6 space-y-4 shadow-2xl">
+        <div className="min-h-screen bg-[#121210] text-[#F6F5F1] flex items-center justify-center p-6">
+          <div className="max-w-md w-full rounded-[28px] ls-vinyl-glass p-6 space-y-4 shadow-2xl">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-white shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-[#F6F5F1] shrink-0">
                 <ShieldAlert className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-base font-bold text-white">Bağlantı Kesintisi</h2>
-                <p className="text-xs text-zinc-400">Lisphere Bulut Senkronizasyonu</p>
+                <h2 className="m3-display-title text-base font-bold text-[#F6F5F1]">Bağlantı Kesintisi</h2>
+                <p className="text-xs text-[#ABA79E]">Lisphere Bulut Senkronizasyonu</p>
               </div>
             </div>
-            <p className="text-sm text-zinc-300 leading-relaxed">{this.state.errorMessage}</p>
+            <p className="text-sm text-[#D6D3CB] leading-relaxed">{this.state.errorMessage}</p>
             <div className="flex items-center gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={() => this.setState({ hasError: false, errorMessage: '' })}
-                className="flex-1 py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold transition cursor-pointer"
+                className="flex-1 py-2.5 px-4 rounded-full bg-white/10 hover:bg-white/15 text-[#F6F5F1] text-xs font-semibold transition cursor-pointer"
               >
                 Tekrar Dene
               </button>
               <button
                 type="button"
                 onClick={() => window.location.reload()}
-                className="flex-1 py-2.5 px-4 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-zinc-950 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+                className="m3-tonal-cta flex-1 py-2.5 px-4 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer shadow-sm"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Sayfayı Yenile</span>
