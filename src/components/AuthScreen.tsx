@@ -321,14 +321,14 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   };
 
   return (
-    <div className="keep-dark fixed inset-0 z-[100] min-h-screen w-full overflow-y-auto bg-[#09090B] text-[#F6F5F1] flex flex-col items-center px-4 py-6 sm:py-8 sm:px-6 selection:bg-[#F3E2C4]/25">
-      {/* Yön 1 Warm Cinematic Vinyl Spotlight */}
+    <div className="keep-dark fixed inset-0 z-[100] min-h-screen w-full overflow-y-auto bg-[#121210] text-[#F6F5F1] flex flex-col items-center px-4 py-6 sm:py-8 sm:px-6 selection:bg-[#D8EE78]/25">
+      {/* Olgun Kinetik M3E Signature Citrus-Gold Atmospheric Halo */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
         <div
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(ellipse 62% 48% at 50% 18%, rgba(243, 226, 196, 0.18) 0%, rgba(180, 146, 98, 0.06) 44%, transparent 74%)',
+              'radial-gradient(ellipse 62% 48% at 50% 18%, rgba(216, 238, 120, 0.16) 0%, rgba(168, 194, 120, 0.06) 44%, transparent 74%)',
           }}
         />
         <div className="ls-grain absolute inset-0" />
@@ -339,23 +339,23 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         {/* Top Brand & Editorial Value Proposition */}
         <div className="flex flex-col items-center text-center space-y-3.5">
           <div
-            className="w-14 h-14 rounded-2xl ls-vinyl-glass flex items-center justify-center shadow-lg"
-            style={{ color: 'var(--m3-tonal-primary, #F3E2C4)' }}
+            className="w-14 h-14 rounded-[20px] ls-vinyl-glass flex items-center justify-center shadow-lg"
+            style={{ color: 'var(--m3-tonal-primary, #D8EE78)' }}
           >
             <LisphereLogo className="w-7 h-7" />
           </div>
 
           <div className="space-y-1.5">
-            <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-white">
+            <h1 className="font-editorial text-3xl sm:text-4xl text-[#F6F5F1]">
               Lisphere
             </h1>
-            <p className="text-sm sm:text-[15px] text-white/55 leading-relaxed max-w-xs mx-auto [text-wrap:balance]">
+            <p className="text-sm sm:text-[15px] text-[#ABA79E] leading-relaxed max-w-xs mx-auto [text-wrap:balance]">
               Aynı şarkının aynı saniyesinde, gerçekten orada olanlarla.
             </p>
           </div>
         </div>
 
-        {/* Frosted Yön 1 Atmospheric Auth Card */}
+        {/* M3E Atmospheric Auth Card */}
         <div className="rounded-[28px] ls-hero-stage p-5 sm:p-6 space-y-4">
           {/* Segmented Tab Switcher */}
           <div

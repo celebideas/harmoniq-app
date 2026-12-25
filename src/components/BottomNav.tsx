@@ -5,6 +5,7 @@ import {
   MessageCircle,
   User,
   SkipForward,
+  Plus,
 } from 'lucide-react';
 import { Song } from '../types';
 import { triggerHaptic } from '../services/themeService';
@@ -58,6 +59,7 @@ interface Props {
   onNextSong?: () => void;
   onOpenNowPlaying?: () => void;
   onSeekSecond?: (sec: number) => void;
+  onOpenQuickAction?: () => void;
 }
 
 export const BottomNav: React.FC<Props> = React.memo(({
@@ -71,6 +73,7 @@ export const BottomNav: React.FC<Props> = React.memo(({
   onNextSong,
   onOpenNowPlaying,
   onSeekSecond,
+  onOpenQuickAction,
 }) => {
   const navItems = useMemo<{
     id: NavTab;
@@ -98,15 +101,12 @@ export const BottomNav: React.FC<Props> = React.memo(({
     <>
       <div
         aria-hidden="true"
-        className="lg:hidden fixed inset-x-0 bottom-0 h-10 z-30 pointer-events-none bg-gradient-to-t from-[#09090B] via-[#09090B]/85 to-transparent"
+        className="lg:hidden fixed inset-x-0 bottom-0 h-12 z-30 pointer-events-none bg-gradient-to-t from-[#121210] via-[#121210]/85 to-transparent"
       />
-      <nav
-        aria-label="Birleşik Medya ve Navigasyon Konsolu"
-        className="lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-4 right-4 z-40 max-w-md mx-auto rounded-[28px] ls-pill-dock overflow-hidden select-none text-[#F6F5F1]"
-      >
-        {/* UPPER TIER: MINI PLAYER STRIP (when off Sahne) */}
+      <div className="lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3.5 right-3.5 z-40 max-w-md mx-auto select-none text-[#F6F5F1] space-y-2">
+        {/* UPPER FLOATING MINI PLAYER PILL (when off Sahne) */}
         {showMiniPlayerStrip && currentSong && (
-          <div className="relative border-b border-white/[0.07]">
+          <div className="rounded-[24px] ls-pill-dock overflow-hidden">
             <div className="flex items-center justify-between px-3.5 py-2.5 gap-3">
               <div
                 onClick={() => {
@@ -116,7 +116,7 @@ export const BottomNav: React.FC<Props> = React.memo(({
                 className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer group active:scale-[0.97] transition-transform"
                 title="Tam Ekran Oynatıcıyı Aç"
               >
-                <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-[#1D1C1A] shrink-0 ring-1 ring-white/15">
+                <div className="relative w-10 h-10 rounded-[14px] overflow-hidden bg-[#1E1D1A] shrink-0 ring-1 ring-white/15">
                   {currentSong.coverUrl ? (
                     <img
                       src={currentSong.coverUrl}
@@ -129,10 +129,10 @@ export const BottomNav: React.FC<Props> = React.memo(({
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-semibold truncate text-white">
+                  <div className="text-xs font-semibold truncate text-[#F6F5F1]">
                     {currentSong.title}
                   </div>
-                  <div className="text-[11px] truncate mt-0.5 text-white/50">
+                  <div className="text-[11px] truncate mt-0.5 text-[#ABA79E]">
                     {currentSong.artist}
                   </div>
                 </div>
@@ -158,7 +158,7 @@ export const BottomNav: React.FC<Props> = React.memo(({
                       triggerHaptic(15);
                       onNextSong();
                     }}
-                    className="w-9 h-9 rounded-full flex items-center justify-center active:scale-[0.95] transition cursor-pointer text-white/60 hover:text-white hover:bg-white/[0.08]"
+                    className="w-9 h-9 rounded-full flex items-center justify-center active:scale-[0.95] transition cursor-pointer text-white/65 hover:text-white hover:bg-white/[0.08]"
                     aria-label="Sonraki Şarkı"
                     title="Sonraki Şarkı"
                   >
@@ -175,47 +175,67 @@ export const BottomNav: React.FC<Props> = React.memo(({
           </div>
         )}
 
-        {/* LOWER TIER: SERENE SMOKED-GLASS PILL DOCK (Matches yon1_mobil_sahne) */}
-        <div className="grid grid-cols-4 gap-1 p-1.5">
-          {navItems.map((item) => {
-            const isActive = activeTab === item.id;
-            const IconComp = item.IconComponent;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  triggerHaptic(12);
-                  onSelectTab(item.id);
-                }}
-                aria-current={isActive ? 'page' : undefined}
-                className={`relative flex flex-col items-center justify-center min-h-[52px] py-1.5 px-2 rounded-[22px] transition-[transform,background-color,border-color,color] duration-150 cursor-pointer active:scale-[0.95] ${
-                  isActive
-                    ? 'bg-white/[0.11] border border-white/[0.12] text-white font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
-                    : 'text-white/50 hover:text-white/85 font-medium border border-transparent'
-                }`}
-              >
-                <div className="relative flex items-center justify-center">
-                  <IconComp
-                    className="w-5 h-5"
-                    strokeWidth={isActive ? 2.05 : 1.7}
-                  />
+        {/* LOWER TIER: M3E DETACHED FLOATING PILL TOOLBAR + SQUIRCLE + FAB */}
+        <div className="flex items-center gap-2.5">
+          <nav
+            aria-label="Ana Navigasyon Çubuğu"
+            className="flex-1 rounded-full ls-pill-dock p-1.5 grid grid-cols-4 gap-1"
+          >
+            {navItems.map((item) => {
+              const isActive = activeTab === item.id;
+              const IconComp = item.IconComponent;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic(12);
+                    onSelectTab(item.id);
+                  }}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`m3e-tone-transition relative flex flex-col items-center justify-center min-h-[48px] py-1.5 px-1.5 rounded-full cursor-pointer active:scale-[0.94] border ${
+                    isActive
+                      ? 'bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.16)] border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.32)] text-[var(--m3-tonal-primary,#D8EE78)] font-semibold'
+                      : 'text-[#ABA79E] hover:text-[#F6F5F1] font-medium border-transparent'
+                  }`}
+                >
+                  <div className="relative flex items-center justify-center">
+                    <IconComp
+                      className="w-[19px] h-[19px]"
+                      strokeWidth={isActive ? 2.1 : 1.75}
+                    />
 
-                  {item.badge !== undefined && (
-                    <span className="absolute -top-1.5 -right-3 min-w-[17px] h-[17px] px-1 rounded-full text-[10px] font-bold leading-none tabular-nums flex items-center justify-center ring-2 ring-[#151413] bg-[var(--m3-tonal-primary,#F3E2C4)] text-[#0B0B0D]">
-                      {item.badge}
-                    </span>
-                  )}
-                </div>
+                    {item.badge !== undefined && (
+                      <span className="m3e-tone-transition absolute -top-1.5 -right-3 min-w-[17px] h-[17px] px-1 rounded-full text-[10px] font-bold leading-none tabular-nums flex items-center justify-center ring-2 ring-[#1E1D1A] bg-[var(--m3-tonal-primary,#D8EE78)] text-[#161B06]">
+                        {item.badge}
+                      </span>
+                    )}
+                  </div>
 
-                <span className="text-[11px] mt-1 tracking-normal leading-none">
-                  {item.label}
-                </span>
-              </button>
-            );
-          })}
+                  <span className="text-[10.5px] mt-1 tracking-normal leading-none">
+                    {item.label}
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+
+          {onOpenQuickAction && (
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(16);
+                onOpenQuickAction();
+              }}
+              aria-label="Şarkı ara veya ekle"
+              title="Şarkı ara ve başlat"
+              className="m3-tonal-cta w-[56px] h-[56px] rounded-[20px] shrink-0 flex items-center justify-center cursor-pointer active:scale-[0.92] shadow-[0_14px_34px_rgba(var(--m3-tonal-primary-rgb,216,238,120),0.24),0_10px_24px_rgba(0,0,0,0.58)]"
+            >
+              <Plus className="w-6 h-6" strokeWidth={2.25} />
+            </button>
+          )}
         </div>
-      </nav>
+      </div>
     </>
   );
 });

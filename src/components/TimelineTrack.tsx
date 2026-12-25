@@ -20,6 +20,7 @@ interface Props {
   song: Song;
   mySecond?: number;
   users: LoungeUser[];
+  isPlaying?: boolean;
   privacyMode?: PrivacyMode;
   variant?: 'waveform' | 'embedded' | 'card';
   onSelectUser: (user: LoungeUser) => void;
@@ -37,68 +38,55 @@ interface TimelineCluster {
   users: LoungeUser[];
 }
 
-const WAVEFORM_BAR_COUNT = 68;
-
 /**
- * Deterministically builds a natural musical acoustic amplitude envelope
- * (quiet intro -> rhythmic phrasing -> dynamic solo climax -> soft outro)
- * so every track displays a distinctive, organic vinyl waveform.
+ * Generates an exact C1-continuous sinusoidal SVG path with 32px period across 1280px
+ * (40 full cycles) so `.m3e-wave-anim` shifts smoothly by -32px on the GPU without distortion.
  */
-function buildAcousticWaveform(seed: string, count = WAVEFORM_BAR_COUNT): number[] {
-  let h = 2166136261;
-  for (let i = 0; i < seed.length; i++) {
-    h ^= seed.charCodeAt(i);
-    h = Math.imul(h, 16777619);
+const WAVY_PERIOD = 32;
+const WAVY_TOTAL_WIDTH = WAVY_PERIOD * 40;
+const WAVY_SVG_PATH: string = (() => {
+  const segments: string[] = ['M 0 14 Q 8 3, 16 14 T 32 14'];
+  for (let x = WAVY_PERIOD + 16; x <= WAVY_TOTAL_WIDTH; x += 16) {
+    segments.push(`T ${x} 14`);
   }
-  const bars: number[] = [];
-  for (let i = 0; i < count; i++) {
-    const t = i / (count - 1);
-    h ^= i * 31 + 17;
-    h = Math.imul(h, 16777619) >>> 0;
-    const rand = (h % 1000) / 1000;
+  return segments.join(' ');
+})();
 
-    // Musical structure envelope (intro fade-in, verse/chorus swells, peak around 55-72%, outro fade)
-    const edgeFade = Math.sin(Math.pow(t, 0.88) * Math.PI);
-    const phrase = 0.52 + 0.48 * Math.abs(Math.sin(t * Math.PI * 5.2 + (h % 7) * 0.15));
-    const microPeak = 0.32 + rand * 0.68;
-    const heightPct = Math.round(Math.max(12, Math.min(100, (0.14 + edgeFade * phrase * microPeak * 0.88) * 100)));
-    bars.push(heightPct);
-  }
-  return bars;
-}
-
-/**
- * Memoized static bar layer: rendered ONCE per track change so playback ticks never diff 68 DOM nodes.
- */
-const StaticWaveformBars = React.memo<{
-  bars: number[];
-  lit: boolean;
-}>(({ bars, lit }) => (
+const WavyProgressTrack = React.memo<{ isPlaying: boolean }>(({ isPlaying }) => (
   <div
     aria-hidden="true"
-    className="absolute inset-0 flex items-center justify-between gap-[2px] sm:gap-[3px] px-0.5 pointer-events-none"
+    className="absolute inset-0 flex items-center overflow-hidden pointer-events-none"
   >
-    {bars.map((heightPct, idx) => (
-      <span
-        key={idx}
-        className="flex-1 max-w-[3px] rounded-full"
+    <svg
+      width={WAVY_TOTAL_WIDTH}
+      height={28}
+      viewBox={`0 0 ${WAVY_TOTAL_WIDTH} 28`}
+      fill="none"
+      className={`h-[28px] w-[1280px] shrink-0 m3e-wave-anim ${
+        isPlaying ? '' : 'm3e-wave-paused'
+      }`}
+    >
+      <path
+        d={WAVY_SVG_PATH}
+        stroke="var(--m3-tonal-primary, #D8EE78)"
+        strokeWidth="3.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="m3e-tone-transition"
         style={{
-          height: `${heightPct}%`,
-          backgroundColor: lit
-            ? 'var(--m3-tonal-primary, #F3E2C4)'
-            : 'rgba(255, 255, 255, 0.16)',
-          opacity: lit ? 0.94 : 0.72,
+          filter: 'drop-shadow(0 0 8px rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.36))',
         }}
       />
-    ))}
+    </svg>
   </div>
 ));
-StaticWaveformBars.displayName = 'StaticWaveformBars';
+WavyProgressTrack.displayName = 'WavyProgressTrack';
 
 export const TimelineTrack: React.FC<Props> = React.memo(({
   song,
   mySecond: propMySecond,
   users,
+  isPlaying = true,
   privacyMode = 'public',
   variant = 'waveform',
   onSelectUser,
@@ -147,11 +135,6 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
 
   const getPercent = (sec: number) => Math.min(100, Math.max(0, (sec / duration) * 100));
 
-  const waveformBars = useMemo(
-    () => buildAcousticWaveform(`${song.id}-${song.title}`),
-    [song.id, song.title]
-  );
-
   const visibleUsers = useMemo(() => {
     return privacyMode === 'friends_only'
       ? users.filter((u) => u.friendStatus === 'friends')
@@ -163,7 +146,7 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
     return pool.filter((s) => s.id !== song.id && s.title !== song.title).slice(0, 3);
   }, [candidateSongs, song]);
 
-  // Proximity Clustering Algorithm (generates clean spaced floating portraits along the waveform)
+  // Proximity Clustering Algorithm (generates clean spaced floating portraits along the timeline)
   const thresholdSeconds = Math.max(18, Math.round(duration * 0.12));
 
   const clusters: TimelineCluster[] = useMemo(() => {
@@ -211,7 +194,7 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
     return items;
   }, [clusters, duration]);
 
-  // Detect cluster within ±4s of displaySecond for warm champagne highlight
+  // Detect cluster within ±4s of displaySecond for dynamic tonal highlight
   const coincidingCluster = useMemo(() => {
     if (privacyMode === 'private') return null;
     return (
@@ -306,15 +289,15 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
       }}
       className={
         variant === 'card'
-          ? 'rounded-[24px] ls-vinyl-glass p-4 sm:p-5 space-y-2.5 select-none relative'
-          : 'select-none relative space-y-2'
+          ? 'rounded-[28px] ls-vinyl-glass p-4 sm:p-5 space-y-2.5 select-none relative'
+          : 'select-none relative space-y-1.5'
       }
     >
       {/* Active Sync Lock Pill */}
       {syncedUser && (
-        <div className="flex items-center justify-between px-3.5 py-1.5 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.12)] border border-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.26)] text-xs text-[#FFF6E5]">
+        <div className="m3e-tone-transition flex items-center justify-between px-3.5 py-1.5 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.28)] text-xs text-[#F6F5F1]">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--m3-tonal-primary,#F3E2C4)] shrink-0" />
+            <span className="m3e-tone-transition w-1.5 h-1.5 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)] shrink-0" />
             <span className="font-medium truncate">
               {syncedUser.name} ile senkronize
             </span>
@@ -333,7 +316,7 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
         </div>
       )}
 
-      {/* 1. FLOATING CIRCULAR LISTENER PORTRAITS ABOVE WAVEFORM PEAKS (Yön 1 Signature) */}
+      {/* 1. FLOATING CIRCULAR LISTENER PORTRAITS ABOVE WAVY TIMELINE */}
       {positionedClusters.length > 0 && (
         <div className="relative h-10 sm:h-11 w-full">
           {positionedClusters.map(({ cluster, displayLeftPct }) => {
@@ -357,9 +340,9 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
             >
               <div className="relative">
                 <div
-                  className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full overflow-hidden transition-[box-shadow,opacity] duration-200 ${
+                  className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full overflow-hidden transition-[box-shadow,opacity] duration-300 ${
                     isHighlighted
-                      ? 'ring-2 ring-[var(--m3-tonal-primary,#F3E2C4)] shadow-[0_0_18px_rgba(var(--m3-tonal-primary-rgb,243,226,196),0.55)]'
+                      ? 'ring-2 ring-[var(--m3-tonal-primary,#D8EE78)] shadow-[0_0_18px_rgba(var(--m3-tonal-primary-rgb,216,238,120),0.52)]'
                       : 'ring-1 ring-white/25 opacity-90 group-hover/pin:opacity-100 group-hover/pin:ring-white/55'
                   }`}
                 >
@@ -383,18 +366,17 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
                 </div>
 
                 {extraCount > 0 && (
-                  <span className="absolute -bottom-1 -right-1.5 px-1 py-0.5 rounded-full bg-[#151413]/95 border border-white/20 text-[9px] font-semibold leading-none text-white/90 tabular-nums shadow">
+                  <span className="absolute -bottom-1 -right-1.5 px-1 py-0.5 rounded-full bg-[#1E1D1A]/95 border border-white/20 text-[9px] font-semibold leading-none text-white/90 tabular-nums shadow">
                     +{extraCount}
                   </span>
                 )}
               </div>
 
-              {/* Tiny luminous acoustic bead beneath highlighted portrait */}
               <span
                 aria-hidden="true"
-                className={`w-1.5 h-1.5 rounded-full transition-opacity ${
+                className={`m3e-tone-transition w-1.5 h-1.5 rounded-full ${
                   isHighlighted
-                    ? 'opacity-100 bg-[var(--m3-tonal-primary,#F3E2C4)] shadow-[0_0_8px_rgba(var(--m3-tonal-primary-rgb,243,226,196),0.9)]'
+                    ? 'opacity-100 bg-[var(--m3-tonal-primary,#D8EE78)] shadow-[0_0_8px_rgba(var(--m3-tonal-primary-rgb,216,238,120),0.85)]'
                     : 'opacity-35 bg-white/60 group-hover/pin:opacity-80'
                 }`}
               />
@@ -404,7 +386,7 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
         </div>
       )}
 
-      {/* 2. HIGH-DENSITY ACOUSTIC WAVEFORM SCRUBBER (GPU clip-path overlay, zero 68-bar diffing) */}
+      {/* 2. MATERIAL 3 EXPRESSIVE SINUSOIDAL WAVY AUDIO SCRUBBER */}
       <div
         ref={waveRef}
         tabIndex={0}
@@ -431,59 +413,59 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
           }
         }}
         role="slider"
-        aria-label="Akustik dalga formu zaman rayı"
+        aria-label="Dalgalı ses zaman rayı"
         aria-valuemin={0}
         aria-valuemax={duration}
         aria-valuenow={displaySecond}
         title="Şarkıda istediğin saniyeye atlamak için dokun, sürükle veya ok tuşlarını kullan"
-        className="relative h-[54px] sm:h-[78px] w-full cursor-pointer touch-none group/wave rounded-lg"
+        className="relative h-[42px] sm:h-[46px] w-full cursor-pointer touch-none group/wave rounded-xl flex items-center"
       >
-        {/* Base unlit waveform layer (static per track) */}
-        <StaticWaveformBars bars={waveformBars} lit={false} />
+        {/* Remaining unplayed straight M3E track (right of playhead) */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 flex items-center pointer-events-none"
+          style={{ clipPath: `inset(0 0 0 ${Math.min(100, progressPct + 0.6)}%)` }}
+        >
+          <div className="w-full h-[4px] rounded-full bg-white/[0.17]" />
+        </div>
 
-        {/* Lit champagne waveform layer revealed smoothly via GPU clip-path */}
+        {/* Played M3E sinusoidal wavy progress track (left of playhead, GPU clip-path + smooth wave flow) */}
         <div
           aria-hidden="true"
           className="absolute inset-0 pointer-events-none"
           style={{ clipPath: `inset(0 ${Math.max(0, 100 - progressPct)}% 0 0)` }}
         >
-          <StaticWaveformBars bars={waveformBars} lit={true} />
+          <WavyProgressTrack isPlaying={isPlaying && !isScrubbing} />
         </div>
 
-        {/* Razor-thin glowing vertical playhead needle + pearl center bead */}
+        {/* M3E Vertical Capsule Scrubber Thumb */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 bottom-0 -translate-x-1/2 flex flex-col items-center justify-center z-20 will-change-[left]"
+          className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 flex items-center justify-center z-20 will-change-[left]"
           style={{ left: `${progressPct}%` }}
         >
           <span
-            className="w-[1.5px] h-full rounded-full opacity-90"
+            className="m3e-tone-transition w-[4.5px] h-[22px] sm:h-[24px] rounded-full transition-transform duration-150 group-hover/wave:scale-y-115 group-hover/wave:scale-x-110"
             style={{
-              backgroundColor: 'var(--m3-tonal-primary, #F3E2C4)',
-              boxShadow: '0 0 12px rgba(var(--m3-tonal-primary-rgb, 243, 226, 196), 0.85)',
-            }}
-          />
-          <span
-            className="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#FFF9EE] transition-transform group-hover/wave:scale-125"
-            style={{
+              backgroundColor: 'var(--m3-tonal-primary, #D8EE78)',
               boxShadow:
-                '0 0 0 3px rgba(var(--m3-tonal-primary-rgb, 243, 226, 196), 0.28), 0 0 16px rgba(var(--m3-tonal-primary-rgb, 243, 226, 196), 0.95)',
+                '0 0 0 3px rgba(18, 18, 16, 0.75), 0 0 14px rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.72)',
             }}
           />
         </div>
       </div>
 
-      {/* 3. QUIET TIMESTAMPS DIRECTLY BENEATH THE WAVEFORM (01:42 ... / 04:05) */}
-      <div className="flex items-center justify-between text-xs tabular-nums text-white/50 font-medium pt-0.5">
-        <span className="text-white/75">{formatTime(displaySecond)}</span>
-        <span className="text-white/45">/ {formatTime(duration)}</span>
+      {/* 3. QUIET TIMESTAMPS DIRECTLY BENEATH THE WAVY SCRUBBER */}
+      <div className="flex items-center justify-between text-xs tabular-nums text-[#ABA79E] font-medium">
+        <span className="text-[#F6F5F1]/85">{formatTime(displaySecond)}</span>
+        <span className="text-[#ABA79E]/75">{formatTime(duration)}</span>
       </div>
 
-      {/* 4. SMOKED GLASS LISTENER POPOVER (Opens on clicking any floating portrait) */}
+      {/* 4. TONAL GLASS LISTENER POPOVER (Opens on clicking any floating portrait) */}
       {activeCluster && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="relative mt-2 rounded-[22px] p-4 space-y-3 ls-vinyl-glass shadow-[0_24px_60px_rgba(0,0,0,0.72)] max-w-full z-30"
+          className="relative mt-2 rounded-[24px] p-4 space-y-3 ls-vinyl-glass shadow-[0_24px_60px_rgba(0,0,0,0.72)] max-w-full z-30"
         >
           {activeCluster.users.length > 1 && (
             <div className="flex items-center justify-between pb-2.5 border-b border-white/[0.08] text-xs">
@@ -540,7 +522,7 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
                           {user.name}, {user.age}
                         </span>
                         <span className="px-2 py-0.5 rounded-full bg-white/[0.07] text-white/75 text-[11px] font-medium flex items-center gap-0.5 shrink-0 tabular-nums">
-                          <Zap className="w-2.5 h-2.5 text-[var(--m3-tonal-primary,#F3E2C4)]" strokeWidth={2} />
+                          <Zap className="w-2.5 h-2.5 text-[var(--m3-tonal-primary,#D8EE78)]" strokeWidth={2} />
                           <span>%{user.compatibilityScore || 94}</span>
                         </span>
                       </div>

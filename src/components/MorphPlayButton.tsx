@@ -50,9 +50,9 @@ const SIZE_STYLES: Record<
 
 /**
  * Material 3 Expressive shape-morphing transport button:
- * - Paused: crisp circle (`rounded-[999px]`) in studio white (`#FFFFFF` / `#0B0B0D`)
- * - Playing: soft squircle morph with spring curve in dynamic WCAG-safe `--m3-tonal-primary`
- * - Stacked Play/Pause icons cross-scale & rotate smoothly without abrupt DOM swaps.
+ * - Paused: crisp pill/circle (`rounded-[999px]`)
+ * - Playing: expressive squircle morph with spring curve in dynamic WCAG-safe `--m3-tonal-primary`
+ * - Smooth 1.4s tonal color dissolve (`m3-morph-btn`) + stacked Play/Pause icon cross-rotation.
  */
 export const MorphPlayButton: React.FC<MorphPlayButtonProps> = React.memo(
   ({
@@ -76,11 +76,11 @@ export const MorphPlayButton: React.FC<MorphPlayButtonProps> = React.memo(
         aria-pressed={isPlaying}
         title={resolvedTitle}
         style={{
-          backgroundColor: 'var(--m3-tonal-primary, #F3E2C4)',
-          color: 'var(--m3-on-tonal-primary, #0B0B0D)',
+          backgroundColor: 'var(--m3-tonal-primary, #D8EE78)',
+          color: 'var(--m3-on-tonal-primary, #161B06)',
           boxShadow: isPlaying
-            ? '0 0 32px rgba(var(--m3-tonal-primary-rgb, 243, 226, 196), 0.34), 0 8px 24px rgba(0, 0, 0, 0.45)'
-            : '0 0 22px rgba(var(--m3-tonal-primary-rgb, 243, 226, 196), 0.18), 0 6px 18px rgba(0, 0, 0, 0.38)',
+            ? '0 0 34px rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.30), 0 10px 26px rgba(0, 0, 0, 0.48)'
+            : '0 0 22px rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.16), 0 8px 20px rgba(0, 0, 0, 0.40)',
         }}
         className={`m3-morph-btn relative inline-flex items-center justify-center shrink-0 cursor-pointer active:scale-[0.93] hover:brightness-95 ${
           s.box
@@ -98,7 +98,7 @@ export const MorphPlayButton: React.FC<MorphPlayButtonProps> = React.memo(
                   ? 'opacity-0 scale-50 rotate-12 pointer-events-none'
                   : 'opacity-100 scale-100 rotate-0'
               }`}
-              strokeWidth={1.75}
+              strokeWidth={1.85}
             />
             <Pause
               className={`${s.icon} fill-current absolute transition-all duration-200 ease-out ${
@@ -106,7 +106,7 @@ export const MorphPlayButton: React.FC<MorphPlayButtonProps> = React.memo(
                   ? 'opacity-100 scale-100 rotate-0'
                   : 'opacity-0 scale-50 -rotate-12 pointer-events-none'
               }`}
-              strokeWidth={1.75}
+              strokeWidth={1.85}
             />
           </span>
         )}

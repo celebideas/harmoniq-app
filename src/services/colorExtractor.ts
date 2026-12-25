@@ -2,7 +2,7 @@ export interface ExtractedPalette {
   hex: string;
   rgb: [number, number, number];
   rgbString: string;
-  onAccent: '#09090b' | '#ffffff';
+  onAccent: '#161B06' | '#ffffff';
   muted: string;
   glow: string;
   border: string;
@@ -10,7 +10,7 @@ export interface ExtractedPalette {
   isExtracted?: boolean;
   tonalPrimary: string;
   tonalPrimaryRgb: string;
-  onTonalPrimary: '#0B0B0D';
+  onTonalPrimary: '#161B06';
   tonalSecondary: string;
   tonalSecondaryRgb: string;
   tonalContainer: string;
@@ -18,34 +18,34 @@ export interface ExtractedPalette {
   tonalSurfaceTint: string;
 }
 
-// Pure Studio Monochrome fallback (#F5F5F7) — used when no track is active or no seed is provided
+// Mature Kinetic M3E signature palette (#D8EE78 Citrus-Gold on #121210 Warm Espresso)
 export const DEFAULT_PALETTE: ExtractedPalette = {
-  hex: '#F5F5F7',
-  rgb: [245, 245, 247],
-  rgbString: '245, 245, 247',
-  onAccent: '#09090b',
-  muted: 'rgba(245, 245, 247, 0.14)',
-  glow: 'rgba(245, 245, 247, 0.22)',
-  border: 'rgba(245, 245, 247, 0.28)',
-  subtleBg: 'rgba(245, 245, 247, 0.06)',
+  hex: '#D8EE78',
+  rgb: [216, 238, 120],
+  rgbString: '216, 238, 120',
+  onAccent: '#161B06',
+  muted: 'rgba(216, 238, 120, 0.14)',
+  glow: 'rgba(216, 238, 120, 0.24)',
+  border: 'rgba(216, 238, 120, 0.30)',
+  subtleBg: 'rgba(216, 238, 120, 0.07)',
   isExtracted: false,
-  tonalPrimary: '#F5F5F7',
-  tonalPrimaryRgb: '243, 226, 196',
-  onTonalPrimary: '#0B0B0D',
-  tonalSecondary: '#C8AE82',
-  tonalSecondaryRgb: '200, 174, 130',
-  tonalContainer: 'rgba(243, 226, 196, 0.14)',
-  onTonalContainer: '#FFF7E8',
-  tonalSurfaceTint: 'rgba(243, 226, 196, 0.08)',
+  tonalPrimary: '#D8EE78',
+  tonalPrimaryRgb: '216, 238, 120',
+  onTonalPrimary: '#161B06',
+  tonalSecondary: '#A8C278',
+  tonalSecondaryRgb: '168, 194, 120',
+  tonalContainer: 'rgba(216, 238, 120, 0.14)',
+  onTonalContainer: '#ECF7C8',
+  tonalSurfaceTint: 'rgba(216, 238, 120, 0.08)',
 };
 
-// Curated non-purple studio acoustic fallback tones used when an active track's artwork is missing or CORS-tainted
+// Curated non-purple M3E studio acoustic fallback tones used when an active track's artwork is missing or CORS-tainted
 export const STUDIO_FALLBACK_SEEDS: ReadonlyArray<[number, number, number]> = [
-  [235, 203, 139], // Warm Studio Gold (#EBCB8B)
+  [216, 238, 120], // Signature Citrus-Gold (#D8EE78)
   [136, 212, 171], // Acoustic Sage Mint (#88D4AB)
   [136, 192, 208], // Horizon Sky Slate (#88C0D0)
-  [232, 153, 141], // Terracotta Coral (#E8998D)
-  [229, 217, 197], // Warm Champagne Ivory (#E5D9C5)
+  [238, 168, 146], // Warm Terracotta Peach (#EEA892)
+  [235, 203, 139], // Warm Studio Amber (#EBCB8B)
 ];
 
 // In-Memory LRU Cache for dynamic canvas color extraction (capped at 60 items)
@@ -175,7 +175,7 @@ function softenToStudioTone(r: number, g: number, b: number): [number, number, n
 function buildTonalRoles(r: number, g: number, b: number): {
   tonalPrimary: string;
   tonalPrimaryRgb: string;
-  onTonalPrimary: '#0B0B0D';
+  onTonalPrimary: '#161B06';
   tonalSecondary: string;
   tonalSecondaryRgb: string;
   tonalContainer: string;
@@ -184,35 +184,35 @@ function buildTonalRoles(r: number, g: number, b: number): {
 } {
   const [rawH, rawS, rawL] = rgbToHsl(r, g, b);
   const [h, guardedS] = guardNonPurpleHue(rawH, rawS);
-  // Yön 1 Vinyl Lounge: calm, editorial warm studio pastel (never harsh saturation)
-  const primaryS = Math.max(0.26, Math.min(0.46, guardedS * 0.82));
-  let primaryL = Math.max(0.75, Math.min(0.86, rawL < 0.75 ? 0.80 : rawL));
+  // Olgun Kinetik M3E: luminous yet mature editorial chroma (never harsh neon)
+  const primaryS = Math.max(0.32, Math.min(0.56, guardedS * 0.88));
+  let primaryL = Math.max(0.71, Math.min(0.84, rawL < 0.71 ? 0.77 : rawL));
   let [pr, pg, pb] = hslToRgb(h, primaryS, primaryL);
 
-  // Guarantee high contrast against Obsidian Ink (#0B0B0D) and dark ink on tonalPrimary
+  // Guarantee crisp WCAG AAA legibility for deep espresso-olive ink (#161B06) on tonalPrimary
   let guard = 0;
-  while (calcRelativeLuminance(pr, pg, pb) < 0.56 && guard < 16) {
-    primaryL = Math.min(0.90, primaryL + 0.025);
+  while (calcRelativeLuminance(pr, pg, pb) < 0.54 && guard < 16) {
+    primaryL = Math.min(0.89, primaryL + 0.025);
     [pr, pg, pb] = hslToRgb(h, primaryS, primaryL);
     guard += 1;
   }
 
-  // Warm gold-bronze ambient companion hue for Yön 1 spotlight glow
-  const rawCompanionH = h >= 20 && h <= 65 ? h - 8 : 38;
-  const [compH, compS] = guardNonPurpleHue(rawCompanionH, Math.max(0.24, Math.min(0.42, primaryS * 0.9)));
-  const [secR, secG, secB] = hslToRgb(compH, compS, 0.62);
+  // Harmonious adjacent deeper companion hue for the 2.0s atmospheric ambient wash
+  const rawCompanionH = (h + 26) % 360;
+  const [compH, compS] = guardNonPurpleHue(rawCompanionH, Math.max(0.28, Math.min(0.46, primaryS * 0.85)));
+  const [secR, secG, secB] = hslToRgb(compH, compS, 0.56);
 
   const [cr, cg, cb] = hslToRgb(h, Math.max(0.24, primaryS * 0.65), 0.93);
 
   return {
     tonalPrimary: rgbToHex(pr, pg, pb),
     tonalPrimaryRgb: `${pr}, ${pg}, ${pb}`,
-    onTonalPrimary: '#0B0B0D',
+    onTonalPrimary: '#161B06',
     tonalSecondary: rgbToHex(secR, secG, secB),
     tonalSecondaryRgb: `${secR}, ${secG}, ${secB}`,
-    tonalContainer: `rgba(${pr}, ${pg}, ${pb}, 0.14)`,
+    tonalContainer: `rgba(${pr}, ${pg}, ${pb}, 0.16)`,
     onTonalContainer: rgbToHex(cr, cg, cb),
-    tonalSurfaceTint: `rgba(${pr}, ${pg}, ${pb}, 0.08)`,
+    tonalSurfaceTint: `rgba(${pr}, ${pg}, ${pb}, 0.085)`,
   };
 }
 
@@ -226,18 +226,18 @@ function buildPalette(r: number, g: number, b: number, isExtracted = true): Extr
   const hex = rgbToHex(sr, sg, sb);
   const rgbString = `${sr}, ${sg}, ${sb}`;
   const luminance = 0.299 * sr + 0.587 * sg + 0.114 * sb;
-  const onAccent = luminance > 155 ? '#09090b' : '#ffffff';
+  const onAccent = luminance > 155 ? '#161B06' : '#ffffff';
   const tonal = isExtracted
     ? buildTonalRoles(sr, sg, sb)
     : {
-        tonalPrimary: '#F5F5F7',
-        tonalPrimaryRgb: '243, 226, 196',
-        onTonalPrimary: '#0B0B0D' as const,
-        tonalSecondary: '#C8AE82',
-        tonalSecondaryRgb: '200, 174, 130',
-        tonalContainer: 'rgba(243, 226, 196, 0.14)',
-        onTonalContainer: '#FFF7E8',
-        tonalSurfaceTint: 'rgba(243, 226, 196, 0.08)',
+        tonalPrimary: '#D8EE78',
+        tonalPrimaryRgb: '216, 238, 120',
+        onTonalPrimary: '#161B06' as const,
+        tonalSecondary: '#A8C278',
+        tonalSecondaryRgb: '168, 194, 120',
+        tonalContainer: 'rgba(216, 238, 120, 0.15)',
+        onTonalContainer: '#F2F8D8',
+        tonalSurfaceTint: 'rgba(216, 238, 120, 0.08)',
       };
 
   return {
@@ -428,7 +428,7 @@ export function applyThemeToDocument(
   const root = document.documentElement;
   const dynamicTrackColor =
     palette.isExtracted === false
-      ? '#F5F5F7'
+      ? '#D8EE78'
       : palette.tonalPrimary || getContrastSafeTrackColor(palette.rgb, 'dark');
 
   root.style.setProperty('--theme-accent', palette.hex);
@@ -441,7 +441,7 @@ export function applyThemeToDocument(
   root.style.setProperty('--dynamic-track-color', dynamicTrackColor);
   root.style.setProperty(
     '--m3-tonal-primary',
-    palette.isExtracted === false ? '#F3E2C4' : palette.tonalPrimary
+    palette.isExtracted === false ? '#D8EE78' : palette.tonalPrimary
   );
   root.style.setProperty('--m3-tonal-primary-rgb', palette.tonalPrimaryRgb);
   root.style.setProperty('--m3-on-tonal-primary', palette.onTonalPrimary);

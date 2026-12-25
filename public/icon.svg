@@ -1,40 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
     <radialGradient id="lsBg" cx="58%" cy="38%" r="72%">
-      <stop offset="0%" stop-color="#221D16"/>
-      <stop offset="55%" stop-color="#111013"/>
-      <stop offset="100%" stop-color="#09090B"/>
+      <stop offset="0%" stop-color="#22251A"/>
+      <stop offset="55%" stop-color="#171714"/>
+      <stop offset="100%" stop-color="#121210"/>
     </radialGradient>
     <radialGradient id="lsCoreGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#F3E2C4" stop-opacity="0.16"/>
-      <stop offset="100%" stop-color="#F3E2C4" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#D8EE78" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#D8EE78" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="lsChampagne" x1="18%" y1="14%" x2="84%" y2="86%">
-      <stop offset="0%" stop-color="#FAF0DC"/>
-      <stop offset="55%" stop-color="#F3E2C4"/>
-      <stop offset="100%" stop-color="#D7B786"/>
+    <linearGradient id="lsCitrus" x1="18%" y1="14%" x2="84%" y2="86%">
+      <stop offset="0%" stop-color="#E6F79B"/>
+      <stop offset="55%" stop-color="#D8EE78"/>
+      <stop offset="100%" stop-color="#B8D858"/>
     </linearGradient>
   </defs>
   <rect width="512" height="512" rx="116" fill="url(#lsBg)"/>
-  <circle cx="256" cy="256" r="190" fill="#111114" stroke="#F3E2C4" stroke-opacity="0.24" stroke-width="4"/>
-  <circle cx="256" cy="256" r="168" fill="none" stroke="#F3E2C4" stroke-opacity="0.06" stroke-width="2"/>
-  <circle cx="256" cy="256" r="148" fill="none" stroke="#F3E2C4" stroke-opacity="0.05" stroke-width="2"/>
+  <circle cx="256" cy="256" r="190" fill="#181915" stroke="#D8EE78" stroke-opacity="0.26" stroke-width="4"/>
+  <circle cx="256" cy="256" r="168" fill="none" stroke="#D8EE78" stroke-opacity="0.06" stroke-width="2"/>
+  <circle cx="256" cy="256" r="148" fill="none" stroke="#D8EE78" stroke-opacity="0.05" stroke-width="2"/>
   <circle cx="256" cy="256" r="126" fill="url(#lsCoreGlow)"/>
   <!-- Open Orbital Sphere Ring -->
   <path
     d="M377.4 203.2 A132 132 0 1 1 308.8 134.6"
     fill="none"
-    stroke="url(#lsChampagne)"
+    stroke="url(#lsCitrus)"
     stroke-width="18"
     stroke-linecap="round"
   />
   <!-- Orbital Resonance Spark -->
-  <circle cx="349.3" cy="162.7" r="14" fill="url(#lsChampagne)"/>
+  <circle cx="349.3" cy="162.7" r="14" fill="url(#lsCitrus)"/>
   <!-- Sculpted Acoustic Frequency Bars -->
   <path
     d="M206 230 V282 M256 196 V316 M306 236 V276"
     fill="none"
-    stroke="url(#lsChampagne)"
+    stroke="url(#lsCitrus)"
     stroke-width="22"
     stroke-linecap="round"
   />

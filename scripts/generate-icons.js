@@ -105,50 +105,49 @@ function blendOver(dst, r, g, b, a) {
  * `scale` shrinks the mark safely for maskable icons.
  */
 function sampleIcon(nx, ny, scale = 1.0) {
-  // Base warm obsidian canvas (#09090B)
-  const col = [9, 9, 11];
+  // Base warm espresso obsidian canvas (#121210)
+  const col = [18, 18, 16];
 
-  // Warm champagne studio spotlight from upper-right
+  // Subtle warm olive-citrus studio glow from upper-right
   const lightDist = Math.hypot(nx - 0.18, ny + 0.24);
   const glow = Math.pow(clamp01(1 - lightDist / 1.45), 2.2);
-  blendOver(col, 48, 41, 31, glow * 0.58);
+  blendOver(col, 44, 50, 30, glow * 0.62);
 
-  // Subtle bottom vignette for rich vinyl depth
+  // Subtle bottom vignette for rich tonal depth
   const edgeDist = Math.hypot(nx, ny);
   const vignette = smoothstep(0.65, 1.38, edgeDist);
-  blendOver(col, 4, 4, 6, vignette * 0.6);
+  blendOver(col, 8, 8, 7, vignette * 0.55);
 
   // Transform into scaled mark space
   const x = nx / scale;
   const y = ny / scale;
   const r = Math.hypot(x, y);
 
-  // Smoked obsidian vinyl disc body
+  // Tonal espresso surface disc
   const discMask = 1 - smoothstep(0.755, 0.775, r);
   if (discMask > 0) {
-    // Subtle dark slate-bronze gradient inside the sphere
-    const innerGrad = clamp01(0.5 - y * 0.38 + x * 0.22);
-    const dr = 14 + innerGrad * 14;
-    const dg = 14 + innerGrad * 12;
-    const db = 17 + innerGrad * 10;
-    blendOver(col, dr, dg, db, discMask * 0.92);
+    const innerGrad = clamp01(0.5 - y * 0.36 + x * 0.22);
+    const dr = 22 + innerGrad * 14;
+    const dg = 23 + innerGrad * 14;
+    const db = 19 + innerGrad * 10;
+    blendOver(col, dr, dg, db, discMask * 0.94);
 
-    // Whisper-fine concentric vinyl grooves
+    // Whisper-fine concentric acoustic grooves
     if (r > 0.24 && r < 0.72) {
       const grooveWave = Math.sin(r * 92.0);
-      const grooveAlpha = smoothstep(0.72, 0.98, grooveWave) * 0.055 * discMask;
-      blendOver(col, 243, 226, 196, grooveAlpha);
+      const grooveAlpha = smoothstep(0.72, 0.98, grooveWave) * 0.05 * discMask;
+      blendOver(col, 216, 238, 120, grooveAlpha);
     }
   }
 
-  // Outer fine champagne halo ring (subtle glass rim)
+  // Outer fine tonal citrus-gold halo ring
   const rimDist = Math.abs(r - 0.765) - 0.008;
-  const rimAlpha = (1 - smoothstep(-0.006, 0.012, rimDist)) * 0.26;
-  blendOver(col, 243, 226, 196, rimAlpha);
+  const rimAlpha = (1 - smoothstep(-0.006, 0.012, rimDist)) * 0.28;
+  blendOver(col, 216, 238, 120, rimAlpha);
 
   // Soft warm ambient halo behind the acoustic bars
   const coreGlow = Math.pow(clamp01(1 - r / 0.55), 2.4);
-  blendOver(col, 243, 226, 196, coreGlow * 0.14);
+  blendOver(col, 216, 238, 120, coreGlow * 0.14);
 
   // Primary Lisphere Open Orbital Sphere Ring (gap in upper-right at -45 deg for the resonance spark)
   const gapCenter = -Math.PI / 4;
@@ -169,11 +168,11 @@ function sampleIcon(nx, ny, scale = 1.0) {
   const barsDist = Math.min(bar1, bar2, bar3);
   const barsMask = 1 - smoothstep(-0.003, 0.003, barsDist);
 
-  // Metallic champagne ivory → warm brushed gold gradient across the emblem
+  // Refined M3E Citrus-Gold gradient (#E4F598 → #B9D85A) across the emblem
   const gradT = clamp01((x + y + 1.2) / 2.4);
-  const goldR = 250 - gradT * 28; // #FAF0DC → #DEB985
-  const goldG = 238 - gradT * 46;
-  const goldB = 212 - gradT * 74;
+  const goldR = 228 - gradT * 43;
+  const goldG = 245 - gradT * 29;
+  const goldB = 152 - gradT * 62;
 
   const emblemAlpha = Math.max(orbitMask, sparkMask, barsMask);
   if (emblemAlpha > 0) {
@@ -224,40 +223,40 @@ function renderIconPNG(size, { maskable = false } = {}) {
 const SVG_ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
     <radialGradient id="lsBg" cx="58%" cy="38%" r="72%">
-      <stop offset="0%" stop-color="#221D16"/>
-      <stop offset="55%" stop-color="#111013"/>
-      <stop offset="100%" stop-color="#09090B"/>
+      <stop offset="0%" stop-color="#22251A"/>
+      <stop offset="55%" stop-color="#171714"/>
+      <stop offset="100%" stop-color="#121210"/>
     </radialGradient>
     <radialGradient id="lsCoreGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#F3E2C4" stop-opacity="0.16"/>
-      <stop offset="100%" stop-color="#F3E2C4" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#D8EE78" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#D8EE78" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="lsChampagne" x1="18%" y1="14%" x2="84%" y2="86%">
-      <stop offset="0%" stop-color="#FAF0DC"/>
-      <stop offset="55%" stop-color="#F3E2C4"/>
-      <stop offset="100%" stop-color="#D7B786"/>
+    <linearGradient id="lsCitrus" x1="18%" y1="14%" x2="84%" y2="86%">
+      <stop offset="0%" stop-color="#E6F79B"/>
+      <stop offset="55%" stop-color="#D8EE78"/>
+      <stop offset="100%" stop-color="#B8D858"/>
     </linearGradient>
   </defs>
   <rect width="512" height="512" rx="116" fill="url(#lsBg)"/>
-  <circle cx="256" cy="256" r="190" fill="#111114" stroke="#F3E2C4" stroke-opacity="0.24" stroke-width="4"/>
-  <circle cx="256" cy="256" r="168" fill="none" stroke="#F3E2C4" stroke-opacity="0.06" stroke-width="2"/>
-  <circle cx="256" cy="256" r="148" fill="none" stroke="#F3E2C4" stroke-opacity="0.05" stroke-width="2"/>
+  <circle cx="256" cy="256" r="190" fill="#181915" stroke="#D8EE78" stroke-opacity="0.26" stroke-width="4"/>
+  <circle cx="256" cy="256" r="168" fill="none" stroke="#D8EE78" stroke-opacity="0.06" stroke-width="2"/>
+  <circle cx="256" cy="256" r="148" fill="none" stroke="#D8EE78" stroke-opacity="0.05" stroke-width="2"/>
   <circle cx="256" cy="256" r="126" fill="url(#lsCoreGlow)"/>
   <!-- Open Orbital Sphere Ring -->
   <path
     d="M377.4 203.2 A132 132 0 1 1 308.8 134.6"
     fill="none"
-    stroke="url(#lsChampagne)"
+    stroke="url(#lsCitrus)"
     stroke-width="18"
     stroke-linecap="round"
   />
   <!-- Orbital Resonance Spark -->
-  <circle cx="349.3" cy="162.7" r="14" fill="url(#lsChampagne)"/>
+  <circle cx="349.3" cy="162.7" r="14" fill="url(#lsCitrus)"/>
   <!-- Sculpted Acoustic Frequency Bars -->
   <path
     d="M206 230 V282 M256 196 V316 M306 236 V276"
     fill="none"
-    stroke="url(#lsChampagne)"
+    stroke="url(#lsCitrus)"
     stroke-width="22"
     stroke-linecap="round"
   />

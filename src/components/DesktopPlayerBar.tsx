@@ -119,19 +119,20 @@ const DesktopPlayerScrubber = React.memo<{
         aria-valuemax={duration}
         aria-valuenow={displaySecond}
       >
-        <div className="h-[3px] w-full rounded-full relative bg-white/[0.14]">
+        <div className="h-[3.5px] w-full rounded-full relative bg-white/[0.15]">
           <div
-            className="h-full w-full rounded-full origin-left will-change-transform"
+            className="m3e-tone-transition h-full w-full rounded-full origin-left will-change-transform"
             style={{
               transform: `scaleX(${progressRatio})`,
-              backgroundColor: 'var(--m3-tonal-primary, #F3E2C4)',
+              backgroundColor: 'var(--m3-tonal-primary, #D8EE78)',
             }}
           />
           <div
-            className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-[#FFF9EE] pointer-events-none transition-transform group-hover:scale-125"
+            className="m3e-tone-transition absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-[3.5px] h-3.5 rounded-full pointer-events-none transition-transform group-hover:scale-y-125"
             style={{
               left: `${progressPct}%`,
-              boxShadow: '0 0 10px rgba(var(--m3-tonal-primary-rgb, 243, 226, 196), 0.9)',
+              backgroundColor: 'var(--m3-tonal-primary, #D8EE78)',
+              boxShadow: '0 0 10px rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.85)',
             }}
           />
         </div>
@@ -239,16 +240,16 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
         </div>
       )}
 
-      {/* YÖN 1 FLOATING SMOKED-GLASS PLAYER BAR (Matches yon1_masaustu_sahne) */}
+      {/* M3E FLOATING TONAL GLASS PLAYER BAR */}
       <footer
         aria-label="Masaüstü Medya Çubuğu"
-        className="hidden lg:flex items-center justify-between fixed bottom-3.5 left-4 right-4 h-[74px] px-5 z-40 rounded-[20px] ls-vinyl-glass text-[#F6F5F1] select-none"
+        className="hidden lg:flex items-center justify-between fixed bottom-3.5 left-4 right-4 h-[74px] px-5 z-40 rounded-[24px] ls-vinyl-glass text-[#F6F5F1] select-none"
       >
         {/* LEFT (w-[28%]): Cover + Title + Artist + Subtle Heart */}
         <div className="w-[28%] min-w-0 flex items-center gap-3.5">
           <div
             onClick={onOpenNowPlaying}
-            className="relative w-11 h-11 aspect-square rounded-lg overflow-hidden bg-[#1D1C1A] shrink-0 ring-1 ring-white/15 cursor-pointer group"
+            className="relative w-11 h-11 aspect-square rounded-[12px] overflow-hidden bg-[#272522] shrink-0 ring-1 ring-white/15 cursor-pointer group"
             title="Tam Ekran Oynatıcıyı Aç"
           >
             {currentSong.coverUrl ? (
@@ -268,12 +269,12 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
             <button
               type="button"
               onClick={onOpenNowPlaying}
-              className="text-[13px] font-semibold hover:opacity-80 transition truncate block max-w-full text-left cursor-pointer text-white"
+              className="text-[13px] font-semibold hover:opacity-80 transition truncate block max-w-full text-left cursor-pointer text-[#F6F5F1]"
               title={currentSong.title}
             >
               {currentSong.title}
             </button>
-            <div className="text-xs truncate text-white/45 mt-0.5">
+            <div className="text-xs truncate text-[#ABA79E] mt-0.5">
               {currentSong.artist}
               {currentSong.album ? ` · ${currentSong.album}` : ''}
             </div>
@@ -287,9 +288,9 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
               window.setTimeout(() => setIsHeartPopping(false), 220);
               onToggleFavorite(currentSong);
             }}
-            className={`p-2 rounded-full active:scale-[0.95] transition cursor-pointer shrink-0 ${
+            className={`m3e-tone-transition p-2 rounded-full active:scale-[0.95] cursor-pointer shrink-0 ${
               isFavorite
-                ? 'text-[var(--m3-tonal-primary,#F3E2C4)]'
+                ? 'text-[var(--m3-tonal-primary,#D8EE78)]'
                 : 'text-white/45 hover:text-white'
             }`}
             aria-label={isFavorite ? 'Favorilerden çıkar' : 'Favorilere ekle'}
@@ -303,7 +304,7 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
           </button>
         </div>
 
-        {/* CENTER (w-[44%] max-w-xl): Minimal Transport + Ultra-Fine Champagne Scrubber */}
+        {/* CENTER (w-[44%] max-w-xl): Minimal Transport + M3E Tonal Scrubber */}
         <div className="w-[44%] max-w-xl flex flex-col items-center justify-center gap-1 px-4">
           <div className="flex items-center gap-4">
             <button
@@ -352,7 +353,7 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
           />
         </div>
 
-        {/* RIGHT (w-[28%] justify-end): Volume + Room Listeners + Fullscreen + Subtle Champagne Lossless/Live Badge */}
+        {/* RIGHT (w-[28%] justify-end): Volume + Room Listeners + Fullscreen + Live Badge */}
         <div className="w-[28%] flex items-center justify-end gap-2.5">
           <div className="flex items-center gap-1.5 w-28">
             <button
@@ -376,7 +377,7 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
               value={volume}
               onChange={(e) => handleVolumeChange(Number(e.target.value))}
               aria-label="Ses seviyesi"
-              style={{ accentColor: 'var(--m3-tonal-primary, #F3E2C4)' }}
+              style={{ accentColor: 'var(--m3-tonal-primary, #D8EE78)' }}
               className="w-full h-1 cursor-pointer rounded-full"
             />
           </div>
@@ -415,7 +416,7 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
               triggerHaptic(10);
               onOpenRoomListeners?.();
             }}
-            className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.08)] border border-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.26)] text-[var(--m3-tonal-primary,#F3E2C4)] text-[11px] font-medium cursor-pointer hover:bg-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.14)] transition shrink-0"
+            className="m3e-tone-transition hidden xl:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.10)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.28)] text-[var(--m3-tonal-primary,#D8EE78)] text-[11px] font-medium cursor-pointer hover:bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.18)] shrink-0"
             title="Canlı Senkron Sahne"
           >
             <AudioLines className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />

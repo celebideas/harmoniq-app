@@ -4,50 +4,51 @@
 @layer base {
   :root {
     --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-heading: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-display: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --font-editorial: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --font-heading: 'Roboto Flex', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: 'Roboto Flex', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-editorial: 'Roboto Flex', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-mono: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 
-    /* Yön 1 — Apple Music × Vinyl Lounge Warm Obsidian & Champagne Palette */
-    --bg-primary: #09090B;
-    --bg-card: #151413;
-    --bg-elevated: #1E1C1A;
+    /* Olgun Kinetik M3E — Warm Espresso Obsidian & Refined Citrus-Gold Anchor */
+    --bg-primary: #121210;
+    --bg-card: #1E1D1A;
+    --bg-elevated: #272522;
     --text-primary: #F6F5F1;
-    --text-secondary: #9A968E;
-    --border-subtle: rgba(255, 255, 255, 0.085);
+    --text-secondary: #ABA79E;
+    --border-subtle: rgba(255, 255, 255, 0.09);
 
-    /* Semantic Live & Trust Accent */
+    /* Semantic Live & Signature Brand Anchor */
     --semantic-live: #22C55E;
-    --semantic-warm: #F3E2C4;
+    --semantic-warm: #D8EE78;
 
-    /* Primary Warm Champagne Action Accent */
-    --theme-accent: #F3E2C4;
-    --theme-accent-secondary: #C8AE82;
-    --theme-accent-rgb: 243, 226, 196;
-    --theme-accent-glow: rgba(243, 226, 196, 0.22);
-    --theme-accent-subtle: rgba(243, 226, 196, 0.12);
-    --theme-accent-text: #0B0B0D;
-    --dynamic-track-color: #F3E2C4;
+    /* Primary Dynamic / Citrus-Gold Action Accent */
+    --theme-accent: #D8EE78;
+    --theme-accent-secondary: #A8C278;
+    --theme-accent-rgb: 216, 238, 120;
+    --theme-accent-glow: rgba(216, 238, 120, 0.24);
+    --theme-accent-subtle: rgba(216, 238, 120, 0.13);
+    --theme-accent-text: #161B06;
+    --dynamic-track-color: #D8EE78;
 
-    /* Yön 1 Cinematic Champagne & Smoked Glass Tokens */
-    --m3-tonal-primary: #F3E2C4;
-    --m3-tonal-primary-rgb: 243, 226, 196;
-    --m3-on-tonal-primary: #0B0B0D;
-    --m3-tonal-secondary: #C8AE82;
-    --m3-tonal-secondary-rgb: 200, 174, 130;
-    --m3-tonal-container: rgba(243, 226, 196, 0.14);
-    --m3-on-tonal-container: #FFF7E8;
-    --m3-tonal-surface-tint: rgba(243, 226, 196, 0.08);
+    /* Material 3 Expressive Tonal Roles (dynamically updated per album art) */
+    --m3-tonal-primary: #D8EE78;
+    --m3-tonal-primary-rgb: 216, 238, 120;
+    --m3-on-tonal-primary: #161B06;
+    --m3-tonal-secondary: #A8C278;
+    --m3-tonal-secondary-rgb: 168, 194, 120;
+    --m3-tonal-container: rgba(216, 238, 120, 0.15);
+    --m3-on-tonal-container: #F2F8D8;
+    --m3-tonal-surface-tint: rgba(216, 238, 120, 0.08);
     --m3-spring-morph: cubic-bezier(0.22, 1.35, 0.36, 1);
     --m3-spring-snappy: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --m3-tone-wash-ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   html {
     height: auto;
     overflow-y: auto;
     color-scheme: dark;
-    background-color: #09090B;
+    background-color: #121210;
   }
 
   body {
@@ -95,53 +96,74 @@
   }
 }
 
+/* Roboto Flex Expressive Display Typography (calm #F6F5F1 off-white, emphasized variable width/weight) */
 .font-editorial {
   font-family: var(--font-editorial);
-  letter-spacing: -0.02em;
+  font-weight: 760;
+  font-variation-settings: 'wdth' 106, 'wght' 760, 'opsz' 48;
+  letter-spacing: -0.026em;
 }
 
-/* Keyboard focus ring: crisp warm champagne only for keyboard navigation */
+/* Slow 2.0s Full-Page Dynamic Tone Wash (GPU opacity + subtle radial scale bloom, zero overshoot) */
+.m3e-ambient-wash {
+  transition:
+    opacity 2000ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 2200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Soft 1.4s tonal color dissolve across buttons, pills, wavy scrubber, and highlights */
+.m3e-tone-transition {
+  transition:
+    background-color 1400ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 1400ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 1400ms cubic-bezier(0.22, 1, 0.36, 1),
+    stroke 1400ms cubic-bezier(0.22, 1, 0.36, 1),
+    fill 1400ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 1400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Keyboard focus ring: crisp dynamic primary only for keyboard navigation */
 :where(button, a, input, textarea, select, [role="slider"], [tabindex]):focus-visible {
-  outline: 2px solid rgba(var(--m3-tonal-primary-rgb, 243, 226, 196), 0.7);
+  outline: 2px solid rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.72);
   outline-offset: 2px;
 }
 
 .ls-grain {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
-  opacity: 0.04;
+  opacity: 0.035;
   mix-blend-mode: overlay;
   pointer-events: none;
 }
 
-/* Smoked Vinyl Frosted Card with subtle golden top rim light (lighter blur on mobile GPU) */
+/* M3E Tonal Espresso Charcoal Surface with Soft Top Wash Rim */
 .ls-hero-stage,
 .ls-vinyl-glass {
   background:
-    radial-gradient(ellipse 75% 40% at 50% 0%, rgba(var(--m3-tonal-primary-rgb, 243, 226, 196), 0.13) 0%, transparent 65%),
-    linear-gradient(175deg, rgba(31, 29, 26, 0.76) 0%, rgba(18, 17, 16, 0.86) 100%);
+    radial-gradient(ellipse 75% 42% at 50% 0%, rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.10) 0%, transparent 65%),
+    linear-gradient(175deg, rgba(32, 31, 28, 0.80) 0%, rgba(22, 21, 19, 0.88) 100%);
   backdrop-filter: blur(16px) saturate(118%);
   -webkit-backdrop-filter: blur(16px) saturate(118%);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.095);
   box-shadow:
-    inset 0 1px 0 rgba(255, 246, 228, 0.12),
-    0 24px 60px -18px rgba(0, 0, 0, 0.68);
-  transition: border-color 320ms ease;
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 24px 60px -18px rgba(0, 0, 0, 0.66);
+  transition: border-color 400ms ease, background 1400ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ls-glass-panel {
   background:
-    radial-gradient(ellipse 68% 36% at 50% 0%, rgba(var(--m3-tonal-primary-rgb, 243, 226, 196), 0.09) 0%, transparent 60%),
-    linear-gradient(175deg, rgba(27, 26, 23, 0.76) 0%, rgba(16, 15, 14, 0.84) 100%);
+    radial-gradient(ellipse 68% 36% at 50% 0%, rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.075) 0%, transparent 60%),
+    linear-gradient(175deg, rgba(30, 29, 26, 0.80) 0%, rgba(20, 19, 17, 0.88) 100%);
   backdrop-filter: blur(14px) saturate(115%);
   -webkit-backdrop-filter: blur(14px) saturate(115%);
   border: 1px solid rgba(255, 255, 255, 0.09);
   box-shadow:
-    inset 0 1px 0 rgba(255, 246, 228, 0.09),
-    0 20px 50px -18px rgba(0, 0, 0, 0.62);
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 20px 50px -18px rgba(0, 0, 0, 0.6);
 }
 
 .ls-glass-chip {
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.065);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.11);
@@ -154,13 +176,36 @@
 }
 
 .ls-pill-dock {
-  background: rgba(20, 19, 18, 0.86);
-  backdrop-filter: blur(16px) saturate(122%);
-  -webkit-backdrop-filter: blur(16px) saturate(122%);
+  background: rgba(28, 27, 24, 0.88);
+  backdrop-filter: blur(18px) saturate(124%);
+  -webkit-backdrop-filter: blur(18px) saturate(124%);
   border: 1px solid rgba(255, 255, 255, 0.11);
   box-shadow:
-    0 18px 48px rgba(0, 0, 0, 0.72),
+    0 18px 46px rgba(0, 0, 0, 0.7),
     inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+/* M3E Connected Media Control Button (2px seam neighbors, tactile spring press) */
+.m3e-connected-btn {
+  background: rgba(39, 37, 34, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: rgba(246, 245, 241, 0.88);
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    transform 180ms var(--m3-spring-snappy),
+    border-radius 260ms var(--m3-spring-morph);
+}
+
+.m3e-connected-btn:hover {
+  background: rgba(54, 51, 47, 0.94);
+  border-color: rgba(255, 255, 255, 0.17);
+  color: #FFFFFF;
+}
+
+.m3e-connected-btn:active {
+  transform: scale(0.94);
 }
 
 @media (min-width: 1024px) {
@@ -184,23 +229,42 @@
 .ls-rail-gradient {
   background: linear-gradient(
     90deg,
-    rgba(var(--m3-tonal-secondary-rgb, 200, 174, 130), 0.92) 0%,
-    var(--m3-tonal-primary, #F3E2C4) 100%
+    rgba(var(--m3-tonal-secondary-rgb, 168, 194, 120), 0.92) 0%,
+    var(--m3-tonal-primary, #D8EE78) 100%
   );
 }
 
-/* Quiet Yön 1 Translucent Action Pill (Katıl) */
+/* Quiet M3E Tonal Action Pill (Katıl) */
 .ls-vinyl-join-btn {
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.065);
   border: 1px solid rgba(255, 255, 255, 0.13);
   color: rgba(246, 245, 241, 0.92);
-  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 120ms ease;
+  transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease, transform 140ms ease;
 }
 
 .ls-vinyl-join-btn:hover {
-  background: rgba(var(--m3-tonal-primary-rgb, 243, 226, 196), 0.18);
-  border-color: rgba(var(--m3-tonal-primary-rgb, 243, 226, 196), 0.42);
+  background: rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.18);
+  border-color: rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.42);
   color: #FFFFFF;
+}
+
+/* M3E Sinusoidal Wavy Scrubber GPU Flow Animation (period = 32px) */
+@keyframes m3e-wave-flow {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-32px, 0, 0);
+  }
+}
+
+.m3e-wave-anim {
+  animation: m3e-wave-flow 1.85s linear infinite;
+  will-change: transform;
+}
+
+.m3e-wave-paused {
+  animation-play-state: paused;
 }
 
 /* Calm 3-Bar LiveMiniEqualizer Breathing Animation */
@@ -336,27 +400,30 @@
   animation: heart-pulse-pop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Material 3 Expressive Hybrid Typography & Tonal Controls */
+/* Material 3 Expressive Typography & Tonal Controls (1.4s slow tonal dissolve + snappy spatial spring) */
 .m3-display-title {
   font-family: var(--font-display);
+  font-variation-settings: 'wdth' 106, 'wght' 760, 'opsz' 48;
   letter-spacing: -0.028em;
-  line-height: 1.15;
-  font-weight: 700;
+  line-height: 1.12;
+  font-weight: 760;
 }
 
 .m3-aura-metric {
   font-family: var(--font-display);
   font-variant-numeric: tabular-nums;
+  font-variation-settings: 'wdth' 104, 'wght' 740, 'opsz' 32;
   letter-spacing: -0.025em;
-  font-weight: 700;
+  font-weight: 740;
 }
 
 .m3-tonal-cta {
   background-color: var(--m3-tonal-primary);
   color: var(--m3-on-tonal-primary);
   transition:
-    background-color 320ms ease,
-    color 320ms ease,
+    background-color 1400ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 1400ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 1400ms cubic-bezier(0.22, 1, 0.36, 1),
     transform 200ms var(--m3-spring-snappy),
     border-radius 260ms var(--m3-spring-morph);
 }
@@ -368,8 +435,9 @@
 .m3-morph-btn {
   transition:
     border-radius 320ms var(--m3-spring-morph),
-    background-color 320ms ease,
-    color 320ms ease,
+    background-color 1400ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 1400ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 1400ms cubic-bezier(0.22, 1, 0.36, 1),
     transform 200ms var(--m3-spring-snappy);
 }
 
@@ -403,6 +471,7 @@
   .animate-heart-pulse,
   .animate-reaction-burst,
   .animate-eq-bar,
+  .m3e-wave-anim,
   .lisphere-user-pulse-ring,
   .ls-tab-enter,
   .ls-modal-enter,
@@ -413,6 +482,8 @@
   }
   .m3-morph-btn,
   .m3-tonal-cta,
+  .m3e-ambient-wash,
+  .m3e-tone-transition,
   .ls-accordion-grid {
     transition: none !important;
   }
@@ -429,8 +500,8 @@
 
 /* Lisphere Interactive Leaflet Map Styles */
 .lisphere-leaflet-map .leaflet-control-attribution {
-  background: rgba(11, 11, 13, 0.78) !important;
-  color: rgba(142, 142, 152, 0.85) !important;
+  background: rgba(18, 18, 16, 0.80) !important;
+  color: rgba(171, 167, 158, 0.85) !important;
   font-size: 10px !important;
   padding: 2px 6px !important;
   border-top-right-radius: 8px;
@@ -477,5 +548,5 @@
 }
 
 .leaflet-container {
-  background: #0B0B0D !important;
+  background: #121210 !important;
 }

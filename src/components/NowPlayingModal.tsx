@@ -1562,7 +1562,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
                 }}
                 className={`whitespace-nowrap text-xs px-2 py-2 rounded-lg font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                   desktopTab === 'lyrics'
-                    ? 'bg-[var(--m3-tonal-primary,#F3E2C4)] text-[#0B0B0D] shadow-sm'
+                    ? 'bg-[var(--m3-tonal-primary,#D8EE78)] text-[#161B06] shadow-sm'
                     : 'text-white/55 hover:text-white'
                 }`}
               >
@@ -1580,7 +1580,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
                 }}
                 className={`whitespace-nowrap text-xs px-2 py-2 rounded-lg font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                   desktopTab === 'queue'
-                    ? 'bg-[var(--m3-tonal-primary,#F3E2C4)] text-[#0B0B0D] shadow-sm'
+                    ? 'bg-[var(--m3-tonal-primary,#D8EE78)] text-[#161B06] shadow-sm'
                     : 'text-white/55 hover:text-white'
                 }`}
               >
@@ -1598,7 +1598,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
                 }}
                 className={`whitespace-nowrap text-xs px-2 py-2 rounded-lg font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                   desktopTab === 'radio'
-                    ? 'bg-[var(--m3-tonal-primary,#F3E2C4)] text-[#0B0B0D] shadow-sm'
+                    ? 'bg-[var(--m3-tonal-primary,#D8EE78)] text-[#161B06] shadow-sm'
                     : 'text-white/55 hover:text-white'
                 }`}
               >
@@ -1616,7 +1616,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
                 }}
                 className={`whitespace-nowrap text-xs px-2 py-2 rounded-lg font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                   desktopTab === 'listeners'
-                    ? 'bg-[var(--m3-tonal-primary,#F3E2C4)] text-[#0B0B0D] shadow-sm'
+                    ? 'bg-[var(--m3-tonal-primary,#D8EE78)] text-[#161B06] shadow-sm'
                     : 'text-white/55 hover:text-white'
                 }`}
               >

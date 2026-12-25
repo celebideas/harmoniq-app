@@ -160,7 +160,7 @@ export const SongPickerModal: React.FC<Props> = ({
         {/* Header */}
         <div className="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.14)] border border-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.26)] text-[var(--m3-tonal-primary,#F3E2C4)] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.26)] text-[var(--m3-tonal-primary,#D8EE78)] flex items-center justify-center">
               <Disc3 className="w-4 h-4 animate-spin" style={{ animationDuration: '8s' }} />
             </div>
             <div>
@@ -200,7 +200,7 @@ export const SongPickerModal: React.FC<Props> = ({
                 }
               }}
               placeholder="Şarkı, sanatçı ara veya YouTube / Spotify linki yapıştır..."
-              className="w-full pl-10 pr-20 py-2.5 rounded-xl border border-white/10 bg-white/[0.05] text-white placeholder-white/40 focus:outline-none focus:border-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.45)] transition tabular-nums text-xs"
+              className="w-full pl-10 pr-20 py-2.5 rounded-xl border border-white/10 bg-white/[0.05] text-white placeholder-white/40 focus:outline-none focus:border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.45)] transition tabular-nums text-xs"
             />
             {looksLikeUrl ? (
               <button
@@ -248,10 +248,10 @@ export const SongPickerModal: React.FC<Props> = ({
                 type="button"
                 onClick={() => handleResolveAndPlay()}
                 disabled={isResolving}
-                className="w-full p-2.5 rounded-xl bg-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.10)] border border-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.26)] hover:bg-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.16)] text-xs font-semibold text-[#FFF7E8] flex items-center justify-between gap-2 active:scale-[0.98] transition cursor-pointer"
+                className="w-full p-2.5 rounded-xl bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.10)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.26)] hover:bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.16)] text-xs font-semibold text-[#FFF7E8] flex items-center justify-between gap-2 active:scale-[0.98] transition cursor-pointer"
               >
                 <span className="flex items-center gap-1.5 truncate">
-                  <Sparkles className="w-3.5 h-3.5 shrink-0 text-[var(--m3-tonal-primary,#F3E2C4)]" />
+                  <Sparkles className="w-3.5 h-3.5 shrink-0 text-[var(--m3-tonal-primary,#D8EE78)]" />
                   <span className="truncate">
                     {looksLikeUrl
                       ? 'Yapıştırılan bağlantıyı doğrudan odaya bağla'
