@@ -472,14 +472,8 @@ export const ProximityDensityMap: React.FC<Props> = ({
   const [gpsStatusNote, setGpsStatusNote] = useState<string | null>(null);
   const [gpsCoords, setGpsCoords] = useState<LatLngTuple | null>(null);
   const [mapStyle, setMapStyle] = useState<'roadmap' | 'satellite'>('roadmap');
-  const [observedTheme, setObservedTheme] = useState<'dark' | 'light'>(() => {
-    if (typeof document !== 'undefined') {
-      return document.documentElement.classList.contains('light') ? 'light' : 'dark';
-    }
-    return 'dark';
-  });
 
-  const effectiveTheme: 'dark' | 'light' = themeMode ?? observedTheme;
+  const effectiveTheme: 'dark' | 'light' = themeMode ?? 'dark';
   const isLight = effectiveTheme === 'light';
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);

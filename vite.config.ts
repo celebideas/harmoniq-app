@@ -19,6 +19,7 @@ export default defineConfig(() => {
       include: ['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime', 'react/jsx-dev-runtime', 'leaflet'],
     },
     build: {
+      chunkSizeWarningLimit: 550,
       rollupOptions: {
         output: {
           manualChunks(id) {

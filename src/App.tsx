@@ -1544,7 +1544,6 @@ export default function App() {
     activeSongListeners,
     resolvedDrawerUser,
     totalUnread,
-    liveListenersCount,
     outgoingRequestsForChat,
     resetCloudSocialState,
   } = useCloudSocialSync({
