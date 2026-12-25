@@ -1,5 +1,4 @@
 import { Song, UserPlaylist } from '../types';
-import { SAMPLE_SONGS } from '../data/mockData';
 
 /**
  * Extracts YouTube video ID from various URL formats or raw 11-char ID

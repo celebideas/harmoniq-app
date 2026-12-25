@@ -426,23 +426,12 @@ const SubscribedChannelRowItem = React.memo<{
 
 export const ProfileTab: React.FC<Props> = React.memo(({
   userProfile,
-  friendsList,
-  friendRequests = [],
-  pendingSentUsers = [],
-  onAcceptFriendRequest,
-  onDeclineFriendRequest,
-  onCancelSentRequest,
   onUpdatePrivacyMode,
-  onToggleFriend,
-  onStartChatWithFriend,
   onOpenSongPicker,
-  onOpenYouTubeConnect,
   onUpdateAvatar,
   syncedPlaylists = [],
   onPlayPlaylist,
-  onStartPersonalRadio,
   onSyncTaste,
-  onImportPlaylist,
   onDeletePlaylist,
   favoriteSongs = [],
   onToggleFavoriteSong,
@@ -464,8 +453,6 @@ export const ProfileTab: React.FC<Props> = React.memo(({
   onUpdateCity,
   syncDiagnosticError = null,
   onClearSyncError,
-  themeMode,
-  onChangeThemeMode,
   onLoadPopularCollection,
   onLogout,
   shouldOpenSettings = false,
@@ -473,7 +460,6 @@ export const ProfileTab: React.FC<Props> = React.memo(({
   onPickSongForSignatureSlot,
   signatureVitrinVersion = 0,
 }) => {
-  const isLightTheme = false;
   const [profileSection, setProfileSection] = useState<'library' | 'insights'>('library');
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [settingsTab, setSettingsTab] = useState<'profile' | 'account'>('profile');
@@ -792,7 +778,6 @@ export const ProfileTab: React.FC<Props> = React.memo(({
     return `${m}:${s < 10 ? '0' : ''}${s}`;
   };
 
-  const [copiedWeeklySummary, setCopiedWeeklySummary] = useState(false);
   const [weeklyFilter, setWeeklyFilter] = useState<'all' | 'genres' | 'artists'>('all');
 
   const [activePlayingPlaylistId, setActivePlayingPlaylistId] = useState<string | null>(null);
@@ -1365,18 +1350,12 @@ export const ProfileTab: React.FC<Props> = React.memo(({
 
     // Load images safely in parallel
     let avatarImg: HTMLImageElement | null = null;
-    let artistImg: HTMLImageElement | null = null;
     let top4Imgs: (HTMLImageElement | null)[] = [null, null, null, null];
 
     if (includeExternalImages) {
       try {
-        const topArtistImgUrl =
-          artistPortraitMap[topArtistName.toLowerCase()] ||
-          sortedWeeklyArtists[0]?.sampleSong?.coverUrl;
-
-        [avatarImg, artistImg, ...top4Imgs] = await Promise.all([
+        [avatarImg, ...top4Imgs] = await Promise.all([
           loadSafeImage(userProfile.avatarUrl || googleUser?.photoUrl),
-          loadSafeImage(topArtistImgUrl),
           ...displayedTop4Tracks.map((t) => loadSafeImage(t?.coverUrl)),
         ]);
       } catch {
@@ -1757,10 +1736,8 @@ export const ProfileTab: React.FC<Props> = React.memo(({
 
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(summaryText);
-      setCopiedWeeklySummary(true);
       setStoryActionSuccess('Özet metni panoya kopyalandı!');
       setTimeout(() => {
-        setCopiedWeeklySummary(false);
         setStoryActionSuccess(null);
       }, 3000);
     }
@@ -1835,7 +1812,6 @@ export const ProfileTab: React.FC<Props> = React.memo(({
   };
 
   const activeProfileAvatar = draftAvatar || userProfile.avatarUrl;
-  const connectedEmail = userProfile.youtubeAccount?.email || userProfile.email;
   const isLibraryCompletelyEmpty =
     syncedPlaylists.length === 0 &&
     favoriteSongs.length === 0 &&
