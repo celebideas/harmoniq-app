@@ -1823,7 +1823,10 @@ export const ProfileTab: React.FC<Props> = React.memo(({
     subscribedChannels.length === 0;
 
   const STUDIO_GENRE_BARS = [
-    { bar: 'bg-[#111113] dark:bg-white', dot: 'bg-[#111113] dark:bg-white' },
+    {
+      bar: 'm3e-tone-transition bg-[#111113] dark:bg-[var(--m3-tonal-primary,#D8EE78)]',
+      dot: 'm3e-tone-transition bg-[#111113] dark:bg-[var(--m3-tonal-primary,#D8EE78)]',
+    },
     { bar: 'bg-[#16A34A] dark:bg-[#22C55E]', dot: 'bg-[#16A34A] dark:bg-[#22C55E]' },
     { bar: 'bg-[#52525B] dark:bg-zinc-400', dot: 'bg-[#52525B] dark:bg-zinc-400' },
     { bar: 'bg-[#ABA79E] dark:bg-zinc-500', dot: 'bg-[#ABA79E] dark:bg-zinc-500' },
@@ -3759,7 +3762,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                                 type="button"
                                 disabled={spotifyConnecting || !spotifyClientIdInput.trim()}
                                 onClick={handleConnectSpotify}
-                                className="px-3 py-2 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-semibold transition cursor-pointer disabled:opacity-40 shrink-0"
+                                className="m3-tonal-cta px-3.5 py-2 rounded-full text-xs font-semibold transition cursor-pointer disabled:opacity-40 shrink-0 shadow-sm"
                               >
                                 Devam
                               </button>
@@ -4082,21 +4085,22 @@ export const ProfileTab: React.FC<Props> = React.memo(({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white dark:bg-[#14121E] border border-zinc-200 dark:border-white/10 rounded-3xl p-5 space-y-4 shadow-2xl max-h-[85vh] flex flex-col"
+            className="w-full max-w-md ls-vinyl-glass rounded-[28px] p-5 space-y-4 shadow-2xl max-h-[85vh] flex flex-col"
           >
-            <div className="flex items-center justify-between pb-2 border-b border-zinc-200 dark:border-white/10">
+            <div className="flex items-center justify-between pb-2.5 border-b border-white/[0.08]">
               <div>
-                <h3 className="text-base font-heading font-extrabold text-zinc-900 dark:text-white flex items-center gap-2">
-                  <span>📌 Vitrin #{editingTop4Slot + 1} İçin Parça Seç</span>
+                <h3 className="m3-display-title text-base font-extrabold text-[#F6F5F1] flex items-center gap-2">
+                  <span>Vitrin #{editingTop4Slot + 1} İçin Parça Seç</span>
                 </h3>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                <p className="text-xs text-[#ABA79E] mt-0.5">
                   Kütüphanenden, favorilerinden veya haftalık parçalarından seç
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setEditingTop4Slot(null)}
-                className="p-1.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-white/10 text-zinc-400 hover:text-white transition cursor-pointer"
+                className="w-8 h-8 rounded-full hover:bg-white/10 text-[#ABA79E] hover:text-[#F6F5F1] flex items-center justify-center transition cursor-pointer"
+                aria-label="Kapat"
               >
                 <X className="w-4 h-4" />
               </button>

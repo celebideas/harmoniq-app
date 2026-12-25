@@ -67,10 +67,10 @@ export const RadiusSlider: React.FC<RadiusSliderProps> = ({
         </span>
 
         <span
-          className={`px-2.5 py-0.5 rounded-lg border tabular-nums text-xs font-bold whitespace-nowrap ${
+          className={`m3e-tone-transition px-2.5 py-0.5 rounded-full border tabular-nums text-xs font-bold whitespace-nowrap ${
             isLight
               ? 'bg-[#111113]/[0.08] border-[#111113]/15 text-[#111113]'
-              : 'bg-white/[0.10] border-white/15 text-white'
+              : 'bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.32)] text-[var(--m3-tonal-primary,#D8EE78)]'
           }`}
         >
           {activeLabel}
@@ -85,7 +85,7 @@ export const RadiusSlider: React.FC<RadiusSliderProps> = ({
         </span>
       </div>
 
-      {/* Thin Monochrome Range Slider */}
+      {/* Thin Tonal M3E Range Slider */}
       <div className="space-y-1">
         <div className="relative flex items-center">
           <input
@@ -102,14 +102,14 @@ export const RadiusSlider: React.FC<RadiusSliderProps> = ({
             aria-valuetext={activeLabel}
             style={{
               background: `linear-gradient(to right, ${
-                isLight ? '#111113' : '#FFFFFF'
-              } 0%, ${isLight ? '#111113' : '#FFFFFF'} ${fillPct}%, ${
+                isLight ? '#111113' : 'var(--m3-tonal-primary, #D8EE78)'
+              } 0%, ${isLight ? '#111113' : 'var(--m3-tonal-primary, #D8EE78)'} ${fillPct}%, ${
                 isLight ? '#E2DFD9' : 'rgba(255,255,255,0.14)'
               } ${fillPct}%, ${
                 isLight ? '#E2DFD9' : 'rgba(255,255,255,0.14)'
               } 100%)`,
             }}
-            className="w-full h-1.5 rounded-full appearance-none cursor-pointer accent-[#111113] dark:accent-white focus:outline-none"
+            className="m3e-tone-transition w-full h-1.5 rounded-full appearance-none cursor-pointer accent-[#111113] dark:accent-[var(--m3-tonal-primary,#D8EE78)] focus:outline-none"
           />
         </div>
 

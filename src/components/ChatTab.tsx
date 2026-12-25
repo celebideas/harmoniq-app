@@ -599,7 +599,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
               >
                 <span>İstekler</span>
                 {incomingRequests.length > 0 && (
-                  <span className="px-1.5 py-0.5 rounded-full bg-[#111113] dark:bg-white text-white dark:text-[#121210] text-xs font-bold tabular-nums shrink-0">
+                  <span className="m3-tonal-cta px-1.5 py-0.5 rounded-full text-xs font-bold tabular-nums shrink-0 shadow-sm">
                     {incomingRequests.length}
                   </span>
                 )}
@@ -786,7 +786,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
 
                           <div className="flex items-center gap-1.5 shrink-0">
                             {conv.unreadCount > 0 && (
-                              <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#111113] dark:bg-white text-white dark:text-[#121210] text-xs font-extrabold flex items-center justify-center tabular-nums">
+                              <span className="m3-tonal-cta min-w-[20px] h-5 px-1.5 rounded-full text-xs font-extrabold flex items-center justify-center tabular-nums shadow-sm">
                                 {conv.unreadCount}
                               </span>
                             )}
@@ -1238,7 +1238,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                       </div>
 
                       <div className="min-w-0 flex-1">
-                        <div className="text-xs font-semibold uppercase tracking-wider text-[#16A34A] dark:text-[#22C55E]">
+                        <div className="m3e-tone-transition text-xs font-semibold uppercase tracking-wider text-[#16A34A] dark:text-[var(--m3-tonal-primary,#D8EE78)]">
                           Tanışma Anı
                         </div>
                         <div className="text-xs font-semibold text-[#111113] dark:text-[#F6F5F1] truncate">
@@ -1247,7 +1247,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                         </div>
                         <div className="mt-1 w-full h-1 bg-[#E2DFD9] dark:bg-white/12 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-[#111113] dark:bg-white rounded-full"
+                            className="m3e-tone-transition h-full bg-[#111113] dark:bg-[var(--m3-tonal-primary,#D8EE78)] rounded-full"
                             style={{ width: `${encounterProgressPct}%` }}
                           />
                         </div>
@@ -1540,7 +1540,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                         setShareTimestampSecond(val);
                         setSongComment(`Bu şarkının ${formatTime(val)} saniyesini dinle!`);
                       }}
-                      className="w-full accent-[#111113] dark:accent-white cursor-pointer"
+                      className="m3e-tone-transition w-full accent-[#111113] dark:accent-[var(--m3-tonal-primary,#D8EE78)] cursor-pointer"
                     />
                     <div className="flex justify-between text-xs text-[#63636B] dark:text-[#ABA79E] tabular-nums">
                       <span>00:00</span>

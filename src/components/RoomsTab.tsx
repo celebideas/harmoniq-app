@@ -190,6 +190,12 @@ const ArtistCardCompact: React.FC<{
   isCurrentArtist: boolean;
   onEnter: () => void;
 }> = React.memo(({ room, isCurrentArtist, onEnter }) => {
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [room.imageUrl]);
+
   return (
     <div
       onClick={onEnter}
@@ -200,21 +206,21 @@ const ArtistCardCompact: React.FC<{
       }`}
     >
       <div className="flex flex-col items-center w-full min-w-0">
-        <div className="relative mb-2.5">
-          {room.imageUrl ? (
+        <div className="relative mb-2.5 w-14 h-14 rounded-2xl overflow-hidden shrink-0 ring-1 ring-white/15 shadow-md">
+          <div
+            className={`absolute inset-0 bg-gradient-to-tr ${room.avatarGradient} flex items-center justify-center text-white font-bold text-sm`}
+          >
+            <span>{room.avatarSeed}</span>
+          </div>
+          {room.imageUrl && !imgError && (
             <img
               src={room.imageUrl}
               alt={room.artist}
-              loading="lazy"
               decoding="async"
-              className="w-14 h-14 rounded-2xl object-cover shrink-0 ring-1 ring-white/15 bg-[#1C1D24] group-hover:scale-105 transition-transform shadow-md"
+              referrerPolicy="no-referrer"
+              onError={() => setImgError(true)}
+              className="relative z-10 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             />
-          ) : (
-            <div
-              className={`w-14 h-14 rounded-2xl bg-gradient-to-tr ${room.avatarGradient} flex items-center justify-center text-white font-bold text-sm shrink-0 ring-1 ring-white/15 relative overflow-hidden group-hover:scale-105 transition-transform shadow-md`}
-            >
-              <span className="relative z-10">{room.avatarSeed}</span>
-            </div>
           )}
         </div>
 
@@ -244,6 +250,12 @@ const SongRoomRow: React.FC<{
   onSelect: () => void;
   formatDuration: (secs: number) => string;
 }> = React.memo(({ song, isCurrent, listenerCount, onSelect, formatDuration }) => {
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [song.coverUrl]);
+
   return (
     <div
       onClick={onSelect}
@@ -254,22 +266,23 @@ const SongRoomRow: React.FC<{
       }`}
     >
       <div className="flex items-center gap-3.5 min-w-0">
-        <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-[#1C1D24] shrink-0 ring-1 ring-white/15 shadow-sm">
-          {song.coverUrl ? (
+        <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-[#1E1D1A] shrink-0 ring-1 ring-white/15 shadow-sm">
+          <div
+            className={`absolute inset-0 bg-gradient-to-tr ${
+              song.coverGradient || 'from-zinc-700 to-zinc-900'
+            } flex items-center justify-center`}
+          >
+            <Music className="w-4 h-4 text-white/80" strokeWidth={1.75} />
+          </div>
+          {song.coverUrl && !imgError && (
             <img
               src={song.coverUrl}
               alt={song.album}
-              loading="lazy"
               decoding="async"
-              onError={(e) => {
-                e.currentTarget.style.display = 'none';
-              }}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              referrerPolicy="no-referrer"
+              onError={() => setImgError(true)}
+              className="relative z-10 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             />
-          ) : (
-            <div className={`w-full h-full bg-gradient-to-tr ${song.coverGradient} flex items-center justify-center`}>
-              <Music className="w-4 h-4 text-white" strokeWidth={1.75} />
-            </div>
           )}
         </div>
 
