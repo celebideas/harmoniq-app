@@ -3,15 +3,15 @@ plugins {
 }
 
 android {
-    namespace = "com.listenhub.app"
+    namespace = "com.lisphere.app"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.listenhub.app"
+        applicationId = "com.lisphere.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 220
-        versionName = "2.2.0"
+        versionCode = 230
+        versionName = "2.3.0"
     }
 
     val keystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
@@ -20,7 +20,7 @@ android {
             create("release") {
                 storeFile = file(keystorePath)
                 storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD") ?: ""
-                keyAlias = System.getenv("ANDROID_KEY_ALIAS") ?: "listenhub"
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS") ?: "lisphere"
                 keyPassword = System.getenv("ANDROID_KEY_PASSWORD") ?: storePassword
                 enableV1Signing = true
                 enableV2Signing = true

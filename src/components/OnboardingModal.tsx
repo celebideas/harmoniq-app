@@ -150,9 +150,9 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Frekans Kimliğini Oluştur"
-      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md lh-modal-enter"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md ls-modal-enter"
     >
-      <div className="relative w-full max-w-lg lh-vinyl-glass rounded-3xl p-5 sm:p-7 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto no-scrollbar">
+      <div className="relative w-full max-w-lg ls-vinyl-glass rounded-3xl p-5 sm:p-7 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto no-scrollbar">
         {/* Top Header & Guest Pass */}
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-1">

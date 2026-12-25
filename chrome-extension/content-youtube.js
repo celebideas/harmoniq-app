@@ -3,7 +3,7 @@
   const OUTGOING_SUPPRESS_MS = 900;
   let lastSentSignature = '';
   let boundVideoEl = null;
-  let listenHubMutedLock = false;
+  let lisphereMutedLock = false;
   let suppressOutgoingUntil = 0;
 
   function cleanTitle(raw) {
@@ -28,11 +28,11 @@
   }
 
   function applyVideoMuteState(muted) {
-    listenHubMutedLock = Boolean(muted);
+    lisphereMutedLock = Boolean(muted);
     const videos = document.querySelectorAll('video');
     videos.forEach((video) => {
       try {
-        video.muted = listenHubMutedLock;
+        video.muted = lisphereMutedLock;
       } catch {
         // ignore media element errors
       }
@@ -192,7 +192,7 @@
   }
 
   function pushUpdate(force = false) {
-    // Echo / infinite-loop guard while applying incoming ListenHub play/pause/seek command
+    // Echo / infinite-loop guard while applying incoming Lisphere play/pause/seek command
     if (Date.now() < suppressOutgoingUntil) return;
 
     const payload = readPlaybackState();
@@ -216,8 +216,8 @@
     const video = document.querySelector('video');
     if (!video) return;
 
-    // Keep background video silently muted while ListenHub owns audio output
-    if (listenHubMutedLock && !video.muted) {
+    // Keep background video silently muted while Lisphere owns audio output
+    if (lisphereMutedLock && !video.muted) {
       video.muted = true;
     }
 
@@ -228,7 +228,7 @@
       video.addEventListener(
         evtName,
         () => {
-          if (listenHubMutedLock && !video.muted) {
+          if (lisphereMutedLock && !video.muted) {
             video.muted = true;
           }
           if (Date.now() < suppressOutgoingUntil) return;
@@ -239,9 +239,9 @@
     });
   }
 
-  // Listen for play / pause / seek / mute / unmute commands from ListenHub via background.js
+  // Listen for play / pause / seek / mute / unmute commands from Lisphere via background.js
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-    if (!message || message.type !== 'LISTENHUB_CONTROL_EXTERNAL') return false;
+    if (!message || message.type !== 'LISPHERE_CONTROL_EXTERNAL') return false;
 
     if (message.action === 'mute') {
       applyVideoMuteState(true);

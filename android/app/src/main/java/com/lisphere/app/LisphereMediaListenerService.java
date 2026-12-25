@@ -1,4 +1,4 @@
-package com.listenhub.app;
+package com.lisphere.app;
 
 import android.content.ComponentName;
 import android.content.Context;
@@ -13,9 +13,9 @@ import java.util.List;
 /**
  * Universal media session observer for Spotify, YouTube Music, Apple Music, Deezer, etc.
  * Feeds live track title, artist, album, duration, position, and play state directly into
- * ListenHub's WebView bridge (`window.ListenHubNative.onPlaybackUpdate`).
+ * Lisphere's WebView bridge (`window.LisphereNative.onPlaybackUpdate`).
  */
-public class ListenHubMediaListenerService extends NotificationListenerService {
+public class LisphereMediaListenerService extends NotificationListenerService {
 
     public interface Listener {
         void onPlaybackChanged(
@@ -94,7 +94,7 @@ public class ListenHubMediaListenerService extends NotificationListenerService {
         try {
             sessionManager = (MediaSessionManager) getSystemService(Context.MEDIA_SESSION_SERVICE);
             if (sessionManager == null) return;
-            ComponentName component = new ComponentName(this, ListenHubMediaListenerService.class);
+            ComponentName component = new ComponentName(this, LisphereMediaListenerService.class);
             sessionsListener = this::pickBestController;
             sessionManager.addOnActiveSessionsChangedListener(sessionsListener, component);
             pickBestController(sessionManager.getActiveSessions(component));

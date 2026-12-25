@@ -1,4 +1,4 @@
-# ListenHub Firestore Security Specification (Phase 0 TDD)
+# Lisphere Firestore Security Specification (Phase 0 TDD)
 
 ## 1. Data Invariants
 1. **PII Isolation**: User emails live exclusively under `/users/{uid}/private/account` and are readable/writable only by `request.auth.uid == uid`. `/publicProfiles/{uid}` must never accept an `email` field.

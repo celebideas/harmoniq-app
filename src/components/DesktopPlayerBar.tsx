@@ -34,7 +34,7 @@ interface Props {
   externalSyncState?: ExternalPlaybackState | null;
   audioOutputMode?: AudioOutputMode;
   onOpenRoomListeners?: () => void;
-  onPullAudioToListenHub?: () => void;
+  onPullAudioToLisphere?: () => void;
   onReleaseAudioToExternal?: () => void;
   onTogglePlay: () => void;
   onNextSong: () => void;
@@ -155,7 +155,7 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
   externalSyncState = null,
   audioOutputMode = 'external',
   onOpenRoomListeners,
-  onPullAudioToListenHub,
+  onPullAudioToLisphere,
   onReleaseAudioToExternal,
   onTogglePlay,
   onNextSong,
@@ -201,14 +201,14 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
       {activeExternalSource && (
         <div
           aria-label="Harici Oynatıcı Senkron Çubuğu"
-          className="hidden lg:flex items-center justify-between fixed bottom-[92px] left-4 right-4 h-9 px-4 z-40 rounded-full lh-vinyl-glass text-white select-none"
+          className="hidden lg:flex items-center justify-between fixed bottom-[92px] left-4 right-4 h-9 px-4 z-40 rounded-full ls-vinyl-glass text-white select-none"
         >
           <div className="flex items-center gap-2 min-w-0">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
             <span className="text-xs font-medium text-white/80 truncate">
               {isExternalOutput
                 ? `${externalSourceName} üzerinden dinleniyor`
-                : `ListenHub üzerinden dinleniyor (${externalSourceName} senkron)`}
+                : `Lisphere üzerinden dinleniyor (${externalSourceName} senkron)`}
             </span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -217,7 +217,7 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
                 type="button"
                 onClick={() => {
                   triggerHaptic(18);
-                  onPullAudioToListenHub?.();
+                  onPullAudioToLisphere?.();
                 }}
                 className="m3-tonal-cta px-3 py-0.5 rounded-full text-xs font-semibold cursor-pointer"
               >
@@ -230,7 +230,7 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
                   triggerHaptic(15);
                   onReleaseAudioToExternal?.();
                 }}
-                className="lh-vinyl-join-btn px-3 py-0.5 rounded-full text-xs font-medium cursor-pointer"
+                className="ls-vinyl-join-btn px-3 py-0.5 rounded-full text-xs font-medium cursor-pointer"
               >
                 Sesi Geri Bırak
               </button>
@@ -242,7 +242,7 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
       {/* YÖN 1 FLOATING SMOKED-GLASS PLAYER BAR (Matches yon1_masaustu_sahne) */}
       <footer
         aria-label="Masaüstü Medya Çubuğu"
-        className="hidden lg:flex items-center justify-between fixed bottom-3.5 left-4 right-4 h-[74px] px-5 z-40 rounded-[20px] lh-vinyl-glass text-[#F6F5F1] select-none"
+        className="hidden lg:flex items-center justify-between fixed bottom-3.5 left-4 right-4 h-[74px] px-5 z-40 rounded-[20px] ls-vinyl-glass text-[#F6F5F1] select-none"
       >
         {/* LEFT (w-[28%]): Cover + Title + Artist + Subtle Heart */}
         <div className="w-[28%] min-w-0 flex items-center gap-3.5">

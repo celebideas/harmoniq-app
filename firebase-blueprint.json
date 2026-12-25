@@ -2,7 +2,7 @@
   "entities": {
     "PublicProfile": {
       "title": "PublicProfile",
-      "description": "Discoverable social profile and real-time music presence for an authenticated ListenHub listener. Strictly excludes PII such as email.",
+      "description": "Discoverable social profile and real-time music presence for an authenticated Lisphere listener. Strictly excludes PII such as email.",
       "type": "object",
       "properties": {
         "uid": {

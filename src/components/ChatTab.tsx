@@ -28,7 +28,7 @@ import { LoungeConversation, LoungeUser, Song, FriendRequest, ActiveCoListenSess
 import { searchTracks } from '../services/musicResolver';
 import { LiveMiniEqualizer } from './LiveMiniEqualizer';
 
-const BLOCKED_USERS_STORAGE_KEY = 'listenhub_blocked_users';
+const BLOCKED_USERS_STORAGE_KEY = 'lisphere_blocked_users';
 const REPORT_CATEGORIES = ['Spam / Bot', 'Rahatsız Edici Dil', 'Sahte Profil'] as const;
 
 type SocialPaneTab = 'chats' | 'friends' | 'requests';
@@ -444,7 +444,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
     <div className="flex-1 flex flex-col max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 mt-3 sm:mt-4 pb-6 space-y-4">
       {/* Sleek Single-Line Active Co-Listen Session Bar */}
       {activeCoListen && (
-        <div className="px-4 py-2.5 rounded-full lh-glass-panel flex items-center justify-between gap-3">
+        <div className="px-4 py-2.5 rounded-full ls-glass-panel flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
             <span className="text-xs sm:text-[13px] font-semibold text-white truncate">
@@ -457,7 +457,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
               <button
                 type="button"
                 onClick={onSuggestCoListenSong}
-                className="px-3 py-1 rounded-full lh-glass-chip text-xs font-semibold text-white flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
+                className="px-3 py-1 rounded-full ls-glass-chip text-xs font-semibold text-white flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
               >
                 <Music className="w-3.5 h-3.5" strokeWidth={1.75} />
                 <span>Şarkı Öner</span>
@@ -484,7 +484,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
         <section
           className={`${
             activeConv && activeChatUser ? 'hidden lg:flex' : 'flex'
-          } flex-col lh-glass-panel rounded-[26px] overflow-hidden lg:h-full`}
+          } flex-col ls-glass-panel rounded-[26px] overflow-hidden lg:h-full`}
         >
           {/* Left Header */}
           <div className="p-4 sm:p-5 border-b border-white/[0.07] space-y-3.5 shrink-0">
@@ -613,7 +613,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
             {normalizedQuery && isCloudAuthenticated && (
               <div className="space-y-2">
                 <div className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 px-1 flex items-center justify-between">
-                  <span>ListenHub Üye Dizini</span>
+                  <span>Lisphere Üye Dizini</span>
                   <span className="tabular-nums">{filteredCloudDirectory.length} sonuç</span>
                 </div>
                 {filteredCloudDirectory.length === 0 ? (
@@ -816,7 +816,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                         Henüz arkadaş eklemedin
                       </p>
                       <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                        Aşağıdaki ListenHub üyelerinden veya Canlı odadan arkadaşlık isteği gönderebilirsin.
+                        Aşağıdaki Lisphere üyelerinden veya Canlı odadan arkadaşlık isteği gönderebilirsin.
                       </p>
                     </div>
                   ) : (
@@ -884,7 +884,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
                 {isCloudAuthenticated && (
                   <div className="space-y-2 pt-2 border-t border-[#E6E4DF] dark:border-white/[0.06]">
                     <div className="text-xs font-bold uppercase tracking-wider text-[#16A34A] dark:text-[#22C55E] px-1 flex items-center justify-between">
-                      <span>Aktif ListenHub Üyeleri</span>
+                      <span>Aktif Lisphere Üyeleri</span>
                       <span className="tabular-nums">{filteredCloudDirectory.length} üye</span>
                     </div>
 
@@ -1053,7 +1053,7 @@ export const ChatTab: React.FC<Props> = React.memo(({
         <section
           className={`${
             activeConv && activeChatUser ? 'flex' : 'hidden lg:flex'
-          } flex-col lh-glass-panel rounded-[26px] overflow-hidden lg:h-full min-h-[540px]`}
+          } flex-col ls-glass-panel rounded-[26px] overflow-hidden lg:h-full min-h-[540px]`}
         >
           {activeConv && activeChatUser ? (
             <>

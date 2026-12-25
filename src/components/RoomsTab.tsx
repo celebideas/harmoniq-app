@@ -28,7 +28,7 @@ const LazyRadiusSlider = React.lazy(() =>
   import('./ProximityDensityMap').then((m) => ({ default: m.RadiusSlider }))
 );
 
-const ARTIST_ARTWORK_CACHE_KEY = 'listenhub_artist_artwork_cache_v1';
+const ARTIST_ARTWORK_CACHE_KEY = 'lisphere_artist_artwork_cache_v1';
 const moduleArtistArtworkCache = new Map<string, string>();
 let hasHydratedArtworkCache = false;
 let hasPurgedRoomsSession = false;
@@ -195,8 +195,8 @@ const ArtistCardCompact: React.FC<{
       onClick={onEnter}
       className={`w-full p-4 h-full rounded-[22px] active:scale-[0.98] transition-all duration-200 cursor-pointer flex flex-col items-center justify-between text-center group ${
         isCurrentArtist
-          ? 'lh-hero-stage'
-          : 'lh-glass-panel hover:border-white/[0.18]'
+          ? 'ls-hero-stage'
+          : 'ls-glass-panel hover:border-white/[0.18]'
       }`}
     >
       <div className="flex flex-col items-center w-full min-w-0">
@@ -249,8 +249,8 @@ const SongRoomRow: React.FC<{
       onClick={onSelect}
       className={`p-3.5 sm:p-4 rounded-[22px] flex items-center justify-between gap-3 group cursor-pointer active:scale-[0.98] transition-[transform,border-color,background-color] duration-150 min-h-[68px] ${
         isCurrent
-          ? 'lh-hero-stage'
-          : 'lh-glass-panel hover:border-white/[0.18]'
+          ? 'ls-hero-stage'
+          : 'ls-glass-panel hover:border-white/[0.18]'
       }`}
     >
       <div className="flex items-center gap-3.5 min-w-0">
@@ -292,7 +292,7 @@ const SongRoomRow: React.FC<{
           className={`w-8 h-8 rounded-full flex items-center justify-center transition ${
             isCurrent
               ? 'm3-tonal-cta shadow-sm'
-              : 'lh-glass-chip text-white/75 group-hover:bg-[var(--m3-tonal-primary,#F3C48A)] group-hover:text-[#0B0C0F]'
+              : 'ls-glass-chip text-white/75 group-hover:bg-[var(--m3-tonal-primary,#F3C48A)] group-hover:text-[#0B0C0F]'
           }`}
         >
           <ChevronRight className="w-4 h-4" strokeWidth={1.85} />
@@ -608,7 +608,7 @@ export const RoomsTab: React.FC<Props> = React.memo(({
         <div
           role="tablist"
           aria-label="Keşfet görünümü"
-          className="grid grid-cols-2 gap-1 p-1 rounded-full lh-glass-panel w-full sm:w-auto sm:min-w-[290px]"
+          className="grid grid-cols-2 gap-1 p-1 rounded-full ls-glass-panel w-full sm:w-auto sm:min-w-[290px]"
         >
           <button
             type="button"
@@ -704,7 +704,7 @@ export const RoomsTab: React.FC<Props> = React.memo(({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Sanatçı veya şarkı odası ara..."
-                className="w-full pl-10 pr-9 py-2.5 lh-glass-panel focus:border-white/30 rounded-full text-xs text-white placeholder:text-white/45 focus:outline-none transition"
+                className="w-full pl-10 pr-9 py-2.5 ls-glass-panel focus:border-white/30 rounded-full text-xs text-white placeholder:text-white/45 focus:outline-none transition"
               />
               {searchQuery && (
                 <button
@@ -733,7 +733,7 @@ export const RoomsTab: React.FC<Props> = React.memo(({
                     className={`px-3.5 py-2 text-xs font-semibold rounded-full transition whitespace-nowrap shrink-0 cursor-pointer active:scale-95 ${
                       isSelected
                         ? 'm3-tonal-cta shadow-sm'
-                        : 'lh-glass-chip text-white/70 hover:text-white'
+                        : 'ls-glass-chip text-white/70 hover:text-white'
                     }`}
                   >
                     {mood.label}
@@ -751,7 +751,7 @@ export const RoomsTab: React.FC<Props> = React.memo(({
                 triggerHaptic(18);
                 onStartPersonalRadio();
               }}
-              className="w-full px-4 py-3 rounded-[22px] lh-hero-stage hover:border-white/25 flex items-center justify-between gap-3 transition active:scale-[0.99] cursor-pointer group"
+              className="w-full px-4 py-3 rounded-[22px] ls-hero-stage hover:border-white/25 flex items-center justify-between gap-3 transition active:scale-[0.99] cursor-pointer group"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <span className="m3-tonal-cta w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-sm">

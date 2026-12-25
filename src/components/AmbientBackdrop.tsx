@@ -80,7 +80,7 @@ export const AmbientBackdrop: React.FC<AmbientBackdropProps> = React.memo(
           }}
         />
         {/* Fine analog film grain (desktop only to keep mobile GPU cool) */}
-        <div className="lh-grain hidden lg:block absolute inset-0" />
+        <div className="ls-grain hidden lg:block absolute inset-0" />
       </div>
     );
   }

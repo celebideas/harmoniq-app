@@ -851,12 +851,12 @@ export function purgeNonMusicFromLocalStorage(
   ];
 
   try {
-    const savedSongsRaw = localStorage.getItem('listenhub_user_favorite_songs');
+    const savedSongsRaw = localStorage.getItem('lisphere_user_favorite_songs');
     if (savedSongsRaw) {
       const parsedSongs = JSON.parse(savedSongsRaw);
       if (Array.isArray(parsedSongs)) combinedSongs.push(...parsedSongs);
     }
-    const savedPlaylistsRaw = localStorage.getItem('listenhub_user_playlists');
+    const savedPlaylistsRaw = localStorage.getItem('lisphere_user_playlists');
     if (savedPlaylistsRaw) {
       const parsedPls = JSON.parse(savedPlaylistsRaw);
       if (Array.isArray(parsedPls)) {
@@ -870,8 +870,8 @@ export function purgeNonMusicFromLocalStorage(
   }
 
   try {
-    // 1. Purge listenhub_user_favorite_artists
-    const rawArtists = localStorage.getItem('listenhub_user_favorite_artists');
+    // 1. Purge lisphere_user_favorite_artists
+    const rawArtists = localStorage.getItem('lisphere_user_favorite_artists');
     if (rawArtists) {
       const parsed: string[] = JSON.parse(rawArtists);
       if (Array.isArray(parsed)) {
@@ -885,13 +885,13 @@ export function purgeNonMusicFromLocalStorage(
         }
 
         if (removed.length > 0 || clean.length !== parsed.length) {
-          localStorage.setItem('listenhub_user_favorite_artists', JSON.stringify(clean));
+          localStorage.setItem('lisphere_user_favorite_artists', JSON.stringify(clean));
         }
       }
     }
 
-    // 2. Purge listenhub_yt_synced_library (Persistent YouTube Library cache)
-    const rawYtLib = localStorage.getItem('listenhub_yt_synced_library');
+    // 2. Purge lisphere_yt_synced_library (Persistent YouTube Library cache)
+    const rawYtLib = localStorage.getItem('lisphere_yt_synced_library');
     if (rawYtLib) {
       const parsedLib = JSON.parse(rawYtLib);
       if (parsedLib && Array.isArray(parsedLib.favoriteArtists)) {
@@ -905,15 +905,15 @@ export function purgeNonMusicFromLocalStorage(
         const nextLibArtists = cleanNonMusicArtists(parsedLib.favoriteArtists, libSongs);
         if (nextLibArtists.length !== parsedLib.favoriteArtists.length) {
           localStorage.setItem(
-            'listenhub_yt_synced_library',
+            'lisphere_yt_synced_library',
             JSON.stringify({ ...parsedLib, favoriteArtists: nextLibArtists })
           );
         }
       }
     }
 
-    // 3. Re-evaluate & purge listenhub_user_subscribed_channels
-    const rawChannels = localStorage.getItem('listenhub_user_subscribed_channels');
+    // 3. Re-evaluate & purge lisphere_user_subscribed_channels
+    const rawChannels = localStorage.getItem('lisphere_user_subscribed_channels');
     if (rawChannels) {
       const parsedChannels: SubscribedChannelDetail[] = JSON.parse(rawChannels);
       if (Array.isArray(parsedChannels)) {
@@ -933,7 +933,7 @@ export function purgeNonMusicFromLocalStorage(
               reason: check.reason,
             };
           });
-        localStorage.setItem('listenhub_user_subscribed_channels', JSON.stringify(nextChannels));
+        localStorage.setItem('lisphere_user_subscribed_channels', JSON.stringify(nextChannels));
       }
     }
   } catch {

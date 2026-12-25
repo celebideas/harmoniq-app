@@ -56,7 +56,7 @@ class RealMusicEngine {
   constructor() {
     if (typeof window !== 'undefined') {
       try {
-        const saved = localStorage.getItem('listenhub_volume');
+        const saved = localStorage.getItem('lisphere_volume');
         if (saved !== null) {
           const parsed = Number(saved);
           if (Number.isFinite(parsed)) {
@@ -238,7 +238,7 @@ class RealMusicEngine {
       navigator.mediaSession.metadata = new MediaMetadata({
         title: song.title,
         artist: song.artist,
-        album: song.album || 'ListenHub Canlı Frekans',
+        album: song.album || 'Lisphere Canlı Frekans',
         artwork: artworks,
       });
 
@@ -538,7 +538,7 @@ class RealMusicEngine {
     // stay in the user's selected room cleanly instead of bouncing endlessly through fallback tracks.
     if (this.consecutiveErrorCount > 2) {
       console.info(
-        `[ListenHub SoundEngine] Stream fallback circuit breaker engaged on "${failedSong.title}"; staying in room.`
+        `[Lisphere SoundEngine] Stream fallback circuit breaker engaged on "${failedSong.title}"; staying in room.`
       );
       this.isPlaying = false;
       this.notifyStateChange(false);
@@ -547,7 +547,7 @@ class RealMusicEngine {
     }
 
     console.info(
-      `[ListenHub SoundEngine] Auto-fallback for song "${failedSong.title}", advancing gracefully to next track...`
+      `[Lisphere SoundEngine] Auto-fallback for song "${failedSong.title}", advancing gracefully to next track...`
     );
     if (this.errorFallbackHandler) {
       this.errorFallbackHandler(failedSong);
@@ -1013,7 +1013,7 @@ class RealMusicEngine {
     this.volume = clamped;
     if (typeof window !== 'undefined') {
       try {
-        localStorage.setItem('listenhub_volume', String(clamped));
+        localStorage.setItem('lisphere_volume', String(clamped));
       } catch {
         // ignore storage errors
       }

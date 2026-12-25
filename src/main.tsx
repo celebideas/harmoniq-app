@@ -16,8 +16,8 @@ if (import.meta.env.DEV && typeof window !== 'undefined' && 'serviceWorker' in n
         const keys = await caches.keys();
         await Promise.all(keys.map((k) => caches.delete(k)));
       }
-      if (hadController && !sessionStorage.getItem('listenhub_dev_sw_purged')) {
-        sessionStorage.setItem('listenhub_dev_sw_purged', '1');
+      if (hadController && !sessionStorage.getItem('lisphere_dev_sw_purged')) {
+        sessionStorage.setItem('lisphere_dev_sw_purged', '1');
         window.location.reload();
       }
     })

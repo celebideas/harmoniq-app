@@ -316,15 +316,17 @@ test('extractYouTubeVideoId and externalStateToSong handle edge cases determinis
   assert.equal(fresh.id, 'ext-spotify_api-sezen-aksu-yalnizlik-senfonisi');
 });
 
-test('storageService uses listenhub_* keys and migrates legacy harmoniq_* keys without overwriting', () => {
-  assert.equal(STORAGE_KEYS.FAVORITE_SONGS, 'listenhub_user_favorite_songs');
+test('storageService uses lisphere_* keys and migrates legacy listenhub_* and harmoniq_* keys without overwriting', () => {
+  assert.equal(STORAGE_KEYS.FAVORITE_SONGS, 'lisphere_user_favorite_songs');
   const defaultSong = compactSong(createSampleSong({ catalogNumber: '' }));
-  assert.equal(defaultSong.catalogNumber, 'LHB-001');
+  assert.equal(defaultSong.catalogNumber, 'LSP-001');
 
   const backing = new Map<string, string>([
     ['harmoniq_user_city', '"İzmir"'],
-    ['harmoniq_user_bio', '"eski bio"'],
-    ['listenhub_user_bio', '"yeni bio"'],
+    ['harmoniq_user_bio', '"en eski bio"'],
+    ['listenhub_user_bio', '"orta bio"'],
+    ['listenhub_user_avatar', '"https://example.com/a.jpg"'],
+    ['lisphere_user_bio', '"yeni bio"'],
   ]);
   const mockStorage = {
     get length() {
@@ -345,11 +347,14 @@ test('storageService uses listenhub_* keys and migrates legacy harmoniq_* keys w
   (globalThis as any).localStorage = mockStorage;
   try {
     const migrated = migrateLegacyStorageKeys();
-    assert.equal(migrated, 1);
-    assert.equal(backing.get('listenhub_user_city'), '"İzmir"');
-    assert.equal(backing.get('listenhub_user_bio'), '"yeni bio"');
+    assert.equal(migrated, 2);
+    assert.equal(backing.get('lisphere_user_city'), '"İzmir"');
+    assert.equal(backing.get('lisphere_user_avatar'), '"https://example.com/a.jpg"');
+    assert.equal(backing.get('lisphere_user_bio'), '"yeni bio"');
     assert.equal(backing.has('harmoniq_user_city'), false);
     assert.equal(backing.has('harmoniq_user_bio'), false);
+    assert.equal(backing.has('listenhub_user_bio'), false);
+    assert.equal(backing.has('listenhub_user_avatar'), false);
   } finally {
     (globalThis as any).window = prevWindow;
     delete (globalThis as any).localStorage;

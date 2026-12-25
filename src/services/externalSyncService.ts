@@ -9,7 +9,7 @@ export type ExternalPlaybackSource =
 
 export type ExternalSyncSource = ExternalPlaybackSource;
 
-export type AudioOutputMode = 'external' | 'listenhub';
+export type AudioOutputMode = 'external' | 'lisphere';
 
 export type ExternalControlAction = 'play' | 'pause' | 'seek' | 'mute' | 'unmute';
 
@@ -51,26 +51,30 @@ export interface ExternalPlaybackSnapshot {
   channels: ExternalSyncChannelStatus;
 }
 
+interface NativeBridgeApi {
+  onPlaybackUpdate: (state: Partial<ExternalPlaybackState>) => void;
+  setExternalMuted?: (muted: boolean) => void;
+  controlPlayback?: (action: 'play' | 'pause' | 'seek', time?: number) => void;
+}
+
+interface AndroidBridgeApi {
+  controlPlayback?: (action: string, timeSec: number) => void;
+  setExternalMuted?: (muted: boolean) => void;
+  hasMediaAccess?: () => boolean;
+  openMediaAccessSettings?: () => void;
+}
+
 declare global {
   interface Window {
-    ListenHubNative?: {
-      onPlaybackUpdate: (state: Partial<ExternalPlaybackState>) => void;
-      setExternalMuted?: (muted: boolean) => void;
-      controlPlayback?: (action: 'play' | 'pause' | 'seek', time?: number) => void;
-    };
+    LisphereNative?: NativeBridgeApi;
     webkit?: {
       messageHandlers?: {
-        listenhub?: {
+        lisphere?: {
           postMessage: (message: unknown) => void;
         };
       };
     };
-    ListenHubAndroid?: {
-      controlPlayback?: (action: string, timeSec: number) => void;
-      setExternalMuted?: (muted: boolean) => void;
-      hasMediaAccess?: () => boolean;
-      openMediaAccessSettings?: () => void;
-    };
+    LisphereAndroid?: AndroidBridgeApi;
     Capacitor?: {
       isNativePlatform?: () => boolean;
       getPlatform?: () => string;
@@ -271,10 +275,10 @@ class ExternalSyncService {
       if (cap?.isNativePlatform?.()) {
         return true;
       }
-      if (window.ListenHubAndroid) {
+      if (window.LisphereAndroid) {
         return true;
       }
-      if (window.webkit?.messageHandlers?.listenhub) {
+      if (window.webkit?.messageHandlers?.lisphere) {
         return true;
       }
       const ua = navigator.userAgent || '';
@@ -291,18 +295,18 @@ class ExternalSyncService {
     if (typeof window === 'undefined') return;
     // Android (Kotlin / Capacitor) bridge
     try {
-      window.ListenHubNative?.setExternalMuted?.(message.muted);
+      window.LisphereNative?.setExternalMuted?.(message.muted);
     } catch {
       // ignore native bridge errors
     }
     try {
-      window.ListenHubAndroid?.setExternalMuted?.(message.muted);
+      window.LisphereAndroid?.setExternalMuted?.(message.muted);
     } catch {
       // ignore Android JavascriptInterface errors
     }
     // iOS (Swift WKWebView) bridge
     try {
-      window.webkit?.messageHandlers?.listenhub?.postMessage(message);
+      window.webkit?.messageHandlers?.lisphere?.postMessage(message);
     } catch {
       // ignore WKWebView errors
     }
@@ -314,7 +318,7 @@ class ExternalSyncService {
     try {
       window.postMessage(
         {
-          type: 'LISTENHUB_CONTROL_EXTERNAL',
+          type: 'LISPHERE_CONTROL_EXTERNAL',
           action,
         },
         window.location.origin
@@ -324,7 +328,7 @@ class ExternalSyncService {
     }
 
     this.postToNativeBridges({
-      type: 'LISTENHUB_CONTROL_EXTERNAL',
+      type: 'LISPHERE_CONTROL_EXTERNAL',
       action,
       muted,
     });
@@ -334,10 +338,10 @@ class ExternalSyncService {
     if (typeof window === 'undefined') return;
     const targetOrigin = window.location.origin;
 
-    const extMsg: { type: 'LISTENHUB_CONTROL_EXTERNAL'; action: 'play' | 'pause' | 'seek'; time?: number } =
+    const extMsg: { type: 'LISPHERE_CONTROL_EXTERNAL'; action: 'play' | 'pause' | 'seek'; time?: number } =
       action === 'seek'
-        ? { type: 'LISTENHUB_CONTROL_EXTERNAL', action: 'seek', time }
-        : { type: 'LISTENHUB_CONTROL_EXTERNAL', action };
+        ? { type: 'LISPHERE_CONTROL_EXTERNAL', action: 'seek', time }
+        : { type: 'LISPHERE_CONTROL_EXTERNAL', action };
 
     try {
       window.postMessage(extMsg, targetOrigin);
@@ -347,16 +351,16 @@ class ExternalSyncService {
 
     try {
       if (action === 'seek') {
-        window.ListenHubNative?.controlPlayback?.('seek', time);
+        window.LisphereNative?.controlPlayback?.('seek', time);
       } else {
-        window.ListenHubNative?.controlPlayback?.(action);
+        window.LisphereNative?.controlPlayback?.(action);
       }
     } catch {
       // ignore Android/Capacitor bridge errors
     }
 
     try {
-      window.ListenHubAndroid?.controlPlayback?.(action, time ?? 0);
+      window.LisphereAndroid?.controlPlayback?.(action, time ?? 0);
     } catch {
       // ignore Android JavascriptInterface errors
     }
@@ -366,7 +370,7 @@ class ExternalSyncService {
         action === 'seek'
           ? { type: 'control', action: 'seek', time }
           : { type: 'control', action };
-      window.webkit?.messageHandlers?.listenhub?.postMessage(iosPayload);
+      window.webkit?.messageHandlers?.lisphere?.postMessage(iosPayload);
     } catch {
       // ignore iOS WKWebView errors
     }
@@ -447,16 +451,16 @@ class ExternalSyncService {
     this.initialized = true;
 
     // 1. Register Global Cross-Platform Mobile Native Bridge (iOS Swift WKWebView + Android Kotlin/Capacitor)
-    const existingSetExternalMuted = window.ListenHubNative?.setExternalMuted;
-    const existingControlPlayback = window.ListenHubNative?.controlPlayback;
-    window.ListenHubNative = {
-      ...(window.ListenHubNative || {}),
+    const existingSetExternalMuted = window.LisphereNative?.setExternalMuted;
+    const existingControlPlayback = window.LisphereNative?.controlPlayback;
+    window.LisphereNative = {
+      ...(window.LisphereNative || {}),
       setExternalMuted:
         existingSetExternalMuted ||
         ((muted: boolean) => {
           try {
-            window.webkit?.messageHandlers?.listenhub?.postMessage({
-              type: 'LISTENHUB_CONTROL_EXTERNAL',
+            window.webkit?.messageHandlers?.lisphere?.postMessage({
+              type: 'LISPHERE_CONTROL_EXTERNAL',
               action: muted ? 'mute' : 'unmute',
               muted: Boolean(muted),
             });
@@ -468,7 +472,7 @@ class ExternalSyncService {
         existingControlPlayback ||
         ((action: 'play' | 'pause' | 'seek', time?: number) => {
           try {
-            window.webkit?.messageHandlers?.listenhub?.postMessage(
+            window.webkit?.messageHandlers?.lisphere?.postMessage(
               action === 'seek'
                 ? { type: 'control', action: 'seek', time }
                 : { type: 'control', action }
@@ -499,9 +503,9 @@ class ExternalSyncService {
 
     // Announce readiness to iOS WKWebView host if present
     try {
-      window.webkit?.messageHandlers?.listenhub?.postMessage({
-        type: 'LISTENHUB_WEB_BRIDGE_READY',
-        version: '1.0.0',
+      window.webkit?.messageHandlers?.lisphere?.postMessage({
+        type: 'LISPHERE_WEB_BRIDGE_READY',
+        version: '1.1.0',
       });
     } catch {
       // ignore outside iOS WKWebView
@@ -514,12 +518,16 @@ class ExternalSyncService {
       const data = event.data;
       if (!data || typeof data !== 'object') return;
 
-      if (data.type === 'LISTENHUB_EXT_PING') {
+      if (data.type === 'LISPHERE_EXT_PING' || data.type === 'LISTENHUB_EXT_PING') {
         this.markChromeExtensionConnected();
         return;
       }
 
-      if (data.type === 'LISTENHUB_EXT_PLAYBACK' || data.type === 'YT_PLAYBACK_UPDATE') {
+      if (
+        data.type === 'LISPHERE_EXT_PLAYBACK' ||
+        data.type === 'LISTENHUB_EXT_PLAYBACK' ||
+        data.type === 'YT_PLAYBACK_UPDATE'
+      ) {
         const payload = (data.payload && typeof data.payload === 'object' ? data.payload : data) as Record<
           string,
           unknown
@@ -575,7 +583,7 @@ class ExternalSyncService {
   /**
    * Central ingestion point for Spotify API, Chrome Extension, and iOS/Android Mobile Native Bridge.
    * Default mode is 'external' (internal soundEngine paused).
-   * When user switches to 'listenhub' mode ("Buradan Dinle"), ListenHub plays the track while the external player stays muted & synced.
+   * When user switches to 'lisphere' mode ("Buradan Dinle"), Lisphere plays the track while the external player stays muted & synced.
    */
   public pushExternalState(rawState: ExternalPlaybackState): void {
     const title = sanitizeText(rawState.title);
@@ -615,7 +623,7 @@ class ExternalSyncService {
       this.mobileBridgeLastSyncAt = now;
     }
 
-    // ListenHub-side Echo Protection:
+    // Lisphere-side Echo Protection:
     // Within 500ms after a local Play/Pause/Seek command, ignore stale polling packets for the SAME song.
     // If the external player switched to a DIFFERENT song, accept it immediately!
     if (
@@ -628,7 +636,7 @@ class ExternalSyncService {
 
     const incomingSig = normalizeTrackSignature(sanitized.source, sanitized.title, sanitized.artist);
 
-    // If user manually took over ListenHub with an unrelated song, don't hijack on repeated polls of the same external song
+    // If user manually took over Lisphere with an unrelated song, don't hijack on repeated polls of the same external song
     if (this.suppressedTrackSignature) {
       if (this.suppressedTrackSignature === incomingSig) {
         if (connectivityFlipped) this.notify();
@@ -657,11 +665,11 @@ class ExternalSyncService {
     }
 
     if (this.audioOutputMode === 'external') {
-      // DOUBLE-AUDIO CONFLICT LOCK: keep ListenHub internal engine paused in external mode
+      // DOUBLE-AUDIO CONFLICT LOCK: keep Lisphere internal engine paused in external mode
       if (soundEngine.getIsPlaying()) {
         soundEngine.pause();
       }
-    } else if (this.audioOutputMode === 'listenhub' && prevSig && prevSig !== incomingSig) {
+    } else if (this.audioOutputMode === 'lisphere' && prevSig && prevSig !== incomingSig) {
       // Keep external player silently muted when it advances to the next track
       this.sendExternalMuteCommand(true);
     }
@@ -672,18 +680,18 @@ class ExternalSyncService {
   }
 
   /**
-   * Spotify Connect style: Pull audio output into ListenHub's own soundEngine while muting the external player.
+   * Spotify Connect style: Pull audio output into Lisphere's own soundEngine while muting the external player.
    */
-  public pullAudioToListenHub(): ExternalPlaybackState | null {
+  public pullAudioToLisphere(): ExternalPlaybackState | null {
     if (!this.externalPlaybackActive || !this.currentState) return null;
-    this.audioOutputMode = 'listenhub';
+    this.audioOutputMode = 'lisphere';
     this.sendExternalMuteCommand(true);
     this.notify();
     return this.currentState;
   }
 
   /**
-   * Spotify Connect style: Hand audio output back to the external player (pauses ListenHub + unmutes external player).
+   * Spotify Connect style: Hand audio output back to the external player (pauses Lisphere + unmutes external player).
    */
   public releaseAudioToExternal(): void {
     if (soundEngine.getIsPlaying()) {
@@ -713,7 +721,7 @@ class ExternalSyncService {
   }
 
   /**
-   * Cleanly detaches external follow mode when the user manually chooses another song inside ListenHub.
+   * Cleanly detaches external follow mode when the user manually chooses another song inside Lisphere.
    */
   public releaseExternalControl(): void {
     if (!this.externalPlaybackActive && !this.currentState) return;

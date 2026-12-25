@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ListenHub"
+rootProject.name = "Lisphere"
 include(":app")

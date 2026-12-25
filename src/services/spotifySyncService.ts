@@ -6,9 +6,9 @@ const SPOTIFY_TOKEN_URL = 'https://accounts.spotify.com/api/token';
 const SPOTIFY_CURRENTLY_PLAYING_URL = 'https://api.spotify.com/v1/me/player/currently-playing';
 const SPOTIFY_PROFILE_URL = 'https://api.spotify.com/v1/me';
 
-const CLIENT_ID_STORAGE_KEY = 'listenhub_spotify_client_id';
-const TOKEN_STORAGE_KEY = 'listenhub_spotify_pkce_tokens_v1';
-const PKCE_SESSION_KEY = 'listenhub_spotify_pkce_pending';
+const CLIENT_ID_STORAGE_KEY = 'lisphere_spotify_client_id';
+const TOKEN_STORAGE_KEY = 'lisphere_spotify_pkce_tokens_v1';
+const PKCE_SESSION_KEY = 'lisphere_spotify_pkce_pending';
 
 const VISIBLE_POLL_MS = 4000;
 const HIDDEN_POLL_MS = 12000;
@@ -175,7 +175,7 @@ class SpotifySyncService {
       // Strict origin validation for OAuth callback popup
       if (event.origin !== window.location.origin) return;
       const data = event.data;
-      if (!data || data.type !== 'LISTENHUB_SPOTIFY_AUTH_CALLBACK') return;
+      if (!data || (data.type !== 'LISPHERE_SPOTIFY_AUTH_CALLBACK' && data.type !== 'LISTENHUB_SPOTIFY_AUTH_CALLBACK')) return;
 
       const code = typeof data.code === 'string' ? data.code : '';
       const state = typeof data.state === 'string' ? data.state : '';
@@ -218,7 +218,7 @@ class SpotifySyncService {
         try {
           window.opener.postMessage(
             {
-              type: 'LISTENHUB_SPOTIFY_AUTH_CALLBACK',
+              type: 'LISPHERE_SPOTIFY_AUTH_CALLBACK',
               code: rawCode,
               state: rawState,
               error: rawError,
@@ -307,10 +307,10 @@ class SpotifySyncService {
       this.pendingAuthResolve = resolve;
       this.pendingAuthReject = reject;
 
-      // Open OAuth provider URL directly (required for AI Studio iframe preview)
+      // Open OAuth provider URL directly
       const popup = window.open(
         authUrl,
-        'listenhub_spotify_oauth',
+        'lisphere_spotify_oauth',
         'width=520,height=720,noopener=no'
       );
 

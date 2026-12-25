@@ -1,11 +1,11 @@
 /**
- * ListenHub Theme & Haptic Engine
- * Permanently locked to Obsidian Ink (#0B0B0D) Dark Mode.
+ * Lisphere Theme & Haptic Engine
+ * Permanently locked to Obsidian Ink (#09090B) Dark Mode.
  */
 
 export type ThemeMode = 'dark';
 
-const THEME_STORAGE_KEY = 'listenhub_theme_mode';
+const THEME_STORAGE_KEY = 'lisphere_theme_mode';
 
 export function getSavedTheme(): ThemeMode {
   return 'dark';

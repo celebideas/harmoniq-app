@@ -106,7 +106,7 @@
   outline-offset: 2px;
 }
 
-.lh-grain {
+.ls-grain {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
   opacity: 0.04;
   mix-blend-mode: overlay;
@@ -114,8 +114,8 @@
 }
 
 /* Smoked Vinyl Frosted Card with subtle golden top rim light (lighter blur on mobile GPU) */
-.lh-hero-stage,
-.lh-vinyl-glass {
+.ls-hero-stage,
+.ls-vinyl-glass {
   background:
     radial-gradient(ellipse 75% 40% at 50% 0%, rgba(var(--m3-tonal-primary-rgb, 243, 226, 196), 0.13) 0%, transparent 65%),
     linear-gradient(175deg, rgba(31, 29, 26, 0.76) 0%, rgba(18, 17, 16, 0.86) 100%);
@@ -128,7 +128,7 @@
   transition: border-color 320ms ease;
 }
 
-.lh-glass-panel {
+.ls-glass-panel {
   background:
     radial-gradient(ellipse 68% 36% at 50% 0%, rgba(var(--m3-tonal-primary-rgb, 243, 226, 196), 0.09) 0%, transparent 60%),
     linear-gradient(175deg, rgba(27, 26, 23, 0.76) 0%, rgba(16, 15, 14, 0.84) 100%);
@@ -140,7 +140,7 @@
     0 20px 50px -18px rgba(0, 0, 0, 0.62);
 }
 
-.lh-glass-chip {
+.ls-glass-chip {
   background: rgba(255, 255, 255, 0.06);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -148,12 +148,12 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
-.lh-glass-chip:hover {
+.ls-glass-chip:hover {
   background: rgba(255, 255, 255, 0.11);
   border-color: rgba(255, 255, 255, 0.18);
 }
 
-.lh-pill-dock {
+.ls-pill-dock {
   background: rgba(20, 19, 18, 0.86);
   backdrop-filter: blur(16px) saturate(122%);
   -webkit-backdrop-filter: blur(16px) saturate(122%);
@@ -164,24 +164,24 @@
 }
 
 @media (min-width: 1024px) {
-  .lh-hero-stage,
-  .lh-vinyl-glass {
+  .ls-hero-stage,
+  .ls-vinyl-glass {
     backdrop-filter: blur(26px) saturate(120%);
     -webkit-backdrop-filter: blur(26px) saturate(120%);
   }
 
-  .lh-glass-panel {
+  .ls-glass-panel {
     backdrop-filter: blur(24px) saturate(118%);
     -webkit-backdrop-filter: blur(24px) saturate(118%);
   }
 
-  .lh-pill-dock {
+  .ls-pill-dock {
     backdrop-filter: blur(26px) saturate(125%);
     -webkit-backdrop-filter: blur(26px) saturate(125%);
   }
 }
 
-.lh-rail-gradient {
+.ls-rail-gradient {
   background: linear-gradient(
     90deg,
     rgba(var(--m3-tonal-secondary-rgb, 200, 174, 130), 0.92) 0%,
@@ -190,14 +190,14 @@
 }
 
 /* Quiet Yön 1 Translucent Action Pill (Katıl) */
-.lh-vinyl-join-btn {
+.ls-vinyl-join-btn {
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.13);
   color: rgba(246, 245, 241, 0.92);
   transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 120ms ease;
 }
 
-.lh-vinyl-join-btn:hover {
+.ls-vinyl-join-btn:hover {
   background: rgba(var(--m3-tonal-primary-rgb, 243, 226, 196), 0.18);
   border-color: rgba(var(--m3-tonal-primary-rgb, 243, 226, 196), 0.42);
   color: #FFFFFF;
@@ -228,7 +228,7 @@
 }
 
 /* GPU-only micro-transitions (transform + opacity only: zero layout thrash) */
-@keyframes lh-tab-reveal {
+@keyframes ls-tab-reveal {
   from {
     opacity: 0;
     transform: translate3d(0, 5px, 0);
@@ -239,11 +239,11 @@
   }
 }
 
-.lh-tab-enter {
-  animation: lh-tab-reveal 180ms cubic-bezier(0.22, 1, 0.36, 1);
+.ls-tab-enter {
+  animation: ls-tab-reveal 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes lh-modal-fade-scale {
+@keyframes ls-modal-fade-scale {
   from {
     opacity: 0;
     transform: scale(0.985);
@@ -254,11 +254,11 @@
   }
 }
 
-.lh-modal-enter {
-  animation: lh-modal-fade-scale 165ms cubic-bezier(0.22, 1, 0.36, 1) both;
+.ls-modal-enter {
+  animation: ls-modal-fade-scale 165ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@keyframes lh-toast-drop {
+@keyframes ls-toast-drop {
   from {
     opacity: 0;
     transform: translate3d(0, -6px, 0);
@@ -269,24 +269,24 @@
   }
 }
 
-.lh-toast-enter {
-  animation: lh-toast-drop 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+.ls-toast-enter {
+  animation: ls-toast-drop 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Smooth CSS Grid accordion for Saniye Anıları without JS height measurement */
-.lh-accordion-grid {
+.ls-accordion-grid {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
   transition: grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
 }
 
-.lh-accordion-grid[data-open="true"] {
+.ls-accordion-grid[data-open="true"] {
   grid-template-rows: 1fr;
   opacity: 1;
 }
 
-.lh-accordion-inner {
+.ls-accordion-inner {
   overflow: hidden;
 }
 
@@ -403,17 +403,17 @@
   .animate-heart-pulse,
   .animate-reaction-burst,
   .animate-eq-bar,
-  .listenhub-user-pulse-ring,
-  .lh-tab-enter,
-  .lh-modal-enter,
-  .lh-toast-enter,
+  .lisphere-user-pulse-ring,
+  .ls-tab-enter,
+  .ls-modal-enter,
+  .ls-toast-enter,
   .animate-pulse,
   .animate-spin {
     animation: none !important;
   }
   .m3-morph-btn,
   .m3-tonal-cta,
-  .lh-accordion-grid {
+  .ls-accordion-grid {
     transition: none !important;
   }
 }
@@ -427,8 +427,8 @@
   scrollbar-width: none;
 }
 
-/* ListenHub Interactive Leaflet Map Styles */
-.listenhub-leaflet-map .leaflet-control-attribution {
+/* Lisphere Interactive Leaflet Map Styles */
+.lisphere-leaflet-map .leaflet-control-attribution {
   background: rgba(11, 11, 13, 0.78) !important;
   color: rgba(142, 142, 152, 0.85) !important;
   font-size: 10px !important;
@@ -437,17 +437,17 @@
   backdrop-filter: blur(8px);
 }
 
-.listenhub-leaflet-map .leaflet-control-attribution a {
+.lisphere-leaflet-map .leaflet-control-attribution a {
   color: inherit !important;
 }
 
-.listenhub-leaflet-marker,
-.listenhub-user-marker {
+.lisphere-leaflet-marker,
+.lisphere-user-marker {
   background: transparent !important;
   border: none !important;
 }
 
-@keyframes listenhub-map-pulse {
+@keyframes lisphere-map-pulse {
   0% {
     transform: translate(-50%, -50%) scale(0.75);
     opacity: 0.85;
@@ -462,12 +462,12 @@
   }
 }
 
-.listenhub-user-pulse-ring {
-  animation: listenhub-map-pulse 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+.lisphere-user-pulse-ring {
+  animation: lisphere-map-pulse 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
 /* Dark Mode Roadmap Tile Filter (Applied ONLY in roadmap mode; satellite preserves natural colors) */
-.listenhub-leaflet-map:not(.map-satellite-mode) .leaflet-tile-pane {
+.lisphere-leaflet-map:not(.map-satellite-mode) .leaflet-tile-pane {
   filter: invert(93%) hue-rotate(180deg) brightness(95%) contrast(90%);
 }
 

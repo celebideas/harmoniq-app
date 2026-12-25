@@ -126,7 +126,7 @@ export function useCloudSocialSync({
         currentSecond: Math.floor(getPlaybackTime().currentTime),
         statusBubble: ctx.currentSong
           ? `${ctx.currentSong.title} dinliyor`
-          : 'ListenHub ağında aktif',
+          : 'Lisphere ağında aktif',
         privacyMode: ctx.privacyMode,
       }).catch(() => {});
     };
@@ -174,7 +174,7 @@ export function useCloudSocialSync({
         currentSecond: sec,
         statusBubble: song
           ? `${Math.floor(sec / 60)}:${Math.floor(sec % 60).toString().padStart(2, '0')} · ${song.title}`
-          : 'ListenHub ağında aktif',
+          : 'Lisphere ağında aktif',
         isOnline: true,
       }).catch(() => {});
     };
@@ -233,11 +233,11 @@ export function useCloudSocialSync({
     const clientUid =
       firebaseUser?.uid ||
       (typeof window !== 'undefined'
-        ? localStorage.getItem('listenhub_client_uid') ||
+        ? localStorage.getItem('lisphere_client_uid') ||
           (() => {
             const id = 'u_' + Math.random().toString(36).substring(2, 9);
             try {
-              localStorage.setItem('listenhub_client_uid', id);
+              localStorage.setItem('lisphere_client_uid', id);
             } catch {
               // ignore storage errors
             }
@@ -331,8 +331,8 @@ export function useCloudSocialSync({
             avatarUrl: summary.avatarUrl,
             platform: 'youtube_music',
             currentSecond: 0,
-            topArtists: ['ListenHub'],
-            bio: 'ListenHub arkadaşı.',
+            topArtists: ['Lisphere'],
+            bio: 'Lisphere arkadaşı.',
             trustScore: 98,
             lastHeartbeatAgoSeconds: 30,
             isOnline: false,
@@ -362,8 +362,8 @@ export function useCloudSocialSync({
             avatarUrl: r.fromAvatarUrl,
             platform: 'youtube_music',
             currentSecond: 0,
-            topArtists: ['ListenHub'],
-            bio: 'ListenHub dinleyicisi.',
+            topArtists: ['Lisphere'],
+            bio: 'Lisphere dinleyicisi.',
             trustScore: 98,
             lastHeartbeatAgoSeconds: 10,
             isOnline: true,
@@ -391,14 +391,14 @@ export function useCloudSocialSync({
       if (liveProfile) return publicProfileToLoungeUser(liveProfile, 'pending', 'outgoing');
       return {
         id: r.toUid,
-        name: 'ListenHub Dinleyicisi',
+        name: 'Lisphere Dinleyicisi',
         age: 24,
         city: 'Türkiye',
-        avatarSeed: 'LH',
+        avatarSeed: 'LS',
         avatarGradient: 'from-emerald-500 to-teal-700',
         platform: 'youtube_music',
         currentSecond: 0,
-        topArtists: ['ListenHub'],
+        topArtists: ['Lisphere'],
         bio: 'Bekleyen arkadaşlık isteği.',
         trustScore: 98,
         lastHeartbeatAgoSeconds: 15,

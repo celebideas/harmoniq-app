@@ -306,7 +306,7 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
       }}
       className={
         variant === 'card'
-          ? 'rounded-[24px] lh-vinyl-glass p-4 sm:p-5 space-y-2.5 select-none relative'
+          ? 'rounded-[24px] ls-vinyl-glass p-4 sm:p-5 space-y-2.5 select-none relative'
           : 'select-none relative space-y-2'
       }
     >
@@ -483,7 +483,7 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
       {activeCluster && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="relative mt-2 rounded-[22px] p-4 space-y-3 lh-vinyl-glass shadow-[0_24px_60px_rgba(0,0,0,0.72)] max-w-full z-30"
+          className="relative mt-2 rounded-[22px] p-4 space-y-3 ls-vinyl-glass shadow-[0_24px_60px_rgba(0,0,0,0.72)] max-w-full z-30"
         >
           {activeCluster.users.length > 1 && (
             <div className="flex items-center justify-between pb-2.5 border-b border-white/[0.08] text-xs">
@@ -596,7 +596,7 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
                           onSelectUser(user);
                         }
                       }}
-                      className="lh-vinyl-join-btn py-2 px-3 rounded-full font-medium text-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+                      className="ls-vinyl-join-btn py-2 px-3 rounded-full font-medium text-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
                     >
                       <MessageCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
                       <span>Mesaj Gönder</span>

@@ -1,6 +1,6 @@
 {
-  "name": "ListenHub - Canlı Sosyal Müzik Ağı",
-  "description": "Makromusic hatalarından arındırılmış, canlı frekans odaları ve senkronize zaman çizelgesiyle yeni nesil müzik sosyalleşme uygulaması.",
+  "name": "Lisphere - Canlı Sosyal Müzik Ağı",
+  "description": "Canlı frekans odaları ve senkronize zaman çizelgesiyle yeni nesil gerçek zamanlı sosyal müzik ağı.",
   "requestFramePermissions": ["geolocation"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -1,15 +1,16 @@
 {
   "manifest_version": 3,
-  "name": "ListenHub Canlı Senkron",
-  "version": "1.0.0",
-  "description": "YouTube ve YouTube Music canlı oynatma bilgisini açık olan ListenHub sekmesine anlık aktarır.",
+  "name": "Lisphere Canlı Senkron",
+  "version": "1.1.0",
+  "description": "YouTube ve YouTube Music canlı oynatma bilgisini açık olan Lisphere sekmesine anlık aktarır.",
   "permissions": ["tabs", "storage"],
   "host_permissions": [
     "https://music.youtube.com/*",
     "https://www.youtube.com/*",
+    "https://lisphere.app/*",
+    "https://*.lisphere.app/*",
     "https://harmoniq-app-fawn.vercel.app/*",
-    "https://listenhub*.vercel.app/*",
-    "https://*.listenhub.app/*",
+    "https://lisphere*.vercel.app/*",
     "https://*.run.app/*",
     "http://localhost/*"
   ],
@@ -27,13 +28,14 @@
     },
     {
       "matches": [
+        "https://lisphere.app/*",
+        "https://*.lisphere.app/*",
         "https://harmoniq-app-fawn.vercel.app/*",
-        "https://listenhub*.vercel.app/*",
+        "https://lisphere*.vercel.app/*",
         "http://localhost/*",
-        "https://*.listenhub.app/*",
         "https://*.run.app/*"
       ],
-      "js": ["content-listenhub.js"],
+      "js": ["content-lisphere.js"],
       "run_at": "document_idle"
     }
   ]

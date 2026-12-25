@@ -155,7 +155,7 @@ export const SongPickerModal: React.FC<Props> = ({
         aria-modal="true"
         aria-label={customTitle || (currentSong ? 'Çalan Şarkıyı Değiştir' : 'Şarkı Ara ve Başlat')}
         onClick={(e) => e.stopPropagation()}
-        className="relative z-[131] w-full max-w-md rounded-3xl flex flex-col shadow-2xl overflow-hidden max-h-[85vh] lh-vinyl-glass text-[#F6F5F1] animate-modal-enter"
+        className="relative z-[131] w-full max-w-md rounded-3xl flex flex-col shadow-2xl overflow-hidden max-h-[85vh] ls-vinyl-glass text-[#F6F5F1] animate-modal-enter"
       >
         {/* Header */}
         <div className="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between">

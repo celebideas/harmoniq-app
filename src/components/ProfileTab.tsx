@@ -585,8 +585,8 @@ export const ProfileTab: React.FC<Props> = React.memo(({
       },
     ];
     if (typeof localStorage !== 'undefined') {
-      localStorage.setItem('listenhub_user_playlists', JSON.stringify(samplePls));
-      localStorage.setItem('listenhub_user_favorite_songs', JSON.stringify(SAMPLE_SONGS.slice(0, 4)));
+      localStorage.setItem('lisphere_user_playlists', JSON.stringify(samplePls));
+      localStorage.setItem('lisphere_user_favorite_songs', JSON.stringify(SAMPLE_SONGS.slice(0, 4)));
     }
     setToastNotice('Popüler Rock & Indie koleksiyonu kütüphanene eklendi.');
     setTimeout(() => setToastNotice(null), 3500);
@@ -672,7 +672,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
   const [draftAvatar, setDraftAvatar] = useState<string | null>(() => {
     if (userProfile.avatarUrl) return userProfile.avatarUrl;
     if (typeof window !== 'undefined') {
-      return localStorage.getItem('listenhub_user_avatar') || null;
+      return localStorage.getItem('lisphere_user_avatar') || null;
     }
     return null;
   });
@@ -687,9 +687,9 @@ export const ProfileTab: React.FC<Props> = React.memo(({
     userProfile.avatarUrl = newUrl || undefined;
     if (typeof window !== 'undefined') {
       if (newUrl) {
-        localStorage.setItem('listenhub_user_avatar', newUrl);
+        localStorage.setItem('lisphere_user_avatar', newUrl);
       } else {
-        localStorage.removeItem('listenhub_user_avatar');
+        localStorage.removeItem('lisphere_user_avatar');
       }
     }
     if (onUpdateAvatar) {
@@ -876,7 +876,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
     return { gradient: grad, initials };
   };
 
-  // Live Real-Time Listening History subscribed to listenhub_play_history
+  // Live Real-Time Listening History subscribed to lisphere_play_history
   const [playHistory, setPlayHistory] = useState<ListeningHistoryStore>(() => getListeningHistory());
 
   React.useEffect(() => {
@@ -993,7 +993,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
             durationSeconds: sampleRec.durationSeconds || 210,
             bpm: 118,
             keyNote: 'Am',
-            catalogNumber: 'LH-LIVE',
+            catalogNumber: 'LS-LIVE',
             timelineMarkers: [],
             audioUrl: sampleRec.audioUrl,
             youtubeVideoId: sampleRec.youtubeVideoId,
@@ -1096,7 +1096,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
           durationSeconds: topPlayedRecord.durationSeconds || 210,
           bpm: 118,
           keyNote: 'Am',
-          catalogNumber: 'LH-LIVE',
+          catalogNumber: 'LS-LIVE',
           timelineMarkers: [],
           audioUrl: topPlayedRecord.audioUrl,
           youtubeVideoId: topPlayedRecord.youtubeVideoId,
@@ -1154,7 +1154,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
         durationSeconds: record.durationSeconds || 210,
         bpm: 118,
         keyNote: 'Am',
-        catalogNumber: 'LH-LIVE',
+        catalogNumber: 'LS-LIVE',
         timelineMarkers: [],
         audioUrl: record.audioUrl,
         youtubeVideoId: record.youtubeVideoId,
@@ -1183,7 +1183,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
   // User-customized Top 4 Vitrin Tracks (persisted to LocalStorage)
   const [customTop4Tracks, setCustomTop4Tracks] = useState<(Song | null)[]>(() => {
     try {
-      const saved = localStorage.getItem('listenhub_custom_top4_vitrin');
+      const saved = localStorage.getItem('lisphere_custom_top4_vitrin');
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length === 4) {
@@ -1199,7 +1199,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
   // Sync customTop4Tracks whenever updated via global SongPickerModal
   React.useEffect(() => {
     try {
-      const saved = localStorage.getItem('listenhub_custom_top4_vitrin');
+      const saved = localStorage.getItem('lisphere_custom_top4_vitrin');
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length === 4) {
@@ -1270,7 +1270,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
     updated[slotIndex] = song;
     setCustomTop4Tracks(updated);
     try {
-      localStorage.setItem('listenhub_custom_top4_vitrin', JSON.stringify(updated));
+      localStorage.setItem('lisphere_custom_top4_vitrin', JSON.stringify(updated));
     } catch {}
     setEditingTop4Slot(null);
     setTop4SearchQuery('');
@@ -1418,10 +1418,10 @@ export const ProfileTab: React.FC<Props> = React.memo(({
     ctx.lineWidth = 3;
     ctx.strokeRect(50, 50, 980, 1820);
 
-    // Top Header: LISTENHUB • FREKANS KİMLİK KARTI
+    // Top Header: LISPHERE • FREKANS KİMLİK KARTI
     ctx.font = 'bold 34px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#10b981';
-    ctx.fillText('🎧 LISTENHUB • FREKANS KİMLİK KARTI', 90, 125);
+    ctx.fillStyle = '#F3E2C4';
+    ctx.fillText('🎧 LISPHERE • FREKANS KİMLİK KARTI', 90, 125);
 
     // User Profile Box
     fillRoundRect(90, 165, 900, 165, 28, 'rgba(255, 255, 255, 0.04)', 'rgba(255, 255, 255, 0.08)');
@@ -1468,7 +1468,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
 
     ctx.font = '500 24px system-ui, -apple-system, sans-serif';
     ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
-    ctx.fillText(userProfile.youtubeAccount?.handle || '@listenhub_user', 245, 275);
+    ctx.fillText(userProfile.youtubeAccount?.handle || '@lisphere_user', 245, 275);
 
     // 2. MÜZİKAL AURA HERO BANNER
     fillRoundRect(90, 360, 900, 330, 32, 'rgba(16, 185, 129, 0.08)', 'rgba(16, 185, 129, 0.28)');
@@ -1634,10 +1634,10 @@ export const ProfileTab: React.FC<Props> = React.memo(({
     }
 
     // 6. FOOTER BRANDING & REZONANS
-    fillRoundRect(90, 1630, 900, 160, 28, 'rgba(0, 0, 0, 0.55)', 'rgba(255, 255, 255, 0.1)');
+    fillRoundRect(90, 1630, 900, 160, 28, 'rgba(0, 0, 0, 0.55)', 'rgba(243, 226, 196, 0.16)');
     ctx.font = 'bold 28px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText('listenhub.app • Dinleme Frekansı', 130, 1695);
+    ctx.fillStyle = '#F6F5F1';
+    ctx.fillText('lisphere.app • Dinleme Frekansı', 130, 1695);
 
     ctx.font = '500 20px system-ui, -apple-system, sans-serif';
     ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
@@ -1645,7 +1645,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
 
     ctx.textAlign = 'right';
     ctx.font = 'bold 24px system-ui, -apple-system, sans-serif';
-    ctx.fillStyle = '#10b981';
+    ctx.fillStyle = '#F3E2C4';
     ctx.fillText('Senkronize Dinle ⚡', 950, 1715);
     ctx.textAlign = 'left';
 
@@ -1671,7 +1671,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
       }
 
       const a = document.createElement('a');
-      a.download = 'listenhub-aura-karti.png';
+      a.download = 'lisphere-aura-karti.png';
       a.href = dataUrl;
       document.body.appendChild(a);
       a.click();
@@ -1703,12 +1703,12 @@ export const ProfileTab: React.FC<Props> = React.memo(({
           setIsGeneratingStoryImage(false);
           return;
         }
-        const file = new File([blob], 'listenhub-aura-karti.png', { type: 'image/png' });
+        const file = new File([blob], 'lisphere-aura-karti.png', { type: 'image/png' });
         if (typeof navigator !== 'undefined' && navigator.canShare && navigator.canShare({ files: [file] })) {
           try {
             await navigator.share({
-              title: `ListenHub Frekans Kimliği · ${weeklyPersona}`,
-              text: `🎧 Bu haftaki ListenHub Müzikal Auram: ${weeklyPersona}! Toplam ${weeklyHours} saat dinleme, #1 sanatçı ${topArtistName}.`,
+              title: `Lisphere Frekans Kimliği · ${weeklyPersona}`,
+              text: `🎧 Bu haftaki Lisphere Müzikal Auram: ${weeklyPersona}! Toplam ${weeklyHours} saat dinleme, #1 sanatçı ${topArtistName}.`,
               files: [file],
             });
           } catch {
@@ -1730,9 +1730,9 @@ export const ProfileTab: React.FC<Props> = React.memo(({
     const anthemLine = weeklyAnthemSong
       ? `\nHaftanın Şarkısı: ${weeklyAnthemSong.artist} - ${weeklyAnthemSong.title}`
       : '';
-    const summaryText = `ListenHub · Haftalık Müzik Özeti\n${
+    const summaryText = `Lisphere · Haftalık Müzik Özeti\n${
       userProfile.youtubeAccount?.name || userProfile.name
-    } (${userProfile.youtubeAccount?.handle || '@muziksever'})\nToplam Dinleme: ${weeklyHours} saat ${weeklyRemainingMinutes} dakika (${weeklyScrobbleCount} haftalık parça · Kütüphane Toplamı: ${totalLibraryCount})\nMüzik Personası: ${weeklyPersona}\nEn Çok Dinlenen Türler: ${genresList}\nZirvedeki Sanatçılar: ${artistsList}${anthemLine}\nFrekansı keşfet: https://listenhub.app`;
+    } (${userProfile.youtubeAccount?.handle || '@muziksever'})\nToplam Dinleme: ${weeklyHours} saat ${weeklyRemainingMinutes} dakika (${weeklyScrobbleCount} haftalık parça · Kütüphane Toplamı: ${totalLibraryCount})\nMüzik Personası: ${weeklyPersona}\nEn Çok Dinlenen Türler: ${genresList}\nZirvedeki Sanatçılar: ${artistsList}${anthemLine}\nFrekansı keşfet: https://lisphere.app`;
 
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(summaryText);
@@ -1756,7 +1756,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
     setTempCity(userProfile.city);
     setDraftAvatar(
       userProfile.avatarUrl ||
-        (typeof window !== 'undefined' ? localStorage.getItem('listenhub_user_avatar') : null) ||
+        (typeof window !== 'undefined' ? localStorage.getItem('lisphere_user_avatar') : null) ||
         null
     );
     setSettingsTab(initialTab);
@@ -1843,7 +1843,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
            =================================================================== */}
         <div className="lg:col-span-5 space-y-5 min-w-0">
           {/* 1. YÖN 3 ATMOSPHERIC PROFILE HERO CARD */}
-          <section className="rounded-[28px] lh-hero-stage p-5 sm:p-6">
+          <section className="rounded-[28px] ls-hero-stage p-5 sm:p-6">
             <div className="flex items-start gap-4 min-w-0">
               {/* Left: Uploadable Avatar Circle (Empty dashed state when no photo) */}
               <button
@@ -1905,7 +1905,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
               <button
                 type="button"
                 onClick={() => openSettingsModal('profile')}
-                className="w-10 h-10 rounded-full lh-glass-chip text-white flex items-center justify-center transition cursor-pointer shrink-0 active:scale-95"
+                className="w-10 h-10 rounded-full ls-glass-chip text-white flex items-center justify-center transition cursor-pointer shrink-0 active:scale-95"
                 title="Profil ve Hesap Ayarları"
                 aria-label="Ayarlar"
               >
@@ -1915,7 +1915,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
           </section>
 
           {/* MOBILE-ONLY SEGMENTED SWITCHER (Hidden on desktop where both columns show together) */}
-          <div className="lg:hidden grid grid-cols-2 gap-1 p-1 rounded-full lh-glass-panel">
+          <div className="lg:hidden grid grid-cols-2 gap-1 p-1 rounded-full ls-glass-panel">
             <button
               type="button"
               onClick={() => {
@@ -1948,7 +1948,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
 
           {/* 2. HAFTALIK DİNLEME ÖZETİ — REAL LISTENING ANALYTICS */}
           <div className={profileSection === 'insights' ? 'block' : 'hidden lg:block'}>
-            <section className="rounded-[26px] lh-glass-panel p-5 space-y-5">
+            <section className="rounded-[26px] ls-glass-panel p-5 space-y-5">
               {!hasRealListeningData ? (
                 <div className="py-7 px-3 text-center flex flex-col items-center justify-center space-y-3.5">
                   <div className="w-12 h-12 rounded-2xl bg-[#F1EFEA] dark:bg-[#1C1C22] border border-[#E2DFD9] dark:border-white/[0.08] flex items-center justify-center text-[#111113] dark:text-[#F5F5F7]">
@@ -2806,9 +2806,9 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                 onClick={(e) => {
                   if (e.target === e.currentTarget) setViewingPlaylist(null);
                 }}
-                className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md lh-modal-enter"
+                className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md ls-modal-enter"
               >
-          <div className="relative w-full max-w-lg lh-vinyl-glass rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[86vh] flex flex-col">
+          <div className="relative w-full max-w-lg ls-vinyl-glass rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[86vh] flex flex-col">
             <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
               <div className="flex items-center gap-3.5 min-w-0">
                 {viewingPlaylist.coverUrl ? (
@@ -3149,7 +3149,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
           onClick={() => setShowSettingsModal(false)}
         >
           <div
-            className="relative w-full max-w-lg rounded-3xl shadow-2xl flex flex-col max-h-[88vh] overflow-hidden lh-vinyl-glass text-[#F6F5F1] animate-modal-enter"
+            className="relative w-full max-w-lg rounded-3xl shadow-2xl flex flex-col max-h-[88vh] overflow-hidden ls-vinyl-glass text-[#F6F5F1] animate-modal-enter"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Fixed Modal Header + 2-Tab Switcher */}
@@ -3868,15 +3868,15 @@ export const ProfileTab: React.FC<Props> = React.memo(({
               {/* Card Header */}
               <div className="relative z-10 space-y-3">
                 <div className="flex items-center justify-between gap-1">
-                  <span className="text-xs font-black tracking-wider text-emerald-400 flex items-center gap-1 truncate">
+                  <span className="text-xs font-black tracking-wider text-[var(--m3-tonal-primary,#F3E2C4)] flex items-center gap-1 truncate">
                     <Headphones className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate">LISTENHUB • FREKANS KİMLİK KARTI</span>
+                    <span className="truncate">LISPHERE • FREKANS KİMLİK KARTI</span>
                   </span>
                 </div>
 
                 {/* User Block */}
                 <div className="p-3 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-emerald-400 to-cyan-500 text-zinc-950 font-bold text-xs flex items-center justify-center shrink-0 shadow-md">
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#F3E2C4] to-[#C8A46B] text-[#09090B] font-bold text-xs flex items-center justify-center shrink-0 shadow-md">
                     {(userProfile.youtubeAccount?.name || userProfile.name || 'YC')
                       .split(' ')
                       .map((n) => n[0])
@@ -3897,7 +3897,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
 
               {/* Card Center: Aura Banner */}
               <div className="relative z-10 py-1 space-y-1.5">
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.14)] text-[var(--m3-tonal-primary,#F3E2C4)] border border-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.28)] text-xs font-bold">
                   <Sparkles className="w-2.5 h-2.5" />
                   <span>Müzikal Aura</span>
                 </span>
@@ -3914,7 +3914,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                 <div className="p-2.5 rounded-2xl bg-white/[0.03] border border-white/[0.06] space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-zinc-400">Dinleme Süresi</span>
-                    <span className="text-lime-400 font-bold tabular-nums">
+                    <span className="text-[var(--m3-tonal-primary,#F3E2C4)] font-bold tabular-nums">
                       {weeklyHours}s {weeklyRemainingMinutes}d
                     </span>
                   </div>
@@ -3926,7 +3926,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                   </div>
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-zinc-400">Baskın Tür</span>
-                    <span className="text-cyan-300 font-bold truncate max-w-[130px]">
+                    <span className="text-white/90 font-bold truncate max-w-[130px]">
                       {topGenreName}
                     </span>
                   </div>
@@ -3939,14 +3939,14 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                       key={i}
                       style={{ height: `${h}px` }}
                       className={`w-1 rounded-full ${
-                        i % 2 === 0 ? 'bg-emerald-400/80' : 'bg-white/30'
+                        i % 2 === 0 ? 'bg-[var(--m3-tonal-primary,#F3E2C4)]/85' : 'bg-white/25'
                       }`}
                     />
                   ))}
                 </div>
 
                 <div className="text-center text-xs text-zinc-400 tabular-nums">
-                  listenhub.app • Dinleme Frekansı
+                  lisphere.app • Dinleme Frekansı
                 </div>
               </div>
             </div>
@@ -3954,7 +3954,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
             {/* Right Column: Actions & Details */}
             <div className="flex-1 w-full flex flex-col justify-between space-y-5">
               <div className="space-y-2">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.14)] border border-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.28)] text-[var(--m3-tonal-primary,#F3E2C4)] text-xs font-bold">
                   <Sparkles className="w-3.5 h-3.5 animate-pulse" />
                   <span>Instagram Story / Spotify Wrapped Modu</span>
                 </div>
@@ -3970,8 +3970,8 @@ export const ProfileTab: React.FC<Props> = React.memo(({
 
               {/* Status Message */}
               {storyActionSuccess && (
-                <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2 animate-in fade-in">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                <div className="p-3 rounded-2xl bg-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.12)] border border-[rgba(var(--m3-tonal-primary-rgb,243,226,196),0.28)] text-[var(--m3-tonal-primary,#F3E2C4)] text-xs flex items-center gap-2 animate-in fade-in">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>{storyActionSuccess}</span>
                 </div>
               )}
@@ -3982,16 +3982,16 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                   type="button"
                   onClick={handleDownloadStoryCard}
                   disabled={isGeneratingStoryImage}
-                  className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-lime-400 hover:from-emerald-400 hover:to-lime-300 text-zinc-950 font-bold text-xs transition cursor-pointer flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(16,185,129,0.25)] active:scale-95 disabled:opacity-50"
+                  className="m3-tonal-cta w-full py-3 px-4 rounded-full font-bold text-xs transition cursor-pointer flex items-center justify-center gap-2 shadow-lg active:scale-95 disabled:opacity-50"
                 >
                   {isGeneratingStoryImage ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin text-zinc-950" />
+                      <Loader2 className="w-4 h-4 animate-spin" />
                       <span>Kart Üretiliyor...</span>
                     </>
                   ) : (
                     <>
-                      <Download className="w-4 h-4 text-zinc-950" />
+                      <Download className="w-4 h-4" />
                       <span>Görsel Olarak İndir (1080x1920 PNG)</span>
                     </>
                   )}
@@ -4001,16 +4001,16 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                   type="button"
                   onClick={handleShareStoryCard}
                   disabled={isGeneratingStoryImage}
-                  className="w-full py-3 px-4 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 hover:text-white border border-white/[0.08] font-semibold text-xs transition cursor-pointer flex items-center justify-center gap-2 active:scale-95"
+                  className="w-full py-3 px-4 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 hover:text-white border border-white/[0.08] font-semibold text-xs transition cursor-pointer flex items-center justify-center gap-2 active:scale-95"
                 >
-                  <Share2 className="w-4 h-4 text-cyan-400" />
+                  <Share2 className="w-4 h-4 text-[var(--m3-tonal-primary,#F3E2C4)]" />
                   <span>Hikayede Paylaş / Menüyü Aç</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleCopyWeeklySummary}
-                  className="w-full py-2.5 px-4 rounded-2xl bg-white/[0.03] hover:bg-white/[0.07] text-zinc-400 hover:text-zinc-200 border border-white/[0.05] font-medium text-xs transition cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full py-2.5 px-4 rounded-full bg-white/[0.03] hover:bg-white/[0.07] text-zinc-400 hover:text-zinc-200 border border-white/[0.05] font-medium text-xs transition cursor-pointer flex items-center justify-center gap-2"
                 >
                   <Copy className="w-3.5 h-3.5 text-zinc-400" />
                   <span>Özet Metnini Kopyala</span>
@@ -4018,7 +4018,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
               </div>
 
               <div className="pt-2 border-t border-white/[0.06] flex items-center justify-end text-xs text-zinc-500">
-                <span>ListenHub Frekans Motoru</span>
+                <span>Lisphere Frekans Motoru</span>
               </div>
             </div>
           </div>
