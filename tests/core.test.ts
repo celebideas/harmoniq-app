@@ -612,3 +612,134 @@ test('Vercel ESM API handler api/youtube-search loads cleanly and validates miss
   assert.equal(body?.error, 'Missing query parameter q');
 });
 
+test('canonicalTrackService normalizes cross-platform track titles and builds companion streaming links', async () => {
+  const { getCanonicalTrackKey, getCompanionPlatformLinks } = await import(
+    '../src/services/canonicalTrackService'
+  );
+
+  const ytKey = getCanonicalTrackKey('Duman', 'Kırmış Kalbini (Official Audio) [Remastered]');
+  const spKey = getCanonicalTrackKey('duman', 'Kirmis Kalbini');
+  assert.equal(ytKey, spKey);
+  assert.equal(ytKey, 'duman::kirmis-kalbini');
+
+  const links = getCompanionPlatformLinks({
+    artist: 'Duman',
+    title: 'Kırmış Kalbini',
+    youtubeVideoId: 'J23BBMHcOJQ',
+  });
+  assert.equal(links.length, 3);
+  assert.ok(links.find((l) => l.id === 'spotify')?.url.includes('open.spotify.com'));
+  assert.ok(links.find((l) => l.id === 'youtube_music')?.url.includes('J23BBMHcOJQ'));
+  assert.ok(links.find((l) => l.id === 'apple_music')?.url.includes('music.apple.com'));
+});
+
+test('curatedRoomsService computes deterministic UTC-synced track and second across devices', async () => {
+  const { CURATED_FREQUENCY_ROOMS, getCuratedRoomLiveState } = await import(
+    '../src/services/curatedRoomsService'
+  );
+
+  assert.equal(CURATED_FREQUENCY_ROOMS.length, 6);
+  const fixedTimestamp = 1798230000000;
+  const room = CURATED_FREQUENCY_ROOMS[0];
+
+  const deviceA = getCuratedRoomLiveState(room, fixedTimestamp);
+  const deviceB = getCuratedRoomLiveState(room, fixedTimestamp);
+  assert.equal(deviceA.currentSong.id, deviceB.currentSong.id);
+  assert.equal(deviceA.currentSecond, deviceB.currentSecond);
+  assert.ok(deviceA.currentSecond >= 0 && deviceA.currentSecond < deviceA.durationSeconds);
+
+  const tenSecondsLater = getCuratedRoomLiveState(room, fixedTimestamp + 10_000);
+  assert.notEqual(
+    `${deviceA.currentSong.id}:${deviceA.currentSecond}`,
+    `${tenSecondsLater.currentSong.id}:${tenSecondsLater.currentSecond}`
+  );
+});
+
+test('momentDropsService persists canonical Moment Drops, likes, daily drop streak, and safety reports', async () => {
+  const prevStorage = (globalThis as any).localStorage;
+  const mem = new Map<string, string>();
+  (globalThis as any).localStorage = {
+    getItem: (k: string) => (mem.has(k) ? mem.get(k)! : null),
+    setItem: (k: string, v: string) => mem.set(k, String(v)),
+    removeItem: (k: string) => mem.delete(k),
+    clear: () => mem.clear(),
+  };
+
+  try {
+    const {
+      createMomentDrop,
+      getMomentDropsForSong,
+      toggleMomentDropLike,
+      deleteMomentDrop,
+      saveTodayDailyDrop,
+      getTodayDailyDrop,
+      getDailyDropStreak,
+      submitSafetyReport,
+    } = await import('../src/services/momentDropsService');
+
+    const trackYt = createSampleSong({
+      id: 'yt-duman-1',
+      artist: 'Duman',
+      title: 'Kırmış Kalbini (Official Audio)',
+      durationSeconds: 252,
+    });
+    const trackSpotify = createSampleSong({
+      id: 'sp-duman-99',
+      artist: 'duman',
+      title: 'Kirmis Kalbini',
+      durationSeconds: 252,
+    });
+
+    const created = createMomentDrop({
+      song: trackYt,
+      second: 142,
+      text: 'Gitar solosu girince zaman duruyor.',
+      moodTag: 'gece',
+      authorId: 'u-1',
+      authorName: 'Test Dinleyici',
+      authorInitials: 'TD',
+    });
+    assert.ok(created);
+
+    // Cross-platform lookup finds the exact same Moment Drop via canonical key
+    const foundOnSpotify = getMomentDropsForSong(trackSpotify);
+    assert.ok(foundOnSpotify.some((d) => d.id === created!.id && d.second === 142));
+
+    const liked = toggleMomentDropLike(created!.trackKey, created!.id);
+    assert.equal(liked.find((d) => d.id === created!.id)?.likesCount, 1);
+
+    const afterDelete = deleteMomentDrop(created!.trackKey, created!.id);
+    assert.equal(afterDelete.some((d) => d.id === created!.id), false);
+
+    const today = new Date('2026-12-25T15:00:00Z');
+    const yesterday = new Date('2026-12-24T15:00:00Z');
+    saveTodayDailyDrop({
+      song: trackYt,
+      second: 85,
+      note: 'Dünün saniyesi',
+      moodTag: 'nostalji',
+      now: yesterday,
+    });
+    saveTodayDailyDrop({
+      song: trackYt,
+      second: 142,
+      note: 'Bugünün saniyesi',
+      moodTag: 'gece',
+      now: today,
+    });
+
+    assert.equal(getTodayDailyDrop(today)?.second, 142);
+    assert.equal(getDailyDropStreak(today), 2);
+
+    const rep = submitSafetyReport({
+      targetUserId: 'bad-user-1',
+      targetUserName: 'Spam',
+      category: 'Spam / Bot',
+    });
+    assert.equal(rep.category, 'Spam / Bot');
+  } finally {
+    (globalThis as any).localStorage = prevStorage;
+  }
+});
+
+

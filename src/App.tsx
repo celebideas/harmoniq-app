@@ -14,12 +14,10 @@ import {
   clearAuthSession,
 } from './components/AuthScreen';
 import { realtimePresence, CoListenSyncEvent } from './services/realtimePresenceService';
-import {
-  SAMPLE_SONGS,
-  INITIAL_LOUNGE_USERS,
-  INITIAL_LOUNGE_CONVERSATIONS,
-  INITIAL_FRIEND_REQUESTS,
-} from './data/mockData';
+import { SAMPLE_SONGS } from './data/mockData';
+import { CuratedFrequencyRoom } from './services/curatedRoomsService';
+import { deleteCloudAccountData } from './services/socialFirestoreService';
+import { deleteUser } from 'firebase/auth';
 import {
   Song,
   LoungeUser,
@@ -268,32 +266,13 @@ export default function App() {
   });
   const [activePlatform, setActivePlatform] = useState<PlatformType>('youtube_music');
   const [privacyMode, setPrivacyMode] = useState<PrivacyMode>('public');
+  const [activeCuratedRoomId, setActiveCuratedRoomId] = useState<string | null>(null);
 
-  const initialCity =
-    typeof window !== 'undefined' ? getSavedLocation().city : 'İstanbul, Kadıköy';
-  const [loungeUsers, setLoungeUsers] = useState<LoungeUser[]>(() =>
-    localizeUsersForCity(calculateLoungeCompatibilityWithTaste([], INITIAL_LOUNGE_USERS), initialCity)
-  );
-  const [friendsList, setFriendsList] = useState<LoungeUser[]>(() =>
-    localizeUsersForCity(
-      INITIAL_LOUNGE_USERS.filter((u) => u.friendStatus === 'friends'),
-      initialCity
-    )
-  );
-  const [friendRequests, setFriendRequests] = useState<FriendRequest[]>(() =>
-    INITIAL_FRIEND_REQUESTS.map((req) => ({
-      ...req,
-      fromUser: req.fromUser
-        ? localizeUsersForCity([req.fromUser], initialCity)[0]
-        : req.fromUser,
-    }))
-  );
-  const [conversations, setConversations] = useState<LoungeConversation[]>(() =>
-    INITIAL_LOUNGE_CONVERSATIONS.map((c) => ({
-      ...c,
-      user: localizeUsersForCity([c.user], initialCity)[0],
-    }))
-  );
+  // Strictly real users only — zero synthetic mock people or fake conversations
+  const [loungeUsers, setLoungeUsers] = useState<LoungeUser[]>([]);
+  const [friendsList, setFriendsList] = useState<LoungeUser[]>([]);
+  const [friendRequests, setFriendRequests] = useState<FriendRequest[]>([]);
+  const [conversations, setConversations] = useState<LoungeConversation[]>([]);
   const [selectedDrawerUser, setSelectedDrawerUser] = useState<LoungeUser | null>(null);
   const [activeChatUser, setActiveChatUser] = useState<LoungeUser | null>(null);
   const [isAudioLoading, setIsAudioLoading] = useState<boolean>(false);
@@ -1021,6 +1000,33 @@ export default function App() {
     showToast('Bu kullanıcı engellendi', 3200);
   };
 
+  const handleUnblockUser = useCallback(
+    (userId: string) => {
+      setBlockedUserIds((prev) => {
+        const next = prev.filter((id) => id !== userId);
+        safeLocalStorageSet('lisphere_blocked_users', next);
+        return next;
+      });
+      showToast('Kullanıcı engeli kaldırıldı', 2600);
+    },
+    [showToast]
+  );
+
+  const handleJoinCuratedRoom = useCallback(
+    (room: CuratedFrequencyRoom, song: Song, liveSecond: number) => {
+      setActiveCuratedRoomId(room.id);
+      setCurrentSong(song);
+      setPlaybackTime(liveSecond, song.durationSeconds || 210);
+      setActiveTab('lounge');
+      setVisitedTabs((prev) => new Set(prev).add('lounge'));
+      lastPlayIntentRef.current = { playing: true, time: Date.now() };
+      setIsPlaying(true);
+      void soundEngine.playSong(song, liveSecond);
+      showToast(`${room.title} odasına canlı saniyeden katıldın`, 3400);
+    },
+    [showToast]
+  );
+
   // Persist currentSong & playback second to localStorage and keep soundEngine primed
   const lastPersistedSecRef = useRef<number>(-1);
   useEffect(() => {
@@ -1707,6 +1713,52 @@ export default function App() {
     setAuthSession(null);
     setShowOnboardingModal(false);
     setActiveTab('lounge');
+  };
+
+  const handleDeleteAccount = async (): Promise<{ ok: boolean; error?: string }> => {
+    soundEngine.pause();
+    lastPlayIntentRef.current = { playing: false, time: Date.now() };
+    setIsPlaying(false);
+    try {
+      if (firebaseUser) {
+        await deleteCloudAccountData(firebaseUser.uid);
+        try {
+          await deleteUser(firebaseUser);
+        } catch (err: unknown) {
+          const code = (err as { code?: string })?.code;
+          if (code === 'auth/requires-recent-login') {
+            return {
+              ok: false,
+              error:
+                'Güvenlik için hesabını kalıcı silmeden önce çıkış yapıp yeniden giriş yapmalısın.',
+            };
+          }
+        }
+      }
+      if (typeof window !== 'undefined') {
+        try {
+          const keysToRemove: string[] = [];
+          for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key && (key.startsWith('lisphere_') || key.startsWith('listenhub_') || key.startsWith('harmoniq_'))) {
+              keysToRemove.push(key);
+            }
+          }
+          keysToRemove.forEach((k) => localStorage.removeItem(k));
+        } catch {
+          // ignore storage errors
+        }
+      }
+      purgeAllUserSessionData();
+      setBlockedUserIds([]);
+      setAuthSession(null);
+      setShowOnboardingModal(false);
+      setActiveTab('lounge');
+      showToast('Hesabın ve tüm yerel/bulut verilerin silindi.', 4200);
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'Hesap silinirken beklenmeyen bir hata oluştu.' };
+    }
   };
 
   const handleTogglePlay = () => {
@@ -2791,6 +2843,7 @@ export default function App() {
     handleUpdateAccount,
     handleLoadPopularCollection,
     handleFullLogout,
+    handleDeleteAccount,
   });
   latestHandlersRef.current = {
     currentSong,
@@ -2830,12 +2883,20 @@ export default function App() {
     handleUpdateAccount,
     handleLoadPopularCollection,
     handleFullLogout,
+    handleDeleteAccount,
   };
 
   const stableHandleOpenSettings = useCallback(() => {
     handleSelectTab('profile');
     setShouldOpenProfileSettings(true);
   }, [handleSelectTab]);
+  const stableHandleOpenCuratedRooms = useCallback(() => {
+    handleSelectTab('rooms');
+  }, [handleSelectTab]);
+  const stableHandleDeleteAccount = useCallback(
+    () => latestHandlersRef.current.handleDeleteAccount(),
+    []
+  );
   const stableHandleTogglePlay = useCallback(
     () => latestHandlersRef.current.handleTogglePlay(),
     []
@@ -3224,6 +3285,9 @@ export default function App() {
                 currentSong={currentSong}
                 users={activeSongListeners}
                 nearbyFrequencyUsers={combinedLoungeUsers}
+                userProfile={profileTabUserProfile}
+                blockedUserIds={blockedUserIds}
+                onOpenCuratedRooms={stableHandleOpenCuratedRooms}
                 activePlatform={activePlatform}
                 privacyMode={privacyMode}
                 onChangePrivacyMode={setPrivacyMode}
@@ -3271,6 +3335,8 @@ export default function App() {
                   <RoomsTab
                     currentSong={currentSong}
                     onSelectRoom={stableHandleSelectRoom}
+                    onJoinCuratedRoom={handleJoinCuratedRoom}
+                    activeCuratedRoomId={activeCuratedRoomId}
                     syncedPlaylists={syncedPlaylists}
                     onPlayPlaylist={stableHandlePlayPlaylistAndLounge}
                     onStartPersonalRadio={stableHandleStartPersonalRadioAndLounge}
@@ -3382,6 +3448,9 @@ export default function App() {
                     onToggleDynamicTone={handleToggleDynamicTone}
                     onLoadPopularCollection={stableHandleLoadPopularCollection}
                     onLogout={stableHandleFullLogout}
+                    blockedUserIds={blockedUserIds}
+                    onUnblockUser={handleUnblockUser}
+                    onDeleteAccount={stableHandleDeleteAccount}
                     shouldOpenSettings={shouldOpenProfileSettings}
                     onConsumeOpenSettings={stableHandleConsumeOpenSettings}
                     onPickSongForSignatureSlot={stableHandlePickSongForSignatureSlot}

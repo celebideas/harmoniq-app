@@ -1110,3 +1110,20 @@ export async function markCloudConversationRead(
     // Non-fatal if offline
   }
 }
+
+/**
+ * Deletes the signed-in user's public profile and private account metadata in Firestore.
+ * Required for Apple App Store (5.1.1v) & Google Play Data Deletion compliance.
+ */
+export async function deleteCloudAccountData(uid: string): Promise<void> {
+  if (!uid) return;
+  try {
+    await Promise.allSettled([
+      deleteDoc(doc(db, 'publicProfiles', uid)),
+      deleteDoc(doc(db, 'users', uid, 'private', 'account')),
+    ]);
+  } catch {
+    // Non-fatal if already removed or offline
+  }
+}
+

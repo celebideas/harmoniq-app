@@ -9,7 +9,6 @@ import {
   Send,
   Video,
   Disc3,
-  Link2,
   RotateCcw,
   RotateCw,
   Headphones,
@@ -20,9 +19,22 @@ import {
   Zap,
   ChevronDown,
   Radio,
+  Share2,
+  Sparkles,
+  Trash2,
+  Flame,
+  ExternalLink,
+  Compass,
 } from 'lucide-react';
-import { Song, LoungeUser, PlatformType, PrivacyMode, ActiveCoListenSession } from '../types';
-import { SAMPLE_SONGS, INITIAL_LOUNGE_USERS } from '../data/mockData';
+import {
+  Song,
+  LoungeUser,
+  PlatformType,
+  PrivacyMode,
+  ActiveCoListenSession,
+  UserProfile,
+} from '../types';
+import { SAMPLE_SONGS } from '../data/mockData';
 import { TimelineTrack } from './TimelineTrack';
 import { ytController } from '../services/youtubePlayerController';
 import { soundEngine } from '../services/soundEngine';
@@ -40,20 +52,24 @@ import {
   realtimePresence,
   ReactionEmoji,
 } from '../services/realtimePresenceService';
-
-interface VibeNote {
-  id: string;
-  userInitials: string;
-  userName: string;
-  avatarGradient: string;
-  avatarUrl?: string;
-  second: number;
-  note: string;
-  isMine?: boolean;
-  userRef?: LoungeUser;
-}
-
-const VIBE_NOTES_STORAGE_KEY = 'lisphere_vibe_notes_by_song';
+import {
+  getCompanionPlatformLinks,
+  getSongCanonicalKey,
+} from '../services/canonicalTrackService';
+import {
+  MOMENT_MOOD_TAGS,
+  MomentDrop,
+  MomentMoodTag,
+  DailyMomentDrop,
+  getMomentDropsForSong,
+  createMomentDrop,
+  toggleMomentDropLike,
+  deleteMomentDrop,
+  getTodayDailyDrop,
+  saveTodayDailyDrop,
+  getDailyDropStreak,
+} from '../services/momentDropsService';
+import { MomentAuraShareModal, MomentShareData } from './MomentAuraShareModal';
 
 const formatTimeShort = (secs: number) => {
   const safe = Math.max(0, Math.floor(secs || 0));
@@ -61,6 +77,9 @@ const formatTimeShort = (secs: number) => {
   const s = safe % 60;
   return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
 };
+
+const getMoodLabel = (tag: MomentMoodTag): string =>
+  MOMENT_MOOD_TAGS.find((t) => t.id === tag)?.label || 'Gece';
 
 interface KlipControlStripProps {
   currentSong: Song;
@@ -109,7 +128,7 @@ const KlipControlStrip: React.FC<KlipControlStripProps> = React.memo(
             style={{
               background: `linear-gradient(to right, var(--m3-tonal-primary, #D8EE78) 0%, var(--m3-tonal-primary, #D8EE78) ${progressPct}%, rgba(255,255,255,0.16) ${progressPct}%, rgba(255,255,255,0.16) 100%)`,
             }}
-            className="flex-1 h-1.5 rounded-full appearance-none cursor-pointer accent-white focus:outline-none"
+            className="flex-1 h-1.5 rounded-full appearance-none cursor-pointer accent-[var(--m3-tonal-primary,#D8EE78)] focus:outline-none"
           />
           <span className="text-xs tabular-nums font-medium text-white/65 shrink-0">
             {formatTimeShort(clampedSec)} / {formatTimeShort(totalDur)}
@@ -181,7 +200,7 @@ const KlipControlStrip: React.FC<KlipControlStripProps> = React.memo(
 );
 KlipControlStrip.displayName = 'KlipControlStrip';
 
-const REACTIONS_STORAGE_KEY = 'lisphere_song_reactions_v1';
+const REACTIONS_STORAGE_KEY = 'lisphere_song_reactions_v2';
 
 const REACTION_ITEMS: ReadonlyArray<{
   key: 'fire' | 'guitar' | 'heart' | 'bolt';
@@ -206,26 +225,13 @@ interface ReactionBurst {
   driftPx: number;
 }
 
-function getBaselineReactionCounts(songId: string): ReactionCountMap {
-  let hash = 0;
-  for (let i = 0; i < songId.length; i++) {
-    hash = (hash * 31 + songId.charCodeAt(i)) >>> 0;
-  }
-  return {
-    fire: 14 + (hash % 24),
-    guitar: 9 + ((hash >>> 4) % 18),
-    heart: 22 + ((hash >>> 8) % 32),
-    bolt: 8 + ((hash >>> 12) % 15),
-  };
-}
-
-function readPersistedReactionTaps(songId: string): Partial<ReactionCountMap> {
+function readPersistedReactionTaps(trackKey: string): Partial<ReactionCountMap> {
   if (typeof window === 'undefined') return {};
   try {
     const raw = localStorage.getItem(REACTIONS_STORAGE_KEY);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
-    const entry = parsed && typeof parsed === 'object' ? parsed[songId] : null;
+    const entry = parsed && typeof parsed === 'object' ? parsed[trackKey] : null;
     if (entry && typeof entry === 'object') return entry;
   } catch {
     // ignore storage errors
@@ -233,14 +239,14 @@ function readPersistedReactionTaps(songId: string): Partial<ReactionCountMap> {
   return {};
 }
 
-function persistReactionTap(songId: string, key: ReactionKey, nextTapCount: number) {
+function persistReactionTap(trackKey: string, key: ReactionKey, nextTapCount: number) {
   if (typeof window === 'undefined') return;
   try {
     const raw = localStorage.getItem(REACTIONS_STORAGE_KEY);
     const parsed = raw ? JSON.parse(raw) : {};
     const root = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
-    const songEntry = root[songId] && typeof root[songId] === 'object' ? root[songId] : {};
-    root[songId] = { ...songEntry, [key]: nextTapCount };
+    const songEntry = root[trackKey] && typeof root[trackKey] === 'object' ? root[trackKey] : {};
+    root[trackKey] = { ...songEntry, [key]: nextTapCount };
     localStorage.setItem(REACTIONS_STORAGE_KEY, JSON.stringify(root));
   } catch {
     // ignore quota errors
@@ -249,20 +255,19 @@ function persistReactionTap(songId: string, key: ReactionKey, nextTapCount: numb
 
 const QuietReactionStrip: React.FC<{ song: Song; senderName?: string }> = React.memo(
   ({ song, senderName = 'Dinleyici' }) => {
+    const trackKey = getSongCanonicalKey(song);
     const [tapsByKey, setTapsByKey] = useState<Partial<ReactionCountMap>>(() =>
-      readPersistedReactionTaps(song.id)
+      readPersistedReactionTaps(trackKey)
     );
     const [activeBurstKey, setActiveBurstKey] = useState<ReactionKey | null>(null);
     const [bursts, setBursts] = useState<ReactionBurst[]>([]);
     const timersRef = useRef<number[]>([]);
 
-    const baseline = useMemo(() => getBaselineReactionCounts(song.id), [song.id]);
-
     useEffect(() => {
-      setTapsByKey(readPersistedReactionTaps(song.id));
+      setTapsByKey(readPersistedReactionTaps(trackKey));
       setActiveBurstKey(null);
       setBursts([]);
-    }, [song.id]);
+    }, [trackKey]);
 
     useEffect(() => {
       return () => {
@@ -305,7 +310,7 @@ const QuietReactionStrip: React.FC<{ song: Song; senderName?: string }> = React.
       const liveSec = Math.round(getPlaybackTime().currentTime);
       setTapsByKey((prev) => {
         const nextCount = (prev[item.key] || 0) + 1;
-        persistReactionTap(song.id, item.key, nextCount);
+        persistReactionTap(trackKey, item.key, nextCount);
         return { ...prev, [item.key]: nextCount };
       });
       setActiveBurstKey(item.key);
@@ -324,7 +329,7 @@ const QuietReactionStrip: React.FC<{ song: Song; senderName?: string }> = React.
     };
 
     return (
-      <div aria-label="Canlı Frekans Tepkileri" className="relative inline-flex items-center gap-1.5">
+      <div aria-label="Canlı Saniye Tepkileri" className="relative inline-flex items-center gap-1.5">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-full h-14 overflow-visible z-30"
@@ -348,14 +353,14 @@ const QuietReactionStrip: React.FC<{ song: Song; senderName?: string }> = React.
         </div>
 
         {REACTION_ITEMS.map((item, idx) => {
-          const count = baseline[item.key] + (tapsByKey[item.key] || 0);
-          const hasTap = (tapsByKey[item.key] || 0) > 0;
+          const count = tapsByKey[item.key] || 0;
+          const hasTap = count > 0;
           return (
             <button
               key={item.key}
               type="button"
               onClick={() => handleTriggerReaction(item, idx)}
-              aria-label={`${item.label} tepkisi gönder (${count})`}
+              aria-label={`${item.label} tepkisi gönder${count > 0 ? ` (${count})` : ''}`}
               aria-pressed={hasTap}
               className={`m3e-tone-transition inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer active:scale-95 border ${
                 hasTap || activeBurstKey === item.key
@@ -368,7 +373,7 @@ const QuietReactionStrip: React.FC<{ song: Song; senderName?: string }> = React.
               ) : (
                 <span className="text-xs leading-none">{item.emoji}</span>
               )}
-              <span className="tabular-nums">{count}</span>
+              {count > 0 && <span className="tabular-nums">{count}</span>}
             </button>
           );
         })}
@@ -378,45 +383,78 @@ const QuietReactionStrip: React.FC<{ song: Song; senderName?: string }> = React.
 );
 QuietReactionStrip.displayName = 'QuietReactionStrip';
 
-const InlineNoteComposer: React.FC<{
-  customNoteText: string;
-  onChangeCustomNoteText: (val: string) => void;
-  onSubmitNote: (e: React.FormEvent) => void;
-}> = React.memo(({ customNoteText, onChangeCustomNoteText, onSubmitNote }) => {
+const MomentDropComposer: React.FC<{
+  noteText: string;
+  selectedMood: MomentMoodTag;
+  onChangeNoteText: (val: string) => void;
+  onChangeMood: (mood: MomentMoodTag) => void;
+  onSubmitDrop: (e: React.FormEvent) => void;
+}> = React.memo(({ noteText, selectedMood, onChangeNoteText, onChangeMood, onSubmitDrop }) => {
   const { currentTime } = usePlaybackTime();
   const activeSec = Math.floor(currentTime);
 
   return (
-    <form
-      onSubmit={onSubmitNote}
-      className="pt-3 mt-2 border-t border-white/[0.07] flex items-center gap-2"
-    >
-      <input
-        type="text"
-        value={customNoteText}
-        onChange={(e) => onChangeCustomNoteText(e.target.value)}
-        placeholder={`${formatTimeShort(activeSec)} anına bir not bırak...`}
-        maxLength={100}
-        className="flex-1 min-w-0 h-9 px-3 rounded-full bg-white/[0.04] border border-white/[0.09] focus:border-white/25 text-xs text-white placeholder:text-white/35 focus:outline-none transition"
-      />
-      <button
-        type="submit"
-        disabled={!customNoteText.trim()}
-        className="w-9 h-9 rounded-full m3-tonal-cta flex items-center justify-center shrink-0 active:scale-95 transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
-        title="Anı bırak"
-        aria-label="Anı bırak"
-      >
-        <Send className="w-3.5 h-3.5" strokeWidth={1.9} />
-      </button>
+    <form onSubmit={onSubmitDrop} className="space-y-2.5 pt-2.5 border-t border-white/[0.07]">
+      {/* Compact Mood Chips */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+          {MOMENT_MOOD_TAGS.map((tag) => {
+            const active = selectedMood === tag.id;
+            return (
+              <button
+                key={tag.id}
+                type="button"
+                onClick={() => {
+                  triggerHaptic(8);
+                  onChangeMood(tag.id);
+                }}
+                className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition cursor-pointer shrink-0 ${
+                  active
+                    ? 'm3-tonal-cta shadow-sm'
+                    : 'bg-white/[0.04] hover:bg-white/[0.09] text-[#ABA79E] hover:text-[#F6F5F1] border border-white/[0.07]'
+                }`}
+              >
+                {tag.label}
+              </button>
+            );
+          })}
+        </div>
+        <span className="m3e-tone-transition text-[11px] font-bold tabular-nums text-[var(--m3-tonal-primary,#D8EE78)] shrink-0">
+          @{formatTimeShort(activeSec)}
+        </span>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <input
+          type="text"
+          value={noteText}
+          onChange={(e) => onChangeNoteText(e.target.value)}
+          placeholder={`${formatTimeShort(activeSec)} anına bir saniye izi bırak...`}
+          maxLength={160}
+          className="flex-1 min-w-0 h-10 px-3.5 rounded-full bg-[#121210]/65 border border-white/[0.10] focus:border-[var(--m3-tonal-primary,#D8EE78)] text-xs text-white placeholder:text-white/40 focus:outline-none transition"
+        />
+        <button
+          type="submit"
+          disabled={!noteText.trim()}
+          className="w-10 h-10 rounded-full m3-tonal-cta flex items-center justify-center shrink-0 active:scale-95 transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed shadow-sm"
+          title="Saniye izi bırak"
+          aria-label="Saniye izi bırak"
+        >
+          <Send className="w-4 h-4" strokeWidth={2} />
+        </button>
+      </div>
     </form>
   );
 });
-InlineNoteComposer.displayName = 'InlineNoteComposer';
+MomentDropComposer.displayName = 'MomentDropComposer';
 
 interface Props {
   currentSong: Song | null;
   mySecond?: number;
   users: LoungeUser[];
+  userProfile?: UserProfile;
+  blockedUserIds?: string[];
+  onOpenCuratedRooms?: () => void;
   activePlatform: PlatformType;
   privacyMode: PrivacyMode;
   onChangePrivacyMode: (mode: PrivacyMode) => void;
@@ -463,12 +501,14 @@ interface Props {
 export const LiveLoungeTab: React.FC<Props> = React.memo(({
   currentSong,
   users,
+  userProfile,
+  blockedUserIds = [],
+  onOpenCuratedRooms,
   privacyMode,
   onSelectUser,
   onDirectChat,
   onSeekSecond,
   onOpenSongPicker,
-  onOpenYouTubeConnect,
   onOpenNowPlaying,
   onOpenRoomListeners,
   isPlaying,
@@ -489,7 +529,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
   onStartCoListen,
   onSuggestCoListenSong,
   onLeaveCoListen,
-  nearbyFrequencyUsers,
+  nearbyFrequencyUsers = [],
   externalSyncSource = null,
   externalSyncState = null,
   audioOutputMode = 'external',
@@ -500,7 +540,6 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
   const isDesktop = useIsDesktop();
   const mobileMemoriesRef = useRef<HTMLElement>(null);
 
-  // Memoize YouTube iframe URL ONLY by videoId so play/pause/seek NEVER reloads the iframe
   const ytIframeSrc = useMemo(() => {
     if (!currentSong?.youtubeVideoId) return '';
     const origin =
@@ -514,159 +553,62 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
     ytController.setActiveVideoId(currentSong?.youtubeVideoId || null);
   }, [currentSong?.youtubeVideoId]);
 
-  const [vibeNotesBySong, setVibeNotesBySong] = useState<Record<string, VibeNote[]>>(() => {
-    if (typeof window === 'undefined') return {};
-    try {
-      const saved = localStorage.getItem(VIBE_NOTES_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-          return parsed;
-        }
-      }
-    } catch {
-      // ignore storage errors
-    }
-    return {};
-  });
+  const canonicalKey = useMemo(() => getSongCanonicalKey(currentSong), [currentSong]);
 
-  const activeSongNotes: VibeNote[] = useMemo(() => {
-    if (!currentSong?.id) return [];
-    const raw = vibeNotesBySong[currentSong.id] || [];
-    return raw.map((v) => {
-      if (v.isMine || v.userRef) return v;
-      const matched = users.find(
-        (u) =>
-          u.name.toLowerCase().includes(v.userName.toLowerCase()) ||
-          v.userName.toLowerCase().includes(u.name.toLowerCase()) ||
-          u.avatarSeed === v.userInitials
-      );
-      return matched ? { ...v, userRef: matched, avatarUrl: v.avatarUrl || matched.avatarUrl } : v;
-    });
-  }, [currentSong?.id, vibeNotesBySong, users]);
-
+  // Real persisted Moment Drops for current canonical track
+  const [momentDrops, setMomentDrops] = useState<MomentDrop[]>(() =>
+    getMomentDropsForSong(currentSong, blockedUserIds)
+  );
   const [customNoteText, setCustomNoteText] = useState('');
+  const [selectedMood, setSelectedMood] = useState<MomentMoodTag>('gece');
   const [showKlipMode, setShowKlipMode] = useState(false);
-  const [isMobileMemoriesOpen, setIsMobileMemoriesOpen] = useState(false);
+  const [isMobileMemoriesOpen, setIsMobileMemoriesOpen] = useState(true);
+
+  // "Bugünün Saniyesi" Daily Ritual State
+  const [todayDailyDrop, setTodayDailyDrop] = useState<DailyMomentDrop | null>(() =>
+    getTodayDailyDrop()
+  );
+  const [dailyStreak, setDailyStreak] = useState<number>(() => getDailyDropStreak());
+
+  // 1-Click Shareable M3E Moment Story Card Modal State
+  const [shareMomentPayload, setShareMomentPayload] = useState<MomentShareData | null>(null);
+
+  useEffect(() => {
+    setMomentDrops(getMomentDropsForSong(currentSong, blockedUserIds));
+  }, [canonicalKey, currentSong, blockedUserIds]);
 
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
   const [swipeHint, setSwipeHint] = useState<'next' | 'prev' | null>(null);
 
-  const displayUsers = useMemo(
+  const authorName =
+    userProfile?.youtubeAccount?.name || userProfile?.name || 'Sen';
+  const authorHandle = userProfile?.youtubeAccount?.handle || '@lisphere';
+  const authorInitials = useMemo(
     () =>
-      privacyMode === 'friends_only'
-        ? users.filter((u) => u.friendStatus === 'friends')
-        : users,
-    [privacyMode, users]
+      authorName
+        .split(/\s+/)
+        .map((w) => w[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase() || 'SN',
+    [authorName]
   );
 
-  // Deduplicated pool of portrait-bearing listeners for Saniye Anıları & Aynı Frekansta
-  const socialPool = useMemo(() => {
-    const base =
-      displayUsers.length > 0
-        ? displayUsers
-        : nearbyFrequencyUsers && nearbyFrequencyUsers.length > 0
-        ? nearbyFrequencyUsers
-        : INITIAL_LOUNGE_USERS;
+  // Strictly genuine real-time listeners only (ZERO fake seed users!)
+  const realStageUsers = useMemo(() => {
+    const filtered = users.filter((u) => u.isRealUser);
+    return privacyMode === 'friends_only'
+      ? filtered.filter((u) => u.friendStatus === 'friends')
+      : filtered;
+  }, [privacyMode, users]);
 
-    const seen = new Set<string>();
-    const merged: LoungeUser[] = [];
-    for (const u of [...base, ...INITIAL_LOUNGE_USERS]) {
-      if (seen.has(u.id)) continue;
-      seen.add(u.id);
-      merged.push(u);
-    }
-    return merged;
-  }, [displayUsers, nearbyFrequencyUsers]);
-
-  // Editorial Saniye Anıları rows (combines user notes + live listener poetic timestamp notes)
-  const editorialMemories = useMemo(() => {
-    const rows: Array<{
-      id: string;
-      second: number;
-      quote: string;
-      userName: string;
-      userRef?: LoungeUser;
-    }> = [];
-
-    for (const v of activeSongNotes.slice(0, 3)) {
-      rows.push({
-        id: v.id,
-        second: v.second,
-        quote: v.note,
-        userName: v.userName,
-        userRef: v.userRef,
-      });
-    }
-
-    const needed = Math.max(0, 3 - rows.length);
-    const safeDuration = Math.max(60, currentSong?.durationSeconds || 240);
-    const fallbackSecs = [
-      Math.round(safeDuration * 0.34),
-      Math.round(safeDuration * 0.48),
-      Math.round(safeDuration * 0.64),
-    ];
-
-    if (displayUsers.length > 0) {
-      const seedListeners = displayUsers
-        .filter((u) => Boolean(u.statusBubble) && !rows.some((r) => r.userRef?.id === u.id))
-        .slice(0, needed);
-
-      seedListeners.forEach((u, idx) => {
-        const clampedSec = Math.min(safeDuration - 8, u.currentSecond || fallbackSecs[idx]);
-        rows.push({
-          id: `mem-${currentSong?.id || 'room'}-${u.id}`,
-          second: clampedSec,
-          quote: u.statusBubble || 'Bu geçiş her dinleyişte bambaşka hissettiriyor...',
-          userName: u.name.split(' ')[0],
-          userRef: u,
-        });
-      });
-    } else if (needed > 0 && currentSong) {
-      const markers = (currentSong.timelineMarkers || []).slice(0, needed);
-      if (markers.length > 0) {
-        markers.forEach((m, idx) => {
-          const seedUser = socialPool[idx % Math.max(1, socialPool.length)];
-          rows.push({
-            id: `marker-${currentSong.id}-${idx}`,
-            second: Math.min(safeDuration - 8, Math.max(5, m.second)),
-            quote: `${m.label} — ${currentSong.title}`,
-            userName: seedUser ? seedUser.name.split(' ')[0] : 'Dinleyici',
-            userRef: seedUser,
-          });
-        });
-      } else {
-        const defaultQuotes = [
-          `${currentSong.artist} girişinde atmosfer hemen yakalıyor...`,
-          `Nakarat geçişi bu saatte ayrı hissettiriyor.`,
-          `Son bölümdeki düzenleme kulaklıkta çok temiz.`,
-        ];
-        for (let idx = 0; idx < needed; idx++) {
-          const seedUser = socialPool[idx % Math.max(1, socialPool.length)];
-          rows.push({
-            id: `track-mem-${currentSong.id}-${idx}`,
-            second: fallbackSecs[idx],
-            quote: defaultQuotes[idx % defaultQuotes.length],
-            userName: seedUser ? seedUser.name.split(' ')[0] : 'Dinleyici',
-            userRef: seedUser,
-          });
-        }
-      }
-    }
-
-    return rows;
-  }, [activeSongNotes, displayUsers, socialPool, currentSong]);
-
-  // 4 clean rows for Desktop "Aynı Frekansta" list
-  const sameFrequencyRows = useMemo(() => {
-    return socialPool.slice(0, 4).map((u, idx) => {
-      const roomSong =
-        (displayUsers.some((du) => du.id === u.id) && currentSong) ||
-        SAMPLE_SONGS[idx % SAMPLE_SONGS.length];
-      return { user: u, roomSong };
-    });
-  }, [socialPool, displayUsers, currentSong]);
+  const realNearbyUsers = useMemo(() => {
+    const seen = new Set(realStageUsers.map((u) => u.id));
+    return nearbyFrequencyUsers
+      .filter((u) => u.isRealUser && !seen.has(u.id))
+      .slice(0, 4);
+  }, [nearbyFrequencyUsers, realStageUsers]);
 
   const handleTimelineCoListen = useCallback(
     (u: LoungeUser) => {
@@ -677,36 +619,109 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
     [onStartCoListen, currentSong]
   );
 
-  const handleSendCustomNote = (e: React.FormEvent) => {
+  const handleSubmitMomentDrop = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!currentSong?.id) return;
+    if (!currentSong) return;
     const trimmed = customNoteText.trim();
     if (!trimmed) return;
 
     triggerHaptic(20);
     const sec = Math.round(getPlaybackTime().currentTime);
-    const newVibe: VibeNote = {
-      id: `vibe-${Date.now()}`,
-      userInitials: 'SN',
-      userName: 'Sen',
-      avatarGradient: 'from-zinc-700 to-zinc-900',
+    const created = createMomentDrop({
+      song: currentSong,
       second: sec,
-      note: trimmed,
-      isMine: true,
-    };
-
-    setVibeNotesBySong((prev) => {
-      const existing = prev[currentSong.id] || [];
-      const nextMap = { ...prev, [currentSong.id]: [newVibe, ...existing] };
-      try {
-        localStorage.setItem(VIBE_NOTES_STORAGE_KEY, JSON.stringify(nextMap));
-      } catch {
-        // ignore storage errors
-      }
-      return nextMap;
+      text: trimmed,
+      moodTag: selectedMood,
+      authorId: 'me',
+      authorName,
+      authorInitials,
+      authorAvatarUrl: userProfile?.avatarUrl || undefined,
     });
+    if (!created) return;
+
+    setMomentDrops(getMomentDropsForSong(currentSong, blockedUserIds));
     setCustomNoteText('');
-    onShowToast?.(`Notun ${formatTimeShort(sec)} anına bırakıldı.`);
+    onShowToast?.(`Saniye izin ${formatTimeShort(sec)} anına bırakıldı.`);
+  };
+
+  const handleToggleDropLike = (drop: MomentDrop) => {
+    triggerHaptic(12);
+    const updated = toggleMomentDropLike(drop.trackKey, drop.id);
+    setMomentDrops(updated);
+  };
+
+  const handleDeleteDrop = (drop: MomentDrop) => {
+    triggerHaptic(10);
+    const updated = deleteMomentDrop(drop.trackKey, drop.id);
+    setMomentDrops(updated);
+    onShowToast?.('Saniye izi kaldırıldı.');
+  };
+
+  const handleLockTodayDailyDrop = () => {
+    if (!currentSong) return;
+    triggerHaptic(22);
+    const sec = Math.round(getPlaybackTime().currentTime);
+    const note =
+      customNoteText.trim() ||
+      momentDrops[0]?.text ||
+      `${currentSong.title} · tam ${formatTimeShort(sec)} anı.`;
+    const saved = saveTodayDailyDrop({
+      song: currentSong,
+      second: sec,
+      note,
+      moodTag: selectedMood,
+    });
+    if (!saved) return;
+    setTodayDailyDrop(saved);
+    setDailyStreak(getDailyDropStreak());
+    onShowToast?.(`Bugünün Saniyesi sabitlendi (${formatTimeShort(sec)}).`);
+  };
+
+  const handleOpenCurrentMomentShare = (explicitDrop?: MomentDrop, isDaily = false) => {
+    if (!currentSong) return;
+    triggerHaptic(14);
+    const sec = explicitDrop ? explicitDrop.second : Math.round(getPlaybackTime().currentTime);
+    setShareMomentPayload({
+      song: currentSong,
+      second: sec,
+      quote: explicitDrop?.text || customNoteText.trim() || momentDrops[0]?.text || '',
+      moodLabel: getMoodLabel(explicitDrop?.moodTag || selectedMood),
+      isDailyDrop: isDaily,
+      authorName,
+      authorHandle,
+    });
+  };
+
+  const handleOpenDailyDropShare = () => {
+    if (!todayDailyDrop) return;
+    triggerHaptic(14);
+    const songObj: Song = {
+      id: todayDailyDrop.songId,
+      title: todayDailyDrop.title,
+      artist: todayDailyDrop.artist,
+      album: todayDailyDrop.album || '',
+      genre: 'Alternatif',
+      rawMediaTitle: `${todayDailyDrop.artist} - ${todayDailyDrop.title}`,
+      coverUrl: todayDailyDrop.coverUrl,
+      coverGradient: todayDailyDrop.coverGradient,
+      durationSeconds: todayDailyDrop.durationSeconds,
+      bpm: 118,
+      keyNote: 'Am',
+      catalogNumber: 'DAILY-DROP',
+      releaseYear: 2026,
+      soundType: 'indie',
+      timelineMarkers: [],
+      lyrics: [],
+    };
+    setShareMomentPayload({
+      song: songObj,
+      second: todayDailyDrop.second,
+      quote: todayDailyDrop.note,
+      moodLabel: getMoodLabel(todayDailyDrop.moodTag),
+      isDailyDrop: true,
+      authorName,
+      authorHandle,
+    });
   };
 
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -736,7 +751,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
     }
   };
 
-  // IDLE STATE — Olgun Kinetik M3E Sanctuary Welcome
+  // IDLE STATE — Clean Welcome
   if (!currentSong) {
     return (
       <div className="flex-1 flex flex-col justify-center px-5 sm:px-8 lg:px-12 py-8 max-w-xl lg:max-w-[1160px] mx-auto w-full relative select-none space-y-10">
@@ -754,10 +769,10 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
 
           <div className="space-y-2.5 max-w-lg">
             <h1 className="font-editorial text-3xl sm:text-5xl text-[#F6F5F1] leading-[1.08]">
-              Sahnen Hazır
+              Şarkıların Saniyelerinde Buluş
             </h1>
             <p className="text-sm text-[#ABA79E] leading-relaxed">
-              Bir parça seçip dalgalı zaman rayına katıl; aynı saniyede aynı müziği hisseden dinleyicilerle sessizce buluş.
+              Bir parça seçip en vurucu saniyesine iz bırak, Bugünün Saniyesi’ni paylaş ya da küresel saatle akan canlı frekans odalarına katıl.
             </p>
           </div>
 
@@ -771,29 +786,28 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
               className="m3-tonal-cta w-full sm:w-auto min-h-[48px] px-7 py-2.5 rounded-full font-semibold text-sm active:scale-[0.97] transition cursor-pointer flex items-center justify-center gap-2 shadow-[0_10px_32px_rgba(var(--m3-tonal-primary-rgb,216,238,120),0.22)]"
             >
               <Search className="w-4 h-4" strokeWidth={2} />
-              <span>Şarkı Ara ve Başlat</span>
+              <span>Şarkı Ara ve İz Bırak</span>
             </button>
 
-            {onOpenYouTubeConnect && (
+            {onOpenCuratedRooms && (
               <button
                 type="button"
                 onClick={() => {
                   triggerHaptic(15);
-                  onOpenYouTubeConnect();
+                  onOpenCuratedRooms();
                 }}
                 className="ls-vinyl-join-btn w-full sm:w-auto min-h-[48px] px-6 py-2.5 rounded-full font-medium text-sm active:scale-[0.97] cursor-pointer flex items-center justify-center gap-2"
               >
-                <Link2 className="w-4 h-4" strokeWidth={1.8} />
-                <span>YouTube Music Bağla</span>
+                <Radio className="w-4 h-4" strokeWidth={1.8} />
+                <span>Canlı Frekans Odaları</span>
               </button>
             )}
           </div>
         </section>
 
-        {/* Quiet Vinyl Sleeve Quick-Start Row */}
-        <section aria-label="Hızlı Dinleme" className="space-y-3.5">
+        <section aria-label="Hızlı Başlat" className="space-y-3.5">
           <div className="text-xs uppercase tracking-[0.14em] text-[#ABA79E]/75 font-semibold text-center sm:text-left">
-            Plaktan Hemen Başlat
+            Hemen Bir Parça Aç
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
             {SAMPLE_SONGS.slice(0, 5).map((track) => (
@@ -831,14 +845,273 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
     );
   }
 
-  const leadMemory = editorialMemories[0];
-  const leadJoinUser = sameFrequencyRows[0];
-  const leadNamesLabel = socialPool
-    .slice(0, 2)
-    .map((u) => u.name.split(' ')[0])
-    .join(', ');
-  const othersCount = Math.max(1, displayUsers.length - 1);
-  const liveCount = Math.max(2, displayUsers.length + 1);
+  const companionLinks = getCompanionPlatformLinks(currentSong);
+
+  const renderMomentDropsList = () => (
+    <div className="space-y-2">
+      {momentDrops.length === 0 ? (
+        <div className="rounded-2xl bg-white/[0.025] border border-dashed border-white/[0.10] p-4 text-center space-y-1.5">
+          <p className="text-xs font-medium text-[#F6F5F1]/85">
+            Bu parçada henüz saniye izi yok.
+          </p>
+          <p className="text-[11px] text-[#ABA79E] leading-relaxed">
+            Seni yakalayan saniyede aşağıdan ilk izi bırak; dalga formunda kalıcı olarak parlasın.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-2 max-h-[240px] overflow-y-auto no-scrollbar pr-0.5">
+          {momentDrops.map((drop) => (
+            <div
+              key={drop.id}
+              className="px-3 py-2.5 rounded-[16px] bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.06] transition-colors space-y-1.5"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic(12);
+                    onSeekSecond(drop.second);
+                    onShowToast?.(`${formatTimeShort(drop.second)} anına sarıldı`);
+                  }}
+                  className="flex items-baseline gap-2 text-left min-w-0 flex-1 cursor-pointer group"
+                >
+                  <span className="m3e-tone-transition px-2 py-0.5 rounded-full text-[11px] tabular-nums font-bold bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.15)] text-[var(--m3-tonal-primary,#D8EE78)] shrink-0">
+                    {formatTimeShort(drop.second)}
+                  </span>
+                  <p className="text-[12.5px] text-[#F6F5F1]/90 group-hover:text-white leading-snug break-words">
+                    “{drop.text}”
+                  </p>
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 pl-0.5 text-[11px] text-[#ABA79E]">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="font-medium text-[#F6F5F1]/75 truncate">
+                    {drop.authorName}
+                  </span>
+                  <span>·</span>
+                  <span className="px-1.5 py-0.5 rounded-md bg-white/[0.05] text-[10px]">
+                    {getMoodLabel(drop.moodTag)}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleToggleDropLike(drop)}
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full transition cursor-pointer ${
+                      drop.likedByMe
+                        ? 'text-[var(--m3-tonal-primary,#D8EE78)] bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)]'
+                        : 'text-[#ABA79E] hover:text-white hover:bg-white/[0.06]'
+                    }`}
+                    aria-label="İzi beğen"
+                  >
+                    <Heart className={`w-3 h-3 ${drop.likedByMe ? 'fill-current' : ''}`} />
+                    {drop.likesCount > 0 && (
+                      <span className="tabular-nums text-[10px] font-semibold">
+                        {drop.likesCount}
+                      </span>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleOpenCurrentMomentShare(drop, false)}
+                    className="p-1 rounded-full text-[#ABA79E] hover:text-white hover:bg-white/[0.06] transition cursor-pointer"
+                    title="Bu izi 9:16 Story kartı olarak paylaş"
+                    aria-label="İzi kart olarak paylaş"
+                  >
+                    <Share2 className="w-3 h-3" />
+                  </button>
+
+                  {drop.isMine && (
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteDrop(drop)}
+                      className="p-1 rounded-full text-[#ABA79E] hover:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer"
+                      title="İzi sil"
+                      aria-label="İzi sil"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
+  const renderDailyRitualBlock = () => (
+    <section
+      aria-label="Bugünün Saniyesi"
+      className="pt-4 border-t border-white/[0.08] space-y-2.5"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5">
+          <Sparkles className="w-3.5 h-3.5 text-[var(--m3-tonal-primary,#D8EE78)]" />
+          <h2 className="text-[13px] font-semibold text-[#F6F5F1] tracking-tight">
+            Bugünün Saniyesi
+          </h2>
+        </div>
+        {dailyStreak > 0 && (
+          <span className="m3e-tone-transition inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] text-[var(--m3-tonal-primary,#D8EE78)]">
+            <Flame className="w-3 h-3" />
+            <span>{dailyStreak} gün seri</span>
+          </span>
+        )}
+      </div>
+
+      {todayDailyDrop ? (
+        <div className="p-3 rounded-2xl bg-[#121210]/55 border border-white/[0.07] space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="text-xs font-semibold text-[#F6F5F1] truncate">
+                {todayDailyDrop.title}
+              </div>
+              <div className="text-[11px] text-[#ABA79E] truncate">
+                {todayDailyDrop.artist} ·{' '}
+                <span className="tabular-nums text-[var(--m3-tonal-primary,#D8EE78)] font-semibold">
+                  {formatTimeShort(todayDailyDrop.second)}
+                </span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleOpenDailyDropShare}
+              className="m3-tonal-cta px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 inline-flex items-center gap-1 cursor-pointer shadow-sm"
+            >
+              <Share2 className="w-3 h-3" />
+              <span>Paylaş</span>
+            </button>
+          </div>
+          <p className="text-[11.5px] italic text-[#F6F5F1]/80 line-clamp-2">
+            “{todayDailyDrop.note}”
+          </p>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={handleLockTodayDailyDrop}
+          className="w-full p-3 rounded-2xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.08] flex items-center justify-between gap-2.5 text-left transition cursor-pointer group"
+        >
+          <div className="min-w-0">
+            <div className="text-xs font-semibold text-[#F6F5F1]">
+              Günün vurucu saniyesini sabitle
+            </div>
+            <div className="text-[11px] text-[#ABA79E] truncate">
+              {currentSong.title} · şu anki saniyeyi bugünün anı yap
+            </div>
+          </div>
+          <span className="ls-vinyl-join-btn px-3 py-1 rounded-full text-[11px] font-semibold shrink-0 group-hover:text-white">
+            Sabitle
+          </span>
+        </button>
+      )}
+    </section>
+  );
+
+  const renderRealListenersBlock = () => {
+    const combinedReal = [...realStageUsers, ...realNearbyUsers].slice(0, 4);
+    return (
+      <section
+        aria-label="Canlı Dinleyiciler"
+        className="pt-4 border-t border-white/[0.08] space-y-2.5"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-[13px] font-semibold text-[#F6F5F1] tracking-tight">
+            Canlı Frekans
+          </h2>
+          {realStageUsers.length > 0 && onOpenRoomListeners && (
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(10);
+                onOpenRoomListeners();
+              }}
+              className="text-[11px] text-[#ABA79E] hover:text-white transition cursor-pointer tabular-nums"
+            >
+              {realStageUsers.length} gerçek dinleyici
+            </button>
+          )}
+        </div>
+
+        {combinedReal.length > 0 ? (
+          <div className="space-y-2.5">
+            {combinedReal.map((u) => (
+              <div key={`real-${u.id}`} className="flex items-center justify-between gap-3 group">
+                <button
+                  type="button"
+                  onClick={() => onSelectUser(u)}
+                  className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
+                >
+                  <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 ring-1 ring-emerald-400/50 bg-[#272522]">
+                    {u.avatarUrl ? (
+                      <img
+                        src={u.avatarUrl}
+                        alt={u.name}
+                        className="w-full h-full object-cover object-top"
+                      />
+                    ) : (
+                      <div
+                        className={`w-full h-full bg-gradient-to-tr ${u.avatarGradient} flex items-center justify-center text-[11px] font-bold text-white`}
+                      >
+                        {u.avatarSeed}
+                      </div>
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-[#F6F5F1] truncate">
+                      {u.name}
+                    </div>
+                    <div className="text-[11px] text-[#ABA79E] truncate">
+                      {u.currentSong?.title || 'Aktif'} ·{' '}
+                      <span className="tabular-nums">{formatTimeShort(u.currentSecond)}</span>
+                    </div>
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic(14);
+                    if (onStartCoListen) {
+                      onStartCoListen(u, u.currentSong || currentSong, u.currentSecond);
+                    } else {
+                      onSelectUser(u);
+                    }
+                  }}
+                  className="ls-vinyl-join-btn px-3 py-1 rounded-full text-[11px] font-semibold shrink-0 cursor-pointer"
+                >
+                  Katıl
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="flex items-center justify-between gap-2.5 p-3 rounded-2xl bg-white/[0.025] border border-white/[0.06]">
+            <p className="text-[11px] text-[#ABA79E] leading-relaxed">
+              Herkesle aynı saniyede buluşmak için 6 canlı kürasyon odasından birine gir.
+            </p>
+            {onOpenCuratedRooms && (
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(14);
+                  onOpenCuratedRooms();
+                }}
+                className="ls-vinyl-join-btn px-3 py-1.5 rounded-full text-[11px] font-semibold shrink-0 inline-flex items-center gap-1 cursor-pointer"
+              >
+                <Compass className="w-3 h-3" />
+                <span>Odalar</span>
+              </button>
+            )}
+          </div>
+        )}
+      </section>
+    );
+  };
 
   return (
     <div
@@ -905,7 +1178,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
         </div>
       )}
 
-      {/* Active Co-Listen Bar (only shown during live co-listening) */}
+      {/* Active Co-Listen Bar */}
       {activeCoListen && (
         <div className="mb-4 px-4 py-2 rounded-full ls-vinyl-glass flex items-center justify-between gap-3 max-w-2xl mx-auto lg:mx-0 w-full">
           <div className="flex items-center gap-2 min-w-0">
@@ -946,523 +1219,76 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
       )}
 
       {/* =====================================================================
-          MOBILE VIEW (< lg): OLGUN KİNETİK M3E SANCTUARY
+          MOBILE VIEW (< lg)
          ===================================================================== */}
       {!isDesktop ? (
-      <div className="flex flex-col items-center w-full">
-        {/* 1. Unclipped 28px Squircle Album Cover */}
-        <button
-          type="button"
-          onClick={() => {
-            triggerHaptic(12);
-            onOpenNowPlaying();
-          }}
-          className="relative w-[212px] h-[212px] sm:w-[244px] sm:h-[244px] rounded-[28px] overflow-hidden cursor-pointer active:scale-[0.98] transition-transform duration-200 ring-1 ring-white/[0.13] shadow-[0_28px_72px_-14px_rgba(0,0,0,0.88)] bg-[#1E1D1A] shrink-0"
-          title="Tam ekran oynatıcıyı aç"
-          aria-label={`${currentSong.title} tam ekran oynatıcıyı aç`}
-        >
-          {currentSong.coverUrl ? (
-            <img
-              src={currentSong.coverUrl}
-              alt={currentSong.album}
-              onError={(e) => {
-                e.currentTarget.style.display = 'none';
-              }}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <div className={`w-full h-full bg-gradient-to-tr ${currentSong.coverGradient}`} />
-          )}
-        </button>
-
-        {/* 2. Roboto Flex Off-White Editorial Title + Artist + Calm Live Pill */}
-        <div className="w-full text-center mt-4 px-2 space-y-1.5">
-          <div onClick={onOpenNowPlaying} className="cursor-pointer">
-            <h1 className="font-editorial text-[26px] sm:text-[30px] text-[#F6F5F1] leading-[1.1] truncate">
-              {currentSong.title}
-            </h1>
-            <p className="text-[13.5px] text-[#ABA79E] mt-1 truncate">
-              {currentSong.artist}
-              {currentSong.album ? ` · ${currentSong.album}` : ''}
-            </p>
-          </div>
-
-          {onOpenRoomListeners && (
-            <div className="flex justify-center pt-0.5">
-              <button
-                type="button"
-                onClick={() => {
-                  triggerHaptic(10);
-                  onOpenRoomListeners();
+        <div className="flex flex-col items-center w-full">
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic(12);
+              onOpenNowPlaying();
+            }}
+            className="relative w-[206px] h-[206px] sm:w-[238px] sm:h-[238px] rounded-[28px] overflow-hidden cursor-pointer active:scale-[0.98] transition-transform duration-200 ring-1 ring-white/[0.13] shadow-[0_28px_72px_-14px_rgba(0,0,0,0.88)] bg-[#1E1D1A] shrink-0"
+            title="Tam ekran oynatıcıyı aç"
+            aria-label={`${currentSong.title} tam ekran oynatıcıyı aç`}
+          >
+            {currentSong.coverUrl ? (
+              <img
+                src={currentSong.coverUrl}
+                alt={currentSong.album}
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1E1D1A]/85 border border-white/[0.09] hover:border-white/20 text-[11px] font-medium text-[#F6F5F1]/80 transition cursor-pointer active:scale-95"
-              >
-                <span className="m3e-tone-transition w-1.5 h-1.5 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)] shadow-[0_0_8px_rgba(var(--m3-tonal-primary-rgb,216,238,120),0.85)]" />
-                <span className="tabular-nums">{liveCount} canlı</span>
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* 3. Signature M3E Sinusoidal Wavy Scrubber with Floating Listener Portraits */}
-        <div className="w-full mt-2.5">
-          <TimelineTrack
-            song={currentSong}
-            users={displayUsers}
-            isPlaying={isPlaying}
-            privacyMode={privacyMode}
-            variant="waveform"
-            onSelectUser={onSelectUser}
-            onDirectChat={onDirectChat}
-            onSeekSecond={onSeekSecond}
-            candidateSongs={candidateSongs}
-            onWhisperTrack={onWhisperTrack}
-            onShowToast={onShowToast}
-            onStartCoListen={onStartCoListen ? handleTimelineCoListen : undefined}
-          />
-        </div>
-
-        {/* 4. M3E Connected Media Control Button Group (2px inner seams + oversized Morph Play hero) */}
-        <div
-          role="group"
-          aria-label="Medya oynatma kontrolleri"
-          className="mt-3.5 w-full flex items-center justify-center gap-[3px]"
-        >
-          <button
-            type="button"
-            onClick={() => {
-              triggerHaptic(14);
-              onToggleFavorite?.(currentSong);
-            }}
-            className={`m3e-connected-btn m3e-tone-transition h-[50px] w-[48px] rounded-l-[24px] rounded-r-[8px] flex items-center justify-center cursor-pointer ${
-              isFavorite ? '!text-[var(--m3-tonal-primary,#D8EE78)]' : ''
-            }`}
-            title={isFavorite ? 'Favorilerden çıkar' : 'Favorilere ekle'}
-            aria-label={isFavorite ? 'Favorilerden çıkar' : 'Favorilere ekle'}
-          >
-            <Heart className={`w-[18px] h-[18px] ${isFavorite ? 'fill-current' : ''}`} strokeWidth={1.85} />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              triggerHaptic(14);
-              onPrevSong?.();
-            }}
-            className="m3e-connected-btn h-[50px] w-[50px] rounded-[8px] flex items-center justify-center cursor-pointer"
-            title="Önceki şarkı"
-            aria-label="Önceki şarkı"
-          >
-            <SkipBack className="w-5 h-5 fill-current" strokeWidth={1.65} />
-          </button>
-
-          <div className="mx-1">
-            <MorphPlayButton
-              size="lg"
-              isPlaying={isPlaying}
-              isLoading={isAudioLoading}
-              onClick={() => {
-                triggerHaptic(20);
-                onTogglePlay();
-              }}
-              className="!w-[76px] !h-[58px]"
-              ariaLabel={isPlaying ? 'Şarkıyı duraklat' : 'Şarkıyı oynat'}
-              title={isPlaying ? 'Duraklat' : 'Oynat'}
-            />
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              triggerHaptic(14);
-              onNextSong?.();
-            }}
-            className="m3e-connected-btn h-[50px] w-[50px] rounded-[8px] flex items-center justify-center cursor-pointer"
-            title="Sonraki şarkı"
-            aria-label="Sonraki şarkı"
-          >
-            <SkipForward className="w-5 h-5 fill-current" strokeWidth={1.65} />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              triggerHaptic(10);
-              onOpenSongPicker();
-            }}
-            className="m3e-connected-btn h-[50px] w-[48px] rounded-l-[8px] rounded-r-[24px] flex items-center justify-center cursor-pointer"
-            title="Şarkı ara veya değiştir"
-            aria-label="Şarkı ara"
-          >
-            <Search className="w-[18px] h-[18px]" strokeWidth={1.85} />
-          </button>
-        </div>
-
-        {/* 5. Calm Tonal Grouped "Saniye Anıları" Card (28px M3E container) */}
-        <section
-          ref={mobileMemoriesRef}
-          aria-label="Saniye Anıları"
-          className="mt-4 w-full rounded-[28px] ls-vinyl-glass p-4 space-y-3 scroll-mb-36"
-        >
-          <div
-            onClick={() => {
-              triggerHaptic(10);
-              setIsMobileMemoriesOpen((prev) => {
-                const next = !prev;
-                if (next) {
-                  window.setTimeout(() => {
-                    mobileMemoriesRef.current?.scrollIntoView({
-                      behavior: 'smooth',
-                      block: 'nearest',
-                    });
-                  }, 120);
-                }
-                return next;
-              });
-            }}
-            role="button"
-            tabIndex={0}
-            aria-expanded={isMobileMemoriesOpen}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                setIsMobileMemoriesOpen((prev) => !prev);
-              }
-            }}
-            className="cursor-pointer space-y-1.5"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <h2 className="text-[14px] font-semibold text-[#F6F5F1] tracking-tight">
-                  Saniye Anıları
-                </h2>
-                {leadMemory && (
-                  <span className="m3e-tone-transition px-2 py-0.5 rounded-lg bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.15)] text-[var(--m3-tonal-primary,#D8EE78)] text-[11px] font-semibold tabular-nums">
-                    {formatTimeShort(leadMemory.second)}
-                  </span>
-                )}
-              </div>
-              <ChevronDown
-                className={`w-4 h-4 text-[#ABA79E] transition-transform duration-200 ${
-                  isMobileMemoriesOpen ? 'rotate-180' : ''
-                }`}
+                className="w-full h-full object-cover"
               />
-            </div>
+            ) : (
+              <div className={`w-full h-full bg-gradient-to-tr ${currentSong.coverGradient}`} />
+            )}
+          </button>
 
-            <p className="text-[13px] italic text-[#F6F5F1]/75 leading-relaxed line-clamp-2">
-              "{leadMemory ? leadMemory.quote : 'Bu şarkı her çaldığında özel bir anı bırak...'}"
-            </p>
-          </div>
-
-          <div className="flex items-center justify-between gap-2 pt-0.5">
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic(12);
-                onOpenRoomListeners?.();
-              }}
-              className="flex items-center gap-2.5 min-w-0 cursor-pointer text-left group"
-            >
-              <div className="flex items-center -space-x-2 shrink-0">
-                {socialPool.slice(0, 3).map((u) => (
-                  <div
-                    key={`m1-${u.id}`}
-                    className="w-6 h-6 rounded-full overflow-hidden ring-2 ring-[#1E1D1A] bg-[#272522]"
-                  >
-                    {u.avatarUrl ? (
-                      <img
-                        src={u.avatarUrl}
-                        alt={u.name}
-                        onError={(e) => {
-                          e.currentTarget.style.display = 'none';
-                        }}
-                        className="w-full h-full object-cover object-top"
-                      />
-                    ) : (
-                      <div
-                        className={`w-full h-full bg-gradient-to-tr ${u.avatarGradient} flex items-center justify-center text-[9px] font-bold text-white`}
-                      >
-                        {u.avatarSeed}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-              <span className="text-xs text-[#ABA79E] group-hover:text-white/85 truncate">
-                {leadNamesLabel} ve {othersCount} kişi burada
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic(16);
-                if (leadJoinUser && onStartCoListen) {
-                  onStartCoListen(
-                    leadJoinUser.user,
-                    leadJoinUser.roomSong,
-                    leadJoinUser.user.currentSecond
-                  );
-                } else {
-                  setIsMobileMemoriesOpen(true);
-                }
-              }}
-              className="ls-vinyl-join-btn px-4 py-1.5 rounded-full text-xs font-medium shrink-0 cursor-pointer active:scale-95"
-            >
-              Katıl
-            </button>
-          </div>
-
-          {/* Smooth CSS Grid Accordion: Expandable Memories Composer + Quiet Reactions + Klip + Radio */}
-          <div className="ls-accordion-grid" data-open={isMobileMemoriesOpen ? 'true' : 'false'}>
-            <div className="ls-accordion-inner">
-              {isMobileMemoriesOpen && (
-                <div className="pt-3 border-t border-white/[0.07] space-y-3">
-                  {editorialMemories.slice(1).map((mem) => (
-                    <button
-                      key={mem.id}
-                      type="button"
-                      onClick={() => {
-                        triggerHaptic(14);
-                        onSeekSecond(mem.second);
-                      }}
-                      className="w-full text-left flex items-baseline gap-2.5 text-xs hover:text-white transition cursor-pointer"
-                    >
-                      <span className="m3e-tone-transition tabular-nums text-[var(--m3-tonal-primary,#D8EE78)]/85 shrink-0 w-10">
-                        {formatTimeShort(mem.second)}
-                      </span>
-                      <span className="text-[#F6F5F1]/75 line-clamp-2">"{mem.quote}"</span>
-                    </button>
-                  ))}
-
-                  <InlineNoteComposer
-                    customNoteText={customNoteText}
-                    onChangeCustomNoteText={setCustomNoteText}
-                    onSubmitNote={handleSendCustomNote}
-                  />
-
-                  <div className="flex items-center justify-between gap-2 pt-1 flex-wrap">
-                    <QuietReactionStrip song={currentSong} />
-                    <div className="flex items-center gap-2">
-                      {currentSong.youtubeVideoId && (
-                        <button
-                          type="button"
-                          onClick={() => setShowKlipMode((prev) => !prev)}
-                          className="ls-vinyl-join-btn px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer flex items-center gap-1"
-                        >
-                          <Video className="w-3 h-3" />
-                          <span>Klip</span>
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => onToggleAutoRadio?.(!autoRadioEnabled)}
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-medium border cursor-pointer ${
-                          autoRadioEnabled
-                            ? 'bg-emerald-500/12 text-emerald-300 border-emerald-400/25'
-                            : 'bg-white/[0.04] text-white/50 border-white/[0.09]'
-                        }`}
-                      >
-                        {autoRadioEnabled ? 'Radyo Açık' : 'Radyo Kapalı'}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
-      </div>
-      ) : (
-      /* =====================================================================
-          DESKTOP VIEW (>= lg): OLGUN KİNETİK M3E STAGE + GROUPED TONAL PANEL
-         ===================================================================== */
-      <div className="grid grid-cols-12 gap-9 xl:gap-12 items-center flex-1">
-        {/* LEFT / CENTER (8 cols): EXPRESSIVE BORDERLESS STAGE */}
-        <section
-          aria-label="Canlı Müzik Sahnesi"
-          className="col-span-8 flex flex-col justify-center min-w-0 py-4"
-        >
-          {/* Top Row: Unclipped 28px Squircle Cover + Roboto Flex Title + M3E Connected Controls */}
-          <div className="flex items-center gap-7 xl:gap-9">
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic(12);
-                onOpenNowPlaying();
-              }}
-              className="relative w-[206px] h-[206px] xl:w-[236px] xl:h-[236px] rounded-[28px] overflow-hidden shrink-0 cursor-pointer active:scale-[0.98] transition-transform duration-200 ring-1 ring-white/[0.13] shadow-[0_32px_80px_-14px_rgba(0,0,0,0.88)] bg-[#1E1D1A] group/cover"
-              title="Tam ekran oynatıcıyı aç"
-              aria-label={`${currentSong.title} tam ekran oynatıcıyı aç`}
-            >
-              {currentSong.coverUrl ? (
-                <img
-                  src={currentSong.coverUrl}
-                  alt={currentSong.album}
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                  }}
-                  className="w-full h-full object-cover group-hover/cover:scale-[1.03] transition-transform duration-500"
-                />
-              ) : (
-                <div className={`w-full h-full bg-gradient-to-tr ${currentSong.coverGradient}`} />
-              )}
-            </button>
-
-            <div className="min-w-0 flex-1 space-y-2">
-              <div className="flex items-center gap-2.5">
-                {onOpenRoomListeners && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic(10);
-                      onOpenRoomListeners();
-                    }}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1E1D1A]/85 border border-white/[0.09] hover:border-white/20 text-[11px] font-medium text-[#F6F5F1]/80 transition cursor-pointer"
-                  >
-                    <span className="m3e-tone-transition w-1.5 h-1.5 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)]" />
-                    <span className="tabular-nums">{liveCount} kişi aynı sahnede</span>
-                  </button>
-                )}
-              </div>
-
-              <h1
-                onClick={onOpenNowPlaying}
-                className="font-editorial text-4xl xl:text-[50px] text-[#F6F5F1] leading-[1.06] line-clamp-2 cursor-pointer hover:opacity-90 transition"
-              >
+          <div className="w-full text-center mt-4 px-2 space-y-1.5">
+            <div onClick={onOpenNowPlaying} className="cursor-pointer">
+              <h1 className="font-editorial text-[26px] sm:text-[30px] text-[#F6F5F1] leading-[1.1] truncate">
                 {currentSong.title}
               </h1>
-
-              <p className="text-base text-[#ABA79E] truncate">
+              <p className="text-[13.5px] text-[#ABA79E] mt-1 truncate">
                 {currentSong.artist}
                 {currentSong.album ? ` · ${currentSong.album}` : ''}
               </p>
+            </div>
 
-              {/* M3E Connected Transport Group + Connected Secondary Actions */}
-              <div className="pt-3 flex items-center gap-3 flex-wrap">
-                <div role="group" aria-label="Ana oynatma kontrolleri" className="inline-flex items-center gap-[3px]">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic(14);
-                      onPrevSong?.();
-                    }}
-                    className="m3e-connected-btn h-12 w-11 rounded-l-[24px] rounded-r-[8px] flex items-center justify-center cursor-pointer"
-                    title="Önceki şarkı"
-                    aria-label="Önceki şarkı"
-                  >
-                    <SkipBack className="w-[18px] h-[18px] fill-current" strokeWidth={1.65} />
-                  </button>
+            <div className="flex items-center justify-center gap-2 pt-0.5 flex-wrap">
+              <button
+                type="button"
+                onClick={() => handleOpenCurrentMomentShare(undefined, false)}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1E1D1A]/85 border border-white/[0.09] hover:border-white/25 text-[11px] font-semibold text-[#F6F5F1]/90 transition cursor-pointer active:scale-95"
+              >
+                <Share2 className="w-3 h-3 text-[var(--m3-tonal-primary,#D8EE78)]" />
+                <span>An Kartı Paylaş</span>
+              </button>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic(18);
-                      onTogglePlay();
-                    }}
-                    className={`m3-tonal-cta h-12 px-7 font-semibold text-sm flex items-center gap-2 shadow-[0_10px_30px_rgba(var(--m3-tonal-primary-rgb,216,238,120),0.24)] active:scale-95 cursor-pointer ${
-                      isPlaying ? 'rounded-[16px]' : 'rounded-full'
-                    }`}
-                    aria-label={isPlaying ? 'Şarkıyı duraklat' : 'Şarkıyı oynat'}
-                  >
-                    {isAudioLoading ? (
-                      <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2} />
-                    ) : isPlaying ? (
-                      <Pause className="w-4 h-4 fill-current" strokeWidth={2} />
-                    ) : (
-                      <Play className="w-4 h-4 fill-current ml-0.5" strokeWidth={2} />
-                    )}
-                    <span>{isPlaying ? 'Duraklat' : 'Oynat'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic(14);
-                      onNextSong?.();
-                    }}
-                    className="m3e-connected-btn h-12 w-11 rounded-l-[8px] rounded-r-[24px] flex items-center justify-center cursor-pointer"
-                    title="Sonraki şarkı"
-                    aria-label="Sonraki şarkı"
-                  >
-                    <SkipForward className="w-[18px] h-[18px] fill-current" strokeWidth={1.65} />
-                  </button>
-                </div>
-
-                <div role="group" aria-label="Hızlı sahne araçları" className="inline-flex items-center gap-[3px]">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic(10);
-                      onOpenSongPicker();
-                    }}
-                    className="m3e-connected-btn h-11 w-11 rounded-l-[22px] rounded-r-[8px] flex items-center justify-center cursor-pointer"
-                    title="Şarkı ara veya değiştir"
-                    aria-label="Şarkı ara veya değiştir"
-                  >
-                    <Search className="w-[17px] h-[17px]" strokeWidth={1.8} />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic(14);
-                      onToggleFavorite?.(currentSong);
-                    }}
-                    className={`m3e-connected-btn m3e-tone-transition h-11 w-11 ${
-                      currentSong.youtubeVideoId || onOpenRoomListeners ? 'rounded-[8px]' : 'rounded-l-[8px] rounded-r-[22px]'
-                    } flex items-center justify-center cursor-pointer ${
-                      isFavorite ? '!text-[var(--m3-tonal-primary,#D8EE78)]' : ''
-                    }`}
-                    title={isFavorite ? 'Favorilerden çıkar' : 'Favorilere ekle'}
-                    aria-label={isFavorite ? 'Favorilerden çıkar' : 'Favorilere ekle'}
-                  >
-                    <Heart className={`w-[17px] h-[17px] ${isFavorite ? 'fill-current' : ''}`} strokeWidth={1.8} />
-                  </button>
-
-                  {currentSong.youtubeVideoId && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        triggerHaptic(10);
-                        setShowKlipMode((prev) => !prev);
-                      }}
-                      className={`m3e-connected-btn m3e-tone-transition h-11 w-11 ${
-                        onOpenRoomListeners ? 'rounded-[8px]' : 'rounded-l-[8px] rounded-r-[22px]'
-                      } flex items-center justify-center cursor-pointer ${
-                        showKlipMode ? '!text-[var(--m3-tonal-primary,#D8EE78)]' : ''
-                      }`}
-                      title={showKlipMode ? 'Klip görünümünü kapat' : 'Video klip görünümü'}
-                      aria-label="Video klip görünümü"
-                    >
-                      <Video className="w-[17px] h-[17px]" strokeWidth={1.8} />
-                    </button>
-                  )}
-
-                  {onOpenRoomListeners && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        triggerHaptic(10);
-                        onOpenRoomListeners();
-                      }}
-                      className="m3e-connected-btn h-11 w-11 rounded-l-[8px] rounded-r-[22px] flex items-center justify-center cursor-pointer"
-                      title="Odadaki tüm dinleyiciler"
-                      aria-label="Odadaki tüm dinleyiciler"
-                    >
-                      <Users className="w-[17px] h-[17px]" strokeWidth={1.8} />
-                    </button>
-                  )}
-                </div>
-              </div>
+              {realStageUsers.length > 0 && onOpenRoomListeners && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic(10);
+                    onOpenRoomListeners();
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/12 border border-emerald-400/25 text-[11px] font-semibold text-emerald-300 transition cursor-pointer"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <span className="tabular-nums">{realStageUsers.length} canlı</span>
+                </button>
+              )}
             </div>
           </div>
 
-          {/* Centerpiece: Full-Width M3E Sinusoidal Wavy Scrubber */}
-          <div className="mt-9 xl:mt-11">
+          <div className="w-full mt-2.5">
             <TimelineTrack
               song={currentSong}
-              users={displayUsers}
+              users={realStageUsers}
+              momentDrops={momentDrops}
               isPlaying={isPlaying}
               privacyMode={privacyMode}
               variant="waveform"
@@ -1476,208 +1302,522 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
             />
           </div>
 
-          {/* Whisper-Quiet Footer Row: Minimal Reactions + Next Radio Status */}
-          <div className="mt-6 pt-4 border-t border-white/[0.06] flex items-center justify-between gap-4">
-            <QuietReactionStrip song={currentSong} />
+          {/* M3E Connected Media Controls */}
+          <div
+            role="group"
+            aria-label="Medya oynatma kontrolleri"
+            className="mt-3.5 w-full flex items-center justify-center gap-[3px]"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(14);
+                onToggleFavorite?.(currentSong);
+              }}
+              className={`m3e-connected-btn m3e-tone-transition h-[50px] w-[48px] rounded-l-[24px] rounded-r-[8px] flex items-center justify-center cursor-pointer ${
+                isFavorite ? '!text-[var(--m3-tonal-primary,#D8EE78)]' : ''
+              }`}
+              aria-label={isFavorite ? 'Favorilerden çıkar' : 'Favorilere ekle'}
+            >
+              <Heart className={`w-[18px] h-[18px] ${isFavorite ? 'fill-current' : ''}`} strokeWidth={1.85} />
+            </button>
 
-            <div className="flex items-center gap-3 text-xs text-[#ABA79E] min-w-0">
-              {nextRadioSong && (
-                <span className="truncate max-w-[200px]">
-                  Sıradaki: <span className="text-[#F6F5F1]/85">{nextRadioSong.title}</span>
-                </span>
-              )}
-              <button
-                type="button"
-                onClick={() => onToggleAutoRadio?.(!autoRadioEnabled)}
-                className={`m3e-tone-transition inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium border cursor-pointer shrink-0 ${
-                  autoRadioEnabled
-                    ? 'bg-white/[0.05] text-[var(--m3-tonal-primary,#D8EE78)] border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.28)]'
-                    : 'bg-white/[0.03] text-white/45 border-white/[0.08]'
-                }`}
-              >
-                <Radio className="w-3 h-3" />
-                <span>{autoRadioEnabled ? 'Radyo Açık' : 'Radyo Kapalı'}</span>
-              </button>
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(14);
+                onPrevSong?.();
+              }}
+              className="m3e-connected-btn h-[50px] w-[50px] rounded-[8px] flex items-center justify-center cursor-pointer"
+              aria-label="Önceki şarkı"
+            >
+              <SkipBack className="w-5 h-5 fill-current" strokeWidth={1.65} />
+            </button>
+
+            <div className="mx-1">
+              <MorphPlayButton
+                size="lg"
+                isPlaying={isPlaying}
+                isLoading={isAudioLoading}
+                onClick={() => {
+                  triggerHaptic(20);
+                  onTogglePlay();
+                }}
+                className="!w-[76px] !h-[58px]"
+                ariaLabel={isPlaying ? 'Şarkıyı duraklat' : 'Şarkıyı oynat'}
+                title={isPlaying ? 'Duraklat' : 'Oynat'}
+              />
             </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(14);
+                onNextSong?.();
+              }}
+              className="m3e-connected-btn h-[50px] w-[50px] rounded-[8px] flex items-center justify-center cursor-pointer"
+              aria-label="Sonraki şarkı"
+            >
+              <SkipForward className="w-5 h-5 fill-current" strokeWidth={1.65} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(10);
+                onOpenSongPicker();
+              }}
+              className="m3e-connected-btn h-[50px] w-[48px] rounded-l-[8px] rounded-r-[24px] flex items-center justify-center cursor-pointer"
+              aria-label="Şarkı ara"
+            >
+              <Search className="w-[18px] h-[18px]" strokeWidth={1.85} />
+            </button>
           </div>
 
-          {/* External Sync Handoff (only when connected to external Spotify/YTM/Android player) */}
-          {(externalSyncState || externalSyncSource) && (() => {
-            const source = externalSyncState?.source || externalSyncSource;
-            const sourceName = getExternalSourceShortName(source);
-            const isExternalOutput = audioOutputMode === 'external';
+          {/* Mobile Grouped Saniye İzleri + Bugünün Saniyesi Card */}
+          <section
+            ref={mobileMemoriesRef}
+            aria-label="Saniye İzleri"
+            className="mt-4 w-full rounded-[28px] ls-vinyl-glass p-4 space-y-3.5 scroll-mb-36"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(10);
+                setIsMobileMemoriesOpen((prev) => !prev);
+              }}
+              className="w-full flex items-center justify-between gap-2 cursor-pointer text-left"
+              aria-expanded={isMobileMemoriesOpen}
+            >
+              <div className="flex items-center gap-2">
+                <h2 className="text-[14px] font-semibold text-[#F6F5F1] tracking-tight">
+                  Saniye İzleri
+                </h2>
+                <span className="m3e-tone-transition px-2 py-0.5 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] text-[var(--m3-tonal-primary,#D8EE78)] text-[11px] font-semibold tabular-nums">
+                  {momentDrops.length} iz
+                </span>
+              </div>
+              <ChevronDown
+                className={`w-4 h-4 text-[#ABA79E] transition-transform duration-200 ${
+                  isMobileMemoriesOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
 
-            return (
-              <div className="mt-4 px-4 py-2.5 rounded-full ls-vinyl-glass flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-                  <span className="text-xs font-medium text-white/80 truncate">
-                    {isExternalOutput
-                      ? `${sourceName} üzerinden dinleniyor`
-                      : `Lisphere üzerinden dinleniyor (${sourceName} senkron)`}
+            <div className="ls-accordion-grid" data-open={isMobileMemoriesOpen ? 'true' : 'false'}>
+              <div className="ls-accordion-inner">
+                {isMobileMemoriesOpen && (
+                  <div className="space-y-3.5">
+                    {renderMomentDropsList()}
+
+                    <MomentDropComposer
+                      noteText={customNoteText}
+                      selectedMood={selectedMood}
+                      onChangeNoteText={setCustomNoteText}
+                      onChangeMood={setSelectedMood}
+                      onSubmitDrop={handleSubmitMomentDrop}
+                    />
+
+                    {renderDailyRitualBlock()}
+
+                    {/* Quiet Reactions + Companion Links */}
+                    <div className="pt-3 border-t border-white/[0.07] space-y-2.5">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <QuietReactionStrip song={currentSong} senderName={authorName} />
+                        {currentSong.youtubeVideoId && (
+                          <button
+                            type="button"
+                            onClick={() => setShowKlipMode((prev) => !prev)}
+                            className="ls-vinyl-join-btn px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer flex items-center gap-1"
+                          >
+                            <Video className="w-3 h-3" />
+                            <span>Klip</span>
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        {companionLinks.map((link) => (
+                          <a
+                            key={link.id}
+                            href={link.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-[11px] text-[#ABA79E] hover:text-[#F6F5F1] transition"
+                          >
+                            <span>{link.label}</span>
+                            <ExternalLink className="w-2.5 h-2.5 opacity-70" />
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+        </div>
+      ) : (
+        /* =====================================================================
+            DESKTOP VIEW (>= lg): OLGUN KİNETİK M3E STAGE + SANİYE İZLERİ CORE
+           ===================================================================== */
+        <div className="grid grid-cols-12 gap-9 xl:gap-12 items-start flex-1">
+          {/* LEFT / CENTER (8 cols): EXPRESSIVE BORDERLESS STAGE */}
+          <section
+            aria-label="Canlı Müzik Sahnesi"
+            className="col-span-8 flex flex-col justify-center min-w-0 py-4"
+          >
+            <div className="flex items-center gap-7 xl:gap-9">
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(12);
+                  onOpenNowPlaying();
+                }}
+                className="relative w-[206px] h-[206px] xl:w-[236px] xl:h-[236px] rounded-[28px] overflow-hidden shrink-0 cursor-pointer active:scale-[0.98] transition-transform duration-200 ring-1 ring-white/[0.13] shadow-[0_32px_80px_-14px_rgba(0,0,0,0.88)] bg-[#1E1D1A] group/cover"
+                title="Tam ekran oynatıcıyı aç"
+                aria-label={`${currentSong.title} tam ekran oynatıcıyı aç`}
+              >
+                {currentSong.coverUrl ? (
+                  <img
+                    src={currentSong.coverUrl}
+                    alt={currentSong.album}
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                    className="w-full h-full object-cover group-hover/cover:scale-[1.03] transition-transform duration-500"
+                  />
+                ) : (
+                  <div className={`w-full h-full bg-gradient-to-tr ${currentSong.coverGradient}`} />
+                )}
+              </button>
+
+              <div className="min-w-0 flex-1 space-y-2">
+                {/* Honest Status Pill + Share Card CTA */}
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1E1D1A]/85 border border-white/[0.09] text-[11px] font-medium text-[#F6F5F1]/85">
+                    <span className="m3e-tone-transition w-1.5 h-1.5 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)]" />
+                    <span className="tabular-nums">
+                      {realStageUsers.length > 0
+                        ? `${realStageUsers.length} kişi canlı · ${momentDrops.length} saniye izi`
+                        : `${momentDrops.length} saniye izi`}
+                    </span>
                   </span>
+
+                  <button
+                    type="button"
+                    onClick={() => handleOpenCurrentMomentShare(undefined, false)}
+                    className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/[0.05] hover:bg-white/[0.11] border border-white/[0.10] text-[11px] font-semibold text-[#F6F5F1] transition cursor-pointer active:scale-95"
+                  >
+                    <Share2 className="w-3 h-3 text-[var(--m3-tonal-primary,#D8EE78)]" />
+                    <span>An Kartı Paylaş</span>
+                  </button>
                 </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  {isExternalOutput ? (
+
+                <h1
+                  onClick={onOpenNowPlaying}
+                  className="font-editorial text-4xl xl:text-[50px] text-[#F6F5F1] leading-[1.06] line-clamp-2 cursor-pointer hover:opacity-90 transition"
+                >
+                  {currentSong.title}
+                </h1>
+
+                <p className="text-base text-[#ABA79E] truncate">
+                  {currentSong.artist}
+                  {currentSong.album ? ` · ${currentSong.album}` : ''}
+                </p>
+
+                {/* M3E Connected Transport Group + Connected Secondary Actions */}
+                <div className="pt-3 flex items-center gap-3 flex-wrap">
+                  <div
+                    role="group"
+                    aria-label="Ana oynatma kontrolleri"
+                    className="inline-flex items-center gap-[3px]"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic(14);
+                        onPrevSong?.();
+                      }}
+                      className="m3e-connected-btn h-12 w-11 rounded-l-[24px] rounded-r-[8px] flex items-center justify-center cursor-pointer"
+                      title="Önceki şarkı"
+                      aria-label="Önceki şarkı"
+                    >
+                      <SkipBack className="w-[18px] h-[18px] fill-current" strokeWidth={1.65} />
+                    </button>
+
                     <button
                       type="button"
                       onClick={() => {
                         triggerHaptic(18);
-                        onPullAudioToLisphere?.();
+                        onTogglePlay();
                       }}
-                      className="m3-tonal-cta px-3 py-1 rounded-full text-xs font-semibold cursor-pointer"
+                      className={`m3-tonal-cta h-12 px-7 font-semibold text-sm flex items-center gap-2 shadow-[0_10px_30px_rgba(var(--m3-tonal-primary-rgb,216,238,120),0.24)] active:scale-95 cursor-pointer ${
+                        isPlaying ? 'rounded-[16px]' : 'rounded-full'
+                      }`}
+                      aria-label={isPlaying ? 'Şarkıyı duraklat' : 'Şarkıyı oynat'}
                     >
-                      Buradan Dinle
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        triggerHaptic(15);
-                        onReleaseAudioToExternal?.();
-                      }}
-                      className="ls-vinyl-join-btn px-3 py-1 rounded-full text-xs font-medium cursor-pointer"
-                    >
-                      Sesi Geri Bırak
-                    </button>
-                  )}
-                  {onReleaseExternalSync && (
-                    <button
-                      type="button"
-                      onClick={onReleaseExternalSync}
-                      className="p-1 text-white/45 hover:text-white cursor-pointer"
-                      aria-label="Harici senkronu kapat"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })()}
-        </section>
-
-        {/* RIGHT COLUMN (4 cols): SINGLE GROUPED TONAL CARD ("Saniye Anıları" + "Aynı Frekansta") */}
-        <aside className="lg:col-span-4 min-w-0">
-          <div className="rounded-[28px] ls-vinyl-glass p-6 space-y-6">
-            {/* Section A: Saniye Anıları (Editorial Timestamp List) */}
-            <section aria-label="Saniye Anıları" className="space-y-3.5">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-[15px] font-semibold text-[#F6F5F1] tracking-tight">
-                  Saniye Anıları
-                </h2>
-                <span className="text-[11px] text-[#ABA79E] tabular-nums">
-                  {editorialMemories.length} anı
-                </span>
-              </div>
-
-              <div className="space-y-2.5">
-                {editorialMemories.map((mem) => (
-                  <button
-                    key={mem.id}
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic(14);
-                      onSeekSecond(mem.second);
-                      onShowToast?.(`${formatTimeShort(mem.second)} anına sarıldı`);
-                    }}
-                    className="w-full text-left flex items-baseline gap-2.5 px-3 py-2 rounded-[14px] bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.05] group cursor-pointer transition-colors"
-                  >
-                    <span className="m3e-tone-transition text-xs tabular-nums font-semibold text-[var(--m3-tonal-primary,#D8EE78)]/85 group-hover:text-[var(--m3-tonal-primary,#D8EE78)] shrink-0 w-10">
-                      {formatTimeShort(mem.second)}
-                    </span>
-                    <p className="text-[13px] text-[#F6F5F1]/80 group-hover:text-white leading-relaxed line-clamp-2 transition-colors">
-                      "{mem.quote}"
-                    </p>
-                  </button>
-                ))}
-              </div>
-
-              <InlineNoteComposer
-                customNoteText={customNoteText}
-                onChangeCustomNoteText={setCustomNoteText}
-                onSubmitNote={handleSendCustomNote}
-              />
-            </section>
-
-            {/* Section B: Aynı Frekansta (Clean 4-Row Listener List + Quiet Translucent Katıl Buttons) */}
-            <section
-              aria-label="Aynı Frekansta"
-              className="pt-5 border-t border-white/[0.08] space-y-3.5"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-[15px] font-semibold text-[#F6F5F1] tracking-tight">
-                  Aynı Frekansta
-                </h2>
-                {onOpenRoomListeners && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic(10);
-                      onOpenRoomListeners();
-                    }}
-                    className="text-[11px] text-[#ABA79E] hover:text-white transition cursor-pointer tabular-nums"
-                  >
-                    {displayUsers.length > 0
-                      ? `${displayUsers.length + 1} kişi odada`
-                      : `${sameFrequencyRows.length} kişi yakın frekansta`}
-                  </button>
-                )}
-              </div>
-
-              <div className="space-y-3">
-                {sameFrequencyRows.map(({ user, roomSong }) => (
-                  <div
-                    key={`same-freq-${user.id}`}
-                    className="flex items-center justify-between gap-3 group"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => onSelectUser(user)}
-                      className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
-                    >
-                      <div className="w-9 h-9 rounded-full overflow-hidden shrink-0 ring-1 ring-white/15 bg-[#272522]">
-                        {user.avatarUrl ? (
-                          <img
-                            src={user.avatarUrl}
-                            alt={user.name}
-                            className="w-full h-full object-cover object-top"
-                          />
-                        ) : (
-                          <div
-                            className={`w-full h-full bg-gradient-to-tr ${user.avatarGradient} flex items-center justify-center text-xs font-bold text-white`}
-                          >
-                            {user.avatarSeed}
-                          </div>
-                        )}
-                      </div>
-                      <span className="text-sm font-medium text-[#F6F5F1]/85 group-hover:text-white truncate transition">
-                        {user.name.split(' ')[0]}
-                      </span>
+                      {isAudioLoading ? (
+                        <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2} />
+                      ) : isPlaying ? (
+                        <Pause className="w-4 h-4 fill-current" strokeWidth={2} />
+                      ) : (
+                        <Play className="w-4 h-4 fill-current ml-0.5" strokeWidth={2} />
+                      )}
+                      <span>{isPlaying ? 'Duraklat' : 'Oynat'}</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => {
-                        triggerHaptic(16);
-                        if (onStartCoListen) {
-                          onStartCoListen(user, roomSong, user.currentSecond);
-                        } else {
-                          onSelectSong(roomSong);
-                        }
+                        triggerHaptic(14);
+                        onNextSong?.();
                       }}
-                      className="ls-vinyl-join-btn px-3.5 py-1.5 rounded-lg text-xs font-medium shrink-0 cursor-pointer active:scale-95"
+                      className="m3e-connected-btn h-12 w-11 rounded-l-[8px] rounded-r-[24px] flex items-center justify-center cursor-pointer"
+                      title="Sonraki şarkı"
+                      aria-label="Sonraki şarkı"
                     >
-                      Katıl
+                      <SkipForward className="w-[18px] h-[18px] fill-current" strokeWidth={1.65} />
                     </button>
                   </div>
-                ))}
+
+                  <div
+                    role="group"
+                    aria-label="Hızlı sahne araçları"
+                    className="inline-flex items-center gap-[3px]"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic(10);
+                        onOpenSongPicker();
+                      }}
+                      className="m3e-connected-btn h-11 w-11 rounded-l-[22px] rounded-r-[8px] flex items-center justify-center cursor-pointer"
+                      title="Şarkı ara veya değiştir"
+                      aria-label="Şarkı ara veya değiştir"
+                    >
+                      <Search className="w-[17px] h-[17px]" strokeWidth={1.8} />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic(14);
+                        onToggleFavorite?.(currentSong);
+                      }}
+                      className={`m3e-connected-btn m3e-tone-transition h-11 w-11 ${
+                        currentSong.youtubeVideoId || onOpenRoomListeners
+                          ? 'rounded-[8px]'
+                          : 'rounded-l-[8px] rounded-r-[22px]'
+                      } flex items-center justify-center cursor-pointer ${
+                        isFavorite ? '!text-[var(--m3-tonal-primary,#D8EE78)]' : ''
+                      }`}
+                      title={isFavorite ? 'Favorilerden çıkar' : 'Favorilere ekle'}
+                      aria-label={isFavorite ? 'Favorilerden çıkar' : 'Favorilere ekle'}
+                    >
+                      <Heart
+                        className={`w-[17px] h-[17px] ${isFavorite ? 'fill-current' : ''}`}
+                        strokeWidth={1.8}
+                      />
+                    </button>
+
+                    {currentSong.youtubeVideoId && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic(10);
+                          setShowKlipMode((prev) => !prev);
+                        }}
+                        className={`m3e-connected-btn m3e-tone-transition h-11 w-11 ${
+                          onOpenRoomListeners ? 'rounded-[8px]' : 'rounded-l-[8px] rounded-r-[22px]'
+                        } flex items-center justify-center cursor-pointer ${
+                          showKlipMode ? '!text-[var(--m3-tonal-primary,#D8EE78)]' : ''
+                        }`}
+                        title={showKlipMode ? 'Klip görünümünü kapat' : 'Video klip görünümü'}
+                        aria-label="Video klip görünümü"
+                      >
+                        <Video className="w-[17px] h-[17px]" strokeWidth={1.8} />
+                      </button>
+                    )}
+
+                    {onOpenRoomListeners && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic(10);
+                          onOpenRoomListeners();
+                        }}
+                        className="m3e-connected-btn h-11 w-11 rounded-l-[8px] rounded-r-[22px] flex items-center justify-center cursor-pointer"
+                        title="Odadaki canlı dinleyiciler"
+                        aria-label="Odadaki canlı dinleyiciler"
+                      >
+                        <Users className="w-[17px] h-[17px]" strokeWidth={1.8} />
+                      </button>
+                    )}
+                  </div>
+                </div>
               </div>
-            </section>
-          </div>
-        </aside>
-      </div>
+            </div>
+
+            {/* Centerpiece: Full-Width M3E Sinusoidal Wavy Scrubber with Clickable Moment Drop Pins */}
+            <div className="mt-9 xl:mt-11">
+              <TimelineTrack
+                song={currentSong}
+                users={realStageUsers}
+                momentDrops={momentDrops}
+                isPlaying={isPlaying}
+                privacyMode={privacyMode}
+                variant="waveform"
+                onSelectUser={onSelectUser}
+                onDirectChat={onDirectChat}
+                onSeekSecond={onSeekSecond}
+                candidateSongs={candidateSongs}
+                onWhisperTrack={onWhisperTrack}
+                onShowToast={onShowToast}
+                onStartCoListen={onStartCoListen ? handleTimelineCoListen : undefined}
+              />
+            </div>
+
+            {/* Footer Row: Quiet Reactions + Companion Streaming Handoff + Auto Radio */}
+            <div className="mt-6 pt-4 border-t border-white/[0.06] flex items-center justify-between gap-4 flex-wrap">
+              <div className="flex items-center gap-3 flex-wrap">
+                <QuietReactionStrip song={currentSong} senderName={authorName} />
+                <div className="hidden xl:flex items-center gap-1.5">
+                  {companionLinks.map((link) => (
+                    <a
+                      key={link.id}
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.035] hover:bg-white/[0.09] border border-white/[0.07] text-[11px] font-medium text-[#ABA79E] hover:text-[#F6F5F1] transition"
+                    >
+                      <span>{link.shortLabel}</span>
+                      <ExternalLink className="w-2.5 h-2.5 opacity-65" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 text-xs text-[#ABA79E] min-w-0">
+                {nextRadioSong && (
+                  <span className="truncate max-w-[190px]">
+                    Sıradaki: <span className="text-[#F6F5F1]/85">{nextRadioSong.title}</span>
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => onToggleAutoRadio?.(!autoRadioEnabled)}
+                  className={`m3e-tone-transition inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium border cursor-pointer shrink-0 ${
+                    autoRadioEnabled
+                      ? 'bg-white/[0.05] text-[var(--m3-tonal-primary,#D8EE78)] border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.28)]'
+                      : 'bg-white/[0.03] text-white/45 border-white/[0.08]'
+                  }`}
+                >
+                  <Radio className="w-3 h-3" />
+                  <span>{autoRadioEnabled ? 'Radyo Açık' : 'Radyo Kapalı'}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* External Sync Handoff (only when connected to external player) */}
+            {(externalSyncState || externalSyncSource) && (() => {
+              const source = externalSyncState?.source || externalSyncSource;
+              const sourceName = getExternalSourceShortName(source);
+              const isExternalOutput = audioOutputMode === 'external';
+
+              return (
+                <div className="mt-4 px-4 py-2.5 rounded-full ls-vinyl-glass flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                    <span className="text-xs font-medium text-white/80 truncate">
+                      {isExternalOutput
+                        ? `${sourceName} üzerinden dinleniyor`
+                        : `Lisphere üzerinden dinleniyor (${sourceName} senkron)`}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {isExternalOutput ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic(18);
+                          onPullAudioToLisphere?.();
+                        }}
+                        className="m3-tonal-cta px-3 py-1 rounded-full text-xs font-semibold cursor-pointer"
+                      >
+                        Buradan Dinle
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic(15);
+                          onReleaseAudioToExternal?.();
+                        }}
+                        className="ls-vinyl-join-btn px-3 py-1 rounded-full text-xs font-medium cursor-pointer"
+                      >
+                        Sesi Geri Bırak
+                      </button>
+                    )}
+                    {onReleaseExternalSync && (
+                      <button
+                        type="button"
+                        onClick={onReleaseExternalSync}
+                        className="p-1 text-white/45 hover:text-white cursor-pointer"
+                        aria-label="Harici senkronu kapat"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
+          </section>
+
+          {/* RIGHT COLUMN (4 cols): SANİYE İZLERİ + BUGÜNÜN SANİYESİ + CANLI FREKANS */}
+          <aside className="lg:col-span-4 min-w-0">
+            <div className="rounded-[28px] ls-vinyl-glass p-5 xl:p-6 space-y-5">
+              {/* Section A: Saniye İzleri (Async Moment Drops Core) */}
+              <section aria-label="Saniye İzleri" className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-[15px] font-semibold text-[#F6F5F1] tracking-tight">
+                    Saniye İzleri
+                  </h2>
+                  <span className="text-[11px] text-[#ABA79E] tabular-nums">
+                    {momentDrops.length} anı
+                  </span>
+                </div>
+
+                {renderMomentDropsList()}
+
+                <MomentDropComposer
+                  noteText={customNoteText}
+                  selectedMood={selectedMood}
+                  onChangeNoteText={setCustomNoteText}
+                  onChangeMood={setSelectedMood}
+                  onSubmitDrop={handleSubmitMomentDrop}
+                />
+              </section>
+
+              {/* Section B: Bugünün Saniyesi (Daily Ritual) */}
+              {renderDailyRitualBlock()}
+
+              {/* Section C: Honest Live Frequency / Real Users */}
+              {renderRealListenersBlock()}
+            </div>
+          </aside>
+        </div>
       )}
+
+      {/* 1-Click Shareable M3E 9:16 Moment Story Card Modal */}
+      <MomentAuraShareModal
+        isOpen={Boolean(shareMomentPayload)}
+        mode="moment"
+        momentData={shareMomentPayload || undefined}
+        onClose={() => setShareMomentPayload(null)}
+        onShowToast={onShowToast}
+      />
     </div>
   );
 });

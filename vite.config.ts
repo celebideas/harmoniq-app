@@ -16,7 +16,7 @@ export default defineConfig(() => {
       },
     },
     optimizeDeps: {
-      include: ['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime', 'react/jsx-dev-runtime', 'leaflet'],
+      include: ['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime', 'react/jsx-dev-runtime'],
     },
     build: {
       chunkSizeWarningLimit: 550,
@@ -45,9 +45,6 @@ export default defineConfig(() => {
             }
             if (id.includes('/node_modules/firebase/') || id.includes('/node_modules/@firebase/')) {
               return 'vendor-firebase-core';
-            }
-            if (id.includes('/node_modules/leaflet/')) {
-              return 'vendor-leaflet';
             }
             if (id.includes('/node_modules/lucide-react/')) {
               return 'vendor-icons';
