@@ -34,6 +34,8 @@ import { usePlaybackTime } from '../services/playbackTimeStore';
 import { useIsDesktop } from '../hooks/useIsDesktop';
 import { MorphPlayButton } from './MorphPlayButton';
 import { getCompanionPlatformLinks } from '../services/canonicalTrackService';
+import { getMomentDropsForSong } from '../services/momentDropsService';
+import { localizeGenreLabel } from '../services/listeningHistoryService';
 
 interface Props {
   isOpen: boolean;
@@ -243,7 +245,6 @@ const NowPlayingModalInner: React.FC<Props> = ({
 
   const [coverError, setCoverError] = useState<boolean>(false);
   const [isLiked, setIsLiked] = useState<boolean>(false);
-  const [likeCount, setLikeCount] = useState<number>(142);
   const [isHeartPopping, setIsHeartPopping] = useState<boolean>(false);
   const [localShuffle, setLocalShuffle] = useState<boolean>(false);
   const [localRepeatMode, setLocalRepeatMode] = useState<'off' | 'all' | 'one'>('all');
@@ -427,9 +428,16 @@ const NowPlayingModalInner: React.FC<Props> = ({
     }).sort((a, b) => a.currentSecond - b.currentSecond);
   }, [activeRoomListeners, listenerSearchQuery, listenerFilter, progressSeconds]);
 
+  const communityDropLikes = useMemo(
+    () =>
+      getMomentDropsForSong(song).reduce((acc, d) => acc + Math.max(0, d.likesCount || 0), 0),
+    [song, isOpen]
+  );
+
   if (!isOpen) return null;
 
   const effectiveIsLiked = isFavorite !== undefined ? isFavorite : isLiked;
+  const honestLikeCount = communityDropLikes + (effectiveIsLiked ? 1 : 0);
 
   const handleToggleLike = () => {
     setIsHeartPopping(false);
@@ -446,11 +454,9 @@ const NowPlayingModalInner: React.FC<Props> = ({
 
     if (effectiveIsLiked) {
       setIsLiked(false);
-      setLikeCount((prev) => Math.max(0, prev - 1));
       onShowToast(`"${song.title}" favorilerden çıkarıldı.`);
     } else {
       setIsLiked(true);
-      setLikeCount((prev) => prev + 1);
       onShowToast(`"${song.title}" favorilerine eklendi.`);
     }
 
@@ -758,7 +764,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
                   </div>
                   <div className="text-xs text-[#63636B] dark:text-[#ABA79E] truncate">
                     {nextSong.artist}
-                    {nextSong.genre ? ` · ${nextSong.genre}` : ''}
+                    {nextSong.genre ? ` · ${localizeGenreLabel(nextSong.genre)}` : ''}
                   </div>
                 </div>
               </div>
@@ -1064,6 +1070,12 @@ const NowPlayingModalInner: React.FC<Props> = ({
               <span className="tabular-nums">{song.releaseYear}</span>
             </>
           )}
+          {song.genre && (
+            <>
+              <span>·</span>
+              <span className="truncate">{localizeGenreLabel(song.genre)}</span>
+            </>
+          )}
         </div>
       </div>
 
@@ -1085,7 +1097,11 @@ const NowPlayingModalInner: React.FC<Props> = ({
           } ${effectiveIsLiked ? 'fill-current' : ''}`}
           strokeWidth={1.8}
         />
-        <span className="text-xs font-semibold tabular-nums">{likeCount}</span>
+        {honestLikeCount > 0 ? (
+          <span className="text-xs font-semibold tabular-nums">{honestLikeCount}</span>
+        ) : (
+          <span className="text-[10px] font-medium leading-tight">Favori</span>
+        )}
       </button>
     </div>
   );

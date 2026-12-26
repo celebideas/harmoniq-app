@@ -26,6 +26,7 @@ import {
   getCuratedRoomLiveState,
 } from '../services/curatedRoomsService';
 import { getMomentDropsForSong } from '../services/momentDropsService';
+import { localizeGenreLabel } from '../services/listeningHistoryService';
 
 const ARTIST_ARTWORK_CACHE_KEY = 'lisphere_artist_artwork_cache_v1';
 const moduleArtistArtworkCache = new Map<string, string>();
@@ -118,23 +119,23 @@ const GRADIENTS = [
 const CURATED_DEFAULT_ARTISTS = [
   { artist: 'Duman', genre: 'Türkçe Rock · Grunge', song: SAMPLE_SONGS[0] },
   { artist: 'Mor ve Ötesi', genre: 'Alternatif Rock', song: SAMPLE_SONGS[1] },
-  { artist: 'Arctic Monkeys', genre: 'Indie Rock · Post-Punk', song: SAMPLE_SONGS[2] },
-  { artist: 'She Past Away', genre: 'Darkwave · Post-Punk', song: SAMPLE_SONGS[5] },
+  { artist: 'Arctic Monkeys', genre: 'Alternatif Rock · Post-Punk', song: SAMPLE_SONGS[2] },
+  { artist: 'She Past Away', genre: 'Karanlık Dalga · Post-Punk', song: SAMPLE_SONGS[5] },
   { artist: 'Teoman', genre: 'Türkçe Rock · Akustik', song: SAMPLE_SONGS[4] },
-  { artist: 'Jakuzi', genre: 'Synthpop · Dark Synth', song: SAMPLE_SONGS[3] },
-  { artist: 'Adamlar', genre: 'Alternatif Rock · Indie', song: null },
-  { artist: 'Perdenin Ardındakiler', genre: 'Alternatif · Indie Pop', song: null },
-  { artist: 'Madrigal', genre: 'Alternatif Rock · Indie', song: null },
+  { artist: 'Jakuzi', genre: 'Synth Pop · Karanlık Synth', song: SAMPLE_SONGS[3] },
+  { artist: 'Adamlar', genre: 'Alternatif Rock', song: null },
+  { artist: 'Perdenin Ardındakiler', genre: 'Alternatif Pop', song: null },
+  { artist: 'Madrigal', genre: 'Alternatif Rock', song: null },
   { artist: 'Şebnem Ferah', genre: 'Türkçe Rock', song: null },
-  { artist: 'Daft Punk', genre: 'Electronic · French Touch', song: null },
+  { artist: 'Daft Punk', genre: 'Elektronik · Fransız Elektronik', song: null },
   { artist: 'The Weeknd', genre: 'Synthwave · R&B', song: null },
-  { artist: 'Tame Impala', genre: 'Psychedelic Rock · Indie', song: null },
+  { artist: 'Tame Impala', genre: 'Psikedelik Rock', song: null },
 ];
 
 const MOOD_TUNER_OPTIONS: { id: MoodTunerId; label: string; desc: string }[] = [
   { id: 'all', label: 'Tümü', desc: 'Tüm canlı odalar ve parçalar' },
-  { id: 'night', label: 'Gece', desc: 'Darkwave, synthpop ve gece tınıları' },
-  { id: 'rock', label: 'Rock & Indie', desc: 'Türkçe Rock, alternatif gitar ve indie tınılar' },
+  { id: 'night', label: 'Gece', desc: 'Karanlık dalga, synth pop ve gece tınıları' },
+  { id: 'rock', label: 'Rock & Alternatif', desc: 'Türkçe Rock, alternatif gitar ve bağımsız tınılar' },
   { id: 'energy', label: 'Yüksek Enerji', desc: 'Yüksek BPM, elektronik ve dinamik ritimler' },
 ];
 
@@ -144,24 +145,24 @@ function inferArtistGenre(artistName: string, fallbackGenre?: string): string {
     return 'Türkçe Rock · Alternatif';
   }
   if (/jakuzi|she past away|gaye su akyol|büyük ev ablukada|lin pehlivan/i.test(lower)) {
-    return 'Darkwave · Synthpop';
+    return 'Karanlık Dalga · Synth Pop';
   }
   if (/arctic monkeys|the strokes|interpol|radiohead|nirvana|muse|placebo|the cure/i.test(lower)) {
-    return 'Indie Rock · Post-Punk';
+    return 'Alternatif Rock · Post-Punk';
   }
   if (/daft punk|the weeknd|justice|kavinsky|gesaffelstein|depeche mode/i.test(lower)) {
-    return 'Synthwave · Electronic';
+    return 'Synthwave · Elektronik';
   }
   if (/tame impala|beach house|cigaratte|khruangbin|alt-j/i.test(lower)) {
-    return 'Psychedelic · Indie';
+    return 'Psikedelik · Alternatif';
   }
   if (/ezhel|ceza|sagopa|şam|motive|uzi|gazapizm|no\.1/i.test(lower)) {
     return 'Türkçe Rap · Hip-Hop';
   }
   if (fallbackGenre && fallbackGenre !== 'Genel' && fallbackGenre !== 'YouTube Music') {
-    return fallbackGenre;
+    return localizeGenreLabel(fallbackGenre, 'Alternatif');
   }
-  return 'Alternatif · Indie';
+  return 'Alternatif';
 }
 
 function inferMoodTags(artistName: string, genre: string): MoodTunerId[] {
@@ -381,7 +382,7 @@ const ArtistCardCompact: React.FC<{
 
       <div className="mt-2.5 inline-flex items-center gap-1 text-[11px] text-[#ABA79E] font-medium truncate max-w-full">
         <Radio className="w-3 h-3 shrink-0 text-[var(--m3-tonal-primary,#D8EE78)]" strokeWidth={1.8} />
-        <span className="truncate">{room.genre.split('·')[0].trim()}</span>
+        <span className="truncate">{localizeGenreLabel(room.genre.split('·')[0].trim(), 'Alternatif')}</span>
       </div>
     </div>
   );

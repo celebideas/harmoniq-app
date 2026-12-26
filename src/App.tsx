@@ -3286,6 +3286,7 @@ export default function App() {
                 users={activeSongListeners}
                 nearbyFrequencyUsers={combinedLoungeUsers}
                 userProfile={profileTabUserProfile}
+                cloudUid={firebaseUser?.uid || null}
                 blockedUserIds={blockedUserIds}
                 onOpenCuratedRooms={stableHandleOpenCuratedRooms}
                 activePlatform={activePlatform}
@@ -3503,6 +3504,7 @@ export default function App() {
             isPlaying={isPlaying}
             isAudioLoading={isAudioLoading}
             onTogglePlay={stableHandleTogglePlay}
+            onPrevSong={stableHandlePrevSong}
             onNextSong={stableHandleNextSong}
             onOpenNowPlaying={stableHandleOpenNowPlayingDirect}
             onSeekSecond={stableHandleSeekSecond}

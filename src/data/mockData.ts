@@ -81,7 +81,7 @@ export const SAMPLE_SONGS: Song[] = [
     title: '505',
     artist: 'Arctic Monkeys',
     album: 'Favourite Worst Nightmare',
-    genre: 'Indie Rock / Post-Punk',
+    genre: 'Alternatif Rock / Post-Punk',
     rawMediaTitle: 'Arctic Monkeys - 505 (Official Audio)',
     coverGradient: 'from-neutral-800 via-zinc-900 to-amber-950',
     coverUrl: '/covers/arctic.jpg',
@@ -116,7 +116,7 @@ export const SAMPLE_SONGS: Song[] = [
     title: 'Koca Bir Saçmalık',
     artist: 'Jakuzi',
     album: 'Fantezi Müzik',
-    genre: 'Synthpop / New Wave',
+    genre: 'Synth Pop / Yeni Dalga',
     rawMediaTitle: 'Jakuzi - Koca Bir Saçmalık (Official Music Video)',
     coverGradient: 'from-teal-800 via-cyan-950 to-neutral-950',
     coverUrl: '/covers/jakuzi.jpg',
@@ -129,9 +129,9 @@ export const SAMPLE_SONGS: Song[] = [
     youtubeVideoId: 'KCHfypkdUL0',
     audioUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/73/b5/cb/73b5cb98-9123-41e8-8c12-46dfadba4a8d/mzaf_11172729444973815896.plus.aac.p.m4a',
     timelineMarkers: [
-      { second: 20, label: 'Synth Beat', emoji: '🕹️' },
+      { second: 20, label: 'Synth Ritmi', emoji: '🕹️' },
       { second: 65, label: 'Nakarat', emoji: '💫' },
-      { second: 130, label: 'Bass Groove', emoji: '⚡' }
+      { second: 130, label: 'Bas Yürüyüşü', emoji: '⚡' }
     ],
     lyrics: [
       { second: 0, text: '♪ [Retro Analog Synth Bassline] ♪' },
@@ -181,7 +181,7 @@ export const SAMPLE_SONGS: Song[] = [
     title: 'Kasvetli Kutlama',
     artist: 'She Past Away',
     album: 'Belirdi Gece',
-    genre: 'Darkwave / Post-Punk',
+    genre: 'Karanlık Dalga / Post-Punk',
     rawMediaTitle: 'She Past Away - Kasvetli Kutlama',
     coverGradient: 'from-purple-950 via-zinc-950 to-black',
     coverUrl: '/covers/shepastaway.jpg',
@@ -194,16 +194,16 @@ export const SAMPLE_SONGS: Song[] = [
     youtubeVideoId: 'oy2x_kHCy4w',
     audioUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/bc/b5/d8/bcb5d81e-6e54-8c6c-e90d-a5273d364167/mzaf_7284464701847033178.plus.aac.p.m4a',
     timelineMarkers: [
-      { second: 15, label: 'Gothic Bass', emoji: '🦇' },
+      { second: 15, label: 'Gotik Bas', emoji: '🦇' },
       { second: 80, label: 'Vokal', emoji: '🎙️' },
-      { second: 150, label: 'Synth Wave', emoji: '⚡' }
+      { second: 150, label: 'Synth Dalgası', emoji: '⚡' }
     ],
     lyrics: [
-      { second: 0, text: '♪ [Darkwave Drum Machine & Chorus Bass] ♪' },
+      { second: 0, text: '♪ [Karanlık Dalga Davul & Koro Bas] ♪' },
       { second: 40, text: 'Karanlık odada soluk ışıklar...' },
       { second: 80, text: 'Gölgen duvarda dans edercesine titrer' },
       { second: 120, text: 'Bu kasvetli kutlama bizim için' },
-      { second: 150, text: '♪ [Coldwave Synth & Goth Guitar Hook] ♪' },
+      { second: 150, text: '♪ [Soğuk Dalga Synth & Gitar Girişi] ♪' },
       { second: 190, text: 'Geriye kalan sadece sessizlik...' }
     ]
   }
@@ -261,7 +261,7 @@ export function generateRadioForSong(song: Song): {
       title: 'R U Mine?',
       artist: 'Arctic Monkeys',
       album: 'AM',
-      genre: 'Garage Rock',
+      genre: 'Garaj Rock',
       rawMediaTitle: 'Arctic Monkeys - R U Mine? (Official Video)',
       coverGradient: 'from-zinc-800 to-black',
       coverUrl: '/covers/arctic.jpg',
@@ -278,7 +278,7 @@ export function generateRadioForSong(song: Song): {
 
   return {
     stationName: `${song.artist} Radyosu`,
-    description: `${song.artist} ve benzer frekanstaki Türkçe Rock & Indie sanatçılarının canlı radyo akışı.`,
+    description: `${song.artist} ve benzer frekanstaki Türkçe Rock & Alternatif sanatçılarının canlı radyo akışı.`,
     tracks: [song, ...otherSongs, ...bonusRadioTracks]
   };
 }

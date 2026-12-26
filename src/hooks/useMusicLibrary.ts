@@ -286,13 +286,13 @@ export function useMusicLibrary({
       },
       {
         id: 'pl-gece-indie-darkwave',
-        title: 'Gece Yarısı Indie & Darkwave',
+        title: 'Gece Yarısı Alternatif & Karanlık Dalga',
         description: 'She Past Away, Jakuzi, Arctic Monkeys ile post-punk ve synth dalgaları.',
         coverUrl:
           'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=500&auto=format&fit=crop&q=80',
         trackCount: 3,
         duration: '11:45',
-        genre: 'Indie & Darkwave',
+        genre: 'Alternatif & Karanlık Dalga',
         source: 'custom',
         tracks: [SAMPLE_SONGS[5], SAMPLE_SONGS[3], SAMPLE_SONGS[2]],
         isFavorite: true,
@@ -306,7 +306,7 @@ export function useMusicLibrary({
           'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=500&auto=format&fit=crop&q=80',
         trackCount: 3,
         duration: '10:50',
-        genre: 'Lo-Fi & Akustik',
+        genre: 'Akustik & Lo-Fi',
         source: 'custom',
         tracks: [SAMPLE_SONGS[4], SAMPLE_SONGS[0], SAMPLE_SONGS[3]],
         isFavorite: false,
@@ -329,7 +329,7 @@ export function useMusicLibrary({
     safeLocalStorageSet(STORAGE_KEYS.PLAYLISTS, popularPlaylists);
     safeLocalStorageSet(STORAGE_KEYS.FAVORITE_SONGS, initialFavSongs);
     safeLocalStorageSet(STORAGE_KEYS.FAVORITE_ARTISTS, initialFavArtists);
-    showToast('🔥 Popüler Rock & Indie koleksiyonu kütüphanene başarıyla eklendi!', 3500);
+    showToast('Popüler Türkçe Rock & Alternatif koleksiyonu kütüphanene eklendi!', 3500);
   }, [showToast]);
 
   const handleToggleFavoriteSong = useCallback(

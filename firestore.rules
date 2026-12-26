@@ -211,6 +211,34 @@ service cloud.firestore {
       && data.createdAt is timestamp;
     }
 
+    function isValidMomentDrop(data) {
+      return data.keys().hasAll([
+        'trackKey', 'songId', 'trackTitle', 'trackArtist', 'second',
+        'text', 'moodTag', 'authorId', 'authorName', 'authorInitials',
+        'authorGradient', 'likesCount', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'trackKey', 'songId', 'trackTitle', 'trackArtist', 'second',
+        'text', 'moodTag', 'authorId', 'authorName', 'authorInitials',
+        'authorAvatarUrl', 'authorGradient', 'likesCount', 'createdAt', 'updatedAt'
+      ])
+      && data.trackKey is string && data.trackKey.size() >= 1 && data.trackKey.size() <= 160
+      && data.songId is string && data.songId.size() >= 1 && data.songId.size() <= 128
+      && data.trackTitle is string && data.trackTitle.size() >= 1 && data.trackTitle.size() <= 140
+      && data.trackArtist is string && data.trackArtist.size() >= 1 && data.trackArtist.size() <= 140
+      && data.second is number && data.second >= 0 && data.second <= 7200
+      && data.text is string && data.text.size() >= 1 && data.text.size() <= 180
+      && data.moodTag in ['gece', 'nostalji', 'yol', 'zirve']
+      && isValidId(data.authorId)
+      && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60
+      && data.authorInitials is string && data.authorInitials.size() >= 1 && data.authorInitials.size() <= 4
+      && isOptionalString(data, 'authorAvatarUrl', 500)
+      && data.authorGradient is string && data.authorGradient.size() >= 1 && data.authorGradient.size() <= 120
+      && data.likesCount is number && data.likesCount >= 0 && data.likesCount <= 1000000
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
     // =========================================================================
     // 1. PUBLIC PROFILES & REAL-TIME LISTENING PRESENCE (NO PII)
     // =========================================================================
@@ -473,6 +501,47 @@ service cloud.firestore {
           && isValidId(messageId)
           && existing().senderId == request.auth.uid;
       }
+    }
+
+    // =========================================================================
+    // 6. CANONICAL TRACK MOMENT DROPS ("SANİYE İZLERİ")
+    // =========================================================================
+    match /momentDrops/{dropId} {
+      allow get, list: if isSignedIn();
+
+      allow create: if isVerifiedUser()
+        && isValidId(dropId)
+        && isValidMomentDrop(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().likesCount == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(dropId)
+        && isValidMomentDrop(incoming())
+        && incoming().trackKey == existing().trackKey
+        && incoming().songId == existing().songId
+        && incoming().trackTitle == existing().trackTitle
+        && incoming().trackArtist == existing().trackArtist
+        && incoming().second == existing().second
+        && incoming().text == existing().text
+        && incoming().moodTag == existing().moodTag
+        && incoming().authorId == existing().authorId
+        && incoming().authorName == existing().authorName
+        && incoming().authorInitials == existing().authorInitials
+        && incoming().authorGradient == existing().authorGradient
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'updatedAt'])
+        && (
+          incoming().likesCount == existing().likesCount + 1
+          || incoming().likesCount == existing().likesCount - 1
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(dropId)
+        && existing().authorId == request.auth.uid;
     }
   }
 }

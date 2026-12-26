@@ -20,6 +20,7 @@ import {
 import { LoungeUser, Song } from '../types';
 import { sanitizeFormattedLocation } from '../services/locationService';
 import { submitSafetyReport } from '../services/momentDropsService';
+import { localizeGenreLabel } from '../services/listeningHistoryService';
 
 const BLOCKED_USERS_STORAGE_KEY = 'lisphere_blocked_users';
 const REPORT_CATEGORIES = ['Spam / Bot', 'Rahatsız Edici Dil', 'Sahte Profil'] as const;
@@ -51,7 +52,7 @@ export const MiniProfileDrawer: React.FC<Props> = ({
 }) => {
   const [friendActionSent, setFriendActionSent] = useState(false);
   const [hasLikedStatus, setHasLikedStatus] = useState(user?.hasLikedStatus || false);
-  const [statusLikesCount, setStatusLikesCount] = useState(user?.statusLikesCount || 8);
+  const [statusLikesCount, setStatusLikesCount] = useState(user?.statusLikesCount ?? 0);
   const [coverError, setCoverError] = useState(false);
   const [showSafetyMenu, setShowSafetyMenu] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
@@ -61,7 +62,7 @@ export const MiniProfileDrawer: React.FC<Props> = ({
 
   useEffect(() => {
     setHasLikedStatus(user?.hasLikedStatus || false);
-    setStatusLikesCount(user?.statusLikesCount || 8);
+    setStatusLikesCount(user?.statusLikesCount ?? 0);
     setFriendActionSent(false);
     setShowSafetyMenu(false);
     setShowReportModal(false);
@@ -438,7 +439,9 @@ export const MiniProfileDrawer: React.FC<Props> = ({
                 {displaySong?.title || 'Canlı Dinleme'}
               </div>
               <div className={`text-xs truncate ${isLight ? 'text-[#63636B]' : 'text-[#ABA79E]'}`}>
-                {displaySong ? `${displaySong.artist} · ${displaySong.genre}` : 'Lisphere Ağı'}
+                {displaySong
+                  ? `${displaySong.artist} · ${localizeGenreLabel(displaySong.genre, 'Alternatif')}`
+                  : 'Lisphere Ağı'}
               </div>
             </div>
           </div>
@@ -468,7 +471,9 @@ export const MiniProfileDrawer: React.FC<Props> = ({
                     isLight ? 'text-[#63636B]' : 'text-[#ABA79E]'
                   }`}
                 >
-                  {statusLikesCount} dinleyici katıldı
+                  {statusLikesCount > 0
+                    ? `${statusLikesCount} dinleyici katıldı`
+                    : 'İlk katılan sen ol'}
                 </span>
                 <button
                   type="button"
@@ -490,7 +495,9 @@ export const MiniProfileDrawer: React.FC<Props> = ({
                   }`}
                 >
                   <span>{hasLikedStatus ? 'Katıldın' : '+1 Katılıyorum'}</span>
-                  <span className="tabular-nums">({statusLikesCount})</span>
+                  {statusLikesCount > 0 && (
+                    <span className="tabular-nums">({statusLikesCount})</span>
+                  )}
                 </button>
               </div>
             </div>
@@ -568,7 +575,7 @@ export const MiniProfileDrawer: React.FC<Props> = ({
               {user.sharedWithUserArtists && user.sharedWithUserArtists.length > 0
                 ? user.sharedWithUserArtists.join(', ')
                 : user.topGenres && user.topGenres.length > 0
-                ? user.topGenres.join(', ')
+                ? user.topGenres.map((g) => localizeGenreLabel(g) || g).join(', ')
                 : user.topArtists.slice(0, 3).join(', ')}
             </span>
           </div>
@@ -588,7 +595,10 @@ export const MiniProfileDrawer: React.FC<Props> = ({
                 : 'Favori Sanatçılar'}
             </span>
             <div className="flex flex-wrap gap-1.5">
-              {(user.topGenres && user.topGenres.length > 0 ? user.topGenres : user.topArtists).map(
+              {(user.topGenres && user.topGenres.length > 0
+                ? user.topGenres.map((g) => localizeGenreLabel(g) || g)
+                : user.topArtists
+              ).map(
                 (item, idx) => (
                   <span
                     key={idx}

@@ -69,6 +69,13 @@ import {
   saveTodayDailyDrop,
   getDailyDropStreak,
 } from '../services/momentDropsService';
+import {
+  mergeCloudAndLocalMomentDrops,
+  publishCloudMomentDrop,
+  removeCloudMomentDrop,
+  subscribeCloudMomentDropsForTrack,
+  toggleCloudMomentDropLike,
+} from '../services/cloudMomentDropsService';
 import { MomentAuraShareModal, MomentShareData } from './MomentAuraShareModal';
 
 const formatTimeShort = (secs: number) => {
@@ -453,6 +460,7 @@ interface Props {
   mySecond?: number;
   users: LoungeUser[];
   userProfile?: UserProfile;
+  cloudUid?: string | null;
   blockedUserIds?: string[];
   onOpenCuratedRooms?: () => void;
   activePlatform: PlatformType;
@@ -502,6 +510,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
   currentSong,
   users,
   userProfile,
+  cloudUid = null,
   blockedUserIds = [],
   onOpenCuratedRooms,
   privacyMode,
@@ -555,10 +564,11 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
 
   const canonicalKey = useMemo(() => getSongCanonicalKey(currentSong), [currentSong]);
 
-  // Real persisted Moment Drops for current canonical track
+  // Real persisted Moment Drops for current canonical track (local cache + Firestore cloud merge)
   const [momentDrops, setMomentDrops] = useState<MomentDrop[]>(() =>
     getMomentDropsForSong(currentSong, blockedUserIds)
   );
+  const [cloudDrops, setCloudDrops] = useState<MomentDrop[]>([]);
   const [customNoteText, setCustomNoteText] = useState('');
   const [selectedMood, setSelectedMood] = useState<MomentMoodTag>('gece');
   const [showKlipMode, setShowKlipMode] = useState(false);
@@ -576,6 +586,27 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
   useEffect(() => {
     setMomentDrops(getMomentDropsForSong(currentSong, blockedUserIds));
   }, [canonicalKey, currentSong, blockedUserIds]);
+
+  useEffect(() => {
+    setCloudDrops([]);
+    if (!currentSong || !canonicalKey || !cloudUid) return;
+    return subscribeCloudMomentDropsForTrack({
+      trackKey: canonicalKey,
+      myUid: cloudUid,
+      onUpdate: setCloudDrops,
+    });
+  }, [canonicalKey, cloudUid, Boolean(currentSong)]);
+
+  const visibleMomentDrops = useMemo(
+    () =>
+      mergeCloudAndLocalMomentDrops({
+        cloudDrops,
+        localDrops: momentDrops,
+        myUid: cloudUid,
+        blockedUserIds,
+      }),
+    [cloudDrops, momentDrops, cloudUid, blockedUserIds]
+  );
 
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
@@ -632,28 +663,47 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
       second: sec,
       text: trimmed,
       moodTag: selectedMood,
-      authorId: 'me',
+      authorId: cloudUid || 'me',
       authorName,
       authorInitials,
       authorAvatarUrl: userProfile?.avatarUrl || undefined,
+      authorGradient: userProfile?.avatarGradient || 'from-[#D8EE78] to-[#98B84E]',
     });
     if (!created) return;
 
     setMomentDrops(getMomentDropsForSong(currentSong, blockedUserIds));
+    if (cloudUid) {
+      void publishCloudMomentDrop(created, cloudUid);
+    }
     setCustomNoteText('');
     onShowToast?.(`Saniye izin ${formatTimeShort(sec)} anına bırakıldı.`);
   };
 
   const handleToggleDropLike = (drop: MomentDrop) => {
     triggerHaptic(12);
+    const nextLiked = !drop.likedByMe;
     const updated = toggleMomentDropLike(drop.trackKey, drop.id);
     setMomentDrops(updated);
+    setCloudDrops((prev) =>
+      prev.map((d) =>
+        d.id === drop.id
+          ? {
+              ...d,
+              likedByMe: nextLiked,
+              likesCount: Math.max(0, d.likesCount + (nextLiked ? 1 : -1)),
+            }
+          : d
+      )
+    );
+    void toggleCloudMomentDropLike(drop.id, nextLiked, cloudUid);
   };
 
   const handleDeleteDrop = (drop: MomentDrop) => {
     triggerHaptic(10);
     const updated = deleteMomentDrop(drop.trackKey, drop.id);
     setMomentDrops(updated);
+    setCloudDrops((prev) => prev.filter((d) => d.id !== drop.id));
+    void removeCloudMomentDrop(drop.id, cloudUid);
     onShowToast?.('Saniye izi kaldırıldı.');
   };
 
@@ -663,7 +713,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
     const sec = Math.round(getPlaybackTime().currentTime);
     const note =
       customNoteText.trim() ||
-      momentDrops[0]?.text ||
+      visibleMomentDrops[0]?.text ||
       `${currentSong.title} · tam ${formatTimeShort(sec)} anı.`;
     const saved = saveTodayDailyDrop({
       song: currentSong,
@@ -684,7 +734,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
     setShareMomentPayload({
       song: currentSong,
       second: sec,
-      quote: explicitDrop?.text || customNoteText.trim() || momentDrops[0]?.text || '',
+      quote: explicitDrop?.text || customNoteText.trim() || visibleMomentDrops[0]?.text || '',
       moodLabel: getMoodLabel(explicitDrop?.moodTag || selectedMood),
       isDailyDrop: isDaily,
       authorName,
@@ -849,7 +899,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
 
   const renderMomentDropsList = () => (
     <div className="space-y-2">
-      {momentDrops.length === 0 ? (
+      {visibleMomentDrops.length === 0 ? (
         <div className="rounded-2xl bg-white/[0.025] border border-dashed border-white/[0.10] p-4 text-center space-y-1.5">
           <p className="text-xs font-medium text-[#F6F5F1]/85">
             Bu parçada henüz saniye izi yok.
@@ -860,7 +910,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
         </div>
       ) : (
         <div className="space-y-2 max-h-[240px] overflow-y-auto no-scrollbar pr-0.5">
-          {momentDrops.map((drop) => (
+          {visibleMomentDrops.map((drop) => (
             <div
               key={drop.id}
               className="px-3 py-2.5 rounded-[16px] bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.06] transition-colors space-y-1.5"
@@ -1288,7 +1338,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
             <TimelineTrack
               song={currentSong}
               users={realStageUsers}
-              momentDrops={momentDrops}
+              momentDrops={visibleMomentDrops}
               isPlaying={isPlaying}
               privacyMode={privacyMode}
               variant="waveform"
@@ -1394,7 +1444,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                   Saniye İzleri
                 </h2>
                 <span className="m3e-tone-transition px-2 py-0.5 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] text-[var(--m3-tonal-primary,#D8EE78)] text-[11px] font-semibold tabular-nums">
-                  {momentDrops.length} iz
+                  {visibleMomentDrops.length} iz
                 </span>
               </div>
               <ChevronDown
@@ -1499,8 +1549,8 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                     <span className="m3e-tone-transition w-1.5 h-1.5 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)]" />
                     <span className="tabular-nums">
                       {realStageUsers.length > 0
-                        ? `${realStageUsers.length} kişi canlı · ${momentDrops.length} saniye izi`
-                        : `${momentDrops.length} saniye izi`}
+                        ? `${realStageUsers.length} kişi canlı · ${visibleMomentDrops.length} saniye izi`
+                        : `${visibleMomentDrops.length} saniye izi`}
                     </span>
                   </span>
 
@@ -1664,7 +1714,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
               <TimelineTrack
                 song={currentSong}
                 users={realStageUsers}
-                momentDrops={momentDrops}
+                momentDrops={visibleMomentDrops}
                 isPlaying={isPlaying}
                 privacyMode={privacyMode}
                 variant="waveform"
@@ -1785,7 +1835,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                     Saniye İzleri
                   </h2>
                   <span className="text-[11px] text-[#ABA79E] tabular-nums">
-                    {momentDrops.length} anı
+                    {visibleMomentDrops.length} anı
                   </span>
                 </div>
 

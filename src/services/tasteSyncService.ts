@@ -4,6 +4,7 @@ import {
   cleanNonMusicArtists,
   NON_ARTIST_BLACKLIST,
 } from './artistFilterService';
+import { localizeGenreLabel } from './listeningHistoryService';
 
 export const DEFAULT_PERSONAL_TASTE: PersonalMusicTaste = {
   syncedAt: 'Henüz Senkronize Edilmedi',
@@ -196,7 +197,7 @@ export function calculateSongCompatibilityWithUser(
     const score = Math.min(92, Math.max(86, user?.compatibilityScore || 85));
     return {
       score,
-      reason: `${currentSong.genre} frekansında derin uyum`,
+      reason: `${localizeGenreLabel(currentSong.genre, 'Alternatif')} frekansında derin uyum`,
       matchedOn: 'genre_match',
     };
   }

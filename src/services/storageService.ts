@@ -5,6 +5,7 @@
  */
 
 import { Song, UserPlaylist, SubscribedChannelDetail } from '../types';
+import { localizeGenreLabel } from './listeningHistoryService';
 
 export const STORAGE_KEYS = {
   PLAYLISTS: 'lisphere_user_playlists',
@@ -66,7 +67,7 @@ export function compactSong(song: Song): Song {
     title: song.title.slice(0, 100),
     artist: song.artist.slice(0, 80),
     album: (song.album || song.title).slice(0, 80),
-    genre: (song.genre || 'Indie').slice(0, 40),
+    genre: localizeGenreLabel(song.genre, 'Alternatif').slice(0, 40),
     rawMediaTitle: song.rawMediaTitle || `${song.artist} - ${song.title}`,
     catalogNumber: song.catalogNumber || 'LSP-001',
     releaseYear: song.releaseYear || 2024,

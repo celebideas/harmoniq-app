@@ -71,6 +71,133 @@ const GENERIC_GENRES = new Set([
   'bilinmeyen',
 ]);
 
+const PHRASE_GENRE_TR_MAP: ReadonlyArray<[RegExp, string]> = [
+  [/\bturkish\s+pop\b|\bturkce\s+pop\b|\btürk\s+pop\b/gi, 'Türkçe Pop'],
+  [/\bturkish\s+rock\b|\bturkce\s+rock\b|\btürk\s+rock\b/gi, 'Türkçe Rock'],
+  [/\bturkish\s+hip[\s-]*hop\s*\/\s*rap\b|\bturkish\s+hip[\s-]*hop\b|\bturkish\s+rap\b/gi, 'Türkçe Rap'],
+  [/\bturkish\s+folk\b/gi, 'Türk Halk Müziği'],
+  [/\bturkish\s+classical\b/gi, 'Türk Sanat Müziği'],
+  [/\bsinger\s*\/\s*songwriter\b|\bsinger[\s-]+songwriter\b/gi, 'Şarkı Yazarı & Akustik'],
+  [/\bhip[\s-]*hop\s*\/\s*rap\b/gi, 'Hip-Hop & Rap'],
+  [/\br&b\s*\/\s*soul\b/gi, 'R&B & Soul'],
+  [/\banatolian\s+rock\b/gi, 'Anadolu Rock'],
+  [/\balternative\s+rock\b/gi, 'Alternatif Rock'],
+  [/\bindie\s+rock\b/gi, 'Alternatif Rock'],
+  [/\bindie\s+pop\b/gi, 'Alternatif Pop'],
+  [/\bpsychedelic\s+rock\b/gi, 'Psikedelik Rock'],
+  [/\bgarage\s+rock\b/gi, 'Garaj Rock'],
+  [/\bhard\s+rock\b/gi, 'Sert Rock'],
+  [/\bdream\s+pop\b/gi, 'Rüya Pop'],
+  [/\bfrench\s+touch\b/gi, 'Fransız Elektronik'],
+  [/\bnew\s+wave\b/gi, 'Yeni Dalga'],
+  [/\bdark\s+synth\b/gi, 'Karanlık Synth'],
+  [/\boriginal\s+score\b/gi, 'Film Müziği'],
+];
+
+const TOKEN_GENRE_TR_MAP: Record<string, string> = {
+  'turkish pop': 'Türkçe Pop',
+  'turkce pop': 'Türkçe Pop',
+  'türk pop': 'Türkçe Pop',
+  'türkçe pop': 'Türkçe Pop',
+  'turkish rock': 'Türkçe Rock',
+  'turkce rock': 'Türkçe Rock',
+  'türk rock': 'Türkçe Rock',
+  'türkçe rock': 'Türkçe Rock',
+  'turkish hip-hop': 'Türkçe Rap',
+  'turkish rap': 'Türkçe Rap',
+  'turkish folk': 'Türk Halk Müziği',
+  'turkish classical': 'Türk Sanat Müziği',
+  arabesque: 'Arabesk',
+  turkish: 'Türkçe Müzik',
+  anatolian: 'Anadolu Rock',
+  'anatolian rock': 'Anadolu Rock',
+  'alternative rock': 'Alternatif Rock',
+  alternative: 'Alternatif',
+  alt: 'Alternatif',
+  'indie rock': 'Alternatif Rock',
+  'indie pop': 'Alternatif Pop',
+  darkwave: 'Karanlık Dalga',
+  'new wave': 'Yeni Dalga',
+  coldwave: 'Soğuk Dalga',
+  'dark synth': 'Karanlık Synth',
+  synthpop: 'Synth Pop',
+  electronic: 'Elektronik',
+  electronica: 'Elektronik',
+  'french touch': 'Fransız Elektronik',
+  dance: 'Dans',
+  'psychedelic rock': 'Psikedelik Rock',
+  psychedelic: 'Psikedelik',
+  'garage rock': 'Garaj Rock',
+  'hard rock': 'Sert Rock',
+  acoustic: 'Akustik',
+  'singer/songwriter': 'Şarkı Yazarı & Akustik',
+  'singer-songwriter': 'Şarkı Yazarı & Akustik',
+  classical: 'Klasik',
+  jazz: 'Caz',
+  soundtrack: 'Film Müziği',
+  'original score': 'Film Müziği',
+  world: 'Dünya Müziği',
+  worldwide: 'Dünya Müziği',
+  folk: 'Akustik Halk',
+  halk: 'Türk Halk Müziği',
+  'hip-hop/rap': 'Hip-Hop & Rap',
+  'r&b/soul': 'R&B & Soul',
+  music: 'Müzik',
+};
+
+/**
+ * Translates English/iTunes music genre labels (e.g. "Turkish Pop", "Darkwave / Post-Punk")
+ * into natural Turkish display strings while preserving separators and deduplicating repeats.
+ */
+export function localizeGenreLabel(rawGenre?: string | null, fallback = ''): string {
+  const trimmed = (rawGenre || '').trim();
+  if (!trimmed) return fallback;
+
+  const exactMatch = TOKEN_GENRE_TR_MAP[trimmed.toLowerCase()];
+  if (exactMatch) return exactMatch;
+
+  // Apply multi-word phrase replacements first so compound labels stay intact
+  let working = trimmed;
+  for (const [pattern, replacement] of PHRASE_GENRE_TR_MAP) {
+    working = working.replace(pattern, replacement);
+  }
+
+  const parts = working.split(/(\s*(?:\/|·|,|&)\s*)/);
+  const output: string[] = [];
+  let lastLabelLower = '';
+  let pendingSep = '';
+
+  for (let i = 0; i < parts.length; i++) {
+    const chunk = parts[i];
+    if (!chunk) continue;
+    if (/^\s*(?:\/|·|,|&)\s*$/.test(chunk)) {
+      const sepChar = chunk.trim();
+      pendingSep = sepChar === ',' ? ', ' : ` ${sepChar} `;
+      continue;
+    }
+
+    const token = chunk.trim();
+    if (!token) continue;
+    const translated = TOKEN_GENRE_TR_MAP[token.toLowerCase()] || token;
+    const translatedLower = translated.toLowerCase();
+
+    if (translatedLower === lastLabelLower) {
+      pendingSep = '';
+      continue;
+    }
+
+    if (output.length > 0 && pendingSep) {
+      output.push(pendingSep);
+    }
+    output.push(translated);
+    lastLabelLower = translatedLower;
+    pendingSep = '';
+  }
+
+  const result = output.join('').trim();
+  return result || fallback;
+}
+
 export function canonicalizeGenreLabel(rawGenre?: string | null): string {
   const raw = (rawGenre || '').trim();
   if (!raw || GENERIC_GENRES.has(raw.toLowerCase())) return '';
@@ -79,7 +206,9 @@ export function canonicalizeGenreLabel(rawGenre?: string | null): string {
   if (
     lower.includes('anadolu') ||
     lower.includes('anatolian') ||
-    lower.includes('psychedelic')
+    lower.includes('psychedelic') ||
+    lower.includes('psikedelik') ||
+    lower.includes('saykodelik')
   ) {
     return 'Anadolu Rock';
   }
@@ -92,13 +221,26 @@ export function canonicalizeGenreLabel(rawGenre?: string | null): string {
     return 'Türkçe Rock';
   }
   if (
+    lower.includes('türkçe pop') ||
+    lower.includes('turkish pop') ||
+    lower.includes('turkce pop') ||
+    lower.includes('türk pop')
+  ) {
+    return 'Türkçe Pop';
+  }
+  if (
     lower.includes('synthwave') ||
     lower.includes('darkwave') ||
+    lower.includes('karanlık dalga') ||
+    lower.includes('yeni dalga') ||
+    lower.includes('karanlık synth') ||
     lower.includes('elektronik') ||
     lower.includes('electronic') ||
     lower.includes('electro') ||
     lower.includes('house') ||
-    lower.includes('techno')
+    lower.includes('techno') ||
+    lower.includes('dance') ||
+    lower.includes('dans')
   ) {
     return 'Synthwave & Elektronik';
   }
@@ -114,9 +256,11 @@ export function canonicalizeGenreLabel(rawGenre?: string | null): string {
     lower.includes('indie') ||
     lower.includes('alternatif') ||
     lower.includes('alternative') ||
+    lower.includes('bağımsız') ||
     lower.includes('post-punk') ||
     lower.includes('shoegaze') ||
-    lower.includes('dream pop')
+    lower.includes('dream pop') ||
+    lower.includes('rüya pop')
   ) {
     return 'Alternatif & Indie';
   }
@@ -126,6 +270,8 @@ export function canonicalizeGenreLabel(rawGenre?: string | null): string {
     lower.includes('lo-fi') ||
     lower.includes('lofi') ||
     lower.includes('folk') ||
+    lower.includes('halk') ||
+    lower.includes('şarkı yazarı') ||
     lower.includes('chill')
   ) {
     return 'Akustik & Lo-Fi';
@@ -138,7 +284,9 @@ export function canonicalizeGenreLabel(rawGenre?: string | null): string {
     lower.includes('jazz') ||
     lower.includes('blues') ||
     lower.includes('klasik') ||
-    lower.includes('classical')
+    lower.includes('classical') ||
+    lower.includes('film müziği') ||
+    lower.includes('soundtrack')
   ) {
     return 'Caz & Klasik';
   }
@@ -152,7 +300,7 @@ export function canonicalizeGenreLabel(rawGenre?: string | null): string {
     return 'Türkçe Alternatif';
   }
 
-  return raw;
+  return localizeGenreLabel(raw) || raw;
 }
 
 /**
@@ -232,7 +380,7 @@ export function resolveSongGenre(song: Song): string {
     artistLower.includes('the weeknd') ||
     artistLower.includes('kavinsky')
   ) {
-    return 'Synthwave & Darkwave';
+    return 'Synthwave & Elektronik';
   }
   if (
     artistLower.includes('arctic monkeys') ||
