@@ -24,8 +24,20 @@ import {
   CURATED_FREQUENCY_ROOMS,
   CuratedFrequencyRoom,
   getCuratedRoomLiveState,
+  getCachedCuratedTrackCover,
+  resolveCuratedTrackCover,
 } from '../services/curatedRoomsService';
-import { getMomentDropsForSong } from '../services/momentDropsService';
+import {
+  getMomentDropsForSong,
+  getTodayDailyDrop,
+  getLocalDateKey,
+  MOMENT_MOOD_TAGS,
+} from '../services/momentDropsService';
+import {
+  CloudDailyDrop,
+  mergeTodayDailyDrops,
+  subscribeTodayCloudDailyDrops,
+} from '../services/cloudMomentDropsService';
 import { localizeGenreLabel } from '../services/listeningHistoryService';
 
 const ARTIST_ARTWORK_CACHE_KEY = 'lisphere_artist_artwork_cache_v1';
@@ -90,6 +102,18 @@ interface Props {
   userCity?: string;
   onUpdateCity?: (city: string) => void;
   themeMode?: 'dark' | 'light';
+  cloudUid?: string | null;
+  userProfile?: {
+    name: string;
+    avatarSeed?: string;
+    avatarInitials?: string;
+    avatarUrl?: string;
+    avatarGradient: string;
+  };
+  blockedUserIds?: string[];
+  dailyDropsVersion?: number;
+  onPlayDailyDrop?: (drop: CloudDailyDrop) => void;
+  onGoToStage?: () => void;
 }
 
 type MoodTunerId = 'all' | 'energy' | 'night' | 'rock';
@@ -202,10 +226,27 @@ const CuratedRoomCard: React.FC<{
 }> = React.memo(({ room, nowMs, isJoined, realListenerCount, onJoin }) => {
   const live = getCuratedRoomLiveState(room, nowMs);
   const [coverError, setCoverError] = useState(false);
+  const [resolvedCoverUrl, setResolvedCoverUrl] = useState<string | null>(() =>
+    getCachedCuratedTrackCover(live.currentSong)
+  );
 
   useEffect(() => {
     setCoverError(false);
-  }, [live.currentSong.coverUrl]);
+    const cached = getCachedCuratedTrackCover(live.currentSong);
+    setResolvedCoverUrl(cached);
+    if (cached) return;
+    let cancelled = false;
+    void resolveCuratedTrackCover(live.currentSong).then((url) => {
+      if (!cancelled && url) {
+        setResolvedCoverUrl(url);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [live.currentSong.id, live.currentSong.coverUrl, live.currentSong.artist, live.currentSong.title]);
+
+  const effectiveCoverUrl = live.currentSong.coverUrl || resolvedCoverUrl || undefined;
 
   const momentsCount = useMemo(
     () => getMomentDropsForSong(live.currentSong).length,
@@ -216,7 +257,10 @@ const CuratedRoomCard: React.FC<{
     <div
       onClick={() => {
         triggerHaptic(16);
-        onJoin(live.currentSong, live.currentSecond);
+        const songWithCover = effectiveCoverUrl
+          ? { ...live.currentSong, coverUrl: effectiveCoverUrl }
+          : live.currentSong;
+        onJoin(songWithCover, live.currentSecond);
       }}
       className={`p-4 sm:p-5 rounded-[26px] flex flex-col justify-between gap-4 group cursor-pointer active:scale-[0.985] transition-all duration-200 ${
         isJoined
@@ -272,9 +316,9 @@ const CuratedRoomCard: React.FC<{
             >
               <Music className="w-4 h-4 text-white/80" strokeWidth={1.75} />
             </div>
-            {live.currentSong.coverUrl && !coverError && (
+            {effectiveCoverUrl && !coverError && (
               <img
-                src={live.currentSong.coverUrl}
+                src={effectiveCoverUrl}
                 alt={live.currentSong.title}
                 decoding="async"
                 referrerPolicy="no-referrer"
@@ -481,6 +525,12 @@ export const RoomsTab: React.FC<Props> = React.memo(({
   onStartArtistRadio,
   users = [],
   onSeekSecond,
+  cloudUid = null,
+  userProfile,
+  blockedUserIds = [],
+  dailyDropsVersion = 0,
+  onPlayDailyDrop,
+  onGoToStage,
 }) => {
   const [exploreLens, setExploreLens] = useState<ExploreLens>('curated');
   const [searchQuery, setSearchQuery] = useState('');
@@ -489,10 +539,38 @@ export const RoomsTab: React.FC<Props> = React.memo(({
   const [artistArtworkMap, setArtistArtworkMap] = useState<Record<string, string>>(
     () => hydrateArtistArtworkCache()
   );
+  const [cloudDailyDrops, setCloudDailyDrops] = useState<CloudDailyDrop[]>([]);
   const hasPurgedSessionRef = useRef<boolean>(hasPurgedRoomsSession);
 
   const [visibleArtistsCount, setVisibleArtistsCount] = useState<number>(8);
   const [allModeSongLimit, setAllModeSongLimit] = useState<number>(6);
+
+  const todayDateKey = useMemo(() => getLocalDateKey(new Date(nowMs)), [Math.floor(nowMs / 60000)]);
+
+  useEffect(() => {
+    setCloudDailyDrops([]);
+    if (!cloudUid) return;
+    return subscribeTodayCloudDailyDrops({
+      dateKey: todayDateKey,
+      myUid: cloudUid,
+      onUpdate: setCloudDailyDrops,
+    });
+  }, [cloudUid, todayDateKey]);
+
+  const todayDailyDrops = useMemo(() => {
+    const localDrop = getTodayDailyDrop();
+    return mergeTodayDailyDrops({
+      cloudDrops: cloudDailyDrops,
+      localDrop,
+      myUid: cloudUid,
+      myName: userProfile?.name || 'Sen',
+      myInitials: userProfile?.avatarInitials || userProfile?.avatarSeed || 'SN',
+      myAvatarUrl: userProfile?.avatarUrl,
+      myGradient: userProfile?.avatarGradient,
+      blockedUserIds,
+      dateKey: todayDateKey,
+    });
+  }, [cloudDailyDrops, cloudUid, userProfile, blockedUserIds, todayDateKey, dailyDropsVersion]);
 
   // Live 1-second UTC clock ticker so all 6 curated rooms stay synchronized visibly
   useEffect(() => {
@@ -914,6 +992,134 @@ export const RoomsTab: React.FC<Props> = React.memo(({
               ))}
             </div>
           )}
+
+          {/* BUGÜNÜN SANİYELERİ — Real Daily Drop Community Stream (Zero Fake Entries) */}
+          <section aria-label="Bugünün Saniyeleri" className="pt-2 space-y-3">
+            <div className="flex items-center justify-between gap-2 px-0.5">
+              <div className="flex items-center gap-2 min-w-0">
+                <Sparkles
+                  className="w-4 h-4 text-[var(--m3-tonal-primary,#D8EE78)] shrink-0"
+                  strokeWidth={1.85}
+                />
+                <div className="min-w-0">
+                  <h2 className="text-sm font-bold text-[#F6F5F1] tracking-tight truncate">
+                    Bugünün Saniyeleri
+                  </h2>
+                  <p className="text-[11px] text-[#ABA79E] truncate">
+                    Günün akışında sabitlenen gerçek saniye izleri
+                  </p>
+                </div>
+              </div>
+              {todayDailyDrops.length > 0 && (
+                <span className="m3e-tone-transition px-2.5 py-0.5 rounded-full text-[11px] font-semibold tabular-nums bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] text-[var(--m3-tonal-primary,#D8EE78)] shrink-0">
+                  {todayDailyDrops.length} an
+                </span>
+              )}
+            </div>
+
+            {todayDailyDrops.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {todayDailyDrops.map((drop) => {
+                  const moodLabel =
+                    MOMENT_MOOD_TAGS.find((t) => t.id === drop.moodTag)?.label || 'Gece';
+                  return (
+                    <button
+                      key={drop.id}
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic(16);
+                        onPlayDailyDrop?.(drop);
+                      }}
+                      className="p-4 rounded-[22px] ls-glass-panel hover:border-white/[0.2] active:scale-[0.985] transition text-left flex flex-col justify-between gap-3 cursor-pointer group"
+                    >
+                      <div className="flex items-center justify-between gap-2 w-full">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <div
+                            className={`w-7 h-7 rounded-full overflow-hidden shrink-0 bg-gradient-to-tr ${drop.authorGradient} flex items-center justify-center text-[10px] font-bold text-white ring-1 ring-white/15`}
+                          >
+                            {drop.authorAvatarUrl ? (
+                              <img
+                                src={drop.authorAvatarUrl}
+                                alt={drop.authorName}
+                                referrerPolicy="no-referrer"
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <span>{drop.authorInitials}</span>
+                            )}
+                          </div>
+                          <span className="text-xs font-semibold text-[#F6F5F1] truncate">
+                            {drop.isMine ? 'Sen' : drop.authorName}
+                          </span>
+                        </div>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/[0.06] text-[#ABA79E] shrink-0">
+                          {moodLabel}
+                        </span>
+                      </div>
+
+                      <p className="text-xs italic text-[#F6F5F1]/85 leading-relaxed line-clamp-2">
+                        “{drop.note}”
+                      </p>
+
+                      <div className="flex items-center justify-between gap-2.5 pt-1 border-t border-white/[0.06] w-full">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <div
+                            className={`w-8 h-8 rounded-lg overflow-hidden shrink-0 bg-gradient-to-tr ${drop.coverGradient} flex items-center justify-center ring-1 ring-white/10`}
+                          >
+                            {drop.coverUrl ? (
+                              <img
+                                src={drop.coverUrl}
+                                alt={drop.title}
+                                referrerPolicy="no-referrer"
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <Music className="w-3.5 h-3.5 text-white/75" strokeWidth={1.75} />
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-xs font-semibold text-[#F6F5F1] truncate">
+                              {drop.title}
+                            </div>
+                            <div className="text-[11px] text-[#ABA79E] truncate">{drop.artist}</div>
+                          </div>
+                        </div>
+
+                        <span className="m3-tonal-cta px-2.5 py-1 rounded-full text-[11px] font-bold tabular-nums shrink-0 inline-flex items-center gap-1 shadow-sm">
+                          <Play className="w-2.5 h-2.5 fill-current" strokeWidth={2} />
+                          <span>{formatClock(drop.second)}</span>
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="p-4 rounded-[22px] ls-glass-panel flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-[#F6F5F1]">
+                    Bugün henüz sabitlenen bir saniye yok
+                  </div>
+                  <p className="text-[11px] text-[#ABA79E] mt-0.5 leading-relaxed">
+                    Sahnede çalan parçanın vurucu saniyesini sabitleyip günün akışını başlatabilirsin.
+                  </p>
+                </div>
+                {onGoToStage && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic(14);
+                      onGoToStage();
+                    }}
+                    className="ls-vinyl-join-btn px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 inline-flex items-center gap-1.5 cursor-pointer self-start sm:self-center"
+                  >
+                    <Sparkles className="w-3 h-3 text-[var(--m3-tonal-primary,#D8EE78)]" />
+                    <span>Sahneye Git</span>
+                  </button>
+                )}
+              </div>
+            )}
+          </section>
         </div>
       )}
 

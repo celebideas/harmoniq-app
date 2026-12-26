@@ -1,6 +1,7 @@
 import {
   collection,
   doc,
+  getDoc,
   getDocs,
   setDoc,
   updateDoc,
@@ -12,9 +13,16 @@ import {
   serverTimestamp,
   increment,
   Timestamp,
+  DocumentData,
+  UpdateData,
 } from 'firebase/firestore';
 import { db } from '../firebase';
-import { MomentDrop, MomentMoodTag } from './momentDropsService';
+import {
+  DailyMomentDrop,
+  MomentDrop,
+  MomentMoodTag,
+  getLocalDateKey,
+} from './momentDropsService';
 
 export const LIKED_MOMENT_DROPS_STORAGE_KEY = 'lisphere_liked_moment_drop_ids_v1';
 const VALID_MOODS = new Set<MomentMoodTag>(['gece', 'nostalji', 'yol', 'zirve']);
@@ -40,6 +48,19 @@ function clampHttpUrl(value: string | undefined | null, maxLen: number): string 
   const cleaned = (value ?? '').trim();
   if (!cleaned) return '';
   if (cleaned.startsWith('https://') || cleaned.startsWith('http://')) {
+    return cleaned.slice(0, maxLen);
+  }
+  return '';
+}
+
+function clampCoverUrl(value: string | undefined | null, maxLen: number): string {
+  const cleaned = (value ?? '').trim();
+  if (!cleaned) return '';
+  if (
+    cleaned.startsWith('https://') ||
+    cleaned.startsWith('http://') ||
+    cleaned.startsWith('/covers/')
+  ) {
     return cleaned.slice(0, maxLen);
   }
   return '';
@@ -292,6 +313,243 @@ export async function deleteAllUserCloudMomentDrops(myUid: string): Promise<void
   try {
     const snap = await getDocs(
       query(collection(db, 'momentDrops'), where('authorId', '==', cleanUid), limit(100))
+    );
+    await Promise.allSettled(snap.docs.map((d) => deleteDoc(d.ref)));
+  } catch {
+    // Non-fatal if rules aren't deployed or client is offline
+  }
+}
+
+// =========================================================================
+// "BUGÜNÜN SANİYESİ" — Cloud Daily Moment Drops Sync & Community Feed
+// =========================================================================
+
+export interface CloudDailyDrop extends DailyMomentDrop {
+  id: string;
+  uid: string;
+  authorName: string;
+  authorInitials: string;
+  authorAvatarUrl?: string;
+  authorGradient: string;
+  isMine: boolean;
+}
+
+const MAX_DAILY_DROPS_FEED = 24;
+const DATE_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Pure merge helper combining today's cloud Daily Drops with the current user's local Daily Drop.
+ * Deduplicates same-day entries for the signed-in user, filters blocked accounts, and orders own drop first.
+ */
+export function mergeTodayDailyDrops(params: {
+  cloudDrops: CloudDailyDrop[];
+  localDrop: DailyMomentDrop | null;
+  myUid?: string | null;
+  myName?: string;
+  myInitials?: string;
+  myAvatarUrl?: string;
+  myGradient?: string;
+  blockedUserIds?: string[];
+  dateKey?: string;
+}): CloudDailyDrop[] {
+  const activeDateKey = params.dateKey || getLocalDateKey();
+  const blockedSet = new Set(params.blockedUserIds || []);
+  const byOwnerKey = new Map<string, CloudDailyDrop>();
+
+  for (const drop of params.cloudDrops || []) {
+    if (!drop || !drop.uid || drop.dateKey !== activeDateKey) continue;
+    if (!drop.note || !drop.note.trim()) continue;
+    if (blockedSet.has(drop.uid)) continue;
+    const isMine = Boolean(params.myUid && drop.uid === params.myUid);
+    const ownerKey = isMine ? '__me__' : drop.uid;
+    const prev = byOwnerKey.get(ownerKey);
+    if (!prev || drop.createdAt >= prev.createdAt) {
+      byOwnerKey.set(ownerKey, {
+        ...drop,
+        isMine,
+      });
+    }
+  }
+
+  if (
+    params.localDrop &&
+    params.localDrop.dateKey === activeDateKey &&
+    params.localDrop.note.trim()
+  ) {
+    const localUid = params.myUid ? sanitizeDocId(params.myUid) : 'me';
+    const localEntry: CloudDailyDrop = {
+      ...params.localDrop,
+      id: `${activeDateKey}_${localUid}`,
+      uid: localUid,
+      authorName: clampStr(params.myName, 60, 'Sen'),
+      authorInitials: clampStr(params.myInitials, 4, 'SN').toUpperCase(),
+      authorAvatarUrl: params.myAvatarUrl,
+      authorGradient: clampStr(params.myGradient, 120, 'from-[#D8EE78] to-[#98B84E]'),
+      isMine: true,
+    };
+    const existingMine = byOwnerKey.get('__me__');
+    if (!existingMine || localEntry.createdAt >= existingMine.createdAt) {
+      byOwnerKey.set('__me__', localEntry);
+    }
+  }
+
+  return Array.from(byOwnerKey.values())
+    .sort((a, b) => {
+      if (a.isMine !== b.isMine) return a.isMine ? -1 : 1;
+      return b.createdAt - a.createdAt;
+    })
+    .slice(0, MAX_DAILY_DROPS_FEED);
+}
+
+/**
+ * Publishes (or updates) today's Daily Drop in Firestore (/dailyDrops/{dateKey}_{uid}).
+ * Silently returns false if signed out, offline, or rules are not yet deployed.
+ */
+export async function publishCloudDailyDrop(
+  drop: DailyMomentDrop,
+  author: {
+    uid?: string | null;
+    name: string;
+    initials: string;
+    avatarUrl?: string;
+    gradient?: string;
+  }
+): Promise<boolean> {
+  if (!author.uid) return false;
+  const cleanUid = sanitizeDocId(author.uid);
+  if (!cleanUid || !DATE_KEY_PATTERN.test(drop.dateKey)) return false;
+
+  const docId = sanitizeDocId(`${drop.dateKey}_${cleanUid}`);
+  const trackKey = clampStr(drop.trackKey, 160);
+  const songId = clampStr(drop.songId, 128, 'track');
+  const title = clampStr(drop.title, 140, 'Şarkı');
+  const artist = clampStr(drop.artist, 140, 'Sanatçı');
+  const note = clampStr(drop.note, 140);
+  if (!docId || !trackKey || !note) return false;
+
+  const moodTag: MomentMoodTag = VALID_MOODS.has(drop.moodTag) ? drop.moodTag : 'gece';
+  const durationSeconds = Math.min(7200, Math.max(1, Math.floor(Number(drop.durationSeconds) || 240)));
+  const second = Math.min(durationSeconds, Math.max(0, Math.floor(Number(drop.second) || 0)));
+  const authorAvatarUrl = clampHttpUrl(author.avatarUrl, 500);
+  const coverUrl = clampCoverUrl(drop.coverUrl, 500);
+  const album = clampStr(drop.album, 140);
+
+  const sharedFields: Record<string, unknown> = {
+    dateKey: drop.dateKey,
+    uid: cleanUid,
+    authorName: clampStr(author.name, 60, 'Dinleyici'),
+    authorInitials: clampStr(author.initials, 4, 'DN').toUpperCase(),
+    authorGradient: clampStr(author.gradient, 120, 'from-[#D8EE78] to-[#98B84E]'),
+    trackKey,
+    songId,
+    title,
+    artist,
+    coverGradient: clampStr(drop.coverGradient, 120, 'from-zinc-700 to-zinc-900'),
+    durationSeconds,
+    second,
+    note,
+    moodTag,
+    updatedAt: serverTimestamp(),
+  };
+
+  if (authorAvatarUrl) sharedFields.authorAvatarUrl = authorAvatarUrl;
+  if (album) sharedFields.album = album;
+  if (coverUrl) sharedFields.coverUrl = coverUrl;
+
+  try {
+    const ref = doc(db, 'dailyDrops', docId);
+    const existingSnap = await getDoc(ref);
+    if (existingSnap.exists()) {
+      await updateDoc(ref, sharedFields as UpdateData<DocumentData>);
+    } else {
+      await setDoc(ref, {
+        ...sharedFields,
+        createdAt: serverTimestamp(),
+      });
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Subscribes to today's community Daily Drops in Firestore.
+ * Falls back silently to [] when signed out, offline, or if rules are not yet deployed.
+ */
+export function subscribeTodayCloudDailyDrops(params: {
+  dateKey?: string;
+  myUid?: string | null;
+  onUpdate: (drops: CloudDailyDrop[]) => void;
+}): () => void {
+  const activeDateKey = params.dateKey || getLocalDateKey();
+  if (!params.myUid || !DATE_KEY_PATTERN.test(activeDateKey)) {
+    return () => {};
+  }
+
+  try {
+    const q = query(
+      collection(db, 'dailyDrops'),
+      where('dateKey', '==', activeDateKey),
+      limit(MAX_DAILY_DROPS_FEED)
+    );
+    return onSnapshot(
+      q,
+      (snapshot) => {
+        const list: CloudDailyDrop[] = [];
+        snapshot.forEach((snap) => {
+          const d = snap.data();
+          if (!d) return;
+          const uid = String(d.uid || '');
+          const note = typeof d.note === 'string' ? d.note.trim() : '';
+          if (!uid || !note) return;
+          const rawMood = String(d.moodTag || 'gece') as MomentMoodTag;
+          const moodTag: MomentMoodTag = VALID_MOODS.has(rawMood) ? rawMood : 'gece';
+
+          list.push({
+            id: snap.id,
+            uid,
+            dateKey: String(d.dateKey || activeDateKey),
+            songId: String(d.songId || ''),
+            trackKey: String(d.trackKey || ''),
+            title: clampStr(String(d.title || ''), 140, 'Şarkı'),
+            artist: clampStr(String(d.artist || ''), 140, 'Sanatçı'),
+            album: typeof d.album === 'string' ? d.album : undefined,
+            coverUrl: typeof d.coverUrl === 'string' ? d.coverUrl : undefined,
+            coverGradient: clampStr(String(d.coverGradient || ''), 120, 'from-zinc-700 to-zinc-900'),
+            durationSeconds: Math.max(1, Math.floor(Number(d.durationSeconds) || 240)),
+            second: Math.max(0, Math.floor(Number(d.second) || 0)),
+            note: note.slice(0, 140),
+            moodTag,
+            authorName: clampStr(String(d.authorName || ''), 60, 'Dinleyici'),
+            authorInitials: clampStr(String(d.authorInitials || ''), 4, 'DN').toUpperCase(),
+            authorAvatarUrl: typeof d.authorAvatarUrl === 'string' ? d.authorAvatarUrl : undefined,
+            authorGradient: clampStr(
+              String(d.authorGradient || ''),
+              120,
+              'from-[#D8EE78] to-[#98B84E]'
+            ),
+            isMine: Boolean(params.myUid && uid === params.myUid),
+            createdAt: tsToMs(d.updatedAt || d.createdAt),
+          });
+        });
+        params.onUpdate(list);
+      },
+      () => {
+        params.onUpdate([]);
+      }
+    );
+  } catch {
+    return () => {};
+  }
+}
+
+export async function deleteAllUserCloudDailyDrops(myUid: string): Promise<void> {
+  const cleanUid = sanitizeDocId(myUid);
+  if (!cleanUid) return;
+  try {
+    const snap = await getDocs(
+      query(collection(db, 'dailyDrops'), where('uid', '==', cleanUid), limit(100))
     );
     await Promise.allSettled(snap.docs.map((d) => deleteDoc(d.ref)));
   } catch {

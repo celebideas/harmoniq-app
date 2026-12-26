@@ -89,3 +89,72 @@ export function getCompanionPlatformLinks(song: Pick<Song, 'artist' | 'title' | 
     },
   ];
 }
+
+export interface ParsedDeepLinkParams {
+  track: string;
+  artist: string;
+  songId: string;
+  second: number;
+  note?: string;
+}
+
+/**
+ * Pure deep-link query parser supporting canonical share params (?track=&artist=&song=&t=&note=)
+ * as well as legacy (?song=&t=) and (?title=&t=) forms.
+ */
+export function parseDeepLinkParams(search: string): ParsedDeepLinkParams | null {
+  const params = new URLSearchParams(search || '');
+  const track = (params.get('track') || params.get('title') || '').trim().slice(0, 140);
+  const artist = (params.get('artist') || '').trim().slice(0, 140);
+  const songId = (params.get('song') || '').trim().slice(0, 128);
+  if (!track && !songId) return null;
+
+  const rawSecond = Number(params.get('t'));
+  const second = Number.isFinite(rawSecond)
+    ? Math.min(7200, Math.max(0, Math.floor(rawSecond)))
+    : 0;
+  const cleanNote = (params.get('note') || '').replace(/\s+/g, ' ').trim().slice(0, 140);
+
+  return {
+    track,
+    artist,
+    songId,
+    second,
+    ...(cleanNote ? { note: cleanNote } : {}),
+  };
+}
+
+/**
+ * Matches parsed deep-link parameters against any local catalog (SAMPLE_SONGS + curated room pools)
+ * by exact songId, canonical Turkish-normalized artist::title key, or title fallback.
+ */
+export function findCanonicalCatalogMatch(
+  parsed: ParsedDeepLinkParams,
+  catalog: ReadonlyArray<Song>
+): Song | null {
+  if (parsed.songId) {
+    const byId = catalog.find((s) => s.id === parsed.songId);
+    if (byId) return byId;
+  }
+
+  if (parsed.track && parsed.artist) {
+    const targetKey = getCanonicalTrackKey(parsed.artist, parsed.track);
+    if (targetKey) {
+      const byCanonical = catalog.find((s) => getSongCanonicalKey(s) === targetKey);
+      if (byCanonical) return byCanonical;
+    }
+  }
+
+  if (parsed.track) {
+    const normTitle = parsed.track.toLowerCase();
+    const normArtist = parsed.artist.toLowerCase();
+    const byTitle = catalog.find(
+      (s) =>
+        s.title.trim().toLowerCase() === normTitle &&
+        (!normArtist || s.artist.trim().toLowerCase() === normArtist)
+    );
+    if (byTitle) return byTitle;
+  }
+
+  return null;
+}

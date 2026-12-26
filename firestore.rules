@@ -239,6 +239,39 @@ service cloud.firestore {
       && data.updatedAt is timestamp;
     }
 
+    function isValidDailyDrop(data, dropId) {
+      return data.keys().hasAll([
+        'dateKey', 'uid', 'authorName', 'authorInitials', 'authorGradient',
+        'trackKey', 'songId', 'title', 'artist', 'coverGradient',
+        'durationSeconds', 'second', 'note', 'moodTag', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'dateKey', 'uid', 'authorName', 'authorInitials', 'authorAvatarUrl', 'authorGradient',
+        'trackKey', 'songId', 'title', 'artist', 'album', 'coverUrl', 'coverGradient',
+        'durationSeconds', 'second', 'note', 'moodTag', 'createdAt', 'updatedAt'
+      ])
+      && data.dateKey is string && data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+      && isValidId(data.uid)
+      && dropId == data.dateKey + '_' + data.uid
+      && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60
+      && data.authorInitials is string && data.authorInitials.size() >= 1 && data.authorInitials.size() <= 4
+      && isOptionalString(data, 'authorAvatarUrl', 500)
+      && data.authorGradient is string && data.authorGradient.size() >= 1 && data.authorGradient.size() <= 120
+      && data.trackKey is string && data.trackKey.size() >= 1 && data.trackKey.size() <= 160
+      && data.songId is string && data.songId.size() >= 1 && data.songId.size() <= 128
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+      && data.artist is string && data.artist.size() >= 1 && data.artist.size() <= 140
+      && isOptionalString(data, 'album', 140)
+      && isOptionalString(data, 'coverUrl', 500)
+      && data.coverGradient is string && data.coverGradient.size() >= 1 && data.coverGradient.size() <= 120
+      && data.durationSeconds is number && data.durationSeconds >= 1 && data.durationSeconds <= 7200
+      && data.second is number && data.second >= 0 && data.second <= 7200
+      && data.note is string && data.note.size() >= 1 && data.note.size() <= 140
+      && data.moodTag in ['gece', 'nostalji', 'yol', 'zirve']
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
     // =========================================================================
     // 1. PUBLIC PROFILES & REAL-TIME LISTENING PRESENCE (NO PII)
     // =========================================================================
@@ -542,6 +575,33 @@ service cloud.firestore {
       allow delete: if isVerifiedUser()
         && isValidId(dropId)
         && existing().authorId == request.auth.uid;
+    }
+
+    // =========================================================================
+    // 7. DAILY MOMENT DROPS ("BUGÜNÜN SANİYESİ" — ONE PER USER PER DAY)
+    // =========================================================================
+    match /dailyDrops/{dropId} {
+      allow get, list: if isSignedIn();
+
+      allow create: if isVerifiedUser()
+        && isValidId(dropId)
+        && isValidDailyDrop(incoming(), dropId)
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(dropId)
+        && isValidDailyDrop(incoming(), dropId)
+        && existing().uid == request.auth.uid
+        && incoming().uid == existing().uid
+        && incoming().dateKey == existing().dateKey
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isVerifiedUser()
+        && isValidId(dropId)
+        && existing().uid == request.auth.uid;
     }
   }
 }
