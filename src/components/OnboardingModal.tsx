@@ -19,48 +19,49 @@ interface OnboardingModalProps {
 const PRESET_AVATARS = [
   {
     id: 'av_1',
-    name: 'Neon Cyber',
+    name: 'Neon Gece',
     gradient: 'from-purple-600 via-fuchsia-600 to-pink-500',
-    seed: 'NC',
+    seed: 'NG',
     url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80',
   },
   {
     id: 'av_2',
-    name: 'Emerald Echo',
+    name: 'Zümrüt Yankı',
     gradient: 'from-emerald-500 via-teal-600 to-cyan-600',
-    seed: 'EE',
+    seed: 'ZY',
     url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80',
   },
   {
     id: 'av_3',
-    name: 'Sunset Velvet',
+    name: 'Kadife Akşam',
     gradient: 'from-zinc-700 via-zinc-800 to-zinc-900',
-    seed: 'SV',
+    seed: 'KA',
     url: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=200&auto=format&fit=crop&q=80',
   },
   {
     id: 'av_4',
-    name: 'Deep Synth',
+    name: 'Derin Synth',
     gradient: 'from-blue-600 via-indigo-600 to-purple-800',
     seed: 'DS',
     url: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=200&auto=format&fit=crop&q=80',
   },
   {
     id: 'av_5',
-    name: 'Lo-Fi Vinyl',
+    name: 'Plak Dokusu',
     gradient: 'from-rose-600 via-pink-600 to-purple-600',
-    seed: 'LV',
+    seed: 'PD',
     url: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=200&auto=format&fit=crop&q=80',
   },
 ];
 
 const PRESET_GENRES = [
   'Türkçe Rock',
+  'Türkçe Pop',
   'Alternatif & Indie',
-  'Synthwave & Darkwave',
+  'Synthwave & Elektronik',
   'Anadolu Rock',
-  'Lo-Fi & Akustik',
-  'Hip-Hop / Rap',
+  'Akustik & Lo-Fi',
+  'Hip-Hop & Rap',
 ];
 
 const QUICK_CITIES = ['İstanbul', 'İzmir', 'Ankara', 'Antalya', 'Eskişehir'];

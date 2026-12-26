@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { Song } from '../types';
 import { triggerHaptic } from '../services/themeService';
+import { localizeGenreLabel } from '../services/listeningHistoryService';
 import { LisphereLogo } from './LisphereLogo';
 
 export interface MomentShareData {
@@ -373,8 +374,12 @@ async function renderStoryCardToBlob(params: {
     ctx.font = '700 26px "Roboto Flex", system-ui, sans-serif';
     ctx.fillText('ÖNE ÇIKAN FREKANSLAR', 176, listY + 64);
 
-    const highlights = (aura.topArtists.length > 0 ? aura.topArtists : aura.topGenres).slice(0, 4);
-    (highlights.length > 0 ? highlights : ['Alternatif', 'Indie Rock', 'Gece Akışı']).forEach(
+    const highlights = (
+      aura.topArtists.length > 0
+        ? aura.topArtists
+        : aura.topGenres.map((g) => localizeGenreLabel(g) || g)
+    ).slice(0, 4);
+    (highlights.length > 0 ? highlights : ['Alternatif', 'Türkçe Rock', 'Gece Akışı']).forEach(
       (item, idx) => {
         ctx.fillStyle = idx === 0 ? primaryHex : '#F6F5F1';
         ctx.font = '700 38px "Roboto Flex", system-ui, sans-serif';

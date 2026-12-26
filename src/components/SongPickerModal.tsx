@@ -14,6 +14,7 @@ import {
 import { Song } from '../types';
 import { SAMPLE_SONGS } from '../data/mockData';
 import { resolveMusicLinkOrQuery, searchTracks } from '../services/musicResolver';
+import { localizeGenreLabel } from '../services/listeningHistoryService';
 
 interface Props {
   isOpen: boolean;
@@ -105,7 +106,8 @@ export const SongPickerModal: React.FC<Props> = ({
         !q ||
         s.title.toLowerCase().includes(q) ||
         s.artist.toLowerCase().includes(q) ||
-        s.genre.toLowerCase().includes(q)
+        (s.genre || '').toLowerCase().includes(q) ||
+        localizeGenreLabel(s.genre).toLowerCase().includes(q)
     );
     if (q.length < 2) return localMatches;
 
@@ -392,7 +394,7 @@ export const SongPickerModal: React.FC<Props> = ({
                         isLight ? 'text-[#63636B]' : 'text-[#ABA79E]'
                       }`}
                     >
-                      {song.artist} · {song.genre}
+                      {song.artist} · {localizeGenreLabel(song.genre, 'Alternatif')}
                     </div>
                   </div>
                 </div>

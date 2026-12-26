@@ -462,7 +462,7 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
               style={{ left: `${dropPct}%` }}
               title={`${formatTime(drop.second)} · ${drop.authorName}: "${drop.text}"`}
               aria-label={`${formatTime(drop.second)} saniye izi: ${drop.text}`}
-              className={`absolute bottom-0.5 -translate-x-1/2 z-20 p-1.5 -m-1.5 cursor-pointer group/drop focus:outline-none`}
+              className="absolute -bottom-2 -translate-x-1/2 z-30 p-1.5 -m-1.5 cursor-pointer group/drop focus:outline-none"
             >
               <span
                 className={`m3e-tone-transition block rounded-full transition-transform duration-200 ${
@@ -493,7 +493,7 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
       </div>
 
       {/* 3. QUIET TIMESTAMPS DIRECTLY BENEATH THE WAVY SCRUBBER */}
-      <div className="flex items-center justify-between text-xs tabular-nums text-[#ABA79E] font-medium">
+      <div className="flex items-center justify-between pt-1 text-xs tabular-nums text-[#ABA79E] font-medium">
         <span className="text-[#F6F5F1]/85">{formatTime(displaySecond)}</span>
         {momentDrops.length > 0 && (
           <span className="text-[11px] text-[#ABA79E]/80">

@@ -536,15 +536,22 @@ test('generateRadioForSong for Logic never injects Mor ve Ötesi, Duman, or Öze
 });
 
 test('canonicalizeGenreLabel merges EN/TR variants and allocateRoundedPercentages always sums to 100%', async () => {
-  const { canonicalizeGenreLabel, allocateRoundedPercentages } = await import(
+  const { canonicalizeGenreLabel, localizeGenreLabel, allocateRoundedPercentages } = await import(
     '../src/services/listeningHistoryService'
   );
 
   assert.equal(canonicalizeGenreLabel('Turkish Rock'), 'Türkçe Rock');
+  assert.equal(canonicalizeGenreLabel('Turkish Pop'), 'Türkçe Pop');
   assert.equal(canonicalizeGenreLabel('Türkçe Rock / Grunge'), 'Türkçe Rock');
   assert.equal(canonicalizeGenreLabel('Alternative'), 'Alternatif & Indie');
   assert.equal(canonicalizeGenreLabel('Indie Rock / Post-Punk'), 'Alternatif & Indie');
   assert.equal(canonicalizeGenreLabel('Hip-Hop/Rap'), 'Hip-Hop & Rap');
+
+  assert.equal(localizeGenreLabel('Turkish Pop'), 'Türkçe Pop');
+  assert.equal(localizeGenreLabel('Darkwave / Post-Punk'), 'Karanlık Dalga / Post-Punk');
+  assert.equal(localizeGenreLabel('Electronic · French Touch'), 'Elektronik · Fransız Elektronik');
+  assert.equal(localizeGenreLabel('Indie Rock'), 'Alternatif Rock');
+  assert.equal(localizeGenreLabel('Psychedelic Rock'), 'Psikedelik Rock');
 
   // Case 1: 7 equal-ish items that previously summed to 99% (43 + 14 + 14 + 14 + 14)
   const seven = allocateRoundedPercentages([
@@ -633,12 +640,27 @@ test('canonicalTrackService normalizes cross-platform track titles and builds co
   assert.ok(links.find((l) => l.id === 'apple_music')?.url.includes('music.apple.com'));
 });
 
-test('curatedRoomsService computes deterministic UTC-synced track and second across devices', async () => {
+test('curatedRoomsService computes deterministic UTC-synced track and keeps all 6 rooms disjoint', async () => {
   const { CURATED_FREQUENCY_ROOMS, getCuratedRoomLiveState } = await import(
     '../src/services/curatedRoomsService'
   );
 
   assert.equal(CURATED_FREQUENCY_ROOMS.length, 6);
+
+  // Pairwise disjoint track pools across all 6 rooms
+  const seenTrackIds = new Set<string>();
+  const seenTrackKeys = new Set<string>();
+  for (const room of CURATED_FREQUENCY_ROOMS) {
+    assert.ok(room.tracks.length >= 4, `Room ${room.id} should have at least 4 tracks`);
+    for (const track of room.tracks) {
+      assert.equal(seenTrackIds.has(track.id), false, `Duplicate track id ${track.id} across rooms`);
+      seenTrackIds.add(track.id);
+      const trackKey = `${track.artist.toLowerCase()}::${track.title.toLowerCase()}`;
+      assert.equal(seenTrackKeys.has(trackKey), false, `Duplicate track ${trackKey} across rooms`);
+      seenTrackKeys.add(trackKey);
+    }
+  }
+
   const fixedTimestamp = 1798230000000;
   const room = CURATED_FREQUENCY_ROOMS[0];
 
@@ -653,6 +675,14 @@ test('curatedRoomsService computes deterministic UTC-synced track and second acr
     `${deviceA.currentSong.id}:${deviceA.currentSecond}`,
     `${tenSecondsLater.currentSong.id}:${tenSecondsLater.currentSecond}`
   );
+
+  // Verify 6 unique active songs simultaneously across multiple sample timestamps
+  for (const offsetMs of [0, 60_000, 180_000, 420_000, 900_000]) {
+    const activeIds = new Set(
+      CURATED_FREQUENCY_ROOMS.map((r) => getCuratedRoomLiveState(r, fixedTimestamp + offsetMs).currentSong.id)
+    );
+    assert.equal(activeIds.size, 6);
+  }
 });
 
 test('momentDropsService persists canonical Moment Drops, likes, daily drop streak, and safety reports', async () => {
@@ -741,5 +771,106 @@ test('momentDropsService persists canonical Moment Drops, likes, daily drop stre
     (globalThis as any).localStorage = prevStorage;
   }
 });
+
+test('mergeCloudAndLocalMomentDrops deduplicates, enforces ownership, filters blocked users, and sorts', async () => {
+  const { mergeCloudAndLocalMomentDrops } = await import(
+    '../src/services/cloudMomentDropsService'
+  );
+
+  const base = {
+    trackKey: 'duman::kirmis-kalbini',
+    songId: 'song-duman',
+    trackTitle: 'Kırmış Kalbini',
+    trackArtist: 'Duman',
+    moodTag: 'gece' as const,
+    authorInitials: 'TD',
+    authorGradient: 'from-[#D8EE78] to-[#98B84E]',
+  };
+
+  const merged = mergeCloudAndLocalMomentDrops({
+    myUid: 'uid-me',
+    blockedUserIds: ['uid-blocked'],
+    likedDropIds: new Set(['drop-shared']),
+    localDrops: [
+      {
+        ...base,
+        id: 'drop-shared',
+        second: 142,
+        text: 'Local copy',
+        authorId: 'uid-me',
+        authorName: 'Ben',
+        likesCount: 0,
+        likedByMe: false,
+        isMine: true,
+        createdAt: 1000,
+      },
+      {
+        ...base,
+        id: 'drop-local-only',
+        second: 60,
+        text: 'Offline drop',
+        authorId: 'me',
+        authorName: 'Ben',
+        likesCount: 0,
+        likedByMe: false,
+        isMine: true,
+        createdAt: 2000,
+      },
+    ],
+    cloudDrops: [
+      {
+        ...base,
+        id: 'drop-shared',
+        second: 142,
+        text: 'Cloud copy',
+        authorId: 'uid-me',
+        authorName: 'Ben',
+        likesCount: 5,
+        likedByMe: false,
+        isMine: false,
+        createdAt: 1500,
+      },
+      {
+        ...base,
+        id: 'drop-blocked',
+        second: 20,
+        text: 'Should be hidden',
+        authorId: 'uid-blocked',
+        authorName: 'Blocked',
+        likesCount: 99,
+        likedByMe: false,
+        isMine: false,
+        createdAt: 3000,
+      },
+      {
+        ...base,
+        id: 'drop-peer',
+        second: 142,
+        text: 'Peer drop newer',
+        authorId: 'uid-other',
+        authorName: 'Deniz',
+        likesCount: 2,
+        likedByMe: false,
+        isMine: false,
+        createdAt: 2500,
+      },
+    ],
+  });
+
+  assert.equal(merged.length, 3);
+  assert.equal(merged.some((d) => d.id === 'drop-blocked'), false);
+  // Ordered by second ASC, createdAt DESC
+  assert.deepEqual(
+    merged.map((d) => d.id),
+    ['drop-local-only', 'drop-peer', 'drop-shared']
+  );
+  const shared = merged.find((d) => d.id === 'drop-shared')!;
+  assert.equal(shared.text, 'Cloud copy');
+  assert.equal(shared.likesCount, 5);
+  assert.equal(shared.likedByMe, true);
+  assert.equal(shared.isMine, true);
+  assert.equal(merged.find((d) => d.id === 'drop-peer')?.isMine, false);
+});
+
 
 

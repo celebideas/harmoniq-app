@@ -4,6 +4,7 @@ import {
   Compass,
   MessageCircle,
   User,
+  SkipBack,
   SkipForward,
   Plus,
 } from 'lucide-react';
@@ -56,6 +57,7 @@ interface Props {
   isPlaying?: boolean;
   isAudioLoading?: boolean;
   onTogglePlay?: () => void;
+  onPrevSong?: () => void;
   onNextSong?: () => void;
   onOpenNowPlaying?: () => void;
   onSeekSecond?: (sec: number) => void;
@@ -70,6 +72,7 @@ export const BottomNav: React.FC<Props> = React.memo(({
   isPlaying = false,
   isAudioLoading = false,
   onTogglePlay,
+  onPrevSong,
   onNextSong,
   onOpenNowPlaying,
   onSeekSecond,
@@ -107,7 +110,7 @@ export const BottomNav: React.FC<Props> = React.memo(({
         {/* UPPER FLOATING MINI PLAYER PILL (when off Sahne) */}
         {showMiniPlayerStrip && currentSong && (
           <div className="rounded-[24px] ls-pill-dock overflow-hidden">
-            <div className="flex items-center justify-between px-3.5 py-2.5 gap-3">
+            <div className="flex items-center justify-between px-3.5 py-2.5 gap-2.5">
               <div
                 onClick={() => {
                   triggerHaptic(15);
@@ -138,7 +141,23 @@ export const BottomNav: React.FC<Props> = React.memo(({
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex items-center gap-1 shrink-0">
+                {onPrevSong && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      triggerHaptic(15);
+                      onPrevSong();
+                    }}
+                    className="w-9 h-9 rounded-full flex items-center justify-center active:scale-[0.95] transition cursor-pointer text-white/65 hover:text-white hover:bg-white/[0.08]"
+                    aria-label="Önceki Şarkı"
+                    title="Önceki Şarkı"
+                  >
+                    <SkipBack className="w-4 h-4" strokeWidth={1.85} />
+                  </button>
+                )}
+
                 <MorphPlayButton
                   size="sm"
                   isPlaying={isPlaying}

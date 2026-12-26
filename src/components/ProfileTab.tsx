@@ -79,6 +79,7 @@ import {
   computeWeeklyHistoryStats,
   resolveSongGenre,
   canonicalizeGenreLabel,
+  localizeGenreLabel,
   allocateRoundedPercentages,
   ListeningHistoryStore,
 } from '../services/listeningHistoryService';
@@ -474,9 +475,18 @@ export const ProfileTab: React.FC<Props> = React.memo(({
   const [settingsTab, setSettingsTab] = useState<'profile' | 'account'>('profile');
   const [showStoryCardModal, setShowStoryCardModal] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const deleteConfirmRef = useRef<HTMLDivElement>(null);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [deleteAccountError, setDeleteAccountError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!deleteConfirmOpen) return;
+    const id = window.setTimeout(() => {
+      deleteConfirmRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 60);
+    return () => window.clearTimeout(id);
+  }, [deleteConfirmOpen]);
   const [toastNotice, setToastNotice] = useState<string | null>(null);
   const [viewingPlaylist, setViewingPlaylist] = useState<UserPlaylist | null>(null);
   const [isSyncingNow, setIsSyncingNow] = useState(false);
@@ -571,12 +581,12 @@ export const ProfileTab: React.FC<Props> = React.memo(({
       },
       {
         id: 'pl-gece-indie-darkwave',
-        title: 'Gece Yarısı Indie & Darkwave',
+        title: 'Gece Yarısı Alternatif & Karanlık Dalga',
         description: 'She Past Away, Jakuzi, Arctic Monkeys ile post-punk ve synth dalgaları.',
         coverUrl: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=500&auto=format&fit=crop&q=80',
         trackCount: 3,
         duration: '11:45',
-        genre: 'Indie & Darkwave',
+        genre: 'Alternatif & Karanlık Dalga',
         source: 'custom',
         tracks: [SAMPLE_SONGS[5], SAMPLE_SONGS[3], SAMPLE_SONGS[2]],
         isFavorite: true,
@@ -589,7 +599,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
         coverUrl: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=500&auto=format&fit=crop&q=80',
         trackCount: 3,
         duration: '10:50',
-        genre: 'Lo-Fi & Akustik',
+        genre: 'Akustik & Lo-Fi',
         source: 'custom',
         tracks: [SAMPLE_SONGS[4], SAMPLE_SONGS[0], SAMPLE_SONGS[3]],
         isFavorite: false,
@@ -600,7 +610,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
       localStorage.setItem('lisphere_user_playlists', JSON.stringify(samplePls));
       localStorage.setItem('lisphere_user_favorite_songs', JSON.stringify(SAMPLE_SONGS.slice(0, 4)));
     }
-    setToastNotice('Popüler Rock & Indie koleksiyonu kütüphanene eklendi.');
+    setToastNotice('Popüler Türkçe Rock & Alternatif koleksiyonu kütüphanene eklendi.');
     setTimeout(() => setToastNotice(null), 3500);
     if (typeof window !== 'undefined') {
       window.location.reload();
@@ -990,7 +1000,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
             id: sampleRec.id,
             title: sampleRec.title,
             artist: sampleRec.artist,
-            album: sampleRec.album || 'Single',
+            album: sampleRec.album || 'Tekli',
             genre: sampleRec.genre,
             rawMediaTitle: `${sampleRec.artist} - ${sampleRec.title}`,
             coverUrl: sampleRec.coverUrl,
@@ -1093,7 +1103,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
           id: topPlayedRecord.id,
           title: topPlayedRecord.title,
           artist: topPlayedRecord.artist,
-          album: topPlayedRecord.album || 'Single',
+          album: topPlayedRecord.album || 'Tekli',
           genre: topPlayedRecord.genre,
           rawMediaTitle: `${topPlayedRecord.artist} - ${topPlayedRecord.title}`,
           coverUrl: topPlayedRecord.coverUrl,
@@ -1150,7 +1160,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
         id: record.id,
         title: record.title,
         artist: record.artist,
-        album: record.album || 'Single',
+        album: record.album || 'Tekli',
         genre: record.genre,
         rawMediaTitle: `${record.artist} - ${record.title}`,
         coverUrl: record.coverUrl,
@@ -1657,7 +1667,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                             <div
                               key={idx}
                               style={{ width: `${item.percentage}%` }}
-                              title={`${item.genre}: %${item.percentage}`}
+                              title={`${localizeGenreLabel(item.genre) || item.genre}: %${item.percentage}`}
                               className={`h-full first:rounded-l-full last:rounded-r-full transition-opacity duration-300 ${tone.bar}`}
                             />
                           );
@@ -1679,7 +1689,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                               <div className="flex items-center gap-2 flex-1 min-w-0">
                                 <span className={`w-2 h-2 rounded-full ${tone.dot} shrink-0`} />
                                 <span className="text-xs font-medium text-[#111113] dark:text-[#F6F5F1] leading-snug break-words">
-                                  {item.genre}
+                                  {localizeGenreLabel(item.genre) || item.genre}
                                 </span>
                               </div>
                               <span className="text-xs font-semibold text-[#63636B] dark:text-[#ABA79E] tabular-nums shrink-0">
@@ -3463,7 +3473,10 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                             <span>Hesabımı ve Tüm Verilerimi Kalıcı Olarak Sil</span>
                           </button>
                         ) : (
-                          <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 space-y-2.5">
+                          <div
+                            ref={deleteConfirmRef}
+                            className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 space-y-2.5"
+                          >
                             <div className="text-xs font-bold text-rose-300">
                               Hesabını kalıcı olarak silmek istediğine emin misin?
                             </div>

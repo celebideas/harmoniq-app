@@ -1,4 +1,5 @@
 import { Song, UserPlaylist } from '../types';
+import { localizeGenreLabel } from './listeningHistoryService';
 
 /**
  * Extracts YouTube video ID from various URL formats or raw 11-char ID
@@ -210,9 +211,9 @@ export async function searchITunesAudio(
           coverUrl: artwork,
           artist: item.artistName,
           title: resolvedTitle,
-          album: item.collectionName || 'Single',
+          album: item.collectionName || 'Tekli',
           durationSeconds: Math.round((item.trackTimeMillis || 240000) / 1000),
-          genre: item.primaryGenreName || 'Hip-Hop / Rock / Pop',
+          genre: localizeGenreLabel(item.primaryGenreName, 'Alternatif'),
           isExplicit,
         };
         appleAudioCache.set(primaryKey, result);
@@ -405,8 +406,8 @@ export async function searchTracks(
       id: `itunes-track-${item.trackId}`,
       title: resolvedTitle,
       artist: item.artistName,
-      album: item.collectionName || 'Single',
-      genre: item.primaryGenreName || 'Pop',
+      album: item.collectionName || 'Tekli',
+      genre: localizeGenreLabel(item.primaryGenreName, 'Pop'),
       rawMediaTitle: `${item.artistName} - ${resolvedTitle}`,
       coverUrl: artwork,
       coverGradient: gradients[idx % gradients.length],
@@ -525,7 +526,7 @@ export async function resolveMusicLinkOrQuery(
           title: itunesMatch?.title || parsed.title,
           artist: itunesMatch?.artist || parsed.artist,
           album: itunesMatch?.album || 'Spotify Yayını',
-          genre: itunesMatch?.genre || 'Pop / Rock',
+          genre: localizeGenreLabel(itunesMatch?.genre, 'Alternatif'),
           rawMediaTitle: spotTitle,
           coverUrl: itunesMatch?.coverUrl || spotData.thumbnail_url,
           coverGradient: 'from-emerald-700 via-teal-900 to-black',
@@ -600,8 +601,8 @@ export async function resolveMusicLinkOrQuery(
       id: `song-${Date.now()}`,
       title: itunesMatch.title,
       artist: itunesMatch.artist || 'Sanatçı',
-      album: itunesMatch.album || 'Single',
-      genre: itunesMatch.genre || 'Hip-Hop / Rock / Pop',
+      album: itunesMatch.album || 'Tekli',
+      genre: localizeGenreLabel(itunesMatch.genre, 'Alternatif'),
       rawMediaTitle: `${itunesMatch.artist} - ${itunesMatch.title}`,
       coverUrl: itunesMatch.coverUrl,
       coverGradient: 'from-amber-600 via-rose-900 to-neutral-950',
@@ -658,7 +659,7 @@ export async function resolveMusicLinkOrQuery(
         if (appleFallback.artist) resolvedArtist = appleFallback.artist;
         if (appleFallback.title) resolvedTitle = appleFallback.title;
         if (appleFallback.album) resolvedAlbum = appleFallback.album;
-        if (appleFallback.genre) resolvedGenre = appleFallback.genre;
+        if (appleFallback.genre) resolvedGenre = localizeGenreLabel(appleFallback.genre, 'Alternatif');
         if (appleFallback.durationSeconds) resolvedDuration = appleFallback.durationSeconds;
       }
     } catch (appleErr) {
@@ -848,10 +849,10 @@ export function getSimilarArtistsFor(
   if (g.includes('r&b') || g.includes('soul')) {
     return ['The Weeknd', 'SZA', 'Frank Ocean', 'Brent Faiyaz', 'Daniel Caesar', 'Bruno Mars'];
   }
-  if (g.includes('electronic') || g.includes('dance') || g.includes('house') || g.includes('techno') || g.includes('synth')) {
+  if (g.includes('electronic') || g.includes('elektronik') || g.includes('dance') || g.includes('dans') || g.includes('house') || g.includes('techno') || g.includes('synth')) {
     return ['Daft Punk', 'Disclosure', 'Fred again..', 'RÜFÜS DU SOL', 'Justice', 'Kavinsky'];
   }
-  if (g.includes('metal') || g.includes('hard rock')) {
+  if (g.includes('metal') || g.includes('hard rock') || g.includes('sert rock')) {
     return ['Linkin Park', 'Metallica', 'Deftones', 'System Of A Down', 'Bring Me The Horizon'];
   }
   if (g.includes('rock') || g.includes('alternative') || g.includes('alternatif') || g.includes('indie') || g.includes('grunge')) {
@@ -866,13 +867,13 @@ export function getSimilarArtistsFor(
 export function buildDynamicTimelineMarkers(durationSeconds: number, genre?: string) {
   const dur = durationSeconds || 210;
   const g = (genre || '').toLowerCase();
-  const isSynthOrElectronic = g.includes('synth') || g.includes('electronic') || g.includes('pop') || g.includes('hip-hop') || g.includes('rap');
+  const isSynthOrElectronic = g.includes('synth') || g.includes('electronic') || g.includes('elektronik') || g.includes('dans') || g.includes('pop') || g.includes('hip-hop') || g.includes('rap');
   return [
     { second: Math.round(dur * 0.08), label: 'Giriş Melodisi', emoji: '⚡' },
     { second: Math.round(dur * 0.32), label: 'Nakarat', emoji: '🔥' },
     {
       second: Math.round(dur * 0.62),
-      label: isSynthOrElectronic ? 'Synth / Bass Drop' : 'Gitar Solosu',
+      label: isSynthOrElectronic ? 'Synth & Bas Zirvesi' : 'Gitar Solosu',
       emoji: isSynthOrElectronic ? '🎹' : '🎸',
     },
     { second: Math.round(dur * 0.85), label: 'Final Akışı', emoji: '✨' },
@@ -882,16 +883,16 @@ export function buildDynamicTimelineMarkers(durationSeconds: number, genre?: str
 export function buildSynchronizedLyrics(artist: string, title: string, album: string, durationSeconds: number, genre?: string) {
   const dur = durationSeconds || 210;
   const g = (genre || '').toLowerCase();
-  const isSynth = g.includes('synth') || g.includes('electronic');
+  const isSynth = g.includes('synth') || g.includes('electronic') || g.includes('elektronik');
   return [
     { second: 0, text: `♪ ${artist} — ${title} (Enstrümantal Giriş) ♪` },
     { second: Math.round(dur * 0.08), text: `⚡ İlk akorlar ve ritim frekansı yükseliyor...` },
     { second: Math.round(dur * 0.20), text: `Gecenin içinden yükselen tanıdık melodi` },
     { second: Math.round(dur * 0.32), text: `🔥 "${title}" nakaratında tüm oda aynı saniyede buluşuyor` },
     { second: Math.round(dur * 0.48), text: `Ritim derinleşiyor, bas ve davul kusursuz akışta` },
-    { second: Math.round(dur * 0.62), text: isSynth ? `🎹 Synth & Bass Drop zirve noktası!` : `🎸 Efsane gitar solosu ve rifler yankılanıyor!` },
+    { second: Math.round(dur * 0.62), text: isSynth ? `🎹 Synth ve bas yürüyüşü zirve noktası!` : `🎸 Efsane gitar solosu ve rifler yankılanıyor!` },
     { second: Math.round(dur * 0.75), text: `Son nakarat öncesi duygusal köprü geçişi` },
-    { second: Math.round(dur * 0.85), text: `✨ Final akışı — ${artist} • ${album || 'Single'}` },
+    { second: Math.round(dur * 0.85), text: `✨ Final akışı — ${artist} • ${album || 'Tekli'}` },
   ];
 }
 
@@ -925,8 +926,8 @@ export const TURKISH_ROCK_RADIO_POOL: Array<{
   { id: 'prd-2', title: 'Gökyüzü', artist: 'Perdenin Ardındakiler', album: 'Gökyüzü', genre: 'Alternatif Rock', durationSeconds: 218, coverGradient: 'from-sky-800 via-zinc-900 to-black', bpm: 116, keyNote: 'Am', soundType: 'indie' },
 
   // Adamlar
-  { id: 'adm-1', title: 'Sarhoş', artist: 'Adamlar', album: 'Dünya Günlükleri', genre: 'Indie Rock', durationSeconds: 234, coverGradient: 'from-emerald-800 via-zinc-900 to-black', bpm: 114, keyNote: 'G', soundType: 'indie' },
-  { id: 'adm-2', title: 'Rüyalarda Buruşmuşuz', artist: 'Adamlar', album: 'Rüyalarda Buruşmuşuz', genre: 'Indie Rock', durationSeconds: 260, coverGradient: 'from-teal-800 via-zinc-900 to-black', bpm: 112, keyNote: 'Am', soundType: 'indie' },
+  { id: 'adm-1', title: 'Sarhoş', artist: 'Adamlar', album: 'Dünya Günlükleri', genre: 'Alternatif Rock', durationSeconds: 234, coverGradient: 'from-emerald-800 via-zinc-900 to-black', bpm: 114, keyNote: 'G', soundType: 'indie' },
+  { id: 'adm-2', title: 'Rüyalarda Buruşmuşuz', artist: 'Adamlar', album: 'Rüyalarda Buruşmuşuz', genre: 'Alternatif Rock', durationSeconds: 260, coverGradient: 'from-teal-800 via-zinc-900 to-black', bpm: 112, keyNote: 'Am', soundType: 'indie' },
 
   // Teoman
   { id: 'teo-1', title: 'Paramparça', artist: 'Teoman', album: 'Onyedi', genre: 'Türkçe Rock', durationSeconds: 288, coverGradient: 'from-stone-700 via-zinc-900 to-black', bpm: 98, keyNote: 'Em', soundType: 'rock' },
@@ -945,8 +946,8 @@ export const TURKISH_ROCK_RADIO_POOL: Array<{
   { id: 'ath-1', title: 'Kafama Göre', artist: 'Athena', album: 'Altüst', genre: 'Ska / Punk Rock', durationSeconds: 210, coverGradient: 'from-yellow-700 via-amber-950 to-black', bpm: 145, keyNote: 'A', soundType: 'rock' },
   { id: 'mdr-1', title: 'Seni Dert Etmeler', artist: 'Madrigal', album: 'Neogazino', genre: 'Alternatif & Indie', durationSeconds: 188, coverGradient: 'from-purple-800 via-zinc-900 to-black', bpm: 122, keyNote: 'Bm', soundType: 'indie' },
   { id: 'ddb-1', title: 'Belki', artist: 'Dedublüman', album: 'Belki', genre: 'Alternatif Rock', durationSeconds: 216, coverGradient: 'from-slate-800 via-zinc-900 to-black', bpm: 110, keyNote: 'Em', soundType: 'rock' },
-  { id: 'jkz-1', title: 'Koca Bir Saçmalık', artist: 'Jakuzi', album: 'Fantezi Müzik', genre: 'Dark Synth / Indie', durationSeconds: 232, coverGradient: 'from-stone-800 via-zinc-900 to-black', bpm: 120, keyNote: 'Am', soundType: 'indie' },
-  { id: 'spa-1', title: 'Kasvetli Kutlama', artist: 'She Past Away', album: 'Belirdi Gece', genre: 'Darkwave / Post-Punk', durationSeconds: 246, coverGradient: 'from-zinc-800 via-neutral-950 to-black', bpm: 126, keyNote: 'F#m', soundType: 'indie' },
+  { id: 'jkz-1', title: 'Koca Bir Saçmalık', artist: 'Jakuzi', album: 'Fantezi Müzik', genre: 'Karanlık Synth / Alternatif', durationSeconds: 232, coverGradient: 'from-stone-800 via-zinc-900 to-black', bpm: 120, keyNote: 'Am', soundType: 'indie' },
+  { id: 'spa-1', title: 'Kasvetli Kutlama', artist: 'She Past Away', album: 'Belirdi Gece', genre: 'Karanlık Dalga / Post-Punk', durationSeconds: 246, coverGradient: 'from-zinc-800 via-neutral-950 to-black', bpm: 126, keyNote: 'F#m', soundType: 'indie' },
 ];
 
 function itunesItemToSong(item: any, allowExplicit: boolean): Song {
@@ -971,8 +972,8 @@ function itunesItemToSong(item: any, allowExplicit: boolean): Song {
     : item.artworkUrl60;
   const isExplicit = item.trackExplicitness === 'explicit';
   const duration = Math.round((item.trackTimeMillis || 210000) / 1000);
-  const genre = item.primaryGenreName || 'Alternatif';
-  const album = item.collectionName || 'Single';
+  const genre = localizeGenreLabel(item.primaryGenreName, 'Alternatif');
+  const album = item.collectionName || 'Tekli';
 
   return {
     id: `radio-${item.trackId}`,

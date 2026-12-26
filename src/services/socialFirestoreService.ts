@@ -28,6 +28,7 @@ import {
   PrivacyMode,
   Song,
 } from '../types';
+import { deleteAllUserCloudMomentDrops } from './cloudMomentDropsService';
 
 export interface PublicProfileDoc {
   uid: string;
@@ -1121,6 +1122,7 @@ export async function deleteCloudAccountData(uid: string): Promise<void> {
     await Promise.allSettled([
       deleteDoc(doc(db, 'publicProfiles', uid)),
       deleteDoc(doc(db, 'users', uid, 'private', 'account')),
+      deleteAllUserCloudMomentDrops(uid),
     ]);
   } catch {
     // Non-fatal if already removed or offline
