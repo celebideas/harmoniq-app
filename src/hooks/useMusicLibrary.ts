@@ -18,7 +18,6 @@ import {
   getPersistentYouTubeAccount,
   getPersistentYouTubeLibrary,
   registerSyncedPlaylistIds,
-  savePersistentYouTubeAccount,
   savePersistentYouTubeLibrary,
 } from '../services/googleAuthService';
 import { syncYouTubeLibraryByInput } from '../services/musicResolver';
@@ -111,7 +110,6 @@ export function resolveInitialPlaybackFromStorage(): { song: Song | null; second
 
 export interface UseMusicLibraryParams {
   googleUser: { name: string; email: string; photoUrl?: string } | null;
-  userAvatarUrl: string | null;
   showToast: (message: string, durationMs?: number) => void;
   onArtistsUpdatedForCompatibility: (artists: string[]) => void;
   onTabVisible?: () => void;
@@ -119,7 +117,6 @@ export interface UseMusicLibraryParams {
 
 export function useMusicLibrary({
   googleUser,
-  userAvatarUrl,
   showToast,
   onArtistsUpdatedForCompatibility,
   onTabVisible,
@@ -614,55 +611,6 @@ export function useMusicLibrary({
     [syncedPlaylists, favoriteSongs, favoriteArtists, showToast]
   );
 
-  const handlePersistentChannelConnect = useCallback(
-    async (data: {
-      name?: string;
-      handle: string;
-      playlistUrl?: string;
-    }): Promise<boolean> => {
-      const cleanHandle = data.handle.startsWith('@') ? data.handle : `@${data.handle}`;
-      const displayName =
-        data.name ||
-        (youtubeAccount.name && youtubeAccount.name !== 'Müzik Kaşifi'
-          ? youtubeAccount.name
-          : cleanHandle.replace(/^@/, ''));
-
-      const extractedListId = data.playlistUrl
-        ? extractYouTubePlaylistId(data.playlistUrl)
-        : null;
-
-      savePersistentYouTubeAccount({
-        name: displayName,
-        email: youtubeAccount.email || '',
-        avatar: userAvatarUrl || undefined,
-        handle: cleanHandle,
-        syncedPlaylistIds: extractedListId ? [extractedListId] : [],
-        authMode: 'channel_link',
-      });
-
-      setYoutubeAccount((prev) => ({
-        ...prev,
-        name: displayName,
-        handle: cleanHandle,
-      }));
-      setIsYouTubeConnected(true);
-      setIsTasteSynced(true);
-
-      if (data.playlistUrl) {
-        await handleImportPlaylistUrl(data.playlistUrl);
-      } else if (cleanHandle) {
-        await handleImportPlaylistUrl(cleanHandle);
-      }
-
-      showToast(
-        `✓ ${cleanHandle} kalıcı olarak bağlandı! Kütüphanen otomatik güncel kalacak.`,
-        4000
-      );
-      return true;
-    },
-    [youtubeAccount.name, youtubeAccount.email, userAvatarUrl, handleImportPlaylistUrl, showToast]
-  );
-
   const autoSyncUserData = useCallback(async () => {
     try {
       const token = getCachedAccessToken();
@@ -874,7 +822,6 @@ export function useMusicLibrary({
     handleDeletePlaylist,
     syncFromYouTubeAccessToken,
     handleImportPlaylistUrl,
-    handlePersistentChannelConnect,
     resetLibraryState,
   };
 }

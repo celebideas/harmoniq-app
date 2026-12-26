@@ -138,11 +138,6 @@ const NowPlayingModal = lazy(() =>
 const LiveRoomListenersModal = lazy(() =>
   import('./components/LiveRoomListenersModal').then((m) => ({ default: m.LiveRoomListenersModal }))
 );
-const YouTubeMusicConnectModal = lazy(() =>
-  import('./components/YouTubeMusicConnectModal').then((m) => ({
-    default: m.YouTubeMusicConnectModal,
-  }))
-);
 const OnboardingModal = lazy(() =>
   import('./components/OnboardingModal').then((m) => ({ default: m.OnboardingModal }))
 );
@@ -376,7 +371,6 @@ export default function App() {
   const [signatureSlotTarget, setSignatureSlotTarget] = useState<number | null>(null);
   const [signatureVitrinVersion, setSignatureVitrinVersion] = useState<number>(0);
   const [showInstallModal, setShowInstallModal] = useState<boolean>(false);
-  const [showYouTubeConnectModal, setShowYouTubeConnectModal] = useState<boolean>(false);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [firebaseUser, setFirebaseUser] = useState<FirebaseAuthUser | null>(null);
   const [isGoogleAuthenticated, setIsGoogleAuthenticated] = useState<boolean>(false);
@@ -426,11 +420,9 @@ export default function App() {
     handleDeletePlaylist,
     syncFromYouTubeAccessToken,
     handleImportPlaylistUrl,
-    handlePersistentChannelConnect,
     resetLibraryState,
   } = useMusicLibrary({
     googleUser,
-    userAvatarUrl,
     showToast,
     onArtistsUpdatedForCompatibility: handleArtistsUpdatedForCompatibility,
     onTabVisible: handleTabVisibleClockSync,
@@ -1703,7 +1695,6 @@ export default function App() {
     setShowNowPlayingModal(false);
     setShowRoomListenersModal(false);
     setShowSongPickerModal(false);
-    setShowYouTubeConnectModal(false);
     setSelectedDrawerUser(null);
     setActiveChatUser(null);
     if (firebaseUser || isGoogleAuthenticated) {
@@ -2941,10 +2932,6 @@ export default function App() {
   const stableHandleOpenRoomListeners = useCallback(() => {
     if (latestHandlersRef.current.currentSong) setShowRoomListenersModal(true);
   }, []);
-  const stableHandleOpenYouTubeConnectModal = useCallback(
-    () => setShowYouTubeConnectModal(true),
-    []
-  );
   const stableHandleSelectDrawerUser = useCallback(
     (user: LoungeUser) => setSelectedDrawerUser(user),
     []
@@ -3201,7 +3188,6 @@ export default function App() {
       showSongPickerModal ||
       showInstallModal ||
       selectedDrawerUser ||
-      showYouTubeConnectModal ||
       showRoomListenersModal ||
       (activeTab === 'chat' && activeChatUser)
   );
@@ -3297,7 +3283,6 @@ export default function App() {
                 onDirectChat={stableHandleDirectChat}
                 onSeekSecond={stableHandleSeekSecond}
                 onOpenSongPicker={stableHandleOpenSongPicker}
-                onOpenYouTubeConnect={stableHandleOpenSettings}
                 onToggleFriend={stableHandleToggleFriend}
                 onOpenNowPlaying={stableHandleOpenNowPlaying}
                 onOpenRoomListeners={stableHandleOpenRoomListeners}
@@ -3416,7 +3401,6 @@ export default function App() {
                     appVersion={pwa.appVersion}
                     isCheckingUpdates={pwa.isChecking}
                     onCheckForUpdates={pwa.checkForUpdates}
-                    onOpenYouTubeConnect={stableHandleOpenYouTubeConnectModal}
                     onUpdateAvatar={stableHandleUpdateAvatar}
                     syncedPlaylists={syncedPlaylists}
                     onPlayPlaylist={stableHandlePlayPlaylist}
@@ -3701,54 +3685,6 @@ export default function App() {
             onToggleFriend={handleToggleFriend}
             activePlatform={activePlatform}
             themeMode={effectiveTheme}
-          />
-        )}
-
-        {showYouTubeConnectModal && (
-          <YouTubeMusicConnectModal
-            isOpen={showYouTubeConnectModal}
-            onClose={() => setShowYouTubeConnectModal(false)}
-            currentSong={currentSong}
-            isPlaying={isPlaying}
-            onTogglePlay={handleTogglePlay}
-            onSelectSong={handleSelectSong}
-            onShowToast={(msg) => showToast(msg, 3000)}
-            isConnected={isYouTubeConnected}
-            onToggleConnection={(conn) => {
-              setIsYouTubeConnected(conn);
-              if (conn) {
-                savePersistentYouTubeAccount({
-                  name: youtubeAccount.name,
-                  email: youtubeAccount.email,
-                  handle: youtubeAccount.handle,
-                  avatar: userAvatarUrl || undefined,
-                  authMode: isGoogleAuthenticated ? 'oauth' : 'channel_link',
-                });
-              } else {
-                clearPersistentYouTubeAccount();
-              }
-            }}
-            account={youtubeAccount}
-            onUpdateAccount={(acc) => {
-              setYoutubeAccount(acc);
-              savePersistentYouTubeAccount({
-                name: acc.name,
-                email: acc.email,
-                handle: acc.handle,
-              });
-            }}
-            isTasteSynced={isTasteSynced}
-            onSyncTaste={handleSyncTaste}
-            onStartPersonalRadio={handleStartPersonalRadio}
-            syncedPlaylistsCount={syncedPlaylists.length}
-            syncedPlaylists={syncedPlaylists}
-            onImportPlaylist={handleImportPlaylistUrl}
-            onPersistentChannelConnect={handlePersistentChannelConnect}
-            isGoogleAuthenticated={isGoogleAuthenticated}
-            onGoogleSignIn={handleGoogleSignIn}
-            onGoogleSignOut={handleGoogleSignOut}
-            googleUser={googleUser}
-            isGoogleLoading={isGoogleLoading}
           />
         )}
 

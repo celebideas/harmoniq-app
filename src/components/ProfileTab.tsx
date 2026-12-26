@@ -22,7 +22,6 @@ import {
   Heart,
   Search,
   Shuffle,
-  Youtube,
   AtSign,
   User as UserIcon,
   Share2,
@@ -101,7 +100,6 @@ interface Props {
   appVersion?: string;
   isCheckingUpdates?: boolean;
   onCheckForUpdates?: () => void;
-  onOpenYouTubeConnect?: () => void;
   allowExplicit?: boolean;
   onToggleExplicit?: (val: boolean) => void;
   onUpdateAvatar?: (url: string | null) => void;
@@ -437,6 +435,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
   syncedPlaylists = [],
   onPlayPlaylist,
   onSyncTaste,
+  onImportPlaylist,
   onDeletePlaylist,
   favoriteSongs = [],
   onToggleFavoriteSong,
@@ -490,6 +489,9 @@ export const ProfileTab: React.FC<Props> = React.memo(({
   const [toastNotice, setToastNotice] = useState<string | null>(null);
   const [viewingPlaylist, setViewingPlaylist] = useState<UserPlaylist | null>(null);
   const [isSyncingNow, setIsSyncingNow] = useState(false);
+  const [playlistUrlInput, setPlaylistUrlInput] = useState('');
+  const [isImportingPlaylistUrl, setIsImportingPlaylistUrl] = useState(false);
+  const [playlistImportError, setPlaylistImportError] = useState<string | null>(null);
   const [tempName, setTempName] = useState(userProfile.youtubeAccount?.name || userProfile.name);
   const [tempEmail, setTempEmail] = useState(
     userProfile.youtubeAccount?.email || userProfile.email || ''
@@ -501,12 +503,19 @@ export const ProfileTab: React.FC<Props> = React.memo(({
   const [tempBio, setTempBio] = useState(userProfile.bio);
   const [tempCity, setTempCity] = useState(userProfile.city);
 
-  // Live External Player Sync states (Spotify OAuth, Chrome Extension, Android Bridge)
+  // Live External Player Sync states (only shown when a channel is actually active/configured)
   const [externalChannels, setExternalChannels] = useState<ExternalSyncChannelStatus>(() =>
     externalSyncService.getChannelStatus()
   );
   const [spotifyConnecting, setSpotifyConnecting] = useState(false);
   const [spotifyError, setSpotifyError] = useState<string | null>(null);
+
+  const hasConfiguredSpotifyOAuth = Boolean(getConfiguredSpotifyClientId().trim());
+  const showExternalSyncSection =
+    externalChannels.spotifyConnected ||
+    externalChannels.chromeExtensionConnected ||
+    externalChannels.mobileBridgeLive ||
+    hasConfiguredSpotifyOAuth;
 
   useEffect(() => {
     const unsub = externalSyncService.subscribe((snapshot) => {
@@ -515,16 +524,34 @@ export const ProfileTab: React.FC<Props> = React.memo(({
     return unsub;
   }, []);
 
+  const handleImportPlaylistLinkSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const raw = playlistUrlInput.trim();
+    if (!raw || !onImportPlaylist || isImportingPlaylistUrl) return;
+    triggerHaptic(16);
+    setPlaylistImportError(null);
+    setIsImportingPlaylistUrl(true);
+    try {
+      const ok = await onImportPlaylist(raw);
+      if (ok) {
+        setPlaylistUrlInput('');
+        setToastNotice('Çalma listesi kütüphanene eklendi.');
+        window.setTimeout(() => setToastNotice(null), 3000);
+      } else {
+        setPlaylistImportError('Liste çözümlenemedi. Geçerli bir YouTube / YouTube Music çalma listesi linki gir.');
+      }
+    } catch {
+      setPlaylistImportError('Çalma listesi eklenirken bir hata oluştu.');
+    } finally {
+      setIsImportingPlaylistUrl(false);
+    }
+  };
+
   const handleConnectSpotify = async () => {
     triggerHaptic(15);
     setSpotifyError(null);
     const activeClientId = getConfiguredSpotifyClientId().trim();
-    if (!activeClientId) {
-      setSpotifyError(
-        'Spotify otomatik OAuth yakında açılacak. Şimdilik Android uygulamada otomatik takip ve sahnedeki "Spotify\'da Aç" bağlantısı aktif.'
-      );
-      return;
-    }
+    if (!activeClientId) return;
     setSpotifyConnecting(true);
     try {
       await spotifySyncService.connect(activeClientId);
@@ -1957,20 +1984,23 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                 </div>
                 <div className="space-y-1.5">
                   <h3 className="text-base font-bold text-[#111113] dark:text-[#F6F5F1] tracking-tight">
-                    Müzik Kütüphaneni Bağla
+                    Kütüphaneni Oluştur
                   </h3>
                   <p className="text-xs text-[#63636B] dark:text-[#ABA79E] max-w-md mx-auto leading-relaxed">
-                    YouTube Music veya Spotify çalma listelerini bağlayıp kütüphaneni eşle ya da örnek koleksiyonla hemen keşfet.
+                    Hesap bağlamadan çalma listesi linki yapıştırıp parçalarını ekle ya da örnek koleksiyonla hemen başla.
                   </p>
                 </div>
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
                   <button
                     type="button"
-                    onClick={() => setShowSettingsModal(true)}
+                    onClick={() => {
+                      setSettingsTab('account');
+                      setShowSettingsModal(true);
+                    }}
                     className="w-full sm:w-auto min-h-[42px] px-4 py-2.5 rounded-xl bg-[#F1EFEA] dark:bg-[#272522] hover:bg-[#E6E4DF] dark:hover:bg-white/[0.1] border border-[#E2DFD9] dark:border-white/[0.08] text-[#111113] dark:text-[#F6F5F1] font-semibold text-xs transition cursor-pointer flex items-center justify-center gap-2 active:scale-95"
                   >
                     <Link2 className="w-4 h-4" strokeWidth={1.75} />
-                    <span>Kütüphaneni Bağla</span>
+                    <span>Liste Linki Ekle</span>
                   </button>
                   <button
                     type="button"
@@ -2058,14 +2088,17 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                       {syncedPlaylists.length === 0 ? (
                         <div className="py-8 px-4 rounded-2xl bg-[#FAF9F6] dark:bg-[#1E1D1A] border border-[#E6E4DF] dark:border-white/[0.08] text-center space-y-2.5">
                           <p className="text-xs text-[#63636B] dark:text-[#ABA79E]">
-                            Henüz çalma listen yok. Hesap bağlantılarını Ayarlar & Hesap üzerinden yönetebilirsin.
+                            Henüz çalma listen yok. Hesap bağlamadan çalma listesi linki yapıştırıp ekleyebilirsin.
                           </p>
                           <button
                             type="button"
-                            onClick={() => setShowSettingsModal(true)}
+                            onClick={() => {
+                              setSettingsTab('account');
+                              setShowSettingsModal(true);
+                            }}
                             className="m3-tonal-cta px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer"
                           >
-                            Ayarlar & Hesap'ı Aç
+                            Liste Linki Ekle
                           </button>
                         </div>
                       ) : filteredPlaylists.length === 0 ? (
@@ -2748,7 +2781,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                       Ayarlar &amp; Hesap
                     </h3>
                     <p className="text-xs text-white/55">
-                      Profil bilgilerin, konum ve müzik servisleri
+                      Profil bilgilerin, konum, bulut hesap ve gizlilik
                     </p>
                   </div>
                 </div>
@@ -2794,8 +2827,8 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                       : 'bg-transparent border-transparent font-medium text-white/55 hover:text-white'
                   }`}
                 >
-                  <Youtube className="w-3.5 h-3.5" />
-                  <span>Hesap &amp; Müzik Servisleri</span>
+                  <Shield className="w-3.5 h-3.5" />
+                  <span>Hesap &amp; Gizlilik</span>
                 </button>
               </div>
             </div>
@@ -3081,96 +3114,84 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                     </div>
                   </div>
 
-                  {/* Section 2: Müzik Servisleri (YouTube Music, Spotify, Apple Music) */}
-                  <div className="space-y-3 pt-4 border-t border-zinc-200 dark:border-white/[0.08]">
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-0.5">
-                        <h4 className="text-xs font-semibold text-zinc-900 dark:text-white flex items-center gap-2">
-                          <Youtube className="w-4 h-4 text-rose-500" />
-                          <span>Müzik Servisleri & Google Hesabı</span>
+                  {/* Section 2: Lisphere Hesabı & Bulut Senkron (Google Kimliği) */}
+                  <div className="space-y-3 pt-4 border-t border-white/[0.08]">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="space-y-0.5 min-w-0">
+                        <h4 className="text-xs font-semibold text-[#F6F5F1] flex items-center gap-2">
+                          <UserIcon className="w-4 h-4 text-[var(--m3-tonal-primary,#D8EE78)] shrink-0" />
+                          <span>Lisphere Hesabı &amp; Bulut Senkron</span>
                         </h4>
-                        <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                          YouTube Music, Spotify ve Apple Music bağlantıları
+                        <p className="text-xs text-[#ABA79E]">
+                          Saniye İzleri, arkadaşlık ve sohbetlerin cihazlar arasında senkron kalır
                         </p>
                       </div>
-                      <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
-                        isGoogleAuthenticated
-                          ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                          : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
-                      }`}>
-                        {isGoogleAuthenticated ? 'Bağlı' : 'Hazır'}
+                      <span
+                        className={`text-xs font-semibold px-2.5 py-0.5 rounded-full shrink-0 ${
+                          isGoogleAuthenticated
+                            ? 'bg-emerald-500/15 text-emerald-400'
+                            : 'bg-white/[0.08] text-[#ABA79E]'
+                        }`}
+                      >
+                        {isGoogleAuthenticated ? 'Aktif' : 'Misafir'}
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2">
-                      <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/25 flex items-center gap-2">
-                        <Youtube className="w-4 h-4 text-rose-500 dark:text-rose-400 shrink-0" />
-                        <div className="min-w-0">
-                          <div className="text-xs font-bold text-zinc-900 dark:text-white truncate">YouTube Music</div>
-                          <div className="text-xs text-rose-600 dark:text-rose-300 truncate">Canlı Senkron</div>
-                        </div>
-                      </div>
-                      <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center gap-2">
-                        <Disc3 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                        <div className="min-w-0">
-                          <div className="text-xs font-bold text-zinc-900 dark:text-white truncate">Spotify</div>
-                          <div className="text-xs text-emerald-700 dark:text-emerald-300 truncate">Oda & Link</div>
-                        </div>
-                      </div>
-                      <div className="p-2.5 rounded-xl bg-pink-500/10 border border-pink-500/25 flex items-center gap-2">
-                        <Music className="w-4 h-4 text-pink-600 dark:text-pink-400 shrink-0" />
-                        <div className="min-w-0">
-                          <div className="text-xs font-bold text-zinc-900 dark:text-white truncate">Apple Music</div>
-                          <div className="text-xs text-pink-700 dark:text-pink-300 truncate">Katalog</div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="p-3.5 rounded-2xl bg-zinc-50 dark:bg-white/[0.025] border border-zinc-200 dark:border-white/[0.06] space-y-3">
+                    <div className="p-3.5 rounded-2xl bg-white/[0.025] border border-white/[0.07] space-y-3">
                       <div className="flex items-center gap-3 min-w-0">
                         {isGoogleAuthenticated && googleUser?.photoUrl ? (
                           <img
                             src={googleUser.photoUrl}
                             alt={googleUser.name}
-                            className="w-10 h-10 rounded-full object-cover ring-1 ring-zinc-300 dark:ring-white/10 shrink-0"
+                            className="w-10 h-10 rounded-full object-cover ring-1 ring-white/15 shrink-0"
                           />
                         ) : (
-                          <div className="w-10 h-10 rounded-full bg-zinc-200/80 dark:bg-white/[0.05] border border-zinc-300 dark:border-white/[0.08] flex items-center justify-center text-zinc-500 dark:text-zinc-400 shrink-0">
-                            <Youtube className="w-4 h-4" />
+                          <div className="w-10 h-10 rounded-full bg-white/[0.05] border border-white/[0.09] flex items-center justify-center text-[#ABA79E] shrink-0">
+                            <UserIcon className="w-4 h-4" />
                           </div>
                         )}
                         <div className="min-w-0">
-                          <div className="text-xs font-semibold text-zinc-900 dark:text-white truncate">
+                          <div className="text-xs font-semibold text-[#F6F5F1] truncate">
                             {isGoogleAuthenticated && googleUser?.name
                               ? googleUser.name
                               : userProfile.youtubeAccount?.name || userProfile.name}
                           </div>
-                          <div className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
+                          <div className="text-xs text-[#ABA79E] truncate">
                             {isGoogleAuthenticated && googleUser?.email
                               ? googleUser.email
-                              : userProfile.youtubeAccount?.email || userProfile.email || 'Google hesabı bağlanmadı'}
+                              : userProfile.youtubeAccount?.email ||
+                                userProfile.email ||
+                                'Bulut senkronizasyonu için giriş yapılmadı'}
                           </div>
                         </div>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-zinc-200 dark:border-white/[0.06]">
+                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/[0.06]">
                         {isGoogleAuthenticated ? (
                           <>
-                            <button
-                              type="button"
-                              disabled={isGoogleLoading || isSyncingNow}
-                              onClick={handleSyncYouTubeLibrary}
-                              className="flex-1 py-2 px-3 rounded-xl bg-zinc-200/80 dark:bg-white/[0.06] hover:bg-zinc-300/70 dark:hover:bg-white/[0.12] text-zinc-900 dark:text-zinc-200 font-semibold text-xs flex items-center justify-center gap-2 transition cursor-pointer min-h-[38px]"
-                            >
-                              <RefreshCw className={`w-3.5 h-3.5 ${isSyncingNow ? 'animate-spin text-[var(--m3-tonal-primary,#D8EE78)]' : ''}`} />
-                              <span>{isSyncingNow ? 'Senkronize Ediliyor...' : 'Kütüphaneyi Yenile'}</span>
-                            </button>
+                            {hasActiveYouTubeToken && onSyncTaste && (
+                              <button
+                                type="button"
+                                disabled={isGoogleLoading || isSyncingNow}
+                                onClick={handleSyncYouTubeLibrary}
+                                className="flex-1 py-2 px-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-[#F6F5F1] font-semibold text-xs flex items-center justify-center gap-2 transition cursor-pointer min-h-[38px]"
+                              >
+                                <RefreshCw
+                                  className={`w-3.5 h-3.5 ${
+                                    isSyncingNow
+                                      ? 'animate-spin text-[var(--m3-tonal-primary,#D8EE78)]'
+                                      : ''
+                                  }`}
+                                />
+                                <span>{isSyncingNow ? 'Yenileniyor...' : 'Kütüphaneyi Yenile'}</span>
+                              </button>
+                            )}
 
                             <button
                               type="button"
                               disabled={isGoogleLoading || isSyncingNow}
                               onClick={onGoogleSignIn}
-                              className="py-2 px-3 rounded-xl bg-zinc-100 dark:bg-white/[0.04] hover:bg-zinc-200 dark:hover:bg-white/[0.08] text-zinc-700 dark:text-zinc-300 text-xs font-medium transition cursor-pointer min-h-[38px]"
+                              className="flex-1 py-2 px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.10] text-[#F6F5F1]/85 text-xs font-medium transition cursor-pointer min-h-[38px]"
                             >
                               Hesap Değiştir
                             </button>
@@ -3180,9 +3201,9 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                                 type="button"
                                 disabled={isGoogleLoading}
                                 onClick={onGoogleSignOut}
-                                className="py-2 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-300 text-xs font-medium transition cursor-pointer min-h-[38px]"
+                                className="py-2 px-3 rounded-xl bg-rose-500/12 hover:bg-rose-500/20 text-rose-300 text-xs font-medium transition cursor-pointer min-h-[38px]"
                               >
-                                Bağlantıyı Kes
+                                Oturumu Kapat
                               </button>
                             )}
                           </>
@@ -3191,7 +3212,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                             type="button"
                             disabled={isGoogleLoading}
                             onClick={onGoogleSignIn}
-                            className="w-full py-2.5 px-4 rounded-xl m3-tonal-cta font-semibold text-xs flex items-center justify-center gap-2 transition cursor-pointer min-h-[40px]"
+                            className="w-full py-2.5 px-4 rounded-full m3-tonal-cta font-semibold text-xs flex items-center justify-center gap-2 transition cursor-pointer min-h-[42px]"
                           >
                             {isGoogleLoading ? (
                               <>
@@ -3200,8 +3221,25 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                               </>
                             ) : (
                               <>
-                                <Youtube className="w-4 h-4 fill-current text-rose-500" />
-                                <span>Google & YouTube Music Bağla</span>
+                                <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                                  <path
+                                    fill="#4285F4"
+                                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                                  />
+                                  <path
+                                    fill="#34A853"
+                                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                                  />
+                                  <path
+                                    fill="#FBBC05"
+                                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                                  />
+                                  <path
+                                    fill="#EA4335"
+                                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                                  />
+                                </svg>
+                                <span>Google ile Giriş Yap</span>
                               </>
                             )}
                           </button>
@@ -3210,13 +3248,14 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                     </div>
 
                     {syncDiagnosticError && (
-                      <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-500 dark:text-rose-300 flex items-center justify-between gap-2">
+                      <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-300 flex items-center justify-between gap-2">
                         <span>{syncDiagnosticError}</span>
                         {onClearSyncError && (
                           <button
                             type="button"
                             onClick={onClearSyncError}
-                            className="text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
+                            className="text-zinc-400 hover:text-white cursor-pointer"
+                            aria-label="Hata mesajını kapat"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
@@ -3225,162 +3264,190 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                     )}
                   </div>
 
-                  {/* Section 2.5: Canlı Dış Oynatıcı Senkronu (Spotify PKCE, Chrome Eklentisi, Android Köprüsü) */}
-                  <div className="space-y-3 pt-4 border-t border-white/[0.08]">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="space-y-0.5 min-w-0">
-                        <h4 className="text-xs font-semibold text-white flex items-center gap-2">
-                          <Radio className="w-4 h-4 text-emerald-400 shrink-0" />
-                          <span>Canlı Dış Oynatıcı Senkronu</span>
+                  {/* Section 2.2: Sıfır OAuth Çalma Listesi Linki İçe Aktar */}
+                  {onImportPlaylist && (
+                    <div className="space-y-2.5 pt-4 border-t border-white/[0.08]">
+                      <div className="space-y-0.5">
+                        <h4 className="text-xs font-semibold text-[#F6F5F1] flex items-center gap-2">
+                          <Link2 className="w-4 h-4 text-[var(--m3-tonal-primary,#D8EE78)] shrink-0" />
+                          <span>Çalma Listesi Linki İçe Aktar</span>
                         </h4>
-                        <p className="text-xs text-zinc-400">
-                          Harici oynatıcında çalan parçayı çift ses çakışması olmadan otomatik takip et
+                        <p className="text-[11px] text-[#ABA79E] leading-relaxed">
+                          Hesap bağlamadan YouTube veya YouTube Music çalma listesi linkini yapıştırıp kütüphanene ekle.
                         </p>
                       </div>
-                      <span
-                        className={`text-xs font-semibold px-2 py-0.5 rounded-full shrink-0 ${
-                          externalChannels.externalPlaybackActive
-                            ? 'bg-emerald-500/15 text-emerald-400'
-                            : 'bg-zinc-800 text-zinc-400'
-                        }`}
-                      >
-                        {externalChannels.externalPlaybackActive ? 'Senkron Aktif' : 'Hazır'}
-                      </span>
+
+                      <form onSubmit={handleImportPlaylistLinkSubmit} className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          value={playlistUrlInput}
+                          onChange={(e) => {
+                            setPlaylistUrlInput(e.target.value);
+                            if (playlistImportError) setPlaylistImportError(null);
+                          }}
+                          placeholder="https://music.youtube.com/playlist?list=..."
+                          className="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-[#121210]/70 border border-white/[0.10] text-xs text-[#F6F5F1] placeholder:text-[#ABA79E]/60 focus:outline-none focus:border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.45)]"
+                        />
+                        <button
+                          type="submit"
+                          disabled={!playlistUrlInput.trim() || isImportingPlaylistUrl}
+                          className="m3-tonal-cta px-4 py-2.5 rounded-xl text-xs font-semibold shrink-0 disabled:opacity-45 cursor-pointer flex items-center gap-1.5 min-h-[38px]"
+                        >
+                          {isImportingPlaylistUrl ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <Plus className="w-3.5 h-3.5" />
+                          )}
+                          <span>Ekle</span>
+                        </button>
+                      </form>
+
+                      {playlistImportError && (
+                        <p className="text-[11px] text-rose-300">{playlistImportError}</p>
+                      )}
                     </div>
+                  )}
 
-                    <div className="rounded-2xl bg-white/[0.025] border border-white/[0.06] divide-y divide-white/[0.06]">
-                      {/* 1) Spotify Canlı Takip */}
-                      <div className="p-3.5 space-y-2.5">
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-9 h-9 rounded-xl bg-emerald-500/12 border border-emerald-500/25 flex items-center justify-center text-emerald-400 shrink-0">
-                              <Disc3 className="w-4 h-4" />
-                            </div>
-                            <div className="min-w-0">
-                              <div className="text-xs font-semibold text-white truncate">
-                                Spotify Canlı Takip
-                              </div>
-                              <div className="text-xs text-zinc-400 truncate">
-                                {externalChannels.spotifyConnected
-                                  ? externalChannels.spotifyDisplayName
-                                    ? `${externalChannels.spotifyDisplayName} · Canlı dinleniyor`
-                                    : 'OAuth PKCE · Canlı dinleniyor'
-                                  : 'Resmi OAuth 2.0 PKCE · Anlık parça takibi'}
-                              </div>
-                            </div>
-                          </div>
+                  {/* Section 2.5: Canlı Dış Oynatıcı Senkronu (Yalnızca aktif/yapılandırılmış bir kanal varsa gösterilir) */}
+                  {showExternalSyncSection && (
+                    <div className="space-y-3 pt-4 border-t border-white/[0.08]">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="space-y-0.5 min-w-0">
+                          <h4 className="text-xs font-semibold text-white flex items-center gap-2">
+                            <Radio className="w-4 h-4 text-emerald-400 shrink-0" />
+                            <span>Canlı Dış Oynatıcı Senkronu</span>
+                          </h4>
+                          <p className="text-xs text-[#ABA79E]">
+                            Aktif eşlikçi kanalındaki parçayı otomatik takip eder
+                          </p>
+                        </div>
+                        {externalChannels.externalPlaybackActive && (
+                          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 shrink-0">
+                            Senkron Aktif
+                          </span>
+                        )}
+                      </div>
 
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            {externalChannels.spotifyConnected ? (
-                              <>
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/25 text-emerald-400 text-xs font-semibold">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                                  <span>Bağlı (Canlı)</span>
-                                </span>
-                                <button
-                                  type="button"
-                                  onClick={handleDisconnectSpotify}
-                                  className="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-medium transition cursor-pointer"
-                                >
-                                  Kes
-                                </button>
-                              </>
-                            ) : (
-                              <button
-                                type="button"
-                                disabled={spotifyConnecting}
-                                onClick={handleConnectSpotify}
-                                className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs flex items-center gap-1.5 transition cursor-pointer disabled:opacity-60"
-                              >
-                                {spotifyConnecting ? (
+                      <div className="rounded-2xl bg-white/[0.025] border border-white/[0.06] divide-y divide-white/[0.06]">
+                        {(externalChannels.spotifyConnected || hasConfiguredSpotifyOAuth) && (
+                          <div className="p-3.5 space-y-2.5">
+                            <div className="flex items-center justify-between gap-3">
+                              <div className="flex items-center gap-3 min-w-0">
+                                <div className="w-9 h-9 rounded-xl bg-emerald-500/12 border border-emerald-500/25 flex items-center justify-center text-emerald-400 shrink-0">
+                                  <Disc3 className="w-4 h-4" />
+                                </div>
+                                <div className="min-w-0">
+                                  <div className="text-xs font-semibold text-white truncate">
+                                    Spotify Canlı Takip
+                                  </div>
+                                  <div className="text-xs text-[#ABA79E] truncate">
+                                    {externalChannels.spotifyConnected
+                                      ? externalChannels.spotifyDisplayName
+                                        ? `${externalChannels.spotifyDisplayName} · Canlı dinleniyor`
+                                        : 'Canlı dinleniyor'
+                                      : 'Anlık parça takibi'}
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                {externalChannels.spotifyConnected ? (
                                   <>
-                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                    <span>Bağlanıyor...</span>
+                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/25 text-emerald-400 text-xs font-semibold">
+                                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                                      <span>Bağlı</span>
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={handleDisconnectSpotify}
+                                      className="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-medium transition cursor-pointer"
+                                    >
+                                      Kes
+                                    </button>
                                   </>
                                 ) : (
-                                  <span>Bağla</span>
+                                  <button
+                                    type="button"
+                                    disabled={spotifyConnecting}
+                                    onClick={handleConnectSpotify}
+                                    className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs flex items-center gap-1.5 transition cursor-pointer disabled:opacity-60"
+                                  >
+                                    {spotifyConnecting ? (
+                                      <>
+                                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                        <span>Bağlanıyor...</span>
+                                      </>
+                                    ) : (
+                                      <span>Bağla</span>
+                                    )}
+                                  </button>
                                 )}
-                              </button>
+                              </div>
+                            </div>
+
+                            {spotifyError && (
+                              <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-[11px] text-[#ABA79E] flex items-center justify-between gap-2">
+                                <span>{spotifyError}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => setSpotifyError(null)}
+                                  className="text-zinc-400 hover:text-white cursor-pointer shrink-0"
+                                >
+                                  <X className="w-3 h-3" />
+                                </button>
+                              </div>
                             )}
                           </div>
-                        </div>
+                        )}
 
-                        {spotifyError && (
-                          <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-[11px] text-[#ABA79E] flex items-center justify-between gap-2">
-                            <span>{spotifyError}</span>
-                            <button
-                              type="button"
-                              onClick={() => setSpotifyError(null)}
-                              className="text-zinc-400 hover:text-white cursor-pointer shrink-0"
-                            >
-                              <X className="w-3 h-3" />
-                            </button>
+                        {externalChannels.chromeExtensionConnected && (
+                          <div className="p-3.5 flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className="w-9 h-9 rounded-xl bg-rose-500/12 border border-rose-500/25 flex items-center justify-center text-rose-400 shrink-0">
+                                <Puzzle className="w-4 h-4" />
+                              </div>
+                              <div className="min-w-0">
+                                <div className="text-xs font-semibold text-white truncate">
+                                  Chrome Eklentisi
+                                </div>
+                                <div className="text-xs text-[#ABA79E] truncate">
+                                  Tarayıcı eklentisi canlı sinyal gönderiyor
+                                </div>
+                              </div>
+                            </div>
+
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/25 text-emerald-400 text-xs font-semibold shrink-0">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                              <span>Bağlı</span>
+                            </span>
                           </div>
                         )}
-                      </div>
 
-                      {/* 2) Chrome Eklentisi (YouTube & YT Music) */}
-                      <div className="p-3.5 flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-9 h-9 rounded-xl bg-rose-500/12 border border-rose-500/25 flex items-center justify-center text-rose-400 shrink-0">
-                            <Puzzle className="w-4 h-4" />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="text-xs font-semibold text-white truncate">
-                              Chrome Eklentisi (YouTube & YT Music)
+                        {externalChannels.mobileBridgeLive && (
+                          <div className="p-3.5 flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className="w-9 h-9 rounded-xl bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.28)] flex items-center justify-center text-[var(--m3-tonal-primary,#D8EE78)] shrink-0">
+                                <Smartphone className="w-4 h-4" />
+                              </div>
+                              <div className="min-w-0">
+                                <div className="text-xs font-semibold text-white truncate">
+                                  Android Eşlikçi Köprüsü
+                                </div>
+                                <div className="text-xs text-[#ABA79E] truncate">
+                                  Cihazdan canlı şarkı yakalama aktif
+                                </div>
+                              </div>
                             </div>
-                            <div className="text-xs text-zinc-400 truncate">
-                              {externalChannels.chromeExtensionConnected
-                                ? 'Tarayıcı eklentisi canlı sinyal gönderiyor'
-                                : 'YouTube / YT Music sekmesini anlık senkronize eder'}
-                            </div>
-                          </div>
-                        </div>
 
-                        {externalChannels.chromeExtensionConnected ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/25 text-emerald-400 text-xs font-semibold shrink-0">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                            <span>Bağlı (Canlı)</span>
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.05] border border-white/[0.08] text-zinc-400 text-xs font-medium shrink-0">
-                            <span className="w-1.5 h-1.5 rounded-full bg-zinc-500" />
-                            <span>Bekleniyor</span>
-                          </span>
-                        )}
-                      </div>
-
-                      {/* 3) Mobil Uygulama Köprüsü (Android Otomatik Dinleme) */}
-                      <div className="p-3.5 flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-9 h-9 rounded-xl bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.28)] flex items-center justify-center text-[var(--m3-tonal-primary,#D8EE78)] shrink-0">
-                            <Smartphone className="w-4 h-4" />
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/25 text-emerald-400 text-xs font-semibold shrink-0">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                              <span>Bağlı</span>
+                            </span>
                           </div>
-                          <div className="min-w-0">
-                            <div className="text-xs font-semibold text-white truncate">
-                              Android Eşlikçi Köprüsü
-                            </div>
-                            <div className="text-xs text-zinc-400 truncate">
-                              {externalChannels.mobileBridgeLive
-                                ? 'Cihazdan canlı şarkı yakalama aktif'
-                                : 'Spotify ve YouTube Music çalan parçayı otomatik algılar'}
-                            </div>
-                          </div>
-                        </div>
-
-                        {externalChannels.mobileBridgeLive ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/25 text-emerald-400 text-xs font-semibold shrink-0">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                            <span>Bağlı (Canlı)</span>
-                          </span>
-                        ) : (
-                          <span className="px-2.5 py-1 rounded-lg bg-white/[0.05] border border-white/[0.08] text-zinc-400 text-[11px] font-medium shrink-0 text-right">
-                            Web Modu
-                          </span>
                         )}
                       </div>
                     </div>
-                  </div>
+                  )}
 
                   {/* Section 3: Güvenlik, Engellenenler & KVKK (Store Compliance) */}
                   <div className="space-y-3 pt-4 border-t border-white/[0.08]">
