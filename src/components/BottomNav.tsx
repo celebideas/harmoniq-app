@@ -101,10 +101,10 @@ export const BottomNav: React.FC<Props> = React.memo(({
     <>
       <div
         aria-hidden="true"
-        className="lg:hidden fixed inset-x-0 bottom-0 h-12 z-30 pointer-events-none bg-gradient-to-t from-[#121210] via-[#121210]/85 to-transparent"
+        className="lg:hidden fixed inset-x-0 bottom-0 h-16 z-30 pointer-events-none bg-gradient-to-t from-[#08080A] via-[#08080A]/85 to-transparent"
       />
-      <div className="lg:hidden fixed bottom-[max(0.65rem,env(safe-area-inset-bottom))] left-3.5 right-3.5 z-40 max-w-md mx-auto select-none text-[#F6F5F1] space-y-1.5">
-        {/* UPPER FLOATING MINI PLAYER PILL (when off Sahne) */}
+      <div className="lg:hidden fixed bottom-[max(0.6rem,env(safe-area-inset-bottom))] left-3.5 right-3.5 z-40 max-w-md mx-auto select-none text-white space-y-2">
+        {/* UPPER FLOATING COVER-TINTED GLASS MINI PLAYER (when off Sahne) */}
         {showMiniPlayerStrip && currentSong && (
           <div className="rounded-[22px] ls-pill-dock overflow-hidden">
             <div className="flex items-center justify-between px-3 py-2 gap-2">
@@ -116,7 +116,7 @@ export const BottomNav: React.FC<Props> = React.memo(({
                 className="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer group active:scale-[0.97] transition-transform"
                 title="Tam Ekran Oynatıcıyı Aç"
               >
-                <div className="relative w-9 h-9 rounded-[12px] overflow-hidden bg-[#1E1D1A] shrink-0 ring-1 ring-white/15">
+                <div className="relative w-10 h-10 rounded-[11px] overflow-hidden bg-[#141418] shrink-0 shadow-md">
                   {currentSong.coverUrl ? (
                     <img
                       src={currentSong.coverUrl}
@@ -129,10 +129,10 @@ export const BottomNav: React.FC<Props> = React.memo(({
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-semibold truncate text-[#F6F5F1] leading-tight">
+                  <div className="text-[13px] font-semibold truncate text-white leading-tight">
                     {currentSong.title}
                   </div>
-                  <div className="text-[11px] truncate mt-0.5 text-[#ABA79E] leading-tight">
+                  <div className="text-[11px] truncate mt-0.5 text-[#9898A3] leading-tight">
                     {currentSong.artist}
                   </div>
                 </div>
@@ -147,11 +147,11 @@ export const BottomNav: React.FC<Props> = React.memo(({
                       triggerHaptic(15);
                       onPrevSong();
                     }}
-                    className="w-8 h-8 rounded-full flex items-center justify-center active:scale-[0.95] transition cursor-pointer text-white/65 hover:text-white hover:bg-white/[0.08]"
+                    className="w-8 h-8 rounded-full flex items-center justify-center active:scale-[0.95] transition cursor-pointer text-white/75 hover:text-white hover:bg-white/[0.09]"
                     aria-label="Önceki Şarkı"
                     title="Önceki Şarkı"
                   >
-                    <SkipBack className="w-4 h-4" strokeWidth={1.85} />
+                    <SkipBack className="w-4 h-4 fill-current" strokeWidth={1.75} />
                   </button>
                 )}
 
@@ -174,11 +174,11 @@ export const BottomNav: React.FC<Props> = React.memo(({
                       triggerHaptic(15);
                       onNextSong();
                     }}
-                    className="w-8 h-8 rounded-full flex items-center justify-center active:scale-[0.95] transition cursor-pointer text-white/65 hover:text-white hover:bg-white/[0.08]"
+                    className="w-8 h-8 rounded-full flex items-center justify-center active:scale-[0.95] transition cursor-pointer text-white/75 hover:text-white hover:bg-white/[0.09]"
                     aria-label="Sonraki Şarkı"
                     title="Sonraki Şarkı"
                   >
-                    <SkipForward className="w-4 h-4" strokeWidth={1.85} />
+                    <SkipForward className="w-4 h-4 fill-current" strokeWidth={1.75} />
                   </button>
                 )}
               </div>
@@ -191,10 +191,10 @@ export const BottomNav: React.FC<Props> = React.memo(({
           </div>
         )}
 
-        {/* LOWER TIER: FULL-WIDTH SYMMETRICAL M3E FLOATING PILL NAV */}
+        {/* LOWER TIER: BORDERLESS OBSIDIAN FLOATING 4-TAB BAR */}
         <nav
           aria-label="Ana Navigasyon Çubuğu"
-          className="w-full rounded-full ls-pill-dock p-1.5 grid grid-cols-4 gap-1"
+          className="w-full rounded-full bg-[#101014]/90 backdrop-blur-2xl border border-white/[0.07] shadow-[0_18px_44px_rgba(0,0,0,0.88)] p-1.5 grid grid-cols-4 gap-1"
         >
           {navItems.map((item) => {
             const isActive = activeTab === item.id;
@@ -208,20 +208,20 @@ export const BottomNav: React.FC<Props> = React.memo(({
                   onSelectTab(item.id);
                 }}
                 aria-current={isActive ? 'page' : undefined}
-                className={`m3e-tone-transition relative flex flex-col items-center justify-center min-h-[46px] py-1.5 px-2 rounded-full cursor-pointer active:scale-[0.94] border ${
+                className={`relative flex flex-col items-center justify-center min-h-[46px] py-1.5 px-2 rounded-full cursor-pointer active:scale-[0.94] transition ${
                   isActive
-                    ? 'bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.16)] border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.32)] text-[var(--m3-tonal-primary,#D8EE78)] font-semibold'
-                    : 'text-[#ABA79E] hover:text-[#F6F5F1] font-medium border-transparent'
+                    ? 'bg-white/[0.11] text-white font-semibold'
+                    : 'text-[#8C8C96] hover:text-white/85 font-medium'
                 }`}
               >
                 <div className="relative flex items-center justify-center">
                   <IconComp
                     className="w-[18px] h-[18px]"
-                    strokeWidth={isActive ? 2.1 : 1.75}
+                    strokeWidth={isActive ? 2.15 : 1.7}
                   />
 
                   {item.badge !== undefined && (
-                    <span className="m3e-tone-transition absolute -top-1.5 -right-3 min-w-[17px] h-[17px] px-1 rounded-full text-[10px] font-bold leading-none tabular-nums flex items-center justify-center ring-2 ring-[#171613] bg-[var(--m3-tonal-primary,#D8EE78)] text-[#161B06]">
+                    <span className="absolute -top-1.5 -right-3 min-w-[17px] h-[17px] px-1 rounded-full text-[10px] font-bold leading-none tabular-nums flex items-center justify-center ring-2 ring-[#101014] bg-white text-[#08080A]">
                       {item.badge}
                     </span>
                   )}

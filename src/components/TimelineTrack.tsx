@@ -40,49 +40,68 @@ interface TimelineCluster {
   users: LoungeUser[];
 }
 
-/**
- * Generates an exact C1-continuous sinusoidal SVG path with 32px period across 1280px
- * (40 full cycles) so `.m3e-wave-anim` shifts smoothly by -32px on the GPU without distortion.
- */
-const WAVY_PERIOD = 32;
-const WAVY_TOTAL_WIDTH = WAVY_PERIOD * 40;
-const WAVY_SVG_PATH: string = (() => {
-  const segments: string[] = ['M 0 14 Q 8 3, 16 14 T 32 14'];
-  for (let x = WAVY_PERIOD + 16; x <= WAVY_TOTAL_WIDTH; x += 16) {
-    segments.push(`T ${x} 14`);
-  }
-  return segments.join(' ');
-})();
+const WAVE_BAR_COUNT = 52;
 
-const WavyProgressTrack = React.memo<{ isPlaying: boolean }>(({ isPlaying }) => (
-  <div
-    aria-hidden="true"
-    className="absolute inset-0 flex items-center overflow-hidden pointer-events-none"
-  >
-    <svg
-      width={WAVY_TOTAL_WIDTH}
-      height={28}
-      viewBox={`0 0 ${WAVY_TOTAL_WIDTH} 28`}
-      fill="none"
-      className={`h-[28px] w-[1280px] shrink-0 m3e-wave-anim ${
-        isPlaying ? '' : 'm3e-wave-paused'
-      }`}
+/**
+ * Deterministically builds a natural musical amplitude envelope for a track seed
+ * so every song displays a rich, authentic studio vertical-bar waveform.
+ */
+function buildWaveformBars(seedText: string): number[] {
+  let hash = 2166136261;
+  for (let i = 0; i < seedText.length; i++) {
+    hash ^= seedText.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  const bars: number[] = [];
+  for (let i = 0; i < WAVE_BAR_COUNT; i++) {
+    hash ^= i + 0x9e3779b9;
+    hash = Math.imul(hash, 16777619);
+    const norm = ((hash >>> 0) % 1000) / 1000;
+    const phrase = Math.sin((i / WAVE_BAR_COUNT) * Math.PI);
+    const beat = 0.55 + 0.45 * Math.abs(Math.sin(i * 0.65 + (hash % 7)));
+    const heightPct = Math.round(18 + (0.28 + 0.72 * phrase) * beat * (0.45 + 0.55 * norm) * 80);
+    bars.push(Math.min(100, Math.max(16, heightPct)));
+  }
+  return bars;
+}
+
+const StudioAudioWaveform = React.memo<{
+  seed: string;
+  progressPct: number;
+  isPlaying: boolean;
+}>(({ seed, progressPct, isPlaying }) => {
+  const bars = useMemo(() => buildWaveformBars(seed), [seed]);
+  const playedCutoff = (progressPct / 100) * bars.length;
+
+  return (
+    <div
+      aria-hidden="true"
+      className="absolute inset-0 flex items-center justify-between gap-[2.5px] sm:gap-[3px] px-0.5 pointer-events-none"
     >
-      <path
-        d={WAVY_SVG_PATH}
-        stroke="var(--m3-tonal-primary, #D8EE78)"
-        strokeWidth="3.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="m3e-tone-transition"
-        style={{
-          filter: 'drop-shadow(0 0 8px rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.36))',
-        }}
-      />
-    </svg>
-  </div>
-));
-WavyProgressTrack.displayName = 'WavyProgressTrack';
+      {bars.map((heightPct, idx) => {
+        const isPlayed = idx <= playedCutoff;
+        const isHead = Math.abs(idx - playedCutoff) < 1.1;
+        return (
+          <span
+            key={idx}
+            className={`flex-1 rounded-full transition-[background-color,transform] duration-150 ${
+              isHead
+                ? 'bg-white shadow-[0_0_12px_rgba(255,255,255,0.9)]'
+                : isPlayed
+                ? 'bg-white/92'
+                : 'bg-white/[0.20]'
+            }`}
+            style={{
+              height: `${heightPct}%`,
+              transform: isHead && isPlaying ? 'scaleY(1.12)' : undefined,
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+});
+StudioAudioWaveform.displayName = 'StudioAudioWaveform';
 
 export const TimelineTrack: React.FC<Props> = React.memo(({
   song,
@@ -299,7 +318,7 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
     >
       {/* Active Sync Lock Pill */}
       {syncedUser && (
-        <div className="m3e-tone-transition flex items-center justify-between px-3.5 py-1.5 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.28)] text-xs text-[#F6F5F1]">
+        <div className="m3e-tone-transition flex items-center justify-between px-3.5 py-1.5 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.28)] text-xs text-[#FFFFFF]">
           <div className="flex items-center gap-2 min-w-0">
             <span className="m3e-tone-transition w-1.5 h-1.5 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)] shrink-0" />
             <span className="font-medium truncate">
@@ -370,7 +389,7 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
                 </div>
 
                 {extraCount > 0 && (
-                  <span className="absolute -bottom-1 -right-1.5 px-1 py-0.5 rounded-full bg-[#1E1D1A]/95 border border-white/20 text-[9px] font-semibold leading-none text-white/90 tabular-nums shadow">
+                  <span className="absolute -bottom-1 -right-1.5 px-1 py-0.5 rounded-full bg-[#121216]/95 border border-white/20 text-[9px] font-semibold leading-none text-white/90 tabular-nums shadow">
                     +{extraCount}
                   </span>
                 )}
@@ -390,7 +409,7 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
         </div>
       )}
 
-      {/* 2. MATERIAL 3 EXPRESSIVE SINUSOIDAL WAVY AUDIO SCRUBBER */}
+      {/* 2. STUDIO VERTICAL-BAR AUDIO WAVEFORM SCRUBBER */}
       <div
         ref={waveRef}
         tabIndex={0}
@@ -417,30 +436,18 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
           }
         }}
         role="slider"
-        aria-label="Dalgalı ses zaman rayı"
+        aria-label="Ses dalga formu zaman rayı"
         aria-valuemin={0}
         aria-valuemax={duration}
         aria-valuenow={displaySecond}
         title="Şarkıda istediğin saniyeye atlamak için dokun, sürükle veya ok tuşlarını kullan"
-        className="relative h-[42px] sm:h-[46px] w-full cursor-pointer touch-none group/wave rounded-xl flex items-center"
+        className="relative h-[48px] sm:h-[54px] w-full cursor-pointer touch-none group/wave rounded-xl flex items-center"
       >
-        {/* Remaining unplayed straight M3E track (right of playhead) */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 flex items-center pointer-events-none"
-          style={{ clipPath: `inset(0 0 0 ${Math.min(100, progressPct + 0.6)}%)` }}
-        >
-          <div className="w-full h-[4px] rounded-full bg-white/[0.17]" />
-        </div>
-
-        {/* Played M3E sinusoidal wavy progress track (left of playhead, GPU clip-path + smooth wave flow) */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 pointer-events-none"
-          style={{ clipPath: `inset(0 ${Math.max(0, 100 - progressPct)}% 0 0)` }}
-        >
-          <WavyProgressTrack isPlaying={isPlaying && !isScrubbing} />
-        </div>
+        <StudioAudioWaveform
+          seed={`${song.id || ''}:${song.artist}:${song.title}`}
+          progressPct={progressPct}
+          isPlaying={isPlaying && !isScrubbing}
+        />
 
         {/* Clickable Async Saniye İzi (Moment Drop) Pins along the waveform */}
         {momentDrops.slice(0, 12).map((drop) => {
@@ -465,42 +472,26 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
               className="absolute -bottom-2 -translate-x-1/2 z-30 p-1.5 -m-1.5 cursor-pointer group/drop focus:outline-none"
             >
               <span
-                className={`m3e-tone-transition block rounded-full transition-transform duration-200 ${
+                className={`block rounded-full transition-transform duration-200 ${
                   isSelected || isNearPlayhead
-                    ? 'w-2.5 h-2.5 scale-125 bg-[var(--m3-tonal-primary,#D8EE78)] ring-2 ring-[#121210] shadow-[0_0_12px_rgba(var(--m3-tonal-primary-rgb,216,238,120),0.9)]'
-                    : 'w-2 h-2 bg-[#F6F5F1]/75 group-hover/drop:scale-125 group-hover/drop:bg-[var(--m3-tonal-primary,#D8EE78)] ring-1 ring-[#121210]'
+                    ? 'w-2.5 h-2.5 scale-125 bg-white ring-2 ring-[#08080A] shadow-[0_0_12px_rgba(255,255,255,0.9)]'
+                    : 'w-2 h-2 bg-white/65 group-hover/drop:scale-125 group-hover/drop:bg-white ring-1 ring-[#08080A]'
                 }`}
               />
             </button>
           );
         })}
-
-        {/* M3E Vertical Capsule Scrubber Thumb */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 flex items-center justify-center z-20 will-change-[left]"
-          style={{ left: `${progressPct}%` }}
-        >
-          <span
-            className="m3e-tone-transition w-[4.5px] h-[22px] sm:h-[24px] rounded-full transition-transform duration-150 group-hover/wave:scale-y-115 group-hover/wave:scale-x-110"
-            style={{
-              backgroundColor: 'var(--m3-tonal-primary, #D8EE78)',
-              boxShadow:
-                '0 0 0 3px rgba(18, 18, 16, 0.75), 0 0 14px rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.72)',
-            }}
-          />
-        </div>
       </div>
 
-      {/* 3. QUIET TIMESTAMPS DIRECTLY BENEATH THE WAVY SCRUBBER */}
-      <div className="flex items-center justify-between pt-1 text-xs tabular-nums text-[#ABA79E] font-medium">
-        <span className="text-[#F6F5F1]/85">{formatTime(displaySecond)}</span>
+      {/* 3. CRISP MONOSPACE TIMESTAMPS DIRECTLY BENEATH THE WAVEFORM */}
+      <div className="flex items-center justify-between pt-1.5 text-xs font-mono text-[#9898A3]">
+        <span className="text-white/85">{formatTime(displaySecond)}</span>
         {momentDrops.length > 0 && (
-          <span className="text-[11px] text-[#ABA79E]/80">
+          <span className="font-sans text-[11px] text-white/50">
             {momentDrops.length} saniye izi
           </span>
         )}
-        <span className="text-[#ABA79E]/75">{formatTime(duration)}</span>
+        <span className="text-white/50">{formatTime(duration)}</span>
       </div>
 
       {/* Live / Clicked Saniye İzi Whisper Pill */}
@@ -512,16 +503,16 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
         return (
           <div
             onClick={(e) => e.stopPropagation()}
-            className="mt-1.5 px-3.5 py-2 rounded-2xl ls-vinyl-glass flex items-center justify-between gap-2.5 text-xs animate-in fade-in duration-200"
+            className="mt-1.5 px-3.5 py-2 rounded-full bg-white/[0.07] backdrop-blur-xl border border-white/[0.11] flex items-center justify-between gap-2.5 text-xs animate-in fade-in duration-200"
           >
             <div className="flex items-center gap-2 min-w-0">
-              <span className="m3e-tone-transition px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.16)] text-[var(--m3-tonal-primary,#D8EE78)] shrink-0">
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-white/15 text-white shrink-0">
                 {formatTime(revealedDrop.second)}
               </span>
-              <span className="text-[#F6F5F1]/90 italic truncate">
+              <span className="text-white/90 truncate">
                 “{revealedDrop.text}”
               </span>
-              <span className="text-[#ABA79E] shrink-0 hidden sm:inline">
+              <span className="text-white/50 shrink-0 hidden sm:inline">
                 — {revealedDrop.authorName}
               </span>
             </div>

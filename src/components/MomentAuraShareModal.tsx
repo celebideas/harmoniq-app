@@ -154,7 +154,7 @@ async function renderStoryCardToBlob(params: {
   const { primaryHex, primaryRgb, secondaryRgb } = readActiveTonalColors();
 
   // 1. Warm Espresso Obsidian Base
-  ctx.fillStyle = '#121210';
+  ctx.fillStyle = '#08080A';
   ctx.fillRect(0, 0, 1080, 1920);
 
   // 2. Calm M3E Tonal Atmospheric Pools
@@ -214,7 +214,7 @@ async function renderStoryCardToBlob(params: {
     } else {
       const cGrad = ctx.createLinearGradient(coverX, coverY, coverX + coverSize, coverY + coverSize);
       cGrad.addColorStop(0, `rgba(${primaryRgb}, 0.45)`);
-      cGrad.addColorStop(1, '#1E1D1A');
+      cGrad.addColorStop(1, '#121216');
       ctx.fillStyle = cGrad;
       ctx.fillRect(coverX, coverY, coverSize, coverSize);
     }
@@ -226,7 +226,7 @@ async function renderStoryCardToBlob(params: {
     ctx.stroke();
 
     // Track Title & Artist
-    ctx.fillStyle = '#F6F5F1';
+    ctx.fillStyle = '#FFFFFF';
     ctx.font = '800 58px "Roboto Flex", system-ui, sans-serif';
     const titleLines = wrapCanvasText(ctx, song.title, 800, 2);
     titleLines.forEach((line, i) => {
@@ -234,7 +234,7 @@ async function renderStoryCardToBlob(params: {
     });
 
     const artistY = 1004 + titleLines.length * 68 + 8;
-    ctx.fillStyle = '#ABA79E';
+    ctx.fillStyle = '#9898A3';
     ctx.font = '500 34px "Roboto Flex", system-ui, sans-serif';
     ctx.fillText(song.artist, 136, artistY);
 
@@ -284,7 +284,7 @@ async function renderStoryCardToBlob(params: {
       drawRoundedRect(ctx, 326, pillY, 170, 56, 28);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
       ctx.fill();
-      ctx.fillStyle = '#F6F5F1';
+      ctx.fillStyle = '#FFFFFF';
       ctx.font = '600 28px "Roboto Flex", system-ui, sans-serif';
       ctx.fillText(moodLabel, 368, pillY + 38);
     }
@@ -299,14 +299,14 @@ async function renderStoryCardToBlob(params: {
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    ctx.fillStyle = '#F6F5F1';
+    ctx.fillStyle = '#FFFFFF';
     ctx.font = 'italic 500 38px "Roboto Flex", system-ui, sans-serif';
     const quoteLines = wrapCanvasText(ctx, `“${quoteText}”`, 728, 3);
     quoteLines.forEach((line, i) => {
       ctx.fillText(line, 176, quoteBoxY + 84 + i * 54);
     });
 
-    ctx.fillStyle = '#ABA79E';
+    ctx.fillStyle = '#9898A3';
     ctx.font = '600 26px "Roboto Flex", system-ui, sans-serif';
     ctx.fillText(`— ${authorName}`, 176, quoteBoxY + 216);
   } else if (params.auraData) {
@@ -317,12 +317,12 @@ async function renderStoryCardToBlob(params: {
     ctx.font = '700 32px "Roboto Flex", system-ui, sans-serif';
     ctx.fillText(aura.userName, 136, 390);
     if (aura.userHandle) {
-      ctx.fillStyle = '#ABA79E';
+      ctx.fillStyle = '#9898A3';
       ctx.font = '500 28px "Roboto Flex", system-ui, sans-serif';
       ctx.fillText(aura.userHandle, 136, 434);
     }
 
-    ctx.fillStyle = '#F6F5F1';
+    ctx.fillStyle = '#FFFFFF';
     ctx.font = '800 74px "Roboto Flex", system-ui, sans-serif';
     const titleLines = wrapCanvasText(ctx, aura.auraTitle, 808, 3);
     titleLines.forEach((line, i) => {
@@ -352,7 +352,7 @@ async function renderStoryCardToBlob(params: {
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      ctx.fillStyle = '#ABA79E';
+      ctx.fillStyle = '#9898A3';
       ctx.font = '600 26px "Roboto Flex", system-ui, sans-serif';
       ctx.fillText(st.label, bx + 36, statsY + 62);
 
@@ -370,7 +370,7 @@ async function renderStoryCardToBlob(params: {
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    ctx.fillStyle = '#ABA79E';
+    ctx.fillStyle = '#9898A3';
     ctx.font = '700 26px "Roboto Flex", system-ui, sans-serif';
     ctx.fillText('ÖNE ÇIKAN FREKANSLAR', 176, listY + 64);
 
@@ -381,7 +381,7 @@ async function renderStoryCardToBlob(params: {
     ).slice(0, 4);
     (highlights.length > 0 ? highlights : ['Alternatif', 'Türkçe Rock', 'Gece Akışı']).forEach(
       (item, idx) => {
-        ctx.fillStyle = idx === 0 ? primaryHex : '#F6F5F1';
+        ctx.fillStyle = idx === 0 ? primaryHex : '#FFFFFF';
         ctx.font = '700 38px "Roboto Flex", system-ui, sans-serif';
         ctx.fillText(`0${idx + 1}  ${item}`, 176, listY + 132 + idx * 60);
       }
@@ -550,7 +550,7 @@ export const MomentAuraShareModal: React.FC<Props> = ({
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#ABA79E] hover:text-[#F6F5F1] flex items-center justify-center transition cursor-pointer z-20"
+          className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#9898A3] hover:text-[#FFFFFF] flex items-center justify-center transition cursor-pointer z-20"
           aria-label="Kapat"
         >
           <X className="w-4 h-4" />
@@ -558,7 +558,7 @@ export const MomentAuraShareModal: React.FC<Props> = ({
 
         {/* Left: Live 9:16 M3E Story Card Preview */}
         <div
-          className="shrink-0 w-full max-w-[260px] sm:max-w-[285px] aspect-[9/16] rounded-[28px] overflow-hidden relative border border-white/[0.14] p-5 flex flex-col justify-between text-[#F6F5F1] select-none shadow-2xl bg-[#121210]"
+          className="shrink-0 w-full max-w-[260px] sm:max-w-[285px] aspect-[9/16] rounded-[28px] overflow-hidden relative border border-white/[0.14] p-5 flex flex-col justify-between text-[#FFFFFF] select-none shadow-2xl bg-[#08080A]"
           style={{
             backgroundImage:
               'radial-gradient(ellipse 85% 65% at 32% 20%, rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.28) 0%, transparent 72%), radial-gradient(ellipse 75% 58% at 75% 78%, rgba(var(--m3-tonal-secondary-rgb, 168, 194, 120), 0.20) 0%, transparent 74%)',
@@ -577,7 +577,7 @@ export const MomentAuraShareModal: React.FC<Props> = ({
                 LISPHERE
               </span>
             </div>
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#ABA79E]">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#9898A3]">
               {mode === 'moment'
                 ? momentData?.isDailyDrop
                   ? 'Bugünün Saniyesi'
@@ -588,7 +588,7 @@ export const MomentAuraShareModal: React.FC<Props> = ({
 
           {mode === 'moment' && momentData ? (
             <div className="space-y-3 my-auto py-2">
-              <div className="w-40 h-40 mx-auto rounded-[22px] overflow-hidden ring-1 ring-white/15 shadow-xl bg-[#1E1D1A]">
+              <div className="w-40 h-40 mx-auto rounded-[22px] overflow-hidden ring-1 ring-white/15 shadow-xl bg-[#121216]">
                 {momentData.song.coverUrl ? (
                   <img
                     src={momentData.song.coverUrl}
@@ -605,10 +605,10 @@ export const MomentAuraShareModal: React.FC<Props> = ({
               </div>
 
               <div className="text-center space-y-0.5">
-                <div className="m3-display-title text-base text-[#F6F5F1] line-clamp-1">
+                <div className="m3-display-title text-base text-[#FFFFFF] line-clamp-1">
                   {momentData.song.title}
                 </div>
-                <div className="text-xs text-[#ABA79E] truncate">{momentData.song.artist}</div>
+                <div className="text-xs text-[#9898A3] truncate">{momentData.song.artist}</div>
               </div>
 
               {/* Mini Scrubber Marker */}
@@ -624,18 +624,18 @@ export const MomentAuraShareModal: React.FC<Props> = ({
                     {formatTimeShort(momentData.second)}
                   </span>
                   {momentData.moodLabel && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/[0.08] text-[#F6F5F1]">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/[0.08] text-[#FFFFFF]">
                       {momentData.moodLabel}
                     </span>
                   )}
                 </div>
               </div>
 
-              <div className="p-3 rounded-2xl bg-[#121210]/60 border border-white/[0.08] space-y-1">
-                <p className="text-xs italic text-[#F6F5F1]/90 leading-relaxed line-clamp-3">
+              <div className="p-3 rounded-2xl bg-[#08080A]/60 border border-white/[0.08] space-y-1">
+                <p className="text-xs italic text-[#FFFFFF]/90 leading-relaxed line-clamp-3">
                   “{caption.trim() || 'Bu saniye her şeyin durduğu yer.'}”
                 </p>
-                <div className="text-[10px] text-[#ABA79E] font-medium">
+                <div className="text-[10px] text-[#9898A3] font-medium">
                   — {momentData.authorName}
                 </div>
               </div>
@@ -647,10 +647,10 @@ export const MomentAuraShareModal: React.FC<Props> = ({
                   {(auraData?.userName || 'LS').slice(0, 2).toUpperCase()}
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-[#F6F5F1] truncate">
+                  <div className="text-xs font-bold text-[#FFFFFF] truncate">
                     {auraData?.userName || 'Dinleyici'}
                   </div>
-                  <div className="text-[11px] text-[#ABA79E] truncate">
+                  <div className="text-[11px] text-[#9898A3] truncate">
                     {auraData?.userHandle || '@lisphere'}
                   </div>
                 </div>
@@ -661,23 +661,23 @@ export const MomentAuraShareModal: React.FC<Props> = ({
                   <Sparkles className="w-2.5 h-2.5" />
                   <span>Haftalık Kimlik</span>
                 </span>
-                <h3 className="m3-display-title text-xl text-[#F6F5F1] leading-snug">
+                <h3 className="m3-display-title text-xl text-[#FFFFFF] leading-snug">
                   {auraData?.auraTitle || 'Gece Frekansı'}
                 </h3>
-                <p className="text-[11px] text-[#ABA79E] leading-relaxed line-clamp-3">
+                <p className="text-[11px] text-[#9898A3] leading-relaxed line-clamp-3">
                   {auraData?.auraDesc || 'Şarkıların en vurucu saniyelerinde iz bırakan dinleyici.'}
                 </p>
               </div>
 
               <div className="grid grid-cols-2 gap-2">
-                <div className="p-2.5 rounded-2xl bg-[#121210]/55 border border-white/[0.08]">
-                  <div className="text-[10px] text-[#ABA79E]">Dinleme</div>
+                <div className="p-2.5 rounded-2xl bg-[#08080A]/55 border border-white/[0.08]">
+                  <div className="text-[10px] text-[#9898A3]">Dinleme</div>
                   <div className="text-sm font-extrabold tabular-nums text-[var(--m3-tonal-primary,#D8EE78)]">
                     {auraData?.weeklyMinutes ?? 0} dk
                   </div>
                 </div>
-                <div className="p-2.5 rounded-2xl bg-[#121210]/55 border border-white/[0.08]">
-                  <div className="text-[10px] text-[#ABA79E]">Saniye İzi</div>
+                <div className="p-2.5 rounded-2xl bg-[#08080A]/55 border border-white/[0.08]">
+                  <div className="text-[10px] text-[#9898A3]">Saniye İzi</div>
                   <div className="text-sm font-extrabold tabular-nums text-[var(--m3-tonal-primary,#D8EE78)]">
                     {auraData?.momentsCount ?? 0} anı
                   </div>
@@ -685,14 +685,14 @@ export const MomentAuraShareModal: React.FC<Props> = ({
               </div>
 
               {auraData && (auraData.topArtists.length > 0 || auraData.topGenres.length > 0) && (
-                <div className="p-3 rounded-2xl bg-[#121210]/50 border border-white/[0.07] space-y-1">
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-[#ABA79E]">
+                <div className="p-3 rounded-2xl bg-[#08080A]/50 border border-white/[0.07] space-y-1">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-[#9898A3]">
                     Öne Çıkanlar
                   </div>
                   {(auraData.topArtists.length > 0 ? auraData.topArtists : auraData.topGenres)
                     .slice(0, 3)
                     .map((item, idx) => (
-                      <div key={idx} className="text-xs font-semibold text-[#F6F5F1] truncate">
+                      <div key={idx} className="text-xs font-semibold text-[#FFFFFF] truncate">
                         <span className="text-[var(--m3-tonal-primary,#D8EE78)] mr-1.5 tabular-nums">
                           0{idx + 1}
                         </span>
@@ -705,7 +705,7 @@ export const MomentAuraShareModal: React.FC<Props> = ({
           )}
 
           {/* Footer */}
-          <div className="flex items-center justify-between text-[10px] text-[#ABA79E] pt-2 border-t border-white/[0.08]">
+          <div className="flex items-center justify-between text-[10px] text-[#9898A3] pt-2 border-t border-white/[0.08]">
             <span className="inline-flex items-center gap-1">
               <Headphones className="w-3 h-3 text-[var(--m3-tonal-primary,#D8EE78)]" />
               <span>lisphere.app</span>
@@ -717,10 +717,10 @@ export const MomentAuraShareModal: React.FC<Props> = ({
         {/* Right: Controls & Caption Editor */}
         <div className="flex-1 w-full space-y-4">
           <div className="space-y-1">
-            <h2 className="m3-display-title text-lg text-[#F6F5F1]">
+            <h2 className="m3-display-title text-lg text-[#FFFFFF]">
               {mode === 'moment' ? 'Saniye Kartını Paylaş' : 'Müzikal Aura Kartın'}
             </h2>
-            <p className="text-xs text-[#ABA79E] leading-relaxed">
+            <p className="text-xs text-[#9898A3] leading-relaxed">
               Instagram Hikaye, WhatsApp Durum veya arkadaşlarına tek dokunuşla göndermek için
               şarkının canlı renk tonuyla hazırlanır.
             </p>
@@ -730,7 +730,7 @@ export const MomentAuraShareModal: React.FC<Props> = ({
             <div className="space-y-1.5">
               <label
                 htmlFor="moment-card-caption"
-                className="text-xs font-semibold text-[#F6F5F1]"
+                className="text-xs font-semibold text-[#FFFFFF]"
               >
                 Karttaki Notun
               </label>
@@ -741,9 +741,9 @@ export const MomentAuraShareModal: React.FC<Props> = ({
                 value={caption}
                 onChange={(e) => setCaption(e.target.value)}
                 placeholder="Bu saniyede ne hissettin?"
-                className="w-full px-3.5 py-2.5 rounded-2xl bg-[#121210]/75 border border-white/[0.10] text-xs text-[#F6F5F1] placeholder-[#ABA79E]/70 focus:outline-none focus:border-[var(--m3-tonal-primary,#D8EE78)] resize-none"
+                className="w-full px-3.5 py-2.5 rounded-2xl bg-[#08080A]/75 border border-white/[0.10] text-xs text-[#FFFFFF] placeholder-[#9898A3]/70 focus:outline-none focus:border-[var(--m3-tonal-primary,#D8EE78)] resize-none"
               />
-              <div className="text-[11px] text-[#ABA79E] text-right tabular-nums">
+              <div className="text-[11px] text-[#9898A3] text-right tabular-nums">
                 {caption.length}/140
               </div>
             </div>
@@ -768,7 +768,7 @@ export const MomentAuraShareModal: React.FC<Props> = ({
               type="button"
               disabled={isExporting}
               onClick={handleShareNative}
-              className="w-full min-h-[44px] px-4 py-2.5 rounded-full ls-vinyl-join-btn text-xs font-semibold text-[#F6F5F1] flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer disabled:opacity-60"
+              className="w-full min-h-[44px] px-4 py-2.5 rounded-full ls-vinyl-join-btn text-xs font-semibold text-[#FFFFFF] flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer disabled:opacity-60"
             >
               {copiedLink ? (
                 <>

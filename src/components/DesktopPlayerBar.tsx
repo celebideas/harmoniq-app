@@ -243,13 +243,13 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
       {/* M3E FLOATING TONAL GLASS PLAYER BAR */}
       <footer
         aria-label="Masaüstü Medya Çubuğu"
-        className="hidden lg:flex items-center justify-between fixed bottom-3.5 left-4 right-4 h-[74px] px-5 z-40 rounded-[24px] ls-vinyl-glass text-[#F6F5F1] select-none"
+        className="hidden lg:flex items-center justify-between fixed bottom-3.5 left-4 right-4 h-[74px] px-5 z-40 rounded-[24px] ls-vinyl-glass text-[#FFFFFF] select-none"
       >
         {/* LEFT (w-[28%]): Cover + Title + Artist + Subtle Heart */}
         <div className="w-[28%] min-w-0 flex items-center gap-3.5">
           <div
             onClick={onOpenNowPlaying}
-            className="relative w-11 h-11 aspect-square rounded-[12px] overflow-hidden bg-[#272522] shrink-0 ring-1 ring-white/15 cursor-pointer group"
+            className="relative w-11 h-11 aspect-square rounded-[12px] overflow-hidden bg-[#19191F] shrink-0 ring-1 ring-white/15 cursor-pointer group"
             title="Tam Ekran Oynatıcıyı Aç"
           >
             {currentSong.coverUrl ? (
@@ -269,12 +269,12 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
             <button
               type="button"
               onClick={onOpenNowPlaying}
-              className="text-[13px] font-semibold hover:opacity-80 transition truncate block max-w-full text-left cursor-pointer text-[#F6F5F1]"
+              className="text-[13px] font-semibold hover:opacity-80 transition truncate block max-w-full text-left cursor-pointer text-[#FFFFFF]"
               title={currentSong.title}
             >
               {currentSong.title}
             </button>
-            <div className="text-xs truncate text-[#ABA79E] mt-0.5">
+            <div className="text-xs truncate text-[#9898A3] mt-0.5">
               {currentSong.artist}
               {currentSong.album ? ` · ${currentSong.album}` : ''}
             </div>
