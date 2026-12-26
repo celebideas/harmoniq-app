@@ -466,14 +466,20 @@ export const MomentAuraShareModal: React.FC<Props> = ({
           )}): "${caption.trim() || 'Bu saniyeyi dinle'}" · Lisphere`
         : `${auraData?.auraTitle || 'Müzikal Auram'} · Lisphere`;
 
-    const shareUrl =
-      mode === 'moment' && momentData && typeof window !== 'undefined'
-        ? `${window.location.origin}/?song=${encodeURIComponent(
-            momentData.song.id
-          )}&t=${Math.floor(momentData.second)}`
-        : typeof window !== 'undefined'
-        ? window.location.origin
-        : 'https://lisphere.app';
+    const shareUrl = (() => {
+      const origin = typeof window !== 'undefined' ? window.location.origin : 'https://lisphere.app';
+      if (mode === 'moment' && momentData) {
+        const params = new URLSearchParams();
+        params.set('track', momentData.song.title);
+        if (momentData.song.artist) params.set('artist', momentData.song.artist);
+        if (momentData.song.id) params.set('song', momentData.song.id);
+        params.set('t', String(Math.max(0, Math.floor(momentData.second))));
+        const cleanCaption = caption.replace(/\s+/g, ' ').trim().slice(0, 140);
+        if (cleanCaption) params.set('note', cleanCaption);
+        return `${origin}/?${params.toString()}`;
+      }
+      return origin;
+    })();
 
     setIsExporting(true);
     try {
@@ -500,7 +506,7 @@ export const MomentAuraShareModal: React.FC<Props> = ({
       ) {
         await navigator.share({
           title: 'Lisphere',
-          text: shareText,
+          text: `${shareText}\n${shareUrl}`,
           files: [file],
         });
         onShowToast?.('Kart paylaşıldı.');

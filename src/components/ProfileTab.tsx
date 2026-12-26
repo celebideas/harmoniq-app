@@ -37,6 +37,8 @@ import {
   Puzzle,
   Shield,
   Ban,
+  FileText,
+  ExternalLink,
 } from 'lucide-react';
 import {
   externalSyncService,
@@ -47,6 +49,7 @@ import {
   getConfiguredSpotifyClientId,
 } from '../services/spotifySyncService';
 import { MomentAuraShareModal } from './MomentAuraShareModal';
+import { LegalDocumentModal, LegalDocType } from './LegalDocumentModal';
 import { getTotalMomentDropsCount } from '../services/momentDropsService';
 import {
   detectLocationByIP,
@@ -471,6 +474,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
 }) => {
   const [profileSection, setProfileSection] = useState<'library' | 'insights'>('library');
   const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [activeLegalDoc, setActiveLegalDoc] = useState<LegalDocType | null>(null);
   const [settingsTab, setSettingsTab] = useState<'profile' | 'account'>('profile');
   const [showStoryCardModal, setShowStoryCardModal] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
@@ -3463,6 +3467,55 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                         hesabını tek dokunuşla kalıcı olarak silebilirsin.
                       </p>
 
+                      {/* Legal & Policy Links (KVKK / Store Compliance) */}
+                      <div className="grid grid-cols-2 gap-2 pt-1">
+                        <div className="flex items-center justify-between gap-1.5 px-3 py-2 rounded-xl bg-[#121210]/60 border border-white/[0.07]">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              triggerHaptic(12);
+                              setActiveLegalDoc('privacy');
+                            }}
+                            className="flex items-center gap-1.5 min-w-0 text-left text-[11px] font-semibold text-[#F6F5F1] hover:text-[var(--m3-tonal-primary,#D8EE78)] transition cursor-pointer"
+                          >
+                            <Shield className="w-3.5 h-3.5 text-[var(--m3-tonal-primary,#D8EE78)] shrink-0" />
+                            <span className="truncate">Gizlilik Politikası</span>
+                          </button>
+                          <a
+                            href="/privacy"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Gizlilik Politikasını yeni sekmede aç"
+                            className="text-[#ABA79E] hover:text-white transition shrink-0"
+                          >
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-1.5 px-3 py-2 rounded-xl bg-[#121210]/60 border border-white/[0.07]">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              triggerHaptic(12);
+                              setActiveLegalDoc('terms');
+                            }}
+                            className="flex items-center gap-1.5 min-w-0 text-left text-[11px] font-semibold text-[#F6F5F1] hover:text-[var(--m3-tonal-primary,#D8EE78)] transition cursor-pointer"
+                          >
+                            <FileText className="w-3.5 h-3.5 text-[var(--m3-tonal-primary,#D8EE78)] shrink-0" />
+                            <span className="truncate">Kullanım Koşulları</span>
+                          </button>
+                          <a
+                            href="/terms"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Kullanım Koşullarını yeni sekmede aç"
+                            className="text-[#ABA79E] hover:text-white transition shrink-0"
+                          >
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </div>
+                      </div>
+
                       {/* Blocked Users Management */}
                       <div className="pt-2 border-t border-white/[0.06] space-y-2">
                         <div className="flex items-center justify-between text-xs">
@@ -3744,6 +3797,11 @@ export const ProfileTab: React.FC<Props> = React.memo(({
           </>,
           document.body
         )}
+      <LegalDocumentModal
+        docType={activeLegalDoc}
+        onChangeDocType={setActiveLegalDoc}
+        onClose={() => setActiveLegalDoc(null)}
+      />
     </div>
   );
 });

@@ -104,6 +104,25 @@ app.get(['/auth/spotify/callback', '/auth/spotify/callback/'], (_req, res) => {
   res.send(SPOTIFY_CALLBACK_HTML);
 });
 
+const sendLegalPage = (filename: 'privacy.html' | 'terms.html', res: express.Response) => {
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache');
+  const prodPath = path.join(__dirname, 'dist', filename);
+  const publicPath = path.join(__dirname, 'public', filename);
+  res.sendFile(prodPath, (err) => {
+    if (err) {
+      res.sendFile(publicPath, (pubErr) => {
+        if (pubErr) {
+          res.status(404).send('Belge bulunamadı.');
+        }
+      });
+    }
+  });
+};
+
+app.get(['/privacy', '/privacy/'], (_req, res) => sendLegalPage('privacy.html', res));
+app.get(['/terms', '/terms/'], (_req, res) => sendLegalPage('terms.html', res));
+
 async function startServer() {
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');

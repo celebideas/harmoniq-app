@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="tr" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#121210" />
+    <title>Kullanım Koşulları & Topluluk Kuralları · Lisphere</title>
+    <meta
+      name="description"
+      content="Lisphere Kullanım Koşulları ve Topluluk Kuralları: Saniye İzleri içerik ilkeleri, sıfır toleranslı güvenlik kuralları ve üçüncü taraf müzik bağlantıları."
+    />
+    <style>
+      :root {
+        --bg: #121210;
+        --surface: #1c1b18;
+        --border: rgba(255, 255, 255, 0.09);
+        --text: #f6f5f1;
+        --muted: #aba79e;
+        --accent: #d8ee78;
+        --accent-ink: #161b06;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+      body {
+        background-image:
+          radial-gradient(ellipse 70% 45% at 20% 0%, rgba(216, 238, 120, 0.08), transparent 70%),
+          radial-gradient(ellipse 65% 40% at 85% 12%, rgba(168, 194, 120, 0.06), transparent 72%);
+        min-height: 100vh;
+      }
+      .wrap {
+        max-width: 780px;
+        margin: 0 auto;
+        padding: 28px 20px 64px;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 28px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: var(--text);
+        font-weight: 700;
+        font-size: 16px;
+        letter-spacing: -0.01em;
+      }
+      .brand-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: var(--accent);
+        box-shadow: 0 0 14px rgba(216, 238, 120, 0.45);
+      }
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid var(--border);
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.04);
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+      .pill:hover {
+        background: rgba(255, 255, 255, 0.09);
+        border-color: rgba(255, 255, 255, 0.18);
+      }
+      .pill-accent {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: transparent;
+      }
+      .pill-accent:hover {
+        background: #e2f593;
+        border-color: transparent;
+      }
+      .hero {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 26px;
+        padding: 26px 24px;
+        margin-bottom: 18px;
+      }
+      .badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        color: var(--accent);
+        background: rgba(216, 238, 120, 0.12);
+        border: 1px solid rgba(216, 238, 120, 0.25);
+        margin-bottom: 12px;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: clamp(24px, 4vw, 32px);
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+      }
+      .meta {
+        margin: 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      section {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 20px 22px;
+        margin-bottom: 14px;
+      }
+      h2 {
+        margin: 0 0 10px;
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text);
+        letter-spacing: -0.01em;
+      }
+      p {
+        margin: 0 0 10px;
+        font-size: 14px;
+        color: #dddad2;
+      }
+      p:last-child {
+        margin-bottom: 0;
+      }
+      ul {
+        margin: 6px 0 0;
+        padding-left: 18px;
+        color: #dddad2;
+        font-size: 14px;
+      }
+      li {
+        margin-bottom: 6px;
+      }
+      li:last-child {
+        margin-bottom: 0;
+      }
+      strong {
+        color: var(--text);
+      }
+      footer {
+        margin-top: 26px;
+        padding-top: 18px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+      footer a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      footer a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="topbar">
+        <a class="brand" href="/">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>Lisphere</span>
+        </a>
+        <nav class="nav-links" aria-label="Yasal bağlantılar">
+          <a class="pill" href="/privacy">Gizlilik Politikası</a>
+          <a class="pill pill-accent" href="/">Uygulamaya Dön</a>
+        </nav>
+      </header>
+
+      <div class="hero">
+        <span class="badge">KOŞULLAR &amp; TOPLULUK</span>
+        <h1>Kullanım Koşulları ve Topluluk Kuralları</h1>
+        <p class="meta">Son güncelleme: Aralık 2026 · Lisphere Müzik ve Saniye İzleri Platformu</p>
+      </div>
+
+      <section>
+        <h2>1. Hizmetin Tanımı ve Kabul</h2>
+        <p>
+          Lisphere’i kullanarak bu Kullanım Koşullarını ve <a href="/privacy" style="color: var(--accent);">Gizlilik Politikamızı</a>
+          kabul etmiş sayılırsınız. Lisphere; dinleyicilerin şarkıların belirli saniyelerine kısa
+          anılar (“Saniye İzleri”) bırakması, “Bugünün Saniyesi” akışına katılması ve canlı kürasyon
+          odalarında müzik keşfetmesi için sunulan bir topluluk platformudur.
+        </p>
+      </section>
+
+      <section>
+        <h2>2. Kullanıcı İçerikleri ve Sıfır Tolerans Topluluk Kuralları</h2>
+        <p>
+          Platformda paylaştığınız Saniye İzleri, Bugünün Saniyesi notları, profil bilgileri ve
+          sohbet mesajlarından yalnızca siz sorumlusunuz. Güvenli bir dinleme ortamı için aşağıdaki
+          içeriklere <strong>sıfır tolerans</strong> uygulanır:
+        </p>
+        <ul>
+          <li>Hakaret, taciz, zorbalık, nefret söylemi veya şiddet tehdidi içeren paylaşımlar.</li>
+          <li>Kişisel veri ifşası (telefon, adres, kimlik bilgisi vb.) veya kimliğe bürünme.</li>
+          <li>Spam, otomatik bot mesajları, dolandırıcılık bağlantıları veya zararlı yazılım.</li>
+          <li>Yürürlükteki yasalara ve telif haklarına aykırı içerikler.</li>
+        </ul>
+        <p style="margin-top: 10px;">
+          Her kullanıcı, rahatsız edici bir profili veya içeriği uygulama içinden tek dokunuşla
+          <strong>bildirebilir</strong> ve ilgili kullanıcıyı <strong>engelleyebilir</strong>.
+          Engellenen kullanıcıların içerikleri akışınızdan anında gizlenir.
+        </p>
+      </section>
+
+      <section>
+        <h2>3. Müzik Kaynakları ve Telif Hakları</h2>
+        <p>
+          Lisphere, telifli ses veya video dosyalarını kendi sunucularında barındırmaz ve indirmeye
+          sunmaz. Parça meta verileri, albüm kapakları, gömülü oynatma deneyimi ve dış platform
+          bağlantıları (Spotify, YouTube Music, Apple Music) ilgili hak sahiplerinin ve hizmet
+          sağlayıcıların kullanım koşullarına tabidir.
+        </p>
+      </section>
+
+      <section>
+        <h2>4. Hesap Güvenliği ve Sonlandırma</h2>
+        <p>
+          Hesap güvenliğinizden siz sorumlusunuz. Dilediğiniz zaman
+          <strong>Ayarlar → Hesap &amp; Gizlilik</strong> bölümünden hesabınızı ve ilişkili tüm
+          verilerinizi kalıcı olarak silebilirsiniz. Topluluk kurallarını ihlal eden hesaplar önceden
+          bildirim yapılmaksızın askıya alınabilir veya sonlandırılabilir.
+        </p>
+      </section>
+
+      <section>
+        <h2>5. Sorumluluk Sınırı ve Değişiklikler</h2>
+        <p>
+          Lisphere “olduğu gibi” sunulur; üçüncü taraf oynatma servislerindeki kesintilerden veya
+          bölgesel erişim kısıtlamalarından sorumlu değildir. Bu koşullar gerektiğinde
+          güncellenebilir ve güncel sürüm her zaman bu sayfada yayınlanır. Sorularınız için
+          <strong>destek@lisphere.app</strong> üzerinden bize ulaşabilirsiniz.
+        </p>
+      </section>
+
+      <footer>
+        <span>© 2026 Lisphere</span>
+        <div>
+          <a href="/privacy">Gizlilik Politikası</a> · <a href="/">Lisphere’i Aç</a>
+        </div>
+      </footer>
+    </main>
+  </body>
+</html>

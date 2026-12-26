@@ -25,7 +25,9 @@ import {
   Flame,
   ExternalLink,
   Compass,
+  RefreshCw,
 } from 'lucide-react';
+import { CuratedFrequencyRoom } from '../services/curatedRoomsService';
 import {
   Song,
   LoungeUser,
@@ -71,6 +73,7 @@ import {
 } from '../services/momentDropsService';
 import {
   mergeCloudAndLocalMomentDrops,
+  publishCloudDailyDrop,
   publishCloudMomentDrop,
   removeCloudMomentDrop,
   subscribeCloudMomentDropsForTrack,
@@ -503,6 +506,10 @@ interface Props {
   onPullAudioToLisphere?: () => void;
   onReleaseAudioToExternal?: () => void;
   onReleaseExternalSync?: () => void;
+  onDailyDropSaved?: () => void;
+  activeCuratedRoom?: CuratedFrequencyRoom | null;
+  onSyncCuratedRoom?: () => void;
+  onLeaveCuratedRoom?: () => void;
 }
 
 export const LiveLoungeTab: React.FC<Props> = React.memo(({
@@ -544,6 +551,10 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
   onPullAudioToLisphere,
   onReleaseAudioToExternal,
   onReleaseExternalSync,
+  onDailyDropSaved,
+  activeCuratedRoom = null,
+  onSyncCuratedRoom,
+  onLeaveCuratedRoom,
 }) => {
   const isDesktop = useIsDesktop();
   const mobileMemoriesRef = useRef<HTMLElement>(null);
@@ -723,6 +734,14 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
     if (!saved) return;
     setTodayDailyDrop(saved);
     setDailyStreak(getDailyDropStreak());
+    void publishCloudDailyDrop(saved, {
+      uid: cloudUid,
+      name: authorName,
+      initials: authorInitials,
+      avatarUrl: userProfile?.avatarUrl,
+      gradient: userProfile?.avatarGradient,
+    });
+    onDailyDropSaved?.();
     onShowToast?.(`Bugünün Saniyesi sabitlendi (${formatTimeShort(sec)}).`);
   };
 
@@ -1256,6 +1275,47 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                 onClick={() => {
                   triggerHaptic(12);
                   onLeaveCoListen();
+                }}
+                className="px-2.5 py-1 rounded-full bg-white/[0.05] hover:bg-rose-500/20 hover:text-rose-200 text-[11px] text-white/60 cursor-pointer flex items-center gap-1"
+              >
+                <X className="w-3 h-3" />
+                <span>Ayrıl</span>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Active Curated Room Bar */}
+      {activeCuratedRoom && !activeCoListen && (
+        <div className="mb-4 px-4 py-2 rounded-full ls-vinyl-glass flex items-center justify-between gap-2.5 max-w-2xl mx-auto lg:mx-0 w-full">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="m3e-tone-transition w-1.5 h-1.5 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)] animate-pulse shrink-0" />
+            <span className="text-xs font-medium text-white/90 truncate">
+              Canlı Oda · <span className="font-semibold text-white">{activeCuratedRoom.title}</span>
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {onSyncCuratedRoom && (
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(12);
+                  onSyncCuratedRoom();
+                }}
+                className="px-2.5 py-1 rounded-full ls-vinyl-join-btn text-[11px] font-medium cursor-pointer flex items-center gap-1"
+                title="Küresel canlı saniyeye hizala"
+              >
+                <RefreshCw className="w-3 h-3" />
+                <span>Senkronla</span>
+              </button>
+            )}
+            {onLeaveCuratedRoom && (
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(12);
+                  onLeaveCuratedRoom();
                 }}
                 className="px-2.5 py-1 rounded-full bg-white/[0.05] hover:bg-rose-500/20 hover:text-rose-200 text-[11px] text-white/60 cursor-pointer flex items-center gap-1"
               >

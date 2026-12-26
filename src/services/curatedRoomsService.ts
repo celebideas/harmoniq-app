@@ -428,3 +428,134 @@ export function getCuratedRoomLiveState(
     trackIndex,
   };
 }
+
+// =========================================================================
+// REAL ALBUM ARTWORK HYDRATION FOR CURATED ROOM TRACKS (iTunes + Local Cache)
+// =========================================================================
+
+const TRACK_COVER_CACHE_KEY = 'lisphere_track_cover_cache_v1';
+const memoryTrackCoverCache = new Map<string, string>();
+const inFlightTrackCoverLookups = new Map<string, Promise<string | null>>();
+let hasHydratedTrackCoverCache = false;
+
+function getTrackCoverCacheKey(song: Pick<Song, 'artist' | 'title'>): string {
+  return `${(song.artist || '').trim().toLowerCase()}::${(song.title || '').trim().toLowerCase()}`;
+}
+
+function hydrateTrackCoverCacheOnce(): void {
+  if (hasHydratedTrackCoverCache || typeof window === 'undefined') return;
+  hasHydratedTrackCoverCache = true;
+  try {
+    const raw = window.localStorage.getItem(TRACK_COVER_CACHE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      for (const [k, v] of Object.entries(parsed)) {
+        if (typeof v === 'string' && v.startsWith('http')) {
+          memoryTrackCoverCache.set(k, v);
+        }
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function persistTrackCoverCache(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const obj: Record<string, string> = {};
+    const entries = Array.from(memoryTrackCoverCache.entries())
+      .filter(([, v]) => v.startsWith('http'))
+      .slice(-120);
+    for (const [k, v] of entries) {
+      obj[k] = v;
+    }
+    window.localStorage.setItem(TRACK_COVER_CACHE_KEY, JSON.stringify(obj));
+  } catch {
+    // ignore quota errors
+  }
+}
+
+export function getCachedCuratedTrackCover(
+  song: Pick<Song, 'artist' | 'title' | 'coverUrl'> | null | undefined
+): string | null {
+  if (!song) return null;
+  if (song.coverUrl) return song.coverUrl;
+  hydrateTrackCoverCacheOnce();
+  const cached = memoryTrackCoverCache.get(getTrackCoverCacheKey(song));
+  return cached && cached.startsWith('http') ? cached : null;
+}
+
+export async function resolveCuratedTrackCover(
+  song: Pick<Song, 'artist' | 'title' | 'coverUrl'> | null | undefined
+): Promise<string | null> {
+  if (!song) return null;
+  if (song.coverUrl) return song.coverUrl;
+  hydrateTrackCoverCacheOnce();
+
+  const key = getTrackCoverCacheKey(song);
+  if (memoryTrackCoverCache.has(key)) {
+    const cached = memoryTrackCoverCache.get(key) || '';
+    return cached.startsWith('http') ? cached : null;
+  }
+
+  const existingPromise = inFlightTrackCoverLookups.get(key);
+  if (existingPromise) return existingPromise;
+
+  const lookup = (async (): Promise<string | null> => {
+    if (typeof fetch !== 'function') return null;
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 5000) : null;
+    try {
+      const term = encodeURIComponent(`${song.artist} ${song.title}`.trim());
+      const res = await fetch(
+        `https://itunes.apple.com/search?term=${term}&entity=song&limit=5&country=TR`,
+        { signal: controller?.signal }
+      );
+      if (!res.ok) return null;
+      const data = (await res.json()) as {
+        results?: Array<{
+          artistName?: string;
+          trackName?: string;
+          artworkUrl100?: string;
+        }>;
+      };
+      const items = Array.isArray(data?.results) ? data.results : [];
+      if (items.length === 0) {
+        memoryTrackCoverCache.set(key, '');
+        return null;
+      }
+
+      const normArtist = song.artist.toLowerCase();
+      const normTitle = song.title.toLowerCase();
+      const best =
+        items.find(
+          (item) =>
+            item.artworkUrl100 &&
+            (item.artistName || '').toLowerCase().includes(normArtist.split(' ')[0]) &&
+            (item.trackName || '').toLowerCase().includes(normTitle.split(' ')[0])
+        ) ||
+        items.find((item) => item.artworkUrl100);
+
+      const rawUrl = best?.artworkUrl100;
+      if (!rawUrl || !rawUrl.startsWith('http')) {
+        memoryTrackCoverCache.set(key, '');
+        return null;
+      }
+
+      const hiRes = rawUrl.replace(/100x100bb/i, '600x600bb').replace(/^http:\/\//i, 'https://');
+      memoryTrackCoverCache.set(key, hiRes);
+      persistTrackCoverCache();
+      return hiRes;
+    } catch {
+      return null;
+    } finally {
+      if (timer) clearTimeout(timer);
+      inFlightTrackCoverLookups.delete(key);
+    }
+  })();
+
+  inFlightTrackCoverLookups.set(key, lookup);
+  return lookup;
+}

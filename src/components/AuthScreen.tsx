@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { triggerHaptic } from '../services/themeService';
 import { LisphereLogo } from './LisphereLogo';
+import { LegalDocumentModal, LegalDocType } from './LegalDocumentModal';
 
 export interface AuthSession {
   userId: string;
@@ -150,6 +151,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [activeLegalDoc, setActiveLegalDoc] = useState<LegalDocType | null>(null);
 
   const handleModeSwitch = (nextMode: 'login' | 'signup') => {
     triggerHaptic(12);
@@ -554,11 +556,42 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           </div>
         </div>
 
-        {/* Quiet Footer Note */}
-        <p className="text-center text-xs text-white/45 leading-relaxed px-4">
-          Google veya e-posta girişi; bulut Saniye İzleri, arkadaşlık ve sohbet senkronizasyonu içindir. Hesabını dilediğin zaman Ayarlar üzerinden kalıcı olarak silebilirsin.
-        </p>
+        {/* Quiet Footer Note & Legal Links */}
+        <div className="space-y-2 px-4 text-center">
+          <p className="text-xs text-white/45 leading-relaxed">
+            Google veya e-posta girişi; bulut Saniye İzleri, arkadaşlık ve sohbet senkronizasyonu içindir. Hesabını dilediğin zaman Ayarlar üzerinden kalıcı olarak silebilirsin.
+          </p>
+          <div className="flex items-center justify-center gap-3 text-[11px] text-white/55">
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(10);
+                setActiveLegalDoc('privacy');
+              }}
+              className="hover:text-[var(--m3-tonal-primary,#D8EE78)] underline underline-offset-2 transition cursor-pointer"
+            >
+              Gizlilik Politikası
+            </button>
+            <span className="text-white/25" aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(10);
+                setActiveLegalDoc('terms');
+              }}
+              className="hover:text-[var(--m3-tonal-primary,#D8EE78)] underline underline-offset-2 transition cursor-pointer"
+            >
+              Kullanım Koşulları
+            </button>
+          </div>
+        </div>
       </div>
+
+      <LegalDocumentModal
+        docType={activeLegalDoc}
+        onChangeDocType={setActiveLegalDoc}
+        onClose={() => setActiveLegalDoc(null)}
+      />
     </div>
   );
 };

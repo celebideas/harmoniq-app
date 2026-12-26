@@ -872,5 +872,160 @@ test('mergeCloudAndLocalMomentDrops deduplicates, enforces ownership, filters bl
   assert.equal(merged.find((d) => d.id === 'drop-peer')?.isMine, false);
 });
 
+test('mergeTodayDailyDrops deduplicates own drop, filters stale dates & blocked users, and orders mine first', async () => {
+  const { mergeTodayDailyDrops } = await import('../src/services/cloudMomentDropsService');
+  const today = '2026-12-26';
+
+  const merged = mergeTodayDailyDrops({
+    dateKey: today,
+    myUid: 'uid-me',
+    myName: 'Burak',
+    myInitials: 'BK',
+    blockedUserIds: ['uid-blocked'],
+    localDrop: {
+      dateKey: today,
+      songId: 'song-duman',
+      trackKey: 'duman::kirmis-kalbini',
+      title: 'Kırmış Kalbini',
+      artist: 'Duman',
+      coverGradient: 'from-zinc-700 to-zinc-900',
+      durationSeconds: 240,
+      second: 88,
+      note: 'Tam burada gitar giriyor',
+      moodTag: 'gece',
+      createdAt: 5000,
+    },
+    cloudDrops: [
+      {
+        id: `${today}_uid-me`,
+        uid: 'uid-me',
+        dateKey: today,
+        songId: 'song-duman',
+        trackKey: 'duman::kirmis-kalbini',
+        title: 'Kırmış Kalbini',
+        artist: 'Duman',
+        coverGradient: 'from-zinc-700 to-zinc-900',
+        durationSeconds: 240,
+        second: 40,
+        note: 'Eski sürüm',
+        moodTag: 'gece',
+        authorName: 'Burak',
+        authorInitials: 'BK',
+        authorGradient: 'from-[#D8EE78] to-[#98B84E]',
+        isMine: true,
+        createdAt: 2000,
+      },
+      {
+        id: `${today}_uid-peer1`,
+        uid: 'uid-peer1',
+        dateKey: today,
+        songId: 'cur-kalben-saclar',
+        trackKey: 'kalben::saclar',
+        title: 'Saçlar',
+        artist: 'Kalben',
+        coverGradient: 'from-amber-900 to-black',
+        durationSeconds: 229,
+        second: 112,
+        note: 'Sabah kahvesiyle harika',
+        moodTag: 'nostalji',
+        authorName: 'Ece',
+        authorInitials: 'EC',
+        authorGradient: 'from-amber-600 to-stone-900',
+        isMine: false,
+        createdAt: 4500,
+      },
+      {
+        id: `${today}_uid-blocked`,
+        uid: 'uid-blocked',
+        dateKey: today,
+        songId: 'song-duman',
+        trackKey: 'duman::kirmis-kalbini',
+        title: 'Kırmış Kalbini',
+        artist: 'Duman',
+        coverGradient: 'from-zinc-700 to-zinc-900',
+        durationSeconds: 240,
+        second: 12,
+        note: 'Engelli hesap',
+        moodTag: 'yol',
+        authorName: 'Engelli',
+        authorInitials: 'EN',
+        authorGradient: 'from-zinc-600 to-black',
+        isMine: false,
+        createdAt: 9999,
+      },
+      {
+        id: '2026-12-25_uid-old',
+        uid: 'uid-old',
+        dateKey: '2026-12-25',
+        songId: 'song-teoman',
+        trackKey: 'teoman::istanbulda-sonbahar',
+        title: 'İstanbulda Sonbahar',
+        artist: 'Teoman',
+        coverGradient: 'from-zinc-700 to-zinc-900',
+        durationSeconds: 230,
+        second: 50,
+        note: 'Dünden kalan',
+        moodTag: 'nostalji',
+        authorName: 'Mert',
+        authorInitials: 'MT',
+        authorGradient: 'from-zinc-700 to-black',
+        isMine: false,
+        createdAt: 8000,
+      },
+    ],
+  });
+
+  assert.equal(merged.length, 2);
+  assert.equal(merged[0].isMine, true);
+  assert.equal(merged[0].note, 'Tam burada gitar giriyor');
+  assert.equal(merged[0].second, 88);
+  assert.equal(merged[1].uid, 'uid-peer1');
+  assert.equal(merged[1].isMine, false);
+});
+
+test('parseDeepLinkParams and findCanonicalCatalogMatch resolve modern, legacy, curated, and remote share links', async () => {
+  const { parseDeepLinkParams, findCanonicalCatalogMatch } = await import(
+    '../src/services/canonicalTrackService'
+  );
+  const { CURATED_FREQUENCY_ROOMS } = await import('../src/services/curatedRoomsService');
+  const { SAMPLE_SONGS } = await import('../src/data/mockData');
+
+  assert.equal(parseDeepLinkParams(''), null);
+  assert.equal(parseDeepLinkParams('?foo=bar'), null);
+
+  const modern = parseDeepLinkParams(
+    '?track=Kuzu%20Kuzu&artist=Tarkan&t=65&note=Nakarat%20harika'
+  );
+  assert.deepEqual(modern, {
+    track: 'Kuzu Kuzu',
+    artist: 'Tarkan',
+    songId: '',
+    second: 65,
+    note: 'Nakarat harika',
+  });
+
+  const legacySong = parseDeepLinkParams('?song=cur-kalben-saclar&t=-10');
+  assert.deepEqual(legacySong, {
+    track: '',
+    artist: '',
+    songId: 'cur-kalben-saclar',
+    second: 0,
+  });
+
+  const catalog = [...SAMPLE_SONGS, ...CURATED_FREQUENCY_ROOMS.flatMap((r) => r.tracks)];
+  const matchedCuratedById = findCanonicalCatalogMatch(legacySong!, catalog);
+  assert.equal(matchedCuratedById?.title, 'Saçlar');
+  assert.equal(matchedCuratedById?.artist, 'Kalben');
+
+  const canonicalCurated = parseDeepLinkParams(
+    '?track=Sa%C3%A7lar%20(Official%20Video)&artist=KALBEN&t=95'
+  );
+  const matchedCuratedCanonical = findCanonicalCatalogMatch(canonicalCurated!, catalog);
+  assert.equal(matchedCuratedCanonical?.id, 'cur-kalben-saclar');
+
+  // Remote track not in local/curated catalogs returns null so hook resolves via iTunes/musicResolver
+  assert.equal(findCanonicalCatalogMatch(modern!, catalog), null);
+});
+
 
 

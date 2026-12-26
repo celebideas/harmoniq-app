@@ -15,7 +15,13 @@ import {
 } from './components/AuthScreen';
 import { realtimePresence, CoListenSyncEvent } from './services/realtimePresenceService';
 import { SAMPLE_SONGS } from './data/mockData';
-import { CuratedFrequencyRoom } from './services/curatedRoomsService';
+import {
+  CURATED_FREQUENCY_ROOMS,
+  CuratedFrequencyRoom,
+  getCuratedRoomLiveState,
+  resolveCuratedTrackCover,
+} from './services/curatedRoomsService';
+import { CloudDailyDrop } from './services/cloudMomentDropsService';
 import { deleteCloudAccountData } from './services/socialFirestoreService';
 import { deleteUser } from 'firebase/auth';
 import {
@@ -262,6 +268,11 @@ export default function App() {
   const [activePlatform, setActivePlatform] = useState<PlatformType>('youtube_music');
   const [privacyMode, setPrivacyMode] = useState<PrivacyMode>('public');
   const [activeCuratedRoomId, setActiveCuratedRoomId] = useState<string | null>(null);
+  const activeCuratedRoomIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    activeCuratedRoomIdRef.current = activeCuratedRoomId;
+  }, [activeCuratedRoomId]);
+  const [dailyDropsVersion, setDailyDropsVersion] = useState<number>(0);
 
   // Strictly real users only — zero synthetic mock people or fake conversations
   const [loungeUsers, setLoungeUsers] = useState<LoungeUser[]>([]);
@@ -1004,20 +1015,95 @@ export default function App() {
     [showToast]
   );
 
+  const handleDailyDropSaved = useCallback(() => {
+    setDailyDropsVersion((v) => v + 1);
+  }, []);
+
   const handleJoinCuratedRoom = useCallback(
     (room: CuratedFrequencyRoom, song: Song, liveSecond: number) => {
+      const live = getCuratedRoomLiveState(room, Date.now());
+      const startSec = Number.isFinite(liveSecond) ? liveSecond : live.currentSecond;
+      const targetSong = song || live.currentSong;
+      activeCuratedRoomIdRef.current = room.id;
       setActiveCuratedRoomId(room.id);
-      setCurrentSong(song);
-      setPlaybackTime(liveSecond, song.durationSeconds || 210);
+      setActiveQueue(room.tracks);
+      setNextRadioSong(live.nextSong);
+      setCurrentSong(targetSong);
+      setPlaybackTime(startSec, targetSong.durationSeconds || 210);
       setActiveTab('lounge');
       setVisitedTabs((prev) => new Set(prev).add('lounge'));
       lastPlayIntentRef.current = { playing: true, time: Date.now() };
       setIsPlaying(true);
-      void soundEngine.playSong(song, liveSecond);
+      void soundEngine.playSong(targetSong, startSec);
+      if (!targetSong.coverUrl) {
+        void resolveCuratedTrackCover(targetSong).then((resolvedUrl) => {
+          if (!resolvedUrl) return;
+          setCurrentSong((prev) =>
+            prev && prev.id === targetSong.id && !prev.coverUrl
+              ? { ...prev, coverUrl: resolvedUrl }
+              : prev
+          );
+        });
+      }
       showToast(`${room.title} odasına canlı saniyeden katıldın`, 3400);
     },
     [showToast]
   );
+
+  const handleSyncActiveCuratedRoom = useCallback(() => {
+    const roomId = activeCuratedRoomIdRef.current;
+    if (!roomId) return;
+    const room = CURATED_FREQUENCY_ROOMS.find((r) => r.id === roomId);
+    if (!room) return;
+    const live = getCuratedRoomLiveState(room, Date.now());
+    handleJoinCuratedRoom(room, live.currentSong, live.currentSecond);
+  }, [handleJoinCuratedRoom]);
+
+  const handleLeaveCuratedRoom = useCallback(() => {
+    activeCuratedRoomIdRef.current = null;
+    setActiveCuratedRoomId(null);
+    showToast('Canlı kürasyon odasından ayrıldın', 2400);
+  }, [showToast]);
+
+  const handlePlayDailyDrop = useCallback(
+    (drop: CloudDailyDrop) => {
+      const allCuratedTracks = CURATED_FREQUENCY_ROOMS.flatMap((r) => r.tracks);
+      const localMatch =
+        SAMPLE_SONGS.find((s) => s.id === drop.songId) ||
+        allCuratedTracks.find((s) => s.id === drop.songId) ||
+        favoriteSongs.find((s) => s.id === drop.songId);
+
+      const songObj: Song = localMatch || {
+        id: drop.songId || `daily-${drop.id}`,
+        title: drop.title,
+        artist: drop.artist,
+        album: drop.album || '',
+        genre: 'Alternatif',
+        rawMediaTitle: `${drop.artist} - ${drop.title}`,
+        coverUrl: drop.coverUrl,
+        coverGradient: drop.coverGradient || 'from-zinc-700 to-zinc-900',
+        durationSeconds: drop.durationSeconds || 220,
+        bpm: 118,
+        keyNote: 'Am',
+        catalogNumber: 'DAILY-DROP',
+        releaseYear: 2026,
+        soundType: 'indie',
+        timelineMarkers: [],
+        lyrics: [],
+      };
+
+      setActiveTab('lounge');
+      setVisitedTabs((prev) => new Set(prev).add('lounge'));
+      void latestHandlersRef.current.handleSelectSong(songObj, true, drop.second);
+      showToast(`${drop.title} · günün saniyesi açıldı`, 2600);
+    },
+    [favoriteSongs, showToast]
+  );
+
+  const handleGoToStage = useCallback(() => {
+    setActiveTab('lounge');
+    setVisitedTabs((prev) => new Set(prev).add('lounge'));
+  }, []);
 
   // Persist currentSong & playback second to localStorage and keep soundEngine primed
   const lastPersistedSecRef = useRef<number>(-1);
@@ -1133,8 +1219,13 @@ export default function App() {
     song: Song,
     autoPlay = true,
     startSecond = 0,
-    preserveQueue = false
+    preserveQueue = false,
+    keepCuratedRoom = false
   ) => {
+    if (!keepCuratedRoom && activeCuratedRoomIdRef.current) {
+      activeCuratedRoomIdRef.current = null;
+      setActiveCuratedRoomId(null);
+    }
     if (externalPlaybackActiveRef.current) {
       externalPlaybackActiveRef.current = false;
       externalPlaybackStateRef.current = null;
@@ -1957,6 +2048,34 @@ export default function App() {
       return;
     }
 
+    // Active Curated Room: keep room stream alive and advance deterministically
+    if (activeCuratedRoomIdRef.current) {
+      const activeRoom = CURATED_FREQUENCY_ROOMS.find(
+        (r) => r.id === activeCuratedRoomIdRef.current
+      );
+      if (activeRoom && activeRoom.tracks.length > 0) {
+        const live = getCuratedRoomLiveState(activeRoom, Date.now());
+        const useLiveCurrent = live.currentSong.id !== currentSong.id;
+        const targetTrack = useLiveCurrent ? live.currentSong : live.nextSong;
+        const targetSec = useLiveCurrent ? live.currentSecond : 0;
+        const targetIdx = activeRoom.tracks.findIndex((t) => t.id === targetTrack.id);
+        const afterTrack =
+          activeRoom.tracks[(Math.max(0, targetIdx) + 1) % activeRoom.tracks.length] || null;
+
+        let trackWithCover = targetTrack;
+        if (!targetTrack.coverUrl) {
+          const resolvedUrl = await resolveCuratedTrackCover(targetTrack);
+          if (resolvedUrl) {
+            trackWithCover = { ...targetTrack, coverUrl: resolvedUrl };
+          }
+        }
+        setActiveQueue(activeRoom.tracks);
+        setNextRadioSong(afterTrack);
+        await handleSelectSong(trackWithCover, true, targetSec, true, true);
+        return;
+      }
+    }
+
     const queue = activeQueue && activeQueue.length > 0 ? activeQueue : [currentSong];
     const currentIdx = queue.findIndex(
       (s) => s.id === currentSong.id || s.title.toLowerCase() === currentSong.title.toLowerCase()
@@ -2075,7 +2194,7 @@ export default function App() {
     );
     if (currentIdx > 0) {
       const prevSong = queue[currentIdx - 1];
-      await handleSelectSong(prevSong, true, 0, true);
+      await handleSelectSong(prevSong, true, 0, true, Boolean(activeCuratedRoomIdRef.current));
     } else {
       handleSeekSecond(0);
     }
@@ -3232,15 +3351,25 @@ export default function App() {
                 return (
                   <div className="px-4 sm:px-6 lg:px-8 pt-3 max-w-xl lg:max-w-6xl mx-auto w-full">
                     <div className="px-3.5 py-2.5 rounded-2xl bg-white dark:bg-[#1E1D1A] border border-[#E6E4DF] dark:border-white/[0.12] shadow-[0_2px_12px_rgba(17,17,19,0.04)] dark:shadow-none flex flex-wrap items-center justify-between gap-2.5">
-                      <div className="flex items-center gap-2 min-w-0 text-xs text-[#111113] dark:text-[#F6F5F1]">
-                        <span className="w-2 h-2 rounded-full bg-[#16A34A] dark:bg-[#22C55E] shrink-0" />
-                        <span className="truncate font-medium">
-                          Paylaşılan{' '}
-                          <span className="tabular-nums font-bold text-[#111113] dark:text-white">
-                            {formattedSec}
-                          </span>{' '}
-                          anına davet edildin
-                        </span>
+                      <div className="flex items-start gap-2.5 min-w-0 flex-1 text-xs text-[#111113] dark:text-[#F6F5F1]">
+                        <span className="w-2 h-2 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)] mt-1.5 shrink-0" />
+                        <div className="min-w-0">
+                          <div className="truncate font-semibold">
+                            {deepLinkInvite.song.artist} — {deepLinkInvite.song.title}{' '}
+                            <span className="tabular-nums font-bold text-[#111113] dark:text-[var(--m3-tonal-primary,#D8EE78)]">
+                              @{formattedSec}
+                            </span>
+                          </div>
+                          {deepLinkInvite.note ? (
+                            <div className="text-[11px] italic text-[#63636B] dark:text-[#ABA79E] truncate mt-0.5">
+                              “{deepLinkInvite.note}”
+                            </div>
+                          ) : (
+                            <div className="text-[11px] text-[#63636B] dark:text-[#ABA79E] truncate mt-0.5">
+                              Paylaşılan {formattedSec} anına davet edildin
+                            </div>
+                          )}
+                        </div>
                       </div>
 
                       <div className="flex items-center gap-1.5 shrink-0">
@@ -3312,6 +3441,14 @@ export default function App() {
                 onPullAudioToLisphere={stableHandlePullAudioToLisphere}
                 onReleaseAudioToExternal={stableHandleReleaseAudioToExternal}
                 onReleaseExternalSync={stableHandleReleaseExternalSync}
+                onDailyDropSaved={handleDailyDropSaved}
+                activeCuratedRoom={
+                  activeCuratedRoomId
+                    ? CURATED_FREQUENCY_ROOMS.find((r) => r.id === activeCuratedRoomId) || null
+                    : null
+                }
+                onSyncCuratedRoom={handleSyncActiveCuratedRoom}
+                onLeaveCuratedRoom={handleLeaveCuratedRoom}
               />
             </div>
 
@@ -3337,6 +3474,12 @@ export default function App() {
                     userCity={userCity}
                     onUpdateCity={stableHandleUpdateCityWithMapToast}
                     themeMode={effectiveTheme}
+                    cloudUid={firebaseUser?.uid || null}
+                    userProfile={profileTabUserProfile}
+                    blockedUserIds={blockedUserIds}
+                    dailyDropsVersion={dailyDropsVersion}
+                    onPlayDailyDrop={handlePlayDailyDrop}
+                    onGoToStage={handleGoToStage}
                   />
                 </Suspense>
               </div>

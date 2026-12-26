@@ -6,6 +6,10 @@
     { "source": "/api/(.*)", "destination": "/api/$1" },
     { "source": "/auth/spotify/callback", "destination": "/auth/spotify/callback/index.html" },
     { "source": "/auth/spotify/callback/", "destination": "/auth/spotify/callback/index.html" },
+    { "source": "/privacy", "destination": "/privacy.html" },
+    { "source": "/privacy/", "destination": "/privacy.html" },
+    { "source": "/terms", "destination": "/terms.html" },
+    { "source": "/terms/", "destination": "/terms.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
