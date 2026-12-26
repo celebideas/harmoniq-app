@@ -919,13 +919,37 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
   const renderMomentDropsList = () => (
     <div className="space-y-2">
       {visibleMomentDrops.length === 0 ? (
-        <div className="rounded-2xl bg-white/[0.025] border border-dashed border-white/[0.10] p-4 text-center space-y-1.5">
-          <p className="text-xs font-medium text-[#F6F5F1]/85">
-            Bu parçada henüz saniye izi yok.
-          </p>
-          <p className="text-[11px] text-[#ABA79E] leading-relaxed">
-            Seni yakalayan saniyede aşağıdan ilk izi bırak; dalga formunda kalıcı olarak parlasın.
-          </p>
+        <div className="rounded-2xl bg-white/[0.025] border border-dashed border-white/[0.10] p-3.5 text-center space-y-2.5">
+          <div className="space-y-1">
+            <p className="text-xs font-medium text-[#F6F5F1]/85">
+              Bu parçada henüz saniye izi yok.
+            </p>
+            <p className="text-[11px] text-[#ABA79E] leading-relaxed">
+              Tek dokunuşla bir başlangıç seç veya kendi notunu bırak:
+            </p>
+          </div>
+          <div className="flex items-center justify-center flex-wrap gap-1.5">
+            {(
+              [
+                { text: 'Tam burada gitar girişi yakaladı', mood: 'zirve' as MomentMoodTag },
+                { text: 'Nakaratın en vurucu anı', mood: 'gece' as MomentMoodTag },
+                { text: 'Gece yolunda harika akıyor', mood: 'yol' as MomentMoodTag },
+              ] as const
+            ).map((starter) => (
+              <button
+                key={starter.text}
+                type="button"
+                onClick={() => {
+                  triggerHaptic(12);
+                  setSelectedMood(starter.mood);
+                  setCustomNoteText(starter.text);
+                }}
+                className="px-2.5 py-1 rounded-full bg-white/[0.05] hover:bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] border border-white/[0.09] hover:border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.35)] text-[11px] text-[#F6F5F1]/85 hover:text-[var(--m3-tonal-primary,#D8EE78)] transition cursor-pointer active:scale-95"
+              >
+                {starter.text}
+              </button>
+            ))}
+          </div>
         </div>
       ) : (
         <div className="space-y-2 max-h-[240px] overflow-y-auto no-scrollbar pr-0.5">
@@ -1013,10 +1037,14 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
     </div>
   );
 
-  const renderDailyRitualBlock = () => (
+  const renderDailyRitualBlock = (standalone = false) => (
     <section
       aria-label="Bugünün Saniyesi"
-      className="pt-4 border-t border-white/[0.08] space-y-2.5"
+      className={
+        standalone
+          ? 'w-full rounded-[24px] ls-vinyl-glass p-4 space-y-2.5'
+          : 'pt-4 border-t border-white/[0.08] space-y-2.5'
+      }
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
@@ -1368,17 +1396,8 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
               </p>
             </div>
 
-            <div className="flex items-center justify-center gap-2 pt-0.5 flex-wrap">
-              <button
-                type="button"
-                onClick={() => handleOpenCurrentMomentShare(undefined, false)}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1E1D1A]/85 border border-white/[0.09] hover:border-white/25 text-[11px] font-semibold text-[#F6F5F1]/90 transition cursor-pointer active:scale-95"
-              >
-                <Share2 className="w-3 h-3 text-[var(--m3-tonal-primary,#D8EE78)]" />
-                <span>An Kartı Paylaş</span>
-              </button>
-
-              {realStageUsers.length > 0 && onOpenRoomListeners && (
+            {realStageUsers.length > 0 && onOpenRoomListeners && (
+              <div className="flex items-center justify-center gap-2 pt-0.5 flex-wrap">
                 <button
                   type="button"
                   onClick={() => {
@@ -1390,8 +1409,8 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                   <span className="tabular-nums">{realStageUsers.length} canlı</span>
                 </button>
-              )}
-            </div>
+              </div>
+            )}
 
             {!currentSong.youtubeVideoId && Boolean(currentSong.audioUrl) && !externalSyncSource && (
               <div className="pt-1 flex items-center justify-center flex-wrap gap-1.5 text-[11px] text-[#ABA79E]">
@@ -1494,22 +1513,42 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
 
             <button
               type="button"
-              onClick={() => {
-                triggerHaptic(10);
-                onOpenSongPicker();
-              }}
+              onClick={() => handleOpenCurrentMomentShare(undefined, false)}
               className="m3e-connected-btn h-[50px] w-[48px] rounded-l-[8px] rounded-r-[24px] flex items-center justify-center cursor-pointer"
-              aria-label="Şarkı ara"
+              title="An Kartı Paylaş"
+              aria-label="An Kartı Paylaş"
             >
-              <Search className="w-[18px] h-[18px]" strokeWidth={1.85} />
+              <Share2 className="w-[17px] h-[17px]" strokeWidth={1.85} />
             </button>
           </div>
 
-          {/* Mobile Grouped Saniye İzleri + Bugünün Saniyesi Card */}
+          {/* Always-Accessible Live Reactions + Klip Strip (Outside Accordion) */}
+          <div className="mt-3 w-full flex items-center justify-between gap-2 px-1">
+            <QuietReactionStrip song={currentSong} senderName={authorName} />
+            {currentSong.youtubeVideoId && (
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(12);
+                  setShowKlipMode((prev) => !prev);
+                }}
+                className={`px-3 py-1.5 rounded-full text-[11px] font-semibold cursor-pointer flex items-center gap-1.5 transition shrink-0 ${
+                  showKlipMode
+                    ? 'm3-tonal-cta shadow-sm'
+                    : 'ls-vinyl-join-btn text-[#F6F5F1]'
+                }`}
+              >
+                <Video className="w-3.5 h-3.5" />
+                <span>{showKlipMode ? 'Klip Açık' : 'Klip'}</span>
+              </button>
+            )}
+          </div>
+
+          {/* Mobile Saniye İzleri Card (Focused: List + Composer Only) */}
           <section
             ref={mobileMemoriesRef}
             aria-label="Saniye İzleri"
-            className="mt-4 w-full rounded-[28px] ls-vinyl-glass p-4 space-y-3.5 scroll-mb-36"
+            className="mt-3.5 w-full rounded-[26px] ls-vinyl-glass p-4 space-y-3.5 scroll-mb-36"
           >
             <button
               type="button"
@@ -1548,45 +1587,30 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                       onChangeMood={setSelectedMood}
                       onSubmitDrop={handleSubmitMomentDrop}
                     />
-
-                    {renderDailyRitualBlock()}
-
-                    {/* Quiet Reactions + Companion Links */}
-                    <div className="pt-3 border-t border-white/[0.07] space-y-2.5">
-                      <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <QuietReactionStrip song={currentSong} senderName={authorName} />
-                        {currentSong.youtubeVideoId && (
-                          <button
-                            type="button"
-                            onClick={() => setShowKlipMode((prev) => !prev)}
-                            className="ls-vinyl-join-btn px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer flex items-center gap-1"
-                          >
-                            <Video className="w-3 h-3" />
-                            <span>Klip</span>
-                          </button>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        {companionLinks.map((link) => (
-                          <a
-                            key={link.id}
-                            href={link.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-[11px] text-[#ABA79E] hover:text-[#F6F5F1] transition"
-                          >
-                            <span>{link.label}</span>
-                            <ExternalLink className="w-2.5 h-2.5 opacity-70" />
-                          </a>
-                        ))}
-                      </div>
-                    </div>
                   </div>
                 )}
               </div>
             </div>
           </section>
+
+          {/* Standalone Bugünün Saniyesi Card */}
+          <div className="mt-3 w-full">{renderDailyRitualBlock(true)}</div>
+
+          {/* Quiet Companion Streaming Handoff Links */}
+          <div className="mt-3 w-full flex items-center justify-center gap-1.5 flex-wrap pb-2">
+            {companionLinks.map((link) => (
+              <a
+                key={link.id}
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-[11px] text-[#ABA79E] hover:text-[#F6F5F1] transition"
+              >
+                <span>{link.label}</span>
+                <ExternalLink className="w-2.5 h-2.5 opacity-70" />
+              </a>
+            ))}
+          </div>
         </div>
       ) : (
         /* =====================================================================

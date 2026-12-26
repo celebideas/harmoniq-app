@@ -38,6 +38,7 @@ import {
   Ban,
   FileText,
   ExternalLink,
+  Download,
 } from 'lucide-react';
 import {
   externalSyncService,
@@ -141,6 +142,7 @@ interface Props {
   onConsumeOpenSettings?: () => void;
   onPickSongForSignatureSlot?: (slotIndex: number) => void;
   signatureVitrinVersion?: number;
+  onOpenInstallModal?: () => void;
 }
 
 const PlaylistRowItem = React.memo<{
@@ -467,6 +469,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
   onConsumeOpenSettings,
   onPickSongForSignatureSlot,
   signatureVitrinVersion = 0,
+  onOpenInstallModal,
 }) => {
   const [profileSection, setProfileSection] = useState<'library' | 'insights'>('library');
   const [showSettingsModal, setShowSettingsModal] = useState(false);
@@ -2792,7 +2795,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                       className="relative group cursor-pointer focus:outline-none"
                       title="Cihazından profil fotoğrafı yükle"
                     >
-                      <div className="w-24 h-24 rounded-full border-2 border-dashed border-[#111113]/30 dark:border-white/30 p-1 group-hover:border-[#111113]/50 dark:group-hover:border-white/50 transition flex items-center justify-center bg-[#F1EFEA]/80 dark:bg-[#272522]">
+                      <div className="w-24 h-24 rounded-full border-2 border-dashed border-white/25 p-1 group-hover:border-white/45 transition flex items-center justify-center bg-[#272522]">
                         {tempAvatarUrl ? (
                           <img
                             src={tempAvatarUrl}
@@ -2805,7 +2808,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                           </div>
                         )}
                       </div>
-                      <span className="m3-tonal-cta absolute bottom-0.5 right-0.5 w-8 h-8 rounded-full border-2 border-white dark:border-[#1E1D1A] flex items-center justify-center shadow-lg group-hover:scale-105 transition">
+                      <span className="m3-tonal-cta absolute bottom-0.5 right-0.5 w-8 h-8 rounded-full border-2 border-[#1E1D1A] flex items-center justify-center shadow-lg group-hover:scale-105 transition">
                         {tempAvatarUrl ? <Camera className="w-3.5 h-3.5" /> : <Plus className="w-4 h-4" />}
                       </span>
                     </button>
@@ -2814,9 +2817,9 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="px-3.5 py-2 rounded-xl bg-[#F1EFEA] dark:bg-[#272522] hover:bg-[#E6E4DF] dark:hover:bg-white/[0.12] border border-[#E2DFD9] dark:border-white/[0.08] text-[#111113] dark:text-[#F6F5F1] font-semibold flex items-center gap-1.5 cursor-pointer transition"
+                        className="px-3.5 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-[#F6F5F1] font-semibold flex items-center gap-1.5 cursor-pointer transition"
                       >
-                        <Upload className="w-3.5 h-3.5 text-[#111113] dark:text-[#F6F5F1]" />
+                        <Upload className="w-3.5 h-3.5 text-[#F6F5F1]" />
                         <span>Fotoğraf Yükle</span>
                       </button>
 
@@ -2824,7 +2827,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                         <button
                           type="button"
                           onClick={() => applyAvatarImmediately(null)}
-                          className="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-500 dark:text-rose-400 font-semibold flex items-center gap-1 cursor-pointer transition"
+                          className="px-3 py-2 rounded-full bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-400 font-semibold flex items-center gap-1 cursor-pointer transition"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>Kaldır</span>
@@ -2836,8 +2839,8 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                   {/* Profile Fields: Name, @handle, Bio, City */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1.5">
-                      <label className="text-[#63636B] dark:text-[#ABA79E] font-semibold flex items-center gap-1.5">
-                        <UserIcon className="w-3.5 h-3.5 text-[#111113] dark:text-[#F6F5F1]" />
+                      <label className="text-[#ABA79E] font-semibold flex items-center gap-1.5">
+                        <UserIcon className="w-3.5 h-3.5 text-[#F6F5F1]" />
                         <span>Görünen İsim</span>
                       </label>
                       <input
@@ -2845,13 +2848,13 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                         value={tempName}
                         onChange={(e) => setTempName(e.target.value)}
                         placeholder="İsminiz"
-                        className="w-full px-3.5 py-2.5 bg-[#FAF9F6] dark:bg-[#272522] border border-[#E6E4DF] dark:border-white/[0.08] rounded-xl text-xs text-[#111113] dark:text-[#F6F5F1] focus:outline-none focus:border-[#111113]/40 dark:focus:border-white/30"
+                        className="w-full px-3.5 py-2.5 bg-[#121210]/75 border border-white/[0.09] rounded-xl text-xs text-[#F6F5F1] placeholder:text-[#ABA79E]/60 focus:outline-none focus:border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.45)]"
                       />
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="text-[#63636B] dark:text-[#ABA79E] font-semibold flex items-center gap-1.5">
-                        <AtSign className="w-3.5 h-3.5 text-[#111113] dark:text-[#F6F5F1]" />
+                      <label className="text-[#ABA79E] font-semibold flex items-center gap-1.5">
+                        <AtSign className="w-3.5 h-3.5 text-[#F6F5F1]" />
                         <span>Kullanıcı Adı</span>
                       </label>
                       <input
@@ -2859,13 +2862,13 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                         value={tempHandle}
                         onChange={(e) => setTempHandle(e.target.value)}
                         placeholder="@kullaniciadi"
-                        className="w-full px-3.5 py-2.5 bg-[#FAF9F6] dark:bg-[#272522] border border-[#E6E4DF] dark:border-white/[0.08] rounded-xl text-xs text-[#111113] dark:text-[#F6F5F1] focus:outline-none focus:border-[#111113]/40 dark:focus:border-white/30"
+                        className="w-full px-3.5 py-2.5 bg-[#121210]/75 border border-white/[0.09] rounded-xl text-xs text-[#F6F5F1] placeholder:text-[#ABA79E]/60 focus:outline-none focus:border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.45)]"
                       />
                     </div>
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-[#63636B] dark:text-[#ABA79E] font-semibold block">
+                    <label className="text-[#ABA79E] font-semibold block">
                       Hakkımda (Bio)
                     </label>
                     <textarea
@@ -2873,14 +2876,14 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                       value={tempBio}
                       onChange={(e) => setTempBio(e.target.value)}
                       placeholder="Müzik zevkinden veya favori türlerinden kısaca bahset..."
-                      className="w-full p-3 bg-[#FAF9F6] dark:bg-[#272522] border border-[#E6E4DF] dark:border-white/[0.08] rounded-xl text-xs text-[#111113] dark:text-[#F6F5F1] focus:outline-none focus:border-[#111113]/40 dark:focus:border-white/30 resize-none"
+                      className="w-full p-3 bg-[#121210]/75 border border-white/[0.09] rounded-xl text-xs text-[#F6F5F1] placeholder:text-[#ABA79E]/60 focus:outline-none focus:border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.45)] resize-none"
                     />
                   </div>
 
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <label className="text-[#63636B] dark:text-[#ABA79E] font-semibold flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-[#111113] dark:text-[#F6F5F1]" />
+                      <label className="text-[#ABA79E] font-semibold flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-[#F6F5F1]" />
                         <span>Şehir / Konum</span>
                       </label>
                       <button
@@ -2892,7 +2895,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                             setTempCity(loc.fullLocation);
                           }
                         }}
-                        className="text-xs text-[#111113] dark:text-[#F6F5F1] hover:underline font-semibold flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                        className="text-xs text-[var(--m3-tonal-primary,#D8EE78)] hover:underline font-semibold flex items-center gap-1 cursor-pointer disabled:opacity-50"
                       >
                         <Globe className={`w-3 h-3 ${isDetectingLocation ? 'animate-spin' : ''}`} />
                         <span>{isDetectingLocation ? 'Öneriliyor...' : 'Şehir Öner (IP)'}</span>
@@ -2903,7 +2906,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                       value={tempCity}
                       onChange={(e) => setTempCity(e.target.value)}
                       placeholder="Örn: İstanbul, Kadıköy"
-                      className="w-full px-3.5 py-2.5 bg-[#FAF9F6] dark:bg-[#272522] border border-[#E6E4DF] dark:border-white/[0.08] rounded-xl text-xs text-[#111113] dark:text-[#F6F5F1] focus:outline-none focus:border-[#111113]/40 dark:focus:border-white/30"
+                      className="w-full px-3.5 py-2.5 bg-[#121210]/75 border border-white/[0.09] rounded-xl text-xs text-[#F6F5F1] placeholder:text-[#ABA79E]/60 focus:outline-none focus:border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.45)]"
                     />
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       {[
@@ -2917,14 +2920,14 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                           key={opt.label}
                           type="button"
                           onClick={() => setTempCity(opt.value)}
-                          className="px-2.5 py-1 rounded-lg bg-[#F1EFEA] dark:bg-[#272522] hover:bg-[#111113]/[0.08] dark:bg-white/[0.10] border border-[#E2DFD9] dark:border-white/[0.08] text-xs text-[#111113] dark:text-[#F6F5F1] transition cursor-pointer"
+                          className="px-3 py-1 rounded-full bg-white/[0.05] hover:bg-white/[0.11] border border-white/[0.08] text-xs text-[#F6F5F1]/90 transition cursor-pointer"
                         >
                           {opt.label}
                         </button>
                       ))}
                     </div>
                     {locationStatusMessage && (
-                      <p className="text-xs text-[#63636B] dark:text-[#ABA79E] pt-0.5">
+                      <p className="text-xs text-[#ABA79E] pt-0.5">
                         {locationStatusMessage}
                       </p>
                     )}
@@ -3090,13 +3093,13 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                             <UserIcon className="w-4 h-4" />
                           </div>
                         )}
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex-1">
                           <div className="text-xs font-semibold text-[#F6F5F1] truncate">
                             {isGoogleAuthenticated && googleUser?.name
                               ? googleUser.name
                               : userProfile.youtubeAccount?.name || userProfile.name}
                           </div>
-                          <div className="text-xs text-[#ABA79E] truncate">
+                          <div className="text-xs text-[#ABA79E] leading-snug mt-0.5 break-words">
                             {isGoogleAuthenticated && googleUser?.email
                               ? googleUser.email
                               : userProfile.youtubeAccount?.email ||
@@ -3114,7 +3117,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                                 type="button"
                                 disabled={isGoogleLoading || isSyncingNow}
                                 onClick={handleSyncYouTubeLibrary}
-                                className="flex-1 py-2 px-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-[#F6F5F1] font-semibold text-xs flex items-center justify-center gap-2 transition cursor-pointer min-h-[38px]"
+                                className="flex-1 py-2 px-3 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#F6F5F1] font-semibold text-xs flex items-center justify-center gap-2 transition cursor-pointer min-h-[38px]"
                               >
                                 <RefreshCw
                                   className={`w-3.5 h-3.5 ${
@@ -3131,7 +3134,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                               type="button"
                               disabled={isGoogleLoading || isSyncingNow}
                               onClick={onGoogleSignIn}
-                              className="flex-1 py-2 px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.10] text-[#F6F5F1]/85 text-xs font-medium transition cursor-pointer min-h-[38px]"
+                              className="flex-1 py-2 px-3 rounded-full bg-white/[0.05] hover:bg-white/[0.10] text-[#F6F5F1]/85 text-xs font-medium transition cursor-pointer min-h-[38px]"
                             >
                               Hesap Değiştir
                             </button>
@@ -3141,7 +3144,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                                 type="button"
                                 disabled={isGoogleLoading}
                                 onClick={onGoogleSignOut}
-                                className="py-2 px-3 rounded-xl bg-rose-500/12 hover:bg-rose-500/20 text-rose-300 text-xs font-medium transition cursor-pointer min-h-[38px]"
+                                className="py-2 px-3 rounded-full bg-rose-500/12 hover:bg-rose-500/20 text-rose-300 text-xs font-medium transition cursor-pointer min-h-[38px]"
                               >
                                 Oturumu Kapat
                               </button>
@@ -3226,12 +3229,12 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                             if (playlistImportError) setPlaylistImportError(null);
                           }}
                           placeholder="https://music.youtube.com/playlist?list=..."
-                          className="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-[#121210]/70 border border-white/[0.10] text-xs text-[#F6F5F1] placeholder:text-[#ABA79E]/60 focus:outline-none focus:border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.45)]"
+                          className="flex-1 min-w-0 px-3.5 py-2.5 rounded-full bg-[#121210]/75 border border-white/[0.10] text-xs text-[#F6F5F1] placeholder:text-[#ABA79E]/60 focus:outline-none focus:border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.45)]"
                         />
                         <button
                           type="submit"
                           disabled={!playlistUrlInput.trim() || isImportingPlaylistUrl}
-                          className="m3-tonal-cta px-4 py-2.5 rounded-xl text-xs font-semibold shrink-0 disabled:opacity-45 cursor-pointer flex items-center gap-1.5 min-h-[38px]"
+                          className="m3-tonal-cta px-4 py-2.5 rounded-full text-xs font-semibold shrink-0 disabled:opacity-60 cursor-pointer flex items-center gap-1.5 min-h-[38px]"
                         >
                           {isImportingPlaylistUrl ? (
                             <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -3495,6 +3498,38 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                     </div>
                   </div>
 
+                  {/* Section 3.5: Uygulamayı Cihaza Kur (PWA / Android APK) */}
+                  {onOpenInstallModal && (
+                    <div className="pt-4 border-t border-white/[0.08]">
+                      <div className="p-3.5 rounded-[20px] bg-white/[0.03] border border-white/[0.08] flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-9 h-9 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.28)] flex items-center justify-center text-[var(--m3-tonal-primary,#D8EE78)] shrink-0">
+                            <Download className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-xs font-semibold text-[#F6F5F1]">
+                              Uygulamayı Cihaza Kur
+                            </div>
+                            <div className="text-[11px] text-[#ABA79E] leading-snug mt-0.5">
+                              Ana ekrana ekle (PWA) veya Android APK indir
+                            </div>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            triggerHaptic(14);
+                            setShowSettingsModal(false);
+                            onOpenInstallModal();
+                          }}
+                          className="m3-tonal-cta px-3.5 py-2 rounded-full text-xs font-semibold shrink-0 cursor-pointer active:scale-95 transition min-h-[36px]"
+                        >
+                          Kur
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
                   {/* Section 4: Account Sign-Out & Permanent Deletion (Apple 5.1.1v / Google Play Data Deletion) */}
                   <div className="pt-4 border-t border-white/[0.08] space-y-2.5">
                     {onLogout && (
@@ -3584,23 +3619,25 @@ export const ProfileTab: React.FC<Props> = React.memo(({
               )}
             </div>
 
-            {/* Sticky Bottom Footer: Değişiklikleri Kaydet */}
-            <div className="sticky bottom-0 px-6 py-3.5 bg-[#1E1D1A]/95 backdrop-blur-md border-t border-white/[0.08] flex items-center gap-2.5 shrink-0 z-20">
-              <button
-                type="button"
-                onClick={() => setShowSettingsModal(false)}
-                className="px-4 min-h-[44px] py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.08] text-white/80 hover:text-white font-semibold text-xs transition cursor-pointer"
-              >
-                İptal
-              </button>
-              <button
-                type="button"
-                onClick={handleSaveSettingsChanges}
-                className="m3-tonal-cta flex-1 min-h-[44px] py-2.5 px-4 rounded-xl font-bold text-xs shadow-sm active:scale-[0.98] cursor-pointer"
-              >
-                Değişiklikleri Kaydet
-              </button>
-            </div>
+            {/* Sticky Bottom Footer: yalnızca Profil Bilgileri düzenleme sekmesinde gösterilir */}
+            {settingsTab === 'profile' && (
+              <div className="sticky bottom-0 px-6 py-3.5 bg-[#1E1D1A]/95 backdrop-blur-md border-t border-white/[0.08] flex items-center gap-2.5 shrink-0 z-20">
+                <button
+                  type="button"
+                  onClick={() => setShowSettingsModal(false)}
+                  className="px-4 min-h-[44px] py-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.08] text-white/80 hover:text-white font-semibold text-xs transition cursor-pointer"
+                >
+                  İptal
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSaveSettingsChanges}
+                  className="m3-tonal-cta flex-1 min-h-[44px] py-2.5 px-4 rounded-full font-bold text-xs shadow-sm active:scale-[0.98] cursor-pointer"
+                >
+                  Değişiklikleri Kaydet
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
