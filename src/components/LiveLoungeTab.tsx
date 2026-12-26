@@ -471,7 +471,6 @@ interface Props {
   onDirectChat?: (user: LoungeUser) => void;
   onSeekSecond: (sec: number) => void;
   onOpenSongPicker: () => void;
-  onOpenYouTubeConnect?: () => void;
   onToggleFriend?: (user: LoungeUser) => void;
   onOpenNowPlaying: () => void;
   onOpenRoomListeners?: () => void;
