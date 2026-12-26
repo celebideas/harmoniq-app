@@ -347,148 +347,35 @@ export async function detectLocationByIP(): Promise<UserLocation> {
 export type GeolocationPermissionStatus = 'granted' | 'prompt' | 'denied' | 'unsupported';
 
 /**
- * Checks the browser/device native site permission state for Geolocation.
+ * Privacy-first policy: Lisphere never requests or tracks device GPS coordinates.
  */
 export async function checkGeolocationPermissionState(): Promise<GeolocationPermissionStatus> {
-  if (typeof window === 'undefined' || !('geolocation' in navigator)) {
-    return 'unsupported';
-  }
-  try {
-    if ('permissions' in navigator && typeof navigator.permissions.query === 'function') {
-      const status = await navigator.permissions.query({ name: 'geolocation' as PermissionName });
-      if (status.state === 'granted' || status.state === 'prompt' || status.state === 'denied') {
-        return status.state;
-      }
-    }
-  } catch {
-    // Safari iOS older versions may not support permissions.query('geolocation')
-  }
-  const savedSource = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY_SOURCE) : null;
-  if (savedSource === 'gps') return 'granted';
-  return 'prompt';
+  return 'unsupported';
 }
 
 /**
- * Explicitly requests native Browser/Phone GPS permission inside a direct user click gesture.
- * Calling navigator.geolocation.getCurrentPosition synchronously in the click handler ensures
- * Chrome, Safari (iOS/macOS), Firefox, and Edge display the native "Allow Location" prompt
- * and add "Location / Konum" to the browser's Site Settings (🔒).
+ * Privacy-first coarse city suggestion via IP (never invokes navigator.geolocation).
+ * Kept with backwards-compatible return shape for existing callers.
  */
-export function requestNativeGpsLocation(): Promise<{
+export async function requestNativeGpsLocation(): Promise<{
   location: UserLocation;
   gpsGranted: boolean;
   permissionState: GeolocationPermissionStatus;
   errorReason?: string;
 }> {
-  if (typeof window === 'undefined' || !navigator.geolocation) {
-    return detectLocationByIP().then((ipLoc) => ({
-      location: ipLoc,
-      gpsGranted: false,
-      permissionState: 'unsupported',
-      errorReason: 'Tarayıcınız GPS konum servisini desteklemiyor; şebeke konumu kullanıldı.',
-    }));
-  }
-
-  return new Promise((resolve) => {
-    let resolved = false;
-
-    const safetyTimeout = setTimeout(async () => {
-      if (!resolved) {
-        resolved = true;
-        const ipLoc = await detectLocationByIP();
-        resolve({
-          location: ipLoc,
-          gpsGranted: false,
-          permissionState: 'prompt',
-          errorReason: 'GPS yanıt süresi aşıldı, şebeke/IP konumu kullanıldı.',
-        });
-      }
-    }, 8000);
-
-    // Must be called synchronously on user click to trigger mobile & desktop permission popup
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        if (resolved) return;
-        resolved = true;
-        clearTimeout(safetyTimeout);
-        try {
-          const lat = pos.coords.latitude;
-          const lon = pos.coords.longitude;
-          const { city, district } = await reverseGeocode(lat, lon);
-          const formatted = formatCityName(district, city);
-
-          const loc: UserLocation = {
-            city: city || 'İstanbul',
-            district,
-            fullLocation: formatted,
-            isAuto: true,
-            source: 'gps',
-            latitude: lat,
-            longitude: lon,
-            updatedAt: Date.now(),
-          };
-
-          saveLocationToStorage(loc);
-          resolve({
-            location: loc,
-            gpsGranted: true,
-            permissionState: 'granted',
-          });
-        } catch {
-          const ipLoc = await detectLocationByIP();
-          resolve({
-            location: ipLoc,
-            gpsGranted: true,
-            permissionState: 'granted',
-          });
-        }
-      },
-      async (err) => {
-        if (resolved) return;
-        resolved = true;
-        clearTimeout(safetyTimeout);
-
-        const rawMsg = (err?.message || '').toLowerCase();
-        const isPolicyBlocked =
-          rawMsg.includes('permissions policy') ||
-          rawMsg.includes('feature policy') ||
-          rawMsg.includes('disabled in this document');
-
-        let reason = 'Tarayıcı konum izni kapalı olduğu için şebeke/IP konumu devreye alındı.';
-        if (isPolicyBlocked) {
-          reason =
-            'Önizleme çerçevesi (iframe) kısıtlaması algılandı; şebeke/IP konumu otomatik etkinleştirildi. Tam GPS izni için sayfayı yenileyebilir veya doğrudan sekmede açabilirsiniz.';
-        } else if (err?.code === 1) {
-          reason =
-            'Tarayıcı/Telefon konum izni reddedildi. Adres çubuğundaki kilit (🔒) veya Site Ayarları menüsünden Konum iznini "İzin Ver" yapabilirsiniz.';
-        } else if (err?.code === 2) {
-          reason = 'Cihaz GPS sinyali alınamadı; şebeke/IP konumu kullanıldı.';
-        }
-
-        const ipLoc = await detectLocationByIP();
-        resolve({
-          location: ipLoc,
-          gpsGranted: false,
-          permissionState: err?.code === 1 ? 'denied' : 'prompt',
-          errorReason: reason,
-        });
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 7500,
-        maximumAge: 0,
-      }
-    );
-  });
+  const ipLoc = await detectLocationByIP();
+  return {
+    location: ipLoc,
+    gpsGranted: false,
+    permissionState: 'unsupported',
+  };
 }
 
 /**
- * Detect current real-time GPS location via HTML5 Geolocation.
- * If permission is denied or blocked, automatically and seamlessly falls back to IP geolocation!
+ * Coarse city lookup via IP (never requests device GPS coordinates).
  */
 export async function detectLiveLocation(): Promise<UserLocation> {
-  const res = await requestNativeGpsLocation();
-  return res.location;
+  return detectLocationByIP();
 }
 
 /**

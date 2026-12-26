@@ -39,16 +39,16 @@ export const LegalDocumentModal: React.FC<Props> = ({ docType, onChangeDocType, 
         className="w-full max-w-xl max-h-[86dvh] ls-vinyl-glass rounded-[28px] shadow-2xl flex flex-col overflow-hidden animate-modal-enter"
       >
         {/* Header */}
-        <div className="px-5 pt-5 pb-3.5 border-b border-white/[0.08] flex items-center justify-between gap-3 shrink-0">
+        <div className="px-4 sm:px-5 pt-4 sm:pt-5 pb-3.5 border-b border-white/[0.08] flex items-center justify-between gap-2.5 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="m3e-tone-transition w-8 h-8 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] text-[var(--m3-tonal-primary,#D8EE78)] flex items-center justify-center shrink-0">
               {isPrivacy ? <Shield className="w-4 h-4" /> : <FileText className="w-4 h-4" />}
             </span>
             <div className="min-w-0">
-              <h2 className="text-sm font-bold text-[#F6F5F1] truncate">
-                {isPrivacy ? 'Gizlilik Politikası & KVKK' : 'Kullanım Koşulları'}
+              <h2 className="text-[13.5px] sm:text-sm font-bold text-[#F6F5F1] leading-tight">
+                {isPrivacy ? 'Gizlilik Politikası' : 'Kullanım Koşulları'}
               </h2>
-              <p className="text-[11px] text-[#ABA79E]">Son güncelleme: Aralık 2026</p>
+              <p className="text-[11px] text-[#ABA79E]">KVKK &amp; Güncel Metin · Aralık 2026</p>
             </div>
           </div>
 
@@ -57,11 +57,12 @@ export const LegalDocumentModal: React.FC<Props> = ({ docType, onChangeDocType, 
               href={externalHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-2.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[11px] font-semibold text-[#F6F5F1] inline-flex items-center gap-1 transition"
+              className="h-8 px-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[11px] font-semibold text-[#F6F5F1] inline-flex items-center justify-center gap-1 transition"
               title="Yeni sekmede tam sayfa aç"
+              aria-label="Tam sayfada aç"
             >
-              <span>Tam Sayfa</span>
-              <ExternalLink className="w-3 h-3" />
+              <span className="hidden sm:inline">Tam Sayfa</span>
+              <ExternalLink className="w-3.5 h-3.5" />
             </a>
             <button
               type="button"

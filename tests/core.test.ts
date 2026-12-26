@@ -1027,5 +1027,69 @@ test('parseDeepLinkParams and findCanonicalCatalogMatch resolve modern, legacy, 
   assert.equal(findCanonicalCatalogMatch(modern!, catalog), null);
 });
 
+test('buildShareOgHtml formats dynamic Open Graph metadata and escapes XSS payloads safely', async () => {
+  const { buildShareOgHtml } = await import('../api/_lib/shareOgMeta');
+  const html = buildShareOgHtml({
+    origin: 'https://harmoniq-app-fawn.vercel.app',
+    track: 'Kuzu Kuzu',
+    artist: 'Tarkan',
+    second: 65,
+    note: 'Nakarat <script>alert(1)</script> "harika"',
+    imageUrl: 'https://is1-ssl.mzstatic.com/image/thumb/cover/600x600bb.jpg',
+  });
+
+  assert.ok(html.includes('property="og:title" content="Tarkan — Kuzu Kuzu · 01:05"'));
+  assert.ok(
+    html.includes(
+      'property="og:image" content="https://is1-ssl.mzstatic.com/image/thumb/cover/600x600bb.jpg"'
+    )
+  );
+  assert.equal(html.includes('<script>alert(1)</script>'), false);
+  assert.ok(html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
+  assert.ok(html.includes('01:05\'den Dinle'));
+
+  // Fallback icon when no remote imageUrl is resolved
+  const fallbackHtml = buildShareOgHtml({
+    origin: 'https://harmoniq-app-fawn.vercel.app/',
+    track: 'Bak',
+    artist: 'Pilli Bebek',
+    second: -5,
+  });
+  assert.ok(
+    fallbackHtml.includes(
+      'property="og:image" content="https://harmoniq-app-fawn.vercel.app/icon-512.png"'
+    )
+  );
+  assert.ok(fallbackHtml.includes('Pilli Bebek — Bak · 00:00'));
+});
+
+test('buildCoListenPairId sorts authenticated UIDs deterministically and rejects local/guest IDs', async () => {
+  const { buildCoListenPairId } = await import('../src/services/realtimePresenceService');
+
+  assert.equal(buildCoListenPairId('uidB', 'uidA'), 'uidA_uidB');
+  assert.equal(buildCoListenPairId('uidA', 'uidB'), 'uidA_uidB');
+  assert.equal(buildCoListenPairId('uidA', 'uidA'), null);
+  assert.equal(buildCoListenPairId('guest_1234', 'uidB'), null);
+  assert.equal(buildCoListenPairId('tab_abc', 'uidB'), null);
+  assert.equal(buildCoListenPairId('ls_local', 'uidB'), null);
+  assert.equal(buildCoListenPairId('me', 'uidB'), null);
+  assert.equal(buildCoListenPairId(null, 'uidB'), null);
+});
+
+test('mapFirebaseEmailAuthError translates Firebase Auth codes into Turkish user messages', async () => {
+  const { mapFirebaseEmailAuthError } = await import('../src/services/googleAuthService');
+
+  assert.ok(mapFirebaseEmailAuthError('auth/email-already-in-use').includes('zaten var'));
+  assert.ok(mapFirebaseEmailAuthError('auth/invalid-credential').includes('hatalı'));
+  assert.ok(mapFirebaseEmailAuthError('auth/weak-password').includes('6 karakter'));
+  assert.ok(mapFirebaseEmailAuthError('auth/operation-not-allowed').includes('Google ile Devam Et'));
+});
+
+test('locationService never requests GPS permission and always reports unsupported geolocation', async () => {
+  const { checkGeolocationPermissionState } = await import('../src/services/locationService');
+  const state = await checkGeolocationPermissionState();
+  assert.equal(state, 'unsupported');
+});
+
 
 

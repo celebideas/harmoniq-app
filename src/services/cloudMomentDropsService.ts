@@ -556,3 +556,41 @@ export async function deleteAllUserCloudDailyDrops(myUid: string): Promise<void>
     // Non-fatal if rules aren't deployed or client is offline
   }
 }
+
+/**
+ * Persists a user safety/moderation report to Firestore (/safetyReports/{reportId}, write-only).
+ * Silently returns false if signed out, offline, or rules are not yet deployed.
+ */
+export async function submitCloudSafetyReport(params: {
+  reporterUid?: string | null;
+  targetUserId: string;
+  targetUserName: string;
+  category: string;
+  contextSongId?: string;
+}): Promise<boolean> {
+  if (!params.reporterUid) return false;
+  const cleanReporter = sanitizeDocId(params.reporterUid);
+  const cleanTarget = clampStr(params.targetUserId, 128);
+  const cleanCategory = clampStr(params.category, 80);
+  if (!cleanReporter || !cleanTarget || !cleanCategory) return false;
+
+  const reportId = sanitizeDocId(`rep_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`);
+  if (!reportId) return false;
+
+  const payload: Record<string, unknown> = {
+    reporterUid: cleanReporter,
+    targetUserId: cleanTarget,
+    targetUserName: clampStr(params.targetUserName, 60, 'Kullanıcı'),
+    category: cleanCategory,
+    createdAt: serverTimestamp(),
+  };
+  const cleanSongId = clampStr(params.contextSongId, 128);
+  if (cleanSongId) payload.contextSongId = cleanSongId;
+
+  try {
+    await setDoc(doc(db, 'safetyReports', reportId), payload);
+    return true;
+  } catch {
+    return false;
+  }
+}

@@ -11,6 +11,11 @@ import {
   Compass,
 } from 'lucide-react';
 import { triggerHaptic } from '../services/themeService';
+import {
+  signUpWithEmailPassword,
+  signInWithEmailPassword,
+  sendEmailPasswordReset,
+} from '../services/googleAuthService';
 import { LisphereLogo } from './LisphereLogo';
 import { LegalDocumentModal, LegalDocType } from './LegalDocumentModal';
 
@@ -25,17 +30,7 @@ export interface AuthSession {
   createdAt: string;
 }
 
-interface LocalAccountRecord {
-  userId: string;
-  name: string;
-  email: string;
-  handle: string;
-  passwordHash: string;
-  createdAt: string;
-}
-
 export const AUTH_SESSION_KEY = 'lisphere_auth_session';
-const LOCAL_ACCOUNTS_KEY = 'lisphere_local_accounts_v1';
 
 export const getStoredAuthSession = (): AuthSession | null => {
   if (typeof window === 'undefined') return null;
@@ -65,49 +60,6 @@ export const clearAuthSession = (): void => {
   if (typeof window === 'undefined') return;
   try {
     localStorage.removeItem(AUTH_SESSION_KEY);
-  } catch {
-    // ignore
-  }
-};
-
-const hashPassword = async (
-  password: string,
-  salt: string,
-  tag: string = 'lisphere_v1'
-): Promise<string> => {
-  const input = `${salt.toLowerCase()}::${tag}::${password}`;
-  if (typeof window !== 'undefined' && window.crypto?.subtle) {
-    const encoded = new TextEncoder().encode(input);
-    const buffer = await window.crypto.subtle.digest('SHA-256', encoded);
-    return Array.from(new Uint8Array(buffer))
-      .map((b) => b.toString(16).padStart(2, '0'))
-      .join('');
-  }
-  // Pure JS deterministic fallback hash when crypto.subtle is unavailable
-  let h = 2166136261;
-  for (let i = 0; i < input.length; i++) {
-    h ^= input.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return `fnv_${(h >>> 0).toString(16)}`;
-};
-
-const getLocalAccounts = (): LocalAccountRecord[] => {
-  if (typeof window === 'undefined') return [];
-  try {
-    const raw = localStorage.getItem(LOCAL_ACCOUNTS_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-};
-
-const saveLocalAccounts = (accounts: LocalAccountRecord[]): void => {
-  if (typeof window === 'undefined') return;
-  try {
-    localStorage.setItem(LOCAL_ACCOUNTS_KEY, JSON.stringify(accounts));
   } catch {
     // ignore
   }
@@ -150,18 +102,44 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [infoMessage, setInfoMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isResettingPassword, setIsResettingPassword] = useState(false);
   const [activeLegalDoc, setActiveLegalDoc] = useState<LegalDocType | null>(null);
 
   const handleModeSwitch = (nextMode: 'login' | 'signup') => {
     triggerHaptic(12);
     setMode(nextMode);
     setError(null);
+    setInfoMessage(null);
+  };
+
+  const handlePasswordReset = async () => {
+    setError(null);
+    setInfoMessage(null);
+    const trimmedEmail = email.trim().toLowerCase();
+    if (!trimmedEmail || !EMAIL_REGEX.test(trimmedEmail)) {
+      setError('Şifre sıfırlama bağlantısı için geçerli bir e-posta adresi gir.');
+      return;
+    }
+    setIsResettingPassword(true);
+    triggerHaptic(14);
+    try {
+      const res = await sendEmailPasswordReset(trimmedEmail);
+      if (res.ok) {
+        setInfoMessage(res.message);
+      } else {
+        setError(res.message);
+      }
+    } finally {
+      setIsResettingPassword(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setInfoMessage(null);
 
     const trimmedEmail = email.trim().toLowerCase();
     const trimmedName = name.trim();
@@ -187,84 +165,47 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     triggerHaptic(18);
 
     try {
-      const accounts = getLocalAccounts();
-      const existing = accounts.find((acc) => acc.email === trimmedEmail);
-      const hashed = await hashPassword(password, trimmedEmail);
-
       if (mode === 'signup') {
-        if (existing) {
-          setError('Bu e-posta adresiyle kayıtlı bir hesap zaten var. Giriş Yap sekmesini kullanabilirsin.');
-          setIsSubmitting(false);
+        const result = await signUpWithEmailPassword(trimmedName, trimmedEmail, password);
+        if (!result.user) {
+          setError(result.errorMessage || 'Hesap oluşturulamadı. Lütfen tekrar dene.');
           return;
         }
-
-        const newRecord: LocalAccountRecord = {
-          userId: `ls_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-          name: trimmedName,
-          email: trimmedEmail,
-          handle: buildHandleFromNameOrEmail(trimmedName, trimmedEmail),
-          passwordHash: hashed,
-          createdAt: new Date().toISOString(),
-        };
-
-        saveLocalAccounts([newRecord, ...accounts]);
-
+        const resolvedName = result.user.displayName || trimmedName;
         const session: AuthSession = {
-          userId: newRecord.userId,
-          name: newRecord.name,
-          email: newRecord.email,
-          handle: newRecord.handle,
+          userId: result.user.uid,
+          name: resolvedName,
+          email: result.user.email || trimmedEmail,
+          handle: buildHandleFromNameOrEmail(resolvedName, trimmedEmail),
+          avatarUrl: result.user.photoURL || undefined,
           authProvider: 'email',
           isGuest: false,
-          createdAt: newRecord.createdAt,
+          createdAt: result.user.metadata?.creationTime || new Date().toISOString(),
         };
         saveAuthSession(session);
         onAuthSuccess(session, true);
       } else {
-        if (existing && existing.passwordHash !== hashed) {
-          const legacyListenHub = await hashPassword(password, trimmedEmail, 'listenhub_v1');
-          const legacyHarmoniq = await hashPassword(password, trimmedEmail, 'harmoniq_v1');
-          if (existing.passwordHash === legacyListenHub || existing.passwordHash === legacyHarmoniq) {
-            existing.passwordHash = hashed;
-            saveLocalAccounts(accounts);
-          } else {
-            setError('Girdiğin şifre bu e-posta hesabıyla eşleşmiyor. Lütfen tekrar dene.');
-            setIsSubmitting(false);
-            return;
-          }
+        const result = await signInWithEmailPassword(trimmedEmail, password);
+        if (!result.user) {
+          setError(result.errorMessage || 'Giriş yapılamadı. Bilgilerini kontrol edip tekrar dene.');
+          return;
         }
-
         const resolvedName =
-          existing?.name ||
+          result.user.displayName ||
           trimmedEmail
             .split('@')[0]
             .replace(/[._-]+/g, ' ')
             .replace(/\b\w/g, (c) => c.toUpperCase());
-
         const session: AuthSession = {
-          userId: existing?.userId || `ls_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          userId: result.user.uid,
           name: resolvedName,
-          email: trimmedEmail,
-          handle: existing?.handle || buildHandleFromNameOrEmail(resolvedName, trimmedEmail),
+          email: result.user.email || trimmedEmail,
+          handle: buildHandleFromNameOrEmail(resolvedName, trimmedEmail),
+          avatarUrl: result.user.photoURL || undefined,
           authProvider: 'email',
           isGuest: false,
-          createdAt: existing?.createdAt || new Date().toISOString(),
+          createdAt: result.user.metadata?.creationTime || new Date().toISOString(),
         };
-
-        if (!existing) {
-          saveLocalAccounts([
-            {
-              userId: session.userId,
-              name: session.name,
-              email: session.email,
-              handle: session.handle,
-              passwordHash: hashed,
-              createdAt: session.createdAt,
-            },
-            ...accounts,
-          ]);
-        }
-
         saveAuthSession(session);
         onAuthSuccess(session, false);
       }
@@ -451,10 +392,28 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               </div>
             </div>
 
+            {infoMessage && (
+              <div className="p-3 rounded-2xl bg-emerald-500/12 border border-emerald-400/30 text-emerald-200 text-xs leading-relaxed">
+                {infoMessage}
+              </div>
+            )}
+
             <div className="space-y-1.5">
-              <label htmlFor="auth-password" className="block text-xs font-medium text-white/65">
-                Şifre
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="auth-password" className="block text-xs font-medium text-white/65">
+                  Şifre
+                </label>
+                {mode === 'login' && (
+                  <button
+                    type="button"
+                    disabled={isResettingPassword || isSubmitting}
+                    onClick={handlePasswordReset}
+                    className="text-[11px] font-medium text-[var(--m3-tonal-primary,#D8EE78)] hover:underline disabled:opacity-50 cursor-pointer"
+                  >
+                    {isResettingPassword ? 'Gönderiliyor...' : 'Şifremi unuttum'}
+                  </button>
+                )}
+              </div>
               <div className="relative">
                 <Lock className="w-4 h-4 text-white/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.75} />
                 <input

@@ -305,7 +305,7 @@ const QuietReactionStrip: React.FC<{ song: Song; senderName?: string }> = React.
 
     useEffect(() => {
       return realtimePresence.subscribeReactions((event) => {
-        if (event.songId !== song.id) return;
+        if (event.trackKey ? event.trackKey !== trackKey : event.songId !== song.id) return;
         const idx = REACTION_ITEMS.findIndex(
           (item) => item.emoji === event.emoji || (item.key === 'heart' && event.emoji === '💔')
         );
@@ -313,7 +313,7 @@ const QuietReactionStrip: React.FC<{ song: Song; senderName?: string }> = React.
         setTapsByKey((prev) => ({ ...prev, [matched.key]: (prev[matched.key] || 0) + 1 }));
         spawnBurst(matched.key, matched.emoji, event.second, idx >= 0 ? idx : 3);
       });
-    }, [song.id, spawnBurst]);
+    }, [song.id, trackKey, spawnBurst]);
 
     const handleTriggerReaction = (item: (typeof REACTION_ITEMS)[number], idx: number) => {
       triggerHaptic(14);
@@ -332,6 +332,7 @@ const QuietReactionStrip: React.FC<{ song: Song; senderName?: string }> = React.
       spawnBurst(item.key, item.emoji, liveSec, idx);
       realtimePresence.broadcastReaction({
         songId: song.id,
+        trackKey,
         emoji: item.emoji,
         second: liveSec,
         senderName,
@@ -1391,6 +1392,27 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                 </button>
               )}
             </div>
+
+            {!currentSong.youtubeVideoId && Boolean(currentSong.audioUrl) && !externalSyncSource && (
+              <div className="pt-1 flex items-center justify-center flex-wrap gap-1.5 text-[11px] text-[#ABA79E]">
+                <span className="px-2 py-0.5 rounded-full bg-amber-400/10 border border-amber-300/25 text-amber-200 font-medium">
+                  30 sn önizleme
+                </span>
+                <span>· Tam parça:</span>
+                {companionLinks.slice(0, 2).map((link) => (
+                  <a
+                    key={link.id}
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[var(--m3-tonal-primary,#D8EE78)] hover:underline font-semibold inline-flex items-center gap-0.5"
+                  >
+                    <span>{link.shortLabel}</span>
+                    <ExternalLink className="w-2.5 h-2.5" />
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="w-full mt-2.5">
@@ -1634,6 +1656,27 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                   {currentSong.artist}
                   {currentSong.album ? ` · ${currentSong.album}` : ''}
                 </p>
+
+                {!currentSong.youtubeVideoId && Boolean(currentSong.audioUrl) && !externalSyncSource && (
+                  <div className="pt-1 flex items-center flex-wrap gap-2 text-xs text-[#ABA79E]">
+                    <span className="px-2.5 py-0.5 rounded-full bg-amber-400/10 border border-amber-300/25 text-amber-200 font-medium">
+                      30 sn önizleme
+                    </span>
+                    <span>· Tam parça için aç:</span>
+                    {companionLinks.slice(0, 2).map((link) => (
+                      <a
+                        key={link.id}
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[var(--m3-tonal-primary,#D8EE78)] hover:underline font-semibold inline-flex items-center gap-1"
+                      >
+                        <span>{link.shortLabel}</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    ))}
+                  </div>
+                )}
 
                 {/* M3E Connected Transport Group + Connected Secondary Actions */}
                 <div className="pt-3 flex items-center gap-3 flex-wrap">

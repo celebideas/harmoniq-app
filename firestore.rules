@@ -272,6 +272,72 @@ service cloud.firestore {
       && data.updatedAt is timestamp;
     }
 
+    function isValidSafetyReport(data) {
+      return data.keys().hasAll([
+        'reporterUid', 'targetUserId', 'targetUserName', 'category', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'reporterUid', 'targetUserId', 'targetUserName', 'category', 'contextSongId', 'createdAt'
+      ])
+      && isValidId(data.reporterUid)
+      && data.targetUserId is string && data.targetUserId.size() >= 1 && data.targetUserId.size() <= 128
+      && data.targetUserName is string && data.targetUserName.size() >= 1 && data.targetUserName.size() <= 60
+      && data.category is string && data.category.size() >= 1 && data.category.size() <= 80
+      && isOptionalString(data, 'contextSongId', 128)
+      && data.createdAt is timestamp;
+    }
+
+    function isValidCoListenSession(data, pairId) {
+      return data.keys().hasAll([
+        'uidA', 'uidB', 'eventType', 'senderUid', 'senderTabId',
+        'second', 'isPlaying', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uidA', 'uidB', 'eventType', 'senderUid', 'senderTabId',
+        'second', 'isPlaying', 'songId', 'songTitle', 'songArtist',
+        'songCoverUrl', 'songCoverGradient', 'songDuration',
+        'songAudioUrl', 'songYoutubeId', 'updatedAt'
+      ])
+      && isValidId(data.uidA)
+      && isValidId(data.uidB)
+      && data.uidA < data.uidB
+      && pairId == data.uidA + '_' + data.uidB
+      && data.eventType in ['play', 'pause', 'seek', 'songChange', 'leave']
+      && isValidId(data.senderUid)
+      && (data.senderUid == data.uidA || data.senderUid == data.uidB)
+      && data.senderTabId is string && data.senderTabId.size() >= 1 && data.senderTabId.size() <= 80
+      && data.second is number && data.second >= 0 && data.second <= 7200
+      && data.isPlaying is bool
+      && isOptionalString(data, 'songId', 128)
+      && isOptionalString(data, 'songTitle', 140)
+      && isOptionalString(data, 'songArtist', 140)
+      && isOptionalString(data, 'songCoverUrl', 500)
+      && isOptionalString(data, 'songCoverGradient', 120)
+      && isOptionalNumber(data, 'songDuration', 0, 7200)
+      && isOptionalString(data, 'songAudioUrl', 500)
+      && isOptionalString(data, 'songYoutubeId', 32)
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidTrackReaction(data) {
+      return data.keys().hasAll([
+        'trackKey', 'songId', 'emoji', 'second', 'senderUid',
+        'senderName', 'senderTabId', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'trackKey', 'songId', 'emoji', 'second', 'senderUid',
+        'senderName', 'senderTabId', 'createdAt'
+      ])
+      && data.trackKey is string && data.trackKey.size() >= 1 && data.trackKey.size() <= 160
+      && data.songId is string && data.songId.size() >= 1 && data.songId.size() <= 128
+      && data.emoji in ['🔥', '🎸', '❤️', '💔', '⚡']
+      && data.second is number && data.second >= 0 && data.second <= 7200
+      && isValidId(data.senderUid)
+      && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 60
+      && data.senderTabId is string && data.senderTabId.size() >= 1 && data.senderTabId.size() <= 80
+      && data.createdAt is timestamp;
+    }
+
     // =========================================================================
     // 1. PUBLIC PROFILES & REAL-TIME LISTENING PRESENCE (NO PII)
     // =========================================================================
@@ -602,6 +668,62 @@ service cloud.firestore {
       allow delete: if isVerifiedUser()
         && isValidId(dropId)
         && existing().uid == request.auth.uid;
+    }
+
+    // =========================================================================
+    // 8. UGC SAFETY & MODERATION REPORTS (WRITE-ONLY DROPBOX)
+    // =========================================================================
+    match /safetyReports/{reportId} {
+      allow read, update, delete: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidId(reportId)
+        && isValidSafetyReport(incoming())
+        && incoming().reporterUid == request.auth.uid
+        && incoming().createdAt == request.time;
+    }
+
+    // =========================================================================
+    // 9. CROSS-DEVICE CO-LISTEN SESSIONS ("BİRLİKTE DİNLEME")
+    // =========================================================================
+    match /coListenSessions/{pairId} {
+      allow get: if isSignedIn() && isValidId(pairId) && (
+        (resource == null && isPairIdParticipant(pairId))
+        || (resource != null && (existing().uidA == request.auth.uid || existing().uidB == request.auth.uid))
+      );
+
+      allow list: if isSignedIn() && (
+        resource.data.uidA == request.auth.uid || resource.data.uidB == request.auth.uid
+      );
+
+      allow create, update: if isVerifiedUser()
+        && isValidId(pairId)
+        && isValidCoListenSession(incoming(), pairId)
+        && incoming().senderUid == request.auth.uid
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isVerifiedUser()
+        && isValidId(pairId)
+        && (existing().uidA == request.auth.uid || existing().uidB == request.auth.uid);
+    }
+
+    // =========================================================================
+    // 10. LIVE CANONICAL TRACK REACTIONS ("ANLIK SANİYE TEPKİLERİ")
+    // =========================================================================
+    match /trackReactions/{reactionId} {
+      allow get, list: if isSignedIn();
+
+      allow create: if isVerifiedUser()
+        && isValidId(reactionId)
+        && isValidTrackReaction(incoming())
+        && incoming().senderUid == request.auth.uid
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isVerifiedUser()
+        && isValidId(reactionId)
+        && existing().senderUid == request.auth.uid;
     }
   }
 }
