@@ -282,6 +282,11 @@
   );
 }
 
+.ls-scroll-fade-r {
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
+}
+
 /* Quiet M3E Tonal Action Pill (Katıl) */
 .ls-vinyl-join-btn {
   background: rgba(255, 255, 255, 0.065);

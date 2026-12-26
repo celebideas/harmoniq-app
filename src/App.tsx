@@ -3337,8 +3337,8 @@ export default function App() {
           <TopHeader
             activeTab={activeTab}
             onSelectTab={handleSelectTab}
-            onOpenInstallModal={stableHandleOpenInstallModal}
-            userProfile={currentUserProfile}
+            onOpenSongPicker={stableHandleOpenSongPicker}
+            onOpenSettings={stableHandleOpenSettings}
           />
 
           <main className="flex-1 flex flex-col transition-colors duration-200 pb-36 lg:pb-28">
@@ -3584,6 +3584,7 @@ export default function App() {
                     onConsumeOpenSettings={stableHandleConsumeOpenSettings}
                     onPickSongForSignatureSlot={stableHandlePickSongForSignatureSlot}
                     signatureVitrinVersion={signatureVitrinVersion}
+                    onOpenInstallModal={stableHandleOpenInstallModal}
                   />
                 </Suspense>
               </div>
@@ -3636,7 +3637,6 @@ export default function App() {
             onNextSong={stableHandleNextSong}
             onOpenNowPlaying={stableHandleOpenNowPlayingDirect}
             onSeekSecond={stableHandleSeekSecond}
-            onOpenQuickAction={stableHandleOpenSongPicker}
           />
 
           <DesktopPlayerBar
