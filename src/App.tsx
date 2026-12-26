@@ -108,7 +108,6 @@ import {
 } from './services/colorExtractor';
 import {
   getSavedLocation,
-  detectLiveLocation,
   localizeUsersForCity,
   setManualLocation,
 } from './services/locationService';
@@ -1201,19 +1200,7 @@ export default function App() {
       .catch(() => {});
   }, []);
 
-  // Refresh live GPS location in background when auto mode is enabled
-  useEffect(() => {
-    const saved = getSavedLocation();
-    if (saved.isAuto && typeof navigator !== 'undefined' && 'geolocation' in navigator) {
-      detectLiveLocation()
-        .then((loc) => {
-          if (loc && loc.city) {
-            setUserCity(loc.city);
-          }
-        })
-        .catch(() => {});
-    }
-  }, []);
+  // Privacy-first city state: never runs background GPS tracking on boot.
 
   const handleSelectSong = async (
     song: Song,
@@ -2740,8 +2727,9 @@ export default function App() {
       0,
       Math.floor(second !== undefined ? second : user.currentSecond || 0)
     );
+    const partnerKey = user.uid || user.id;
     const session: ActiveCoListenSession = {
-      partnerId: user.id,
+      partnerId: partnerKey,
       partnerName: user.name,
       partnerAvatar: user.avatarUrl,
       startedAt: Date.now(),
@@ -2757,9 +2745,9 @@ export default function App() {
       }, 250);
       realtimePresence.broadcastCoListenEvent({
         type: 'songChange',
-        sessionId: `colisten_${user.id}`,
+        sessionId: `colisten_${partnerKey}`,
         senderId: currentUserIdRef.current,
-        partnerId: user.id,
+        partnerId: partnerKey,
         song: targetTrack,
         second: targetSecond,
         isPlaying: true,
@@ -2793,6 +2781,19 @@ export default function App() {
     setCoListenSuggestMode(true);
     setShowSongPickerModal(true);
   };
+
+  // Keep cross-device Firestore Co-Listen & Track Reaction channels aligned with auth, session, and active song
+  useEffect(() => {
+    realtimePresence.setCloudContext(firebaseUser?.uid || null);
+  }, [firebaseUser?.uid]);
+
+  useEffect(() => {
+    realtimePresence.connectCloudCoListen(activeCoListen?.partnerId || null);
+  }, [firebaseUser?.uid, activeCoListen?.partnerId]);
+
+  useEffect(() => {
+    realtimePresence.connectCloudTrackReactions(currentSong);
+  }, [firebaseUser?.uid, currentSong?.id, currentSong?.artist, currentSong?.title]);
 
   // Subscribe to incoming real-time Co-Listen sync events
   useEffect(() => {
@@ -3664,6 +3665,7 @@ export default function App() {
           <MiniProfileDrawer
             user={resolvedDrawerUser}
             song={currentSong}
+            cloudUid={firebaseUser?.uid || null}
             onClose={() => setSelectedDrawerUser(null)}
             onSendFrequency={handleSendFrequency}
             onToggleFriend={handleToggleFriend}

@@ -20,6 +20,7 @@ import {
 import { LoungeUser, Song } from '../types';
 import { sanitizeFormattedLocation } from '../services/locationService';
 import { submitSafetyReport } from '../services/momentDropsService';
+import { submitCloudSafetyReport } from '../services/cloudMomentDropsService';
 import { localizeGenreLabel } from '../services/listeningHistoryService';
 
 const BLOCKED_USERS_STORAGE_KEY = 'lisphere_blocked_users';
@@ -28,6 +29,7 @@ const REPORT_CATEGORIES = ['Spam / Bot', 'Rahatsız Edici Dil', 'Sahte Profil'] 
 interface Props {
   user: LoungeUser | null;
   song: Song | null;
+  cloudUid?: string | null;
   onClose: () => void;
   onSendFrequency: (user: LoungeUser, icebreakerText?: string) => void;
   onToggleFriend?: (user: LoungeUser) => void;
@@ -43,6 +45,7 @@ const stripStrayEmojis = (text: string) =>
 export const MiniProfileDrawer: React.FC<Props> = ({
   user,
   song,
+  cloudUid = null,
   onClose,
   onSendFrequency,
   onToggleFriend,
@@ -128,6 +131,13 @@ export const MiniProfileDrawer: React.FC<Props> = ({
       targetUserId: user.id,
       targetUserName: user.name,
       category,
+    });
+    void submitCloudSafetyReport({
+      reporterUid: cloudUid,
+      targetUserId: user.uid || user.id,
+      targetUserName: user.name,
+      category,
+      contextSongId: displaySong?.id,
     });
     setShowReportModal(false);
     setShowSafetyMenu(false);

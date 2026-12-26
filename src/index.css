@@ -231,13 +231,11 @@
 }
 
 .ls-pill-dock {
-  background: rgba(24, 23, 20, 0.95);
-  backdrop-filter: blur(22px) saturate(126%);
-  -webkit-backdrop-filter: blur(22px) saturate(126%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #171613;
+  border: 1px solid rgba(255, 255, 255, 0.13);
   box-shadow:
-    0 18px 46px rgba(0, 0, 0, 0.76),
-    inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    0 20px 48px rgba(0, 0, 0, 0.86),
+    inset 0 1px 0 rgba(255, 255, 255, 0.11);
 }
 
 /* M3E Connected Media Control Button (2px seam neighbors, tactile spring press) */
@@ -273,11 +271,6 @@
   .ls-glass-panel {
     backdrop-filter: blur(24px) saturate(118%);
     -webkit-backdrop-filter: blur(24px) saturate(118%);
-  }
-
-  .ls-pill-dock {
-    backdrop-filter: blur(26px) saturate(125%);
-    -webkit-backdrop-filter: blur(26px) saturate(125%);
   }
 }
 

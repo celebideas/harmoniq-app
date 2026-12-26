@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Sparkles, MapPin, Music, Check, Headphones, Compass, ArrowRight } from 'lucide-react';
-import { requestNativeGpsLocation } from '../services/locationService';
+import { detectLocationByIP } from '../services/locationService';
 
 interface OnboardingModalProps {
   isOpen: boolean;
@@ -113,9 +113,9 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   const handleGpsDetect = async () => {
     setIsDetectingGps(true);
     try {
-      const res = await requestNativeGpsLocation();
-      if (res.location && res.location.fullLocation) {
-        setCity(res.location.fullLocation);
+      const loc = await detectLocationByIP();
+      if (loc && loc.fullLocation) {
+        setCity(loc.fullLocation);
       }
     } catch {
       // ignore
@@ -289,7 +289,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               className="m3e-tone-transition text-xs text-[var(--m3-tonal-primary,#D8EE78)] hover:opacity-85 font-semibold flex items-center gap-1 cursor-pointer transition disabled:opacity-50"
             >
               <Compass className={`w-3 h-3 ${isDetectingGps ? 'animate-spin' : ''}`} />
-              <span>{isDetectingGps ? 'Bulunuyor...' : 'GPS ile Bul'}</span>
+              <span>{isDetectingGps ? 'Öneriliyor...' : 'Şehir Öner'}</span>
             </button>
           </div>
 

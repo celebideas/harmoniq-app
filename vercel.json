@@ -10,6 +10,18 @@
     { "source": "/privacy/", "destination": "/privacy.html" },
     { "source": "/terms", "destination": "/terms.html" },
     { "source": "/terms/", "destination": "/terms.html" },
+    {
+      "source": "/",
+      "has": [
+        { "type": "query", "key": "track" },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Discordbot|Slackbot|LinkedInBot|Applebot|Pinterest|Embedly|SkypeUriPreview|bot|crawler|spider).*"
+        }
+      ],
+      "destination": "/api/share"
+    },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

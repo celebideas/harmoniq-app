@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 import youtubePlaylistHandler from './api/youtube-playlist';
 import youtubeChannelSyncHandler from './api/youtube-channel-sync';
 import youtubeSearchHandler from './api/youtube-search';
+import shareHandler from './api/share';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -14,9 +15,9 @@ const port = Number(process.env.PORT) || 3000;
 app.disable('x-powered-by');
 app.use(express.json({ limit: '256kb' }));
 
-// Standard security headers & valid Permissions-Policy syntax
+// Standard security headers & privacy-first Permissions-Policy (geolocation disabled)
 app.use((_req, res, next) => {
-  res.setHeader('Permissions-Policy', 'geolocation=(self)');
+  res.setHeader('Permissions-Policy', 'geolocation=()');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   next();
@@ -33,6 +34,10 @@ app.get('/api/youtube-channel-sync', (req, res) => {
 
 app.get('/api/youtube-search', (req, res) => {
   void youtubeSearchHandler(req, res);
+});
+
+app.get('/api/share', (req, res) => {
+  void shareHandler(req, res);
 });
 
 // Spotify OAuth 2.0 PKCE popup callback route (static HTML, zero server-side query interpolation)

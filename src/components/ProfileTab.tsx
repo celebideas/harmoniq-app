@@ -28,7 +28,6 @@ import {
   Headphones,
   ChevronDown,
   MapPin,
-  Navigation,
   Settings,
   CheckCircle2,
   LogOut,
@@ -55,9 +54,6 @@ import {
   detectLocationByIP,
   setManualLocation,
   getSavedLocation,
-  checkGeolocationPermissionState,
-  requestNativeGpsLocation,
-  GeolocationPermissionStatus,
   UserLocation,
 } from '../services/locationService';
 import {
@@ -652,42 +648,6 @@ export const ProfileTab: React.FC<Props> = React.memo(({
   const [locationStatusMessage, setLocationStatusMessage] = useState<string | null>(null);
   const [isAutoLocation, setIsAutoLocation] = useState(() => getSavedLocation().isAuto);
   const [manualCityInput, setManualCityInput] = useState(userProfile.city);
-  const [geoPermissionState, setGeoPermissionState] = useState<GeolocationPermissionStatus>('prompt');
-
-  React.useEffect(() => {
-    checkGeolocationPermissionState().then((state) => {
-      setGeoPermissionState(state);
-    });
-  }, [showLocationModal, showSettingsModal]);
-
-  const handleDetectLiveLocation = async (): Promise<UserLocation | null> => {
-    setIsDetectingLocation(true);
-    setLocationStatusMessage(null);
-    try {
-      const res = await requestNativeGpsLocation();
-      const loc = res.location;
-      setGeoPermissionState(res.permissionState);
-      setIsAutoLocation(true);
-      setTempCity(loc.fullLocation);
-      setManualCityInput(loc.fullLocation);
-      if (onUpdateCity) {
-        onUpdateCity(loc.fullLocation);
-      }
-      const label = res.gpsGranted
-        ? `Cihaz GPS izni doğrulandı ve konum güncellendi: ${loc.fullLocation}`
-        : res.errorReason
-        ? `${res.errorReason} (${loc.fullLocation})`
-        : `Şebeke/IP ile algılandı: ${loc.fullLocation}`;
-      setLocationStatusMessage(label);
-      setTimeout(() => setLocationStatusMessage(null), 6000);
-      return loc;
-    } catch (err: any) {
-      setLocationStatusMessage(err?.message || 'Konum alınamadı.');
-      return null;
-    } finally {
-      setIsDetectingLocation(false);
-    }
-  };
 
   const handleDetectIpLocation = async (): Promise<UserLocation | null> => {
     setIsDetectingLocation(true);
@@ -2589,8 +2549,8 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                   <MapPin className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="font-heading font-semibold text-[#111113] dark:text-[#F6F5F1] text-sm">Konum Ayarları</h3>
-                  <p className="text-xs text-[#63636B] dark:text-[#ABA79E]">Canlı GPS algılama veya elle giriş</p>
+                  <h3 className="font-heading font-semibold text-[#111113] dark:text-[#F6F5F1] text-sm">Şehir Ayarları</h3>
+                  <p className="text-xs text-[#63636B] dark:text-[#ABA79E]">Elle şehir seçimi veya şebeke önerisi (GPS kullanılmaz)</p>
                 </div>
               </div>
               <button
@@ -2606,66 +2566,42 @@ export const ProfileTab: React.FC<Props> = React.memo(({
             {/* Current Status Box */}
             <div className="p-3.5 rounded-xl bg-[#FAF9F6] dark:bg-[#272522] border border-[#E6E4DF] dark:border-white/[0.07] flex items-center justify-between">
               <div>
-                <div className="text-xs text-[#63636B] dark:text-[#ABA79E]">Mevcut Seçili Konum</div>
+                <div className="text-xs text-[#63636B] dark:text-[#ABA79E]">Mevcut Seçili Şehir</div>
                 <div className="text-sm font-semibold text-[#111113] dark:text-[#F6F5F1] flex items-center gap-2 mt-0.5">
                   <span className="w-2 h-2 rounded-full bg-[#16A34A] dark:bg-[#22C55E]" />
                   <span>{userProfile.city || 'Belirtilmedi'}</span>
                 </div>
               </div>
               <div className="flex flex-col items-end gap-1">
-                <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${
-                  geoPermissionState === 'granted'
-                    ? 'bg-emerald-500/15 text-[#16A34A] dark:text-[#22C55E] border border-emerald-500/30'
-                    : geoPermissionState === 'denied'
-                    ? 'bg-[#111113]/[0.08] dark:bg-white/[0.10] text-[#111113] dark:text-[#F6F5F1] border border-[#111113]/20 dark:border-white/20'
-                    : 'bg-[#111113]/[0.08] dark:bg-white/[0.10] text-[#111113] dark:text-[#F6F5F1] border border-[#111113]/20 dark:border-white/20'
-                }`}>
-                  {geoPermissionState === 'granted'
-                    ? 'Site Konum İzni: Açık (GPS)'
-                    : geoPermissionState === 'denied'
-                    ? 'Site İzni: Kapalı (IP Aktif)'
-                    : 'Site İzni: Sorulmaya Hazır'}
+                <span className="text-xs px-2 py-0.5 rounded-full font-semibold bg-emerald-500/15 text-[#16A34A] dark:text-[#22C55E] border border-emerald-500/30">
+                  GPS Kapalı
                 </span>
                 <span className="text-xs text-[#63636B] dark:text-[#ABA79E]">
-                  {isAutoLocation ? 'Otomatik Konum' : 'Elle Ayarlandı'}
+                  {isAutoLocation ? 'Şebeke Önerisi' : 'Elle Seçildi'}
                 </span>
               </div>
             </div>
 
-            {/* Live GPS & Network IP Detection Zone */}
+            {/* Privacy-First Network IP City Suggestion (No GPS) */}
             <div className="space-y-2">
-              <button
-                type="button"
-                disabled={isDetectingLocation}
-                onClick={async () => {
-                  await handleDetectLiveLocation();
-                }}
-                className="m3-tonal-cta w-full py-3 px-4 rounded-xl font-semibold flex items-center justify-center gap-2 cursor-pointer transition shadow-sm disabled:opacity-50"
-              >
-                <Navigation className={`w-4 h-4 ${isDetectingLocation ? 'animate-spin' : ''}`} />
-                <span>
-                  {isDetectingLocation
-                    ? 'Tarayıcı / Telefon Konumu Algılanıyor...'
-                    : geoPermissionState === 'granted'
-                    ? 'Canlı GPS Konumumu Güncelle'
-                    : 'Tarayıcı / Telefon Konum İznini İste (GPS)'}
-                </span>
-              </button>
-
               <button
                 type="button"
                 disabled={isDetectingLocation}
                 onClick={async () => {
                   await handleDetectIpLocation();
                 }}
-                className="w-full py-2.5 px-3 rounded-xl bg-[#F1EFEA] dark:bg-[#272522] hover:bg-[#E6E4DF] dark:hover:bg-white/[0.1] text-[#111113] dark:text-[#F6F5F1] font-medium flex items-center justify-center gap-2 cursor-pointer transition border border-[#E2DFD9] dark:border-white/[0.08] disabled:opacity-50"
+                className="m3-tonal-cta w-full py-3 px-4 rounded-xl font-semibold flex items-center justify-center gap-2 cursor-pointer transition shadow-sm disabled:opacity-50"
               >
-                <Globe className="w-3.5 h-3.5 text-[#111113] dark:text-[#F6F5F1]" />
-                <span>Şebeke / IP ile Otomatik Bul (İzin İstemez)</span>
+                <Globe className={`w-4 h-4 ${isDetectingLocation ? 'animate-spin' : ''}`} />
+                <span>
+                  {isDetectingLocation
+                    ? 'Şehir Öneriliyor...'
+                    : 'Şehrimi Şebeke / IP ile Öner (GPS İstemez)'}
+                </span>
               </button>
 
               <p className="text-xs text-[#63636B] dark:text-[#ABA79E] text-center">
-                Üstteki butona dokunduğunuzda telefon ve web tarayıcınız "Konum İzni" penceresini açar ve site izinlerine Konum seçeneğini ekler.
+                Lisphere gizliliğin için hiçbir zaman cihaz GPS konumu istemez; yalnızca profilinde görünecek şehir etiketini seçebilirsin.
               </p>
             </div>
 
@@ -2951,15 +2887,15 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                         type="button"
                         disabled={isDetectingLocation}
                         onClick={async () => {
-                          const loc = await handleDetectLiveLocation();
+                          const loc = await handleDetectIpLocation();
                           if (loc) {
                             setTempCity(loc.fullLocation);
                           }
                         }}
                         className="text-xs text-[#111113] dark:text-[#F6F5F1] hover:underline font-semibold flex items-center gap-1 cursor-pointer disabled:opacity-50"
                       >
-                        <Navigation className={`w-3 h-3 ${isDetectingLocation ? 'animate-spin' : ''}`} />
-                        <span>{isDetectingLocation ? 'Bulunuyor...' : 'Canlı GPS Al'}</span>
+                        <Globe className={`w-3 h-3 ${isDetectingLocation ? 'animate-spin' : ''}`} />
+                        <span>{isDetectingLocation ? 'Öneriliyor...' : 'Şehir Öner (IP)'}</span>
                       </button>
                     </div>
                     <input

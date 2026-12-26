@@ -4,11 +4,135 @@ import {
   onAuthStateChanged,
   signOut,
   User,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  sendPasswordResetEmail,
+  sendEmailVerification,
+  updateProfile,
 } from 'firebase/auth';
 import { auth } from '../firebase';
 import { UserPlaylist, Song, SubscribedChannelDetail } from '../types';
 import { isMusicArtistOrChannel, cleanNonMusicArtists } from './artistFilterService';
 import { compactPlaylist, compactSong, safeLocalStorageSet } from './storageService';
+
+export function mapFirebaseEmailAuthError(code?: string): string {
+  switch (code) {
+    case 'auth/email-already-in-use':
+      return 'Bu e-posta adresiyle kayıtlı bir hesap zaten var. Giriş Yap sekmesini kullanabilirsin.';
+    case 'auth/invalid-email':
+      return 'Lütfen geçerli bir e-posta adresi gir.';
+    case 'auth/weak-password':
+      return 'Şifren en az 6 karakter uzunluğunda ve daha güçlü olmalı.';
+    case 'auth/user-not-found':
+    case 'auth/wrong-password':
+    case 'auth/invalid-credential':
+      return 'E-posta adresi veya şifre hatalı. Kontrol edip tekrar dene.';
+    case 'auth/too-many-requests':
+      return 'Çok fazla başarısız deneme yapıldı. Lütfen biraz bekleyip tekrar dene.';
+    case 'auth/user-disabled':
+      return 'Bu hesap devre dışı bırakılmış.';
+    case 'auth/operation-not-allowed':
+    case 'auth/configuration-not-found':
+      return 'E-posta/şifre girişi henüz sunucuda etkinleştirilmedi. Bulut hesabı için Google ile Devam Et seçeneğini kullanabilirsin.';
+    case 'auth/network-request-failed':
+      return 'Bağlantı kurulamadı. İnternet bağlantını kontrol edip tekrar dene.';
+    default:
+      return 'Oturum işlemi tamamlanamadı. Lütfen tekrar dene veya Google ile devam et.';
+  }
+}
+
+export interface EmailAuthResult {
+  user: User | null;
+  emailVerificationSent?: boolean;
+  errorCode?: string;
+  errorMessage?: string;
+}
+
+export async function signUpWithEmailPassword(
+  displayName: string,
+  email: string,
+  password: string
+): Promise<EmailAuthResult> {
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email.trim().toLowerCase(), password);
+    const cleanName = displayName.trim().slice(0, 60);
+    if (cleanName) {
+      try {
+        await updateProfile(cred.user, { displayName: cleanName });
+      } catch {
+        // Non-fatal if profile displayName update fails
+      }
+    }
+    let emailVerificationSent = false;
+    try {
+      await sendEmailVerification(cred.user);
+      emailVerificationSent = true;
+    } catch {
+      // Non-fatal if verification email throttled
+    }
+    return { user: cred.user, emailVerificationSent };
+  } catch (err: any) {
+    const code = typeof err?.code === 'string' ? err.code : undefined;
+    return {
+      user: null,
+      errorCode: code,
+      errorMessage: mapFirebaseEmailAuthError(code),
+    };
+  }
+}
+
+export async function signInWithEmailPassword(
+  email: string,
+  password: string
+): Promise<EmailAuthResult> {
+  try {
+    const cred = await signInWithEmailAndPassword(auth, email.trim().toLowerCase(), password);
+    return { user: cred.user };
+  } catch (err: any) {
+    const code = typeof err?.code === 'string' ? err.code : undefined;
+    return {
+      user: null,
+      errorCode: code,
+      errorMessage: mapFirebaseEmailAuthError(code),
+    };
+  }
+}
+
+export async function sendEmailPasswordReset(
+  email: string
+): Promise<{ ok: boolean; message: string }> {
+  const cleanEmail = email.trim().toLowerCase();
+  if (!cleanEmail) {
+    return { ok: false, message: 'Şifre sıfırlama bağlantısı için önce e-posta adresini yaz.' };
+  }
+  try {
+    await sendPasswordResetEmail(auth, cleanEmail);
+    return {
+      ok: true,
+      message: 'Şifre sıfırlama bağlantısı e-posta adresine gönderildi.',
+    };
+  } catch (err: any) {
+    const code = typeof err?.code === 'string' ? err.code : undefined;
+    return { ok: false, message: mapFirebaseEmailAuthError(code) };
+  }
+}
+
+export async function resendCurrentUserEmailVerification(): Promise<{ ok: boolean; message: string }> {
+  const user = auth.currentUser;
+  if (!user) {
+    return { ok: false, message: 'Aktif bulut oturumu bulunamadı.' };
+  }
+  if (user.emailVerified) {
+    return { ok: true, message: 'E-posta adresin zaten doğrulanmış.' };
+  }
+  try {
+    await sendEmailVerification(user);
+    return { ok: true, message: 'Doğrulama bağlantısı e-posta adresine gönderildi.' };
+  } catch (err: any) {
+    const code = typeof err?.code === 'string' ? err.code : undefined;
+    return { ok: false, message: mapFirebaseEmailAuthError(code) };
+  }
+}
 
 export { auth };
 
