@@ -117,14 +117,14 @@ export const AmbientBackdrop: React.FC<AmbientBackdropProps> = React.memo(
         <div
           className="m3e-drift-primary absolute -inset-12 transform-gpu"
           style={{
-            background: `radial-gradient(ellipse 76% 62% at 44% 24%, rgba(${layer.primaryRgb}, 0.26) 0%, rgba(${layer.primaryRgb}, 0.09) 48%, transparent 78%)`,
+            background: `radial-gradient(ellipse 78% 64% at 44% 22%, rgba(${layer.primaryRgb}, 0.34) 0%, rgba(${layer.primaryRgb}, 0.12) 48%, transparent 78%)`,
           }}
         />
         {/* Secondary Companion Halo — counter-phase 34s organic drift */}
         <div
           className="m3e-drift-secondary absolute -inset-12 transform-gpu"
           style={{
-            background: `radial-gradient(ellipse 68% 58% at 62% 62%, rgba(${layer.secondaryRgb}, 0.19) 0%, ${layer.accentHex}14 42%, transparent 76%)`,
+            background: `radial-gradient(ellipse 70% 60% at 64% 62%, rgba(${layer.secondaryRgb}, 0.24) 0%, ${layer.accentHex}18 44%, transparent 76%)`,
           }}
         />
         {/* Softly breathing album artwork aura */}
@@ -136,7 +136,7 @@ export const AmbientBackdrop: React.FC<AmbientBackdropProps> = React.memo(
             onError={(e) => {
               e.currentTarget.style.display = 'none';
             }}
-            className={`m3e-drift-cover absolute inset-0 w-full h-full object-cover blur-[76px] lg:blur-[112px] ${coverOpacityClass} saturate-115`}
+            className={`m3e-drift-cover absolute inset-0 w-full h-full object-cover blur-[72px] lg:blur-[110px] ${coverOpacityClass} saturate-135`}
           />
         )}
       </>
@@ -144,7 +144,7 @@ export const AmbientBackdrop: React.FC<AmbientBackdropProps> = React.memo(
 
     return (
       <div
-        className="fixed inset-0 z-0 pointer-events-none overflow-hidden select-none bg-[#121210]"
+        className="fixed inset-0 z-0 pointer-events-none overflow-hidden select-none bg-[#08080A]"
         style={{ contain: 'layout paint' }}
         aria-hidden="true"
       >
@@ -158,7 +158,7 @@ export const AmbientBackdrop: React.FC<AmbientBackdropProps> = React.memo(
               transform: layers.active.entering ? 'scale(1)' : 'scale(1.06)',
             }}
           >
-            {renderWashPools(layers.prev, 'opacity-[0.19]')}
+            {renderWashPools(layers.prev, 'opacity-[0.23]')}
           </div>
         )}
 
@@ -171,19 +171,19 @@ export const AmbientBackdrop: React.FC<AmbientBackdropProps> = React.memo(
             transform: layers.active.entering ? 'scale(0.86)' : 'scale(1)',
           }}
         >
-          {renderWashPools(layers.active, 'opacity-[0.21]')}
+          {renderWashPools(layers.active, 'opacity-[0.26]')}
         </div>
 
-        {/* Deep Espresso Tonal Vignette — preserves calm edges and guaranteed off-white readability */}
+        {/* Pure Obsidian Vignette — deep nocturnal cinema edges without brown mud */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(ellipse 84% 76% at 50% 30%, rgba(18, 18, 16, 0.14) 0%, rgba(18, 18, 16, 0.62) 68%, rgba(18, 18, 16, 0.92) 100%)',
+              'radial-gradient(ellipse 84% 74% at 50% 26%, rgba(8, 8, 10, 0.14) 0%, rgba(8, 8, 10, 0.64) 66%, rgba(8, 8, 10, 0.94) 100%)',
           }}
         />
-        {/* Subtle studio texture (desktop only to keep mobile GPU cool) */}
-        <div className="ls-grain hidden lg:block absolute inset-0" />
+        {/* Subtle analog studio film grain */}
+        <div className="ls-grain absolute inset-0" />
       </div>
     );
   }

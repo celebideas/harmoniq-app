@@ -54,15 +54,15 @@ export class FirebaseErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#121210] text-[#F6F5F1] flex items-center justify-center p-6">
+        <div className="min-h-screen bg-[#08080A] text-[#FFFFFF] flex items-center justify-center p-6">
           <div className="max-w-md w-full rounded-[28px] ls-vinyl-glass p-6 space-y-4 shadow-2xl">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-[#F6F5F1] shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-[#FFFFFF] shrink-0">
                 <ShieldAlert className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="m3-display-title text-base font-bold text-[#F6F5F1]">Bağlantı Kesintisi</h2>
-                <p className="text-xs text-[#ABA79E]">Lisphere Bulut Senkronizasyonu</p>
+                <h2 className="m3-display-title text-base font-bold text-[#FFFFFF]">Bağlantı Kesintisi</h2>
+                <p className="text-xs text-[#9898A3]">Lisphere Bulut Senkronizasyonu</p>
               </div>
             </div>
             <p className="text-sm text-[#D6D3CB] leading-relaxed">{this.state.errorMessage}</p>
@@ -70,7 +70,7 @@ export class FirebaseErrorBoundary extends React.Component<
               <button
                 type="button"
                 onClick={() => this.setState({ hasError: false, errorMessage: '' })}
-                className="flex-1 py-2.5 px-4 rounded-full bg-white/10 hover:bg-white/15 text-[#F6F5F1] text-xs font-semibold transition cursor-pointer"
+                className="flex-1 py-2.5 px-4 rounded-full bg-white/10 hover:bg-white/15 text-[#FFFFFF] text-xs font-semibold transition cursor-pointer"
               >
                 Tekrar Dene
               </button>

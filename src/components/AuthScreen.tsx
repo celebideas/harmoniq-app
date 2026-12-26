@@ -264,7 +264,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   };
 
   return (
-    <div className="keep-dark fixed inset-0 z-[100] min-h-screen w-full overflow-y-auto bg-[#121210] text-[#F6F5F1] flex flex-col items-center px-4 py-6 sm:py-8 sm:px-6 selection:bg-[#D8EE78]/25">
+    <div className="keep-dark fixed inset-0 z-[100] min-h-screen w-full overflow-y-auto bg-[#08080A] text-[#FFFFFF] flex flex-col items-center px-4 py-6 sm:py-8 sm:px-6 selection:bg-[#D8EE78]/25">
       {/* Olgun Kinetik M3E Signature Citrus-Gold Atmospheric Halo */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
         <div
@@ -289,10 +289,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <h1 className="font-editorial text-3xl sm:text-4xl text-[#F6F5F1]">
+            <h1 className="font-editorial text-3xl sm:text-4xl text-[#FFFFFF]">
               Lisphere
             </h1>
-            <p className="text-sm sm:text-[15px] text-[#ABA79E] leading-relaxed max-w-xs mx-auto [text-wrap:balance]">
+            <p className="text-sm sm:text-[15px] text-[#9898A3] leading-relaxed max-w-xs mx-auto [text-wrap:balance]">
               Aynı şarkının aynı saniyesinde, gerçekten orada olanlarla.
             </p>
           </div>

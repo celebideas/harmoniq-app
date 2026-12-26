@@ -349,7 +349,7 @@ const QuietReactionStrip: React.FC<{ song: Song; senderName?: string }> = React.
             <div
               key={b.id}
               style={{ left: `${b.leftPct}%`, ['--drift-x' as string]: `${b.driftPx}px` }}
-              className="animate-reaction-burst absolute bottom-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1E1D1A]/95 border border-white/15 text-xs text-white whitespace-nowrap shadow-lg"
+              className="animate-reaction-burst absolute bottom-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#121216]/95 border border-white/15 text-xs text-white whitespace-nowrap shadow-lg"
             >
               {b.key === 'bolt' ? (
                 <Zap className="w-3 h-3 text-[var(--m3-tonal-primary,#D8EE78)] fill-[var(--m3-tonal-primary,#D8EE78)]" />
@@ -375,7 +375,7 @@ const QuietReactionStrip: React.FC<{ song: Song; senderName?: string }> = React.
               aria-pressed={hasTap}
               className={`m3e-tone-transition inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer active:scale-95 border ${
                 hasTap || activeBurstKey === item.key
-                  ? 'bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.16)] border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.36)] text-[#F6F5F1]'
+                  ? 'bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.16)] border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.36)] text-[#FFFFFF]'
                   : 'bg-white/[0.045] hover:bg-white/[0.09] border-white/[0.08] text-white/65 hover:text-white'
               }`}
             >
@@ -422,7 +422,7 @@ const MomentDropComposer: React.FC<{
                 className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition cursor-pointer shrink-0 ${
                   active
                     ? 'm3-tonal-cta shadow-sm'
-                    : 'bg-white/[0.04] hover:bg-white/[0.09] text-[#ABA79E] hover:text-[#F6F5F1] border border-white/[0.07]'
+                    : 'bg-white/[0.04] hover:bg-white/[0.09] text-[#9898A3] hover:text-[#FFFFFF] border border-white/[0.07]'
                 }`}
               >
                 {tag.label}
@@ -442,7 +442,7 @@ const MomentDropComposer: React.FC<{
           onChange={(e) => onChangeNoteText(e.target.value)}
           placeholder={`${formatTimeShort(activeSec)} anına bir saniye izi bırak...`}
           maxLength={160}
-          className="flex-1 min-w-0 h-10 px-3.5 rounded-full bg-[#121210]/65 border border-white/[0.10] focus:border-[var(--m3-tonal-primary,#D8EE78)] text-xs text-white placeholder:text-white/40 focus:outline-none transition"
+          className="flex-1 min-w-0 h-10 px-3.5 rounded-full bg-[#08080A]/65 border border-white/[0.10] focus:border-[var(--m3-tonal-primary,#D8EE78)] text-xs text-white placeholder:text-white/40 focus:outline-none transition"
         />
         <button
           type="submit"
@@ -837,10 +837,10 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
           </div>
 
           <div className="space-y-2.5 max-w-lg">
-            <h1 className="font-editorial text-3xl sm:text-5xl text-[#F6F5F1] leading-[1.08]">
+            <h1 className="font-editorial text-3xl sm:text-5xl text-[#FFFFFF] leading-[1.08]">
               Şarkıların Saniyelerinde Buluş
             </h1>
-            <p className="text-sm text-[#ABA79E] leading-relaxed">
+            <p className="text-sm text-[#9898A3] leading-relaxed">
               Bir parça seçip en vurucu saniyesine iz bırak, Bugünün Saniyesi’ni paylaş ya da küresel saatle akan canlı frekans odalarına katıl.
             </p>
           </div>
@@ -875,7 +875,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
         </section>
 
         <section aria-label="Hızlı Başlat" className="space-y-3.5">
-          <div className="text-xs uppercase tracking-[0.14em] text-[#ABA79E]/75 font-semibold text-center sm:text-left">
+          <div className="text-xs uppercase tracking-[0.14em] text-[#9898A3]/75 font-semibold text-center sm:text-left">
             Hemen Bir Parça Aç
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
@@ -889,7 +889,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                 }}
                 className="group text-left space-y-2 cursor-pointer"
               >
-                <div className="aspect-square rounded-[22px] overflow-hidden ring-1 ring-white/[0.10] group-hover:ring-white/30 bg-[#1E1D1A] shadow-[0_14px_34px_rgba(0,0,0,0.55)] transition">
+                <div className="aspect-square rounded-[22px] overflow-hidden ring-1 ring-white/[0.10] group-hover:ring-white/30 bg-[#121216] shadow-[0_14px_34px_rgba(0,0,0,0.55)] transition">
                   {track.coverUrl ? (
                     <img
                       src={track.coverUrl}
@@ -901,10 +901,10 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                   )}
                 </div>
                 <div className="px-0.5 min-w-0">
-                  <div className="text-xs font-semibold text-[#F6F5F1]/90 group-hover:text-white truncate">
+                  <div className="text-xs font-semibold text-[#FFFFFF]/90 group-hover:text-white truncate">
                     {track.title}
                   </div>
-                  <div className="text-[11px] text-[#ABA79E] truncate">{track.artist}</div>
+                  <div className="text-[11px] text-[#9898A3] truncate">{track.artist}</div>
                 </div>
               </button>
             ))}
@@ -921,10 +921,10 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
       {visibleMomentDrops.length === 0 ? (
         <div className="rounded-2xl bg-white/[0.025] border border-dashed border-white/[0.10] p-3.5 text-center space-y-2.5">
           <div className="space-y-1">
-            <p className="text-xs font-medium text-[#F6F5F1]/85">
+            <p className="text-xs font-medium text-[#FFFFFF]/85">
               Bu parçada henüz saniye izi yok.
             </p>
-            <p className="text-[11px] text-[#ABA79E] leading-relaxed">
+            <p className="text-[11px] text-[#9898A3] leading-relaxed">
               Tek dokunuşla bir başlangıç seç veya kendi notunu bırak:
             </p>
           </div>
@@ -944,7 +944,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                   setSelectedMood(starter.mood);
                   setCustomNoteText(starter.text);
                 }}
-                className="px-2.5 py-1 rounded-full bg-white/[0.05] hover:bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] border border-white/[0.09] hover:border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.35)] text-[11px] text-[#F6F5F1]/85 hover:text-[var(--m3-tonal-primary,#D8EE78)] transition cursor-pointer active:scale-95"
+                className="px-2.5 py-1 rounded-full bg-white/[0.05] hover:bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] border border-white/[0.09] hover:border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.35)] text-[11px] text-[#FFFFFF]/85 hover:text-[var(--m3-tonal-primary,#D8EE78)] transition cursor-pointer active:scale-95"
               >
                 {starter.text}
               </button>
@@ -971,15 +971,15 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                   <span className="m3e-tone-transition px-2 py-0.5 rounded-full text-[11px] tabular-nums font-bold bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.15)] text-[var(--m3-tonal-primary,#D8EE78)] shrink-0">
                     {formatTimeShort(drop.second)}
                   </span>
-                  <p className="text-[12.5px] text-[#F6F5F1]/90 group-hover:text-white leading-snug break-words">
+                  <p className="text-[12.5px] text-[#FFFFFF]/90 group-hover:text-white leading-snug break-words">
                     “{drop.text}”
                   </p>
                 </button>
               </div>
 
-              <div className="flex items-center justify-between gap-2 pl-0.5 text-[11px] text-[#ABA79E]">
+              <div className="flex items-center justify-between gap-2 pl-0.5 text-[11px] text-[#9898A3]">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="font-medium text-[#F6F5F1]/75 truncate">
+                  <span className="font-medium text-[#FFFFFF]/75 truncate">
                     {drop.authorName}
                   </span>
                   <span>·</span>
@@ -995,7 +995,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                     className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full transition cursor-pointer ${
                       drop.likedByMe
                         ? 'text-[var(--m3-tonal-primary,#D8EE78)] bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)]'
-                        : 'text-[#ABA79E] hover:text-white hover:bg-white/[0.06]'
+                        : 'text-[#9898A3] hover:text-white hover:bg-white/[0.06]'
                     }`}
                     aria-label="İzi beğen"
                   >
@@ -1010,7 +1010,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                   <button
                     type="button"
                     onClick={() => handleOpenCurrentMomentShare(drop, false)}
-                    className="p-1 rounded-full text-[#ABA79E] hover:text-white hover:bg-white/[0.06] transition cursor-pointer"
+                    className="p-1 rounded-full text-[#9898A3] hover:text-white hover:bg-white/[0.06] transition cursor-pointer"
                     title="Bu izi 9:16 Story kartı olarak paylaş"
                     aria-label="İzi kart olarak paylaş"
                   >
@@ -1021,7 +1021,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                     <button
                       type="button"
                       onClick={() => handleDeleteDrop(drop)}
-                      className="p-1 rounded-full text-[#ABA79E] hover:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer"
+                      className="p-1 rounded-full text-[#9898A3] hover:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer"
                       title="İzi sil"
                       aria-label="İzi sil"
                     >
@@ -1049,7 +1049,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
           <Sparkles className="w-3.5 h-3.5 text-[var(--m3-tonal-primary,#D8EE78)]" />
-          <h2 className="text-[13px] font-semibold text-[#F6F5F1] tracking-tight">
+          <h2 className="text-[13px] font-semibold text-[#FFFFFF] tracking-tight">
             Bugünün Saniyesi
           </h2>
         </div>
@@ -1062,13 +1062,13 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
       </div>
 
       {todayDailyDrop ? (
-        <div className="p-3 rounded-2xl bg-[#121210]/55 border border-white/[0.07] space-y-2">
+        <div className="p-3 rounded-2xl bg-[#08080A]/55 border border-white/[0.07] space-y-2">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <div className="text-xs font-semibold text-[#F6F5F1] truncate">
+              <div className="text-xs font-semibold text-[#FFFFFF] truncate">
                 {todayDailyDrop.title}
               </div>
-              <div className="text-[11px] text-[#ABA79E] truncate">
+              <div className="text-[11px] text-[#9898A3] truncate">
                 {todayDailyDrop.artist} ·{' '}
                 <span className="tabular-nums text-[var(--m3-tonal-primary,#D8EE78)] font-semibold">
                   {formatTimeShort(todayDailyDrop.second)}
@@ -1084,7 +1084,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
               <span>Paylaş</span>
             </button>
           </div>
-          <p className="text-[11.5px] italic text-[#F6F5F1]/80 line-clamp-2">
+          <p className="text-[11.5px] italic text-[#FFFFFF]/80 line-clamp-2">
             “{todayDailyDrop.note}”
           </p>
         </div>
@@ -1095,10 +1095,10 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
           className="w-full p-3 rounded-2xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.08] flex items-center justify-between gap-2.5 text-left transition cursor-pointer group"
         >
           <div className="min-w-0">
-            <div className="text-xs font-semibold text-[#F6F5F1]">
+            <div className="text-xs font-semibold text-[#FFFFFF]">
               Günün vurucu saniyesini sabitle
             </div>
-            <div className="text-[11px] text-[#ABA79E] truncate">
+            <div className="text-[11px] text-[#9898A3] truncate">
               {currentSong.title} · şu anki saniyeyi bugünün anı yap
             </div>
           </div>
@@ -1118,7 +1118,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
         className="pt-4 border-t border-white/[0.08] space-y-2.5"
       >
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-[13px] font-semibold text-[#F6F5F1] tracking-tight">
+          <h2 className="text-[13px] font-semibold text-[#FFFFFF] tracking-tight">
             Canlı Frekans
           </h2>
           {realStageUsers.length > 0 && onOpenRoomListeners && (
@@ -1128,7 +1128,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                 triggerHaptic(10);
                 onOpenRoomListeners();
               }}
-              className="text-[11px] text-[#ABA79E] hover:text-white transition cursor-pointer tabular-nums"
+              className="text-[11px] text-[#9898A3] hover:text-white transition cursor-pointer tabular-nums"
             >
               {realStageUsers.length} gerçek dinleyici
             </button>
@@ -1144,7 +1144,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                   onClick={() => onSelectUser(u)}
                   className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
                 >
-                  <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 ring-1 ring-emerald-400/50 bg-[#272522]">
+                  <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 ring-1 ring-emerald-400/50 bg-[#19191F]">
                     {u.avatarUrl ? (
                       <img
                         src={u.avatarUrl}
@@ -1160,10 +1160,10 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                     )}
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs font-semibold text-[#F6F5F1] truncate">
+                    <div className="text-xs font-semibold text-[#FFFFFF] truncate">
                       {u.name}
                     </div>
-                    <div className="text-[11px] text-[#ABA79E] truncate">
+                    <div className="text-[11px] text-[#9898A3] truncate">
                       {u.currentSong?.title || 'Aktif'} ·{' '}
                       <span className="tabular-nums">{formatTimeShort(u.currentSecond)}</span>
                     </div>
@@ -1188,7 +1188,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
           </div>
         ) : (
           <div className="flex items-center justify-between gap-2.5 p-3 rounded-2xl bg-white/[0.025] border border-white/[0.06]">
-            <p className="text-[11px] text-[#ABA79E] leading-relaxed">
+            <p className="text-[11px] text-[#9898A3] leading-relaxed">
               Herkesle aynı saniyede buluşmak için 6 canlı kürasyon odasından birine gir.
             </p>
             {onOpenCuratedRooms && (
@@ -1315,16 +1315,16 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
         </div>
       )}
 
-      {/* Active Curated Room Bar */}
+      {/* Active Curated Room Floating Studio Pill */}
       {activeCuratedRoom && !activeCoListen && (
-        <div className="mb-4 px-4 py-2 rounded-full ls-vinyl-glass flex items-center justify-between gap-2.5 max-w-2xl mx-auto lg:mx-0 w-full">
+        <div className="mb-4 px-3.5 py-1.5 rounded-full bg-white/[0.06] backdrop-blur-xl border border-white/[0.08] flex items-center justify-between gap-2 max-w-md lg:max-w-2xl mx-auto lg:mx-0 w-full">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="m3e-tone-transition w-1.5 h-1.5 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)] animate-pulse shrink-0" />
-            <span className="text-xs font-medium text-white/90 truncate">
-              Canlı Oda · <span className="font-semibold text-white">{activeCuratedRoom.title}</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.85)] shrink-0" />
+            <span className="font-mono text-[11px] uppercase tracking-wider text-white/90 truncate">
+              {activeCuratedRoom.title} · CANLI
             </span>
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1 shrink-0">
             {onSyncCuratedRoom && (
               <button
                 type="button"
@@ -1332,7 +1332,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                   triggerHaptic(12);
                   onSyncCuratedRoom();
                 }}
-                className="px-2.5 py-1 rounded-full ls-vinyl-join-btn text-[11px] font-medium cursor-pointer flex items-center gap-1"
+                className="px-2.5 py-1 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-[10.5px] font-semibold text-white cursor-pointer flex items-center gap-1 transition"
                 title="Küresel canlı saniyeye hizala"
               >
                 <RefreshCw className="w-3 h-3" />
@@ -1346,10 +1346,11 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                   triggerHaptic(12);
                   onLeaveCuratedRoom();
                 }}
-                className="px-2.5 py-1 rounded-full bg-white/[0.05] hover:bg-rose-500/20 hover:text-rose-200 text-[11px] text-white/60 cursor-pointer flex items-center gap-1"
+                className="w-6 h-6 rounded-full bg-white/[0.05] hover:bg-rose-500/20 hover:text-rose-200 text-white/60 cursor-pointer flex items-center justify-center transition"
+                aria-label="Odadan ayrıl"
+                title="Odadan ayrıl"
               >
                 <X className="w-3 h-3" />
-                <span>Ayrıl</span>
               </button>
             )}
           </div>
@@ -1357,84 +1358,44 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
       )}
 
       {/* =====================================================================
-          MOBILE VIEW (< lg)
+          MOBILE VIEW (< lg) — IMMERSIVE FULL-BLEED STUDIO STAGE + VINYL PEEK
          ===================================================================== */}
       {!isDesktop ? (
         <div className="flex flex-col items-center w-full">
-          <button
-            type="button"
-            onClick={() => {
-              triggerHaptic(12);
-              onOpenNowPlaying();
-            }}
-            className="relative w-[206px] h-[206px] sm:w-[238px] sm:h-[238px] rounded-[28px] overflow-hidden cursor-pointer active:scale-[0.98] transition-transform duration-200 ring-1 ring-white/[0.13] shadow-[0_28px_72px_-14px_rgba(0,0,0,0.88)] bg-[#1E1D1A] shrink-0"
-            title="Tam ekran oynatıcıyı aç"
-            aria-label={`${currentSong.title} tam ekran oynatıcıyı aç`}
-          >
-            {currentSong.coverUrl ? (
-              <img
-                src={currentSong.coverUrl}
-                alt={currentSong.album}
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
-                }}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <div className={`w-full h-full bg-gradient-to-tr ${currentSong.coverGradient}`} />
-            )}
-          </button>
-
-          <div className="w-full text-center mt-4 px-2 space-y-1.5">
-            <div onClick={onOpenNowPlaying} className="cursor-pointer">
-              <h1 className="font-editorial text-[26px] sm:text-[30px] text-[#F6F5F1] leading-[1.1] truncate">
-                {currentSong.title}
-              </h1>
-              <p className="text-[13.5px] text-[#ABA79E] mt-1 truncate">
-                {currentSong.artist}
-                {currentSong.album ? ` · ${currentSong.album}` : ''}
-              </p>
-            </div>
-
-            {realStageUsers.length > 0 && onOpenRoomListeners && (
-              <div className="flex items-center justify-center gap-2 pt-0.5 flex-wrap">
-                <button
-                  type="button"
-                  onClick={() => {
-                    triggerHaptic(10);
-                    onOpenRoomListeners();
+          {/* Square Album Sleeve + Signature Spinning Black Vinyl Disc Peek */}
+          <div className="relative flex items-center justify-center pr-11 sm:pr-12 mt-1">
+            <div
+              className="ls-vinyl-disc absolute top-1/2 -translate-y-1/2 right-0 w-[184px] h-[184px] sm:w-[208px] sm:h-[208px]"
+              data-playing={isPlaying ? 'true' : 'false'}
+              aria-hidden="true"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(12);
+                onOpenNowPlaying();
+              }}
+              className="relative z-10 w-[204px] h-[204px] sm:w-[230px] sm:h-[230px] rounded-[22px] overflow-hidden cursor-pointer active:scale-[0.98] transition-transform duration-200 ring-1 ring-white/[0.14] shadow-[0_28px_72px_-12px_rgba(0,0,0,0.9)] bg-[#111116] shrink-0"
+              title="Tam ekran oynatıcıyı aç"
+              aria-label={`${currentSong.title} tam ekran oynatıcıyı aç`}
+            >
+              {currentSong.coverUrl ? (
+                <img
+                  src={currentSong.coverUrl}
+                  alt={currentSong.album}
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/12 border border-emerald-400/25 text-[11px] font-semibold text-emerald-300 transition cursor-pointer"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                  <span className="tabular-nums">{realStageUsers.length} canlı</span>
-                </button>
-              </div>
-            )}
-
-            {!currentSong.youtubeVideoId && Boolean(currentSong.audioUrl) && !externalSyncSource && (
-              <div className="pt-1 flex items-center justify-center flex-wrap gap-1.5 text-[11px] text-[#ABA79E]">
-                <span className="px-2 py-0.5 rounded-full bg-amber-400/10 border border-amber-300/25 text-amber-200 font-medium">
-                  30 sn önizleme
-                </span>
-                <span>· Tam parça:</span>
-                {companionLinks.slice(0, 2).map((link) => (
-                  <a
-                    key={link.id}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[var(--m3-tonal-primary,#D8EE78)] hover:underline font-semibold inline-flex items-center gap-0.5"
-                  >
-                    <span>{link.shortLabel}</span>
-                    <ExternalLink className="w-2.5 h-2.5" />
-                  </a>
-                ))}
-              </div>
-            )}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className={`w-full h-full bg-gradient-to-tr ${currentSong.coverGradient}`} />
+              )}
+            </button>
           </div>
 
-          <div className="w-full mt-2.5">
+          {/* Vertical Studio Audio Waveform Directly Below Album Cover */}
+          <div className="w-full mt-4">
             <TimelineTrack
               song={currentSong}
               users={realStageUsers}
@@ -1452,11 +1413,81 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
             />
           </div>
 
-          {/* M3E Connected Media Controls */}
+          {/* Editorial Song Title + Subtitle + Floating Saniye İzi Quote Pill */}
+          <div className="w-full text-center mt-2.5 px-2 space-y-2">
+            <div onClick={onOpenNowPlaying} className="cursor-pointer">
+              <h1 className="font-editorial text-[26px] sm:text-[30px] text-white leading-[1.08] tracking-[-0.03em] truncate">
+                {currentSong.title}
+              </h1>
+              <p className="text-[13.5px] text-[#9898A3] mt-1 truncate">
+                {currentSong.artist}
+                {activeCuratedRoom ? ` · ${activeCuratedRoom.title}` : currentSong.album ? ` · ${currentSong.album}` : ''}
+              </p>
+            </div>
+
+            {/* Floating Frosted Saniye İzi Highlight Pill (When drops exist) */}
+            {visibleMomentDrops.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  const featuredDrop = visibleMomentDrops[0];
+                  triggerHaptic(12);
+                  onSeekSecond?.(featuredDrop.second);
+                  setIsMobileMemoriesOpen(true);
+                }}
+                className="mx-auto max-w-full inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.07] hover:bg-white/[0.12] backdrop-blur-xl border border-white/[0.10] text-xs text-white/90 transition cursor-pointer active:scale-95"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-white/80 shrink-0" />
+                <span className="font-mono text-[11px] text-white/75 shrink-0">
+                  {formatTimeShort(visibleMomentDrops[0].second)}
+                </span>
+                <span className="truncate">· {visibleMomentDrops[0].text}</span>
+              </button>
+            )}
+
+            {realStageUsers.length > 0 && onOpenRoomListeners && (
+              <div className="flex items-center justify-center gap-2 pt-0.5 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic(10);
+                    onOpenRoomListeners();
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/12 border border-emerald-400/25 text-[11px] font-mono font-semibold text-emerald-300 transition cursor-pointer"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <span>{realStageUsers.length} canlı</span>
+                </button>
+              </div>
+            )}
+
+            {!currentSong.youtubeVideoId && Boolean(currentSong.audioUrl) && !externalSyncSource && (
+              <div className="pt-0.5 flex items-center justify-center flex-wrap gap-1.5 text-[11px] text-[#9898A3]">
+                <span className="px-2 py-0.5 rounded-full bg-amber-400/10 border border-amber-300/20 text-amber-200 font-medium">
+                  30 sn önizleme
+                </span>
+                <span>· Tam parça:</span>
+                {companionLinks.slice(0, 2).map((link) => (
+                  <a
+                    key={link.id}
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-white hover:underline font-semibold inline-flex items-center gap-0.5"
+                  >
+                    <span>{link.shortLabel}</span>
+                    <ExternalLink className="w-2.5 h-2.5" />
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Open Airy Pure-White Studio Media Controls */}
           <div
             role="group"
             aria-label="Medya oynatma kontrolleri"
-            className="mt-3.5 w-full flex items-center justify-center gap-[3px]"
+            className="mt-4 w-full flex items-center justify-center gap-3.5 sm:gap-5"
           >
             <button
               type="button"
@@ -1464,12 +1495,14 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                 triggerHaptic(14);
                 onToggleFavorite?.(currentSong);
               }}
-              className={`m3e-connected-btn m3e-tone-transition h-[50px] w-[48px] rounded-l-[24px] rounded-r-[8px] flex items-center justify-center cursor-pointer ${
-                isFavorite ? '!text-[var(--m3-tonal-primary,#D8EE78)]' : ''
+              className={`w-11 h-11 rounded-full flex items-center justify-center cursor-pointer active:scale-90 transition ${
+                isFavorite
+                  ? 'bg-white/15 text-rose-400'
+                  : 'text-white/75 hover:text-white hover:bg-white/[0.08]'
               }`}
               aria-label={isFavorite ? 'Favorilerden çıkar' : 'Favorilere ekle'}
             >
-              <Heart className={`w-[18px] h-[18px] ${isFavorite ? 'fill-current' : ''}`} strokeWidth={1.85} />
+              <Heart className={`w-5 h-5 ${isFavorite ? 'fill-current' : ''}`} strokeWidth={1.85} />
             </button>
 
             <button
@@ -1478,26 +1511,23 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                 triggerHaptic(14);
                 onPrevSong?.();
               }}
-              className="m3e-connected-btn h-[50px] w-[50px] rounded-[8px] flex items-center justify-center cursor-pointer"
+              className="w-11 h-11 rounded-full flex items-center justify-center text-white/90 hover:text-white hover:bg-white/[0.08] cursor-pointer active:scale-90 transition"
               aria-label="Önceki şarkı"
             >
-              <SkipBack className="w-5 h-5 fill-current" strokeWidth={1.65} />
+              <SkipBack className="w-[22px] h-[22px] fill-current" strokeWidth={1.65} />
             </button>
 
-            <div className="mx-1">
-              <MorphPlayButton
-                size="lg"
-                isPlaying={isPlaying}
-                isLoading={isAudioLoading}
-                onClick={() => {
-                  triggerHaptic(20);
-                  onTogglePlay();
-                }}
-                className="!w-[76px] !h-[58px]"
-                ariaLabel={isPlaying ? 'Şarkıyı duraklat' : 'Şarkıyı oynat'}
-                title={isPlaying ? 'Duraklat' : 'Oynat'}
-              />
-            </div>
+            <MorphPlayButton
+              size="xl"
+              isPlaying={isPlaying}
+              isLoading={isAudioLoading}
+              onClick={() => {
+                triggerHaptic(20);
+                onTogglePlay();
+              }}
+              ariaLabel={isPlaying ? 'Şarkıyı duraklat' : 'Şarkıyı oynat'}
+              title={isPlaying ? 'Duraklat' : 'Oynat'}
+            />
 
             <button
               type="button"
@@ -1505,25 +1535,25 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                 triggerHaptic(14);
                 onNextSong?.();
               }}
-              className="m3e-connected-btn h-[50px] w-[50px] rounded-[8px] flex items-center justify-center cursor-pointer"
+              className="w-11 h-11 rounded-full flex items-center justify-center text-white/90 hover:text-white hover:bg-white/[0.08] cursor-pointer active:scale-90 transition"
               aria-label="Sonraki şarkı"
             >
-              <SkipForward className="w-5 h-5 fill-current" strokeWidth={1.65} />
+              <SkipForward className="w-[22px] h-[22px] fill-current" strokeWidth={1.65} />
             </button>
 
             <button
               type="button"
               onClick={() => handleOpenCurrentMomentShare(undefined, false)}
-              className="m3e-connected-btn h-[50px] w-[48px] rounded-l-[8px] rounded-r-[24px] flex items-center justify-center cursor-pointer"
+              className="w-11 h-11 rounded-full flex items-center justify-center text-white/75 hover:text-white hover:bg-white/[0.08] cursor-pointer active:scale-90 transition"
               title="An Kartı Paylaş"
               aria-label="An Kartı Paylaş"
             >
-              <Share2 className="w-[17px] h-[17px]" strokeWidth={1.85} />
+              <Share2 className="w-[19px] h-[19px]" strokeWidth={1.85} />
             </button>
           </div>
 
           {/* Always-Accessible Live Reactions + Klip Strip (Outside Accordion) */}
-          <div className="mt-3 w-full flex items-center justify-between gap-2 px-1">
+          <div className="mt-4 w-full flex items-center justify-center gap-2.5 flex-wrap px-1">
             <QuietReactionStrip song={currentSong} senderName={authorName} />
             {currentSong.youtubeVideoId && (
               <button
@@ -1532,10 +1562,10 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                   triggerHaptic(12);
                   setShowKlipMode((prev) => !prev);
                 }}
-                className={`px-3 py-1.5 rounded-full text-[11px] font-semibold cursor-pointer flex items-center gap-1.5 transition shrink-0 ${
+                className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold cursor-pointer flex items-center gap-1.5 transition shrink-0 ${
                   showKlipMode
-                    ? 'm3-tonal-cta shadow-sm'
-                    : 'ls-vinyl-join-btn text-[#F6F5F1]'
+                    ? 'm3-tonal-cta'
+                    : 'ls-vinyl-join-btn text-white'
                 }`}
               >
                 <Video className="w-3.5 h-3.5" />
@@ -1548,7 +1578,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
           <section
             ref={mobileMemoriesRef}
             aria-label="Saniye İzleri"
-            className="mt-3.5 w-full rounded-[26px] ls-vinyl-glass p-4 space-y-3.5 scroll-mb-36"
+            className="mt-4 w-full rounded-[26px] ls-vinyl-glass p-4 space-y-3.5 scroll-mb-36"
           >
             <button
               type="button"
@@ -1560,15 +1590,15 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
               aria-expanded={isMobileMemoriesOpen}
             >
               <div className="flex items-center gap-2">
-                <h2 className="text-[14px] font-semibold text-[#F6F5F1] tracking-tight">
+                <h2 className="text-[14px] font-semibold text-white tracking-tight">
                   Saniye İzleri
                 </h2>
-                <span className="m3e-tone-transition px-2 py-0.5 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] text-[var(--m3-tonal-primary,#D8EE78)] text-[11px] font-semibold tabular-nums">
+                <span className="px-2 py-0.5 rounded-full bg-white/[0.09] text-white text-[11px] font-mono font-semibold">
                   {visibleMomentDrops.length} iz
                 </span>
               </div>
               <ChevronDown
-                className={`w-4 h-4 text-[#ABA79E] transition-transform duration-200 ${
+                className={`w-4 h-4 text-[#9898A3] transition-transform duration-200 ${
                   isMobileMemoriesOpen ? 'rotate-180' : ''
                 }`}
               />
@@ -1604,7 +1634,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-[11px] text-[#ABA79E] hover:text-[#F6F5F1] transition"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.09] text-[11px] text-[#9898A3] hover:text-white transition"
               >
                 <span>{link.label}</span>
                 <ExternalLink className="w-2.5 h-2.5 opacity-70" />
@@ -1614,7 +1644,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
         </div>
       ) : (
         /* =====================================================================
-            DESKTOP VIEW (>= lg): OLGUN KİNETİK M3E STAGE + SANİYE İZLERİ CORE
+            DESKTOP VIEW (>= lg): OBSIDIAN STUDIO STAGE + VINYL PEEK
            ===================================================================== */
         <div className="grid grid-cols-12 gap-9 xl:gap-12 items-start flex-1">
           {/* LEFT / CENTER (8 cols): EXPRESSIVE BORDERLESS STAGE */}
@@ -1623,38 +1653,45 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
             className="col-span-8 flex flex-col justify-center min-w-0 py-4"
           >
             <div className="flex items-center gap-7 xl:gap-9">
-              <button
-                type="button"
-                onClick={() => {
-                  triggerHaptic(12);
-                  onOpenNowPlaying();
-                }}
-                className="relative w-[206px] h-[206px] xl:w-[236px] xl:h-[236px] rounded-[28px] overflow-hidden shrink-0 cursor-pointer active:scale-[0.98] transition-transform duration-200 ring-1 ring-white/[0.13] shadow-[0_32px_80px_-14px_rgba(0,0,0,0.88)] bg-[#1E1D1A] group/cover"
-                title="Tam ekran oynatıcıyı aç"
-                aria-label={`${currentSong.title} tam ekran oynatıcıyı aç`}
-              >
-                {currentSong.coverUrl ? (
-                  <img
-                    src={currentSong.coverUrl}
-                    alt={currentSong.album}
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none';
-                    }}
-                    className="w-full h-full object-cover group-hover/cover:scale-[1.03] transition-transform duration-500"
-                  />
-                ) : (
-                  <div className={`w-full h-full bg-gradient-to-tr ${currentSong.coverGradient}`} />
-                )}
-              </button>
+              <div className="relative shrink-0 pr-10 xl:pr-12">
+                <div
+                  className="ls-vinyl-disc absolute top-1/2 -translate-y-1/2 right-0 w-[188px] h-[188px] xl:w-[216px] xl:h-[216px]"
+                  data-playing={isPlaying ? 'true' : 'false'}
+                  aria-hidden="true"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic(12);
+                    onOpenNowPlaying();
+                  }}
+                  className="relative z-10 w-[206px] h-[206px] xl:w-[236px] xl:h-[236px] rounded-[24px] overflow-hidden shrink-0 cursor-pointer active:scale-[0.98] transition-transform duration-200 ring-1 ring-white/[0.14] shadow-[0_32px_80px_-14px_rgba(0,0,0,0.9)] bg-[#111116] group/cover"
+                  title="Tam ekran oynatıcıyı aç"
+                  aria-label={`${currentSong.title} tam ekran oynatıcıyı aç`}
+                >
+                  {currentSong.coverUrl ? (
+                    <img
+                      src={currentSong.coverUrl}
+                      alt={currentSong.album}
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
+                      className="w-full h-full object-cover group-hover/cover:scale-[1.03] transition-transform duration-500"
+                    />
+                  ) : (
+                    <div className={`w-full h-full bg-gradient-to-tr ${currentSong.coverGradient}`} />
+                  )}
+                </button>
+              </div>
 
               <div className="min-w-0 flex-1 space-y-2">
                 {/* Honest Status Pill + Share Card CTA */}
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1E1D1A]/85 border border-white/[0.09] text-[11px] font-medium text-[#F6F5F1]/85">
-                    <span className="m3e-tone-transition w-1.5 h-1.5 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)]" />
-                    <span className="tabular-nums">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.06] text-[11px] font-mono text-white/85">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                    <span>
                       {realStageUsers.length > 0
-                        ? `${realStageUsers.length} kişi canlı · ${visibleMomentDrops.length} saniye izi`
+                        ? `${realStageUsers.length} kişi canlı · ${visibleMomentDrops.length} iz`
                         : `${visibleMomentDrops.length} saniye izi`}
                     </span>
                   </span>
@@ -1662,27 +1699,27 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                   <button
                     type="button"
                     onClick={() => handleOpenCurrentMomentShare(undefined, false)}
-                    className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/[0.05] hover:bg-white/[0.11] border border-white/[0.10] text-[11px] font-semibold text-[#F6F5F1] transition cursor-pointer active:scale-95"
+                    className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/[0.06] hover:bg-white/[0.13] text-[11px] font-semibold text-white transition cursor-pointer active:scale-95"
                   >
-                    <Share2 className="w-3 h-3 text-[var(--m3-tonal-primary,#D8EE78)]" />
+                    <Share2 className="w-3 h-3 text-white/80" />
                     <span>An Kartı Paylaş</span>
                   </button>
                 </div>
 
                 <h1
                   onClick={onOpenNowPlaying}
-                  className="font-editorial text-4xl xl:text-[50px] text-[#F6F5F1] leading-[1.06] line-clamp-2 cursor-pointer hover:opacity-90 transition"
+                  className="font-editorial text-4xl xl:text-[50px] text-[#FFFFFF] leading-[1.06] line-clamp-2 cursor-pointer hover:opacity-90 transition"
                 >
                   {currentSong.title}
                 </h1>
 
-                <p className="text-base text-[#ABA79E] truncate">
+                <p className="text-base text-[#9898A3] truncate">
                   {currentSong.artist}
                   {currentSong.album ? ` · ${currentSong.album}` : ''}
                 </p>
 
                 {!currentSong.youtubeVideoId && Boolean(currentSong.audioUrl) && !externalSyncSource && (
-                  <div className="pt-1 flex items-center flex-wrap gap-2 text-xs text-[#ABA79E]">
+                  <div className="pt-1 flex items-center flex-wrap gap-2 text-xs text-[#9898A3]">
                     <span className="px-2.5 py-0.5 rounded-full bg-amber-400/10 border border-amber-300/25 text-amber-200 font-medium">
                       30 sn önizleme
                     </span>
@@ -1865,7 +1902,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.035] hover:bg-white/[0.09] border border-white/[0.07] text-[11px] font-medium text-[#ABA79E] hover:text-[#F6F5F1] transition"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.035] hover:bg-white/[0.09] border border-white/[0.07] text-[11px] font-medium text-[#9898A3] hover:text-[#FFFFFF] transition"
                     >
                       <span>{link.shortLabel}</span>
                       <ExternalLink className="w-2.5 h-2.5 opacity-65" />
@@ -1874,10 +1911,10 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 text-xs text-[#ABA79E] min-w-0">
+              <div className="flex items-center gap-3 text-xs text-[#9898A3] min-w-0">
                 {nextRadioSong && (
                   <span className="truncate max-w-[190px]">
-                    Sıradaki: <span className="text-[#F6F5F1]/85">{nextRadioSong.title}</span>
+                    Sıradaki: <span className="text-[#FFFFFF]/85">{nextRadioSong.title}</span>
                   </span>
                 )}
                 <button
@@ -1957,10 +1994,10 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
               {/* Section A: Saniye İzleri (Async Moment Drops Core) */}
               <section aria-label="Saniye İzleri" className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-[15px] font-semibold text-[#F6F5F1] tracking-tight">
+                  <h2 className="text-[15px] font-semibold text-[#FFFFFF] tracking-tight">
                     Saniye İzleri
                   </h2>
-                  <span className="text-[11px] text-[#ABA79E] tabular-nums">
+                  <span className="text-[11px] text-[#9898A3] tabular-nums">
                     {visibleMomentDrops.length} anı
                   </span>
                 </div>

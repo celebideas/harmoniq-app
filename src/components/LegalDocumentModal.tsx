@@ -45,10 +45,10 @@ export const LegalDocumentModal: React.FC<Props> = ({ docType, onChangeDocType, 
               {isPrivacy ? <Shield className="w-4 h-4" /> : <FileText className="w-4 h-4" />}
             </span>
             <div className="min-w-0">
-              <h2 className="text-[13.5px] sm:text-sm font-bold text-[#F6F5F1] leading-tight">
+              <h2 className="text-[13.5px] sm:text-sm font-bold text-[#FFFFFF] leading-tight">
                 {isPrivacy ? 'Gizlilik Politikası' : 'Kullanım Koşulları'}
               </h2>
-              <p className="text-[11px] text-[#ABA79E]">KVKK &amp; Güncel Metin · Aralık 2026</p>
+              <p className="text-[11px] text-[#9898A3]">KVKK &amp; Güncel Metin · Aralık 2026</p>
             </div>
           </div>
 
@@ -57,7 +57,7 @@ export const LegalDocumentModal: React.FC<Props> = ({ docType, onChangeDocType, 
               href={externalHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="h-8 px-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[11px] font-semibold text-[#F6F5F1] inline-flex items-center justify-center gap-1 transition"
+              className="h-8 px-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[11px] font-semibold text-[#FFFFFF] inline-flex items-center justify-center gap-1 transition"
               title="Yeni sekmede tam sayfa aç"
               aria-label="Tam sayfada aç"
             >
@@ -70,7 +70,7 @@ export const LegalDocumentModal: React.FC<Props> = ({ docType, onChangeDocType, 
                 triggerHaptic(10);
                 onClose();
               }}
-              className="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#ABA79E] hover:text-white flex items-center justify-center transition cursor-pointer"
+              className="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#9898A3] hover:text-white flex items-center justify-center transition cursor-pointer"
               aria-label="Kapat"
             >
               <X className="w-4 h-4" />
@@ -90,7 +90,7 @@ export const LegalDocumentModal: React.FC<Props> = ({ docType, onChangeDocType, 
               className={`px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
                 isPrivacy
                   ? 'm3-tonal-cta shadow-sm'
-                  : 'bg-white/[0.05] text-[#ABA79E] hover:text-[#F6F5F1]'
+                  : 'bg-white/[0.05] text-[#9898A3] hover:text-[#FFFFFF]'
               }`}
             >
               Gizlilik Politikası
@@ -104,7 +104,7 @@ export const LegalDocumentModal: React.FC<Props> = ({ docType, onChangeDocType, 
               className={`px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
                 !isPrivacy
                   ? 'm3-tonal-cta shadow-sm'
-                  : 'bg-white/[0.05] text-[#ABA79E] hover:text-[#F6F5F1]'
+                  : 'bg-white/[0.05] text-[#9898A3] hover:text-[#FFFFFF]'
               }`}
             >
               Kullanım Koşulları
@@ -117,7 +117,7 @@ export const LegalDocumentModal: React.FC<Props> = ({ docType, onChangeDocType, 
           {isPrivacy ? (
             <>
               <section className="space-y-1.5">
-                <h3 className="text-[13px] font-bold text-[#F6F5F1]">1. Temel Gizlilik İlkemiz</h3>
+                <h3 className="text-[13px] font-bold text-[#FFFFFF]">1. Temel Gizlilik İlkemiz</h3>
                 <p>
                   Lisphere gereksiz kişisel veri toplamaz ve verilerinizi üçüncü taraf reklam
                   ağlarına satmaz. Görünürlük modunuz (Herkese Açık, Sadece Arkadaşlar veya Hayalet
@@ -126,20 +126,20 @@ export const LegalDocumentModal: React.FC<Props> = ({ docType, onChangeDocType, 
               </section>
 
               <section className="space-y-1.5">
-                <h3 className="text-[13px] font-bold text-[#F6F5F1]">2. İşlenen Veriler</h3>
+                <h3 className="text-[13px] font-bold text-[#FFFFFF]">2. İşlenen Veriler</h3>
                 <ul className="list-disc pl-4 space-y-1">
                   <li>
-                    <strong className="text-[#F6F5F1]">Hesap Bilgileri:</strong> Google veya e-posta
+                    <strong className="text-[#FFFFFF]">Hesap Bilgileri:</strong> Google veya e-posta
                     girişi sırasında Firebase Authentication üzerinden ad, e-posta ve profil
                     fotoğrafı yalnızca oturum ve bulut senkronizasyonu için işlenir.
                   </li>
                   <li>
-                    <strong className="text-[#F6F5F1]">Sosyal &amp; Müzik İzleri:</strong>{' '}
+                    <strong className="text-[#FFFFFF]">Sosyal &amp; Müzik İzleri:</strong>{' '}
                     Paylaştığınız Saniye İzleri, Bugünün Saniyesi kayıtları, arkadaşlık istekleri ve
                     sohbet mesajları Cloud Firestore’da saklanır.
                   </li>
                   <li>
-                    <strong className="text-[#F6F5F1]">Yerel Cihaz Verileri:</strong> Dinleme
+                    <strong className="text-[#FFFFFF]">Yerel Cihaz Verileri:</strong> Dinleme
                     istatistikleri, favoriler, tema tercihi ve engellenenler listesi cihazınızın
                     yerel depolama alanında tutulur.
                   </li>
@@ -147,7 +147,7 @@ export const LegalDocumentModal: React.FC<Props> = ({ docType, onChangeDocType, 
               </section>
 
               <section className="space-y-1.5">
-                <h3 className="text-[13px] font-bold text-[#F6F5F1]">
+                <h3 className="text-[13px] font-bold text-[#FFFFFF]">
                   3. Konum Politikası (GPS Takibi Yoktur)
                 </h3>
                 <p>
@@ -157,12 +157,12 @@ export const LegalDocumentModal: React.FC<Props> = ({ docType, onChangeDocType, 
               </section>
 
               <section className="space-y-1.5">
-                <h3 className="text-[13px] font-bold text-[#F6F5F1]">
+                <h3 className="text-[13px] font-bold text-[#FFFFFF]">
                   4. KVKK Hakları &amp; Kalıcı Hesap Silme
                 </h3>
                 <p>
                   6698 sayılı KVKK m. 11 kapsamındaki haklarınıza ek olarak, dilediğiniz zaman{' '}
-                  <strong className="text-[#F6F5F1]">
+                  <strong className="text-[#FFFFFF]">
                     Ayarlar → Hesap &amp; Gizlilik → Hesabımı ve Tüm Verilerimi Kalıcı Olarak Sil
                   </strong>{' '}
                   butonuyla tüm bulut kayıtlarınızı (profil, Saniye İzleri, Bugünün Saniyesi) ve
@@ -173,7 +173,7 @@ export const LegalDocumentModal: React.FC<Props> = ({ docType, onChangeDocType, 
           ) : (
             <>
               <section className="space-y-1.5">
-                <h3 className="text-[13px] font-bold text-[#F6F5F1]">1. Hizmetin Kapsamı</h3>
+                <h3 className="text-[13px] font-bold text-[#FFFFFF]">1. Hizmetin Kapsamı</h3>
                 <p>
                   Lisphere; şarkıların belirli saniyelerinde müzik anıları paylaşmanıza, canlı
                   kürasyon odalarında eşzamanlı dinlemenize ve müzik zevkine dayalı sohbetler
@@ -182,7 +182,7 @@ export const LegalDocumentModal: React.FC<Props> = ({ docType, onChangeDocType, 
               </section>
 
               <section className="space-y-1.5">
-                <h3 className="text-[13px] font-bold text-[#F6F5F1]">
+                <h3 className="text-[13px] font-bold text-[#FFFFFF]">
                   2. Topluluk Kuralları (Sıfır Tolerans)
                 </h3>
                 <ul className="list-disc pl-4 space-y-1">
@@ -196,7 +196,7 @@ export const LegalDocumentModal: React.FC<Props> = ({ docType, onChangeDocType, 
               </section>
 
               <section className="space-y-1.5">
-                <h3 className="text-[13px] font-bold text-[#F6F5F1]">
+                <h3 className="text-[13px] font-bold text-[#FFFFFF]">
                   3. Müzik Kaynakları &amp; Üçüncü Taraf Bağlantıları
                 </h3>
                 <p>
@@ -207,10 +207,10 @@ export const LegalDocumentModal: React.FC<Props> = ({ docType, onChangeDocType, 
               </section>
 
               <section className="space-y-1.5">
-                <h3 className="text-[13px] font-bold text-[#F6F5F1]">4. Hesap ve İletişim</h3>
+                <h3 className="text-[13px] font-bold text-[#FFFFFF]">4. Hesap ve İletişim</h3>
                 <p>
                   Topluluk kurallarını ihlal eden hesaplar kısıtlanabilir. Sorularınız ve destek
-                  talepleriniz için <strong className="text-[#F6F5F1]">destek@lisphere.app</strong>{' '}
+                  talepleriniz için <strong className="text-[#FFFFFF]">destek@lisphere.app</strong>{' '}
                   adresinden bize ulaşabilirsiniz.
                 </p>
               </section>

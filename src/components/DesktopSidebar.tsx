@@ -63,30 +63,27 @@ export const DesktopSidebar: React.FC<Props> = React.memo(({
   return (
     <aside
       aria-label="Masaüstü Navigasyon"
-      className="hidden lg:flex flex-col fixed left-4 top-4 bottom-[96px] w-[216px] z-30 rounded-[24px] ls-vinyl-glass px-4 py-5 select-none justify-between text-[#F6F5F1]"
+      className="hidden lg:flex flex-col fixed left-4 top-4 bottom-[96px] w-[216px] z-30 rounded-[26px] ls-vinyl-glass px-4 py-5 select-none justify-between text-white"
     >
-      {/* TOP: Quiet Lisphere Brand + Translucent Active Champagne Nav (Matches yon1_masaustu_sahne) */}
+      {/* TOP: Crisp White Lisphere Brand + Obsidian Studio Nav */}
       <div className="space-y-4">
         <button
           type="button"
           onClick={() => {
             triggerHaptic(10);
-            onSelectTab('lounge');
+            onSelectTab('rooms');
           }}
           className="w-full flex items-center gap-2.5 px-2 py-1 rounded-xl cursor-pointer active:scale-[0.97] transition-transform duration-150 text-left"
         >
-          <span
-            className="m3e-tone-transition w-7 h-7 flex items-center justify-center shrink-0"
-            style={{ color: 'var(--m3-tonal-primary, #D8EE78)' }}
-          >
+          <span className="w-7 h-7 flex items-center justify-center shrink-0 text-white">
             <LisphereLogo className="w-6 h-6" />
           </span>
-          <span className="text-[18px] font-semibold tracking-tight text-[#F6F5F1] leading-none">
+          <span className="text-[18px] font-bold tracking-[-0.03em] text-white leading-none">
             Lisphere
           </span>
         </button>
 
-        <div className="border-t border-white/[0.07]" />
+        <div className="border-t border-white/[0.06]" />
 
         <nav className="space-y-1.5" aria-label="Ana Bölümler">
           {navItems.map((item) => {
@@ -100,10 +97,10 @@ export const DesktopSidebar: React.FC<Props> = React.memo(({
                   onSelectTab(item.id);
                 }}
                 aria-current={isActive ? 'page' : undefined}
-                className={`m3e-tone-transition w-full px-3.5 py-2.5 rounded-full text-sm flex items-center justify-between gap-3 active:scale-[0.97] cursor-pointer border ${
+                className={`w-full px-3.5 py-2.5 rounded-full text-sm flex items-center justify-between gap-3 active:scale-[0.97] cursor-pointer transition ${
                   isActive
-                    ? 'bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.15)] border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.32)] text-[var(--m3-tonal-primary,#D8EE78)] font-semibold'
-                    : 'text-[#ABA79E] hover:text-white hover:bg-white/[0.045] font-medium border-transparent'
+                    ? 'bg-white text-[#08080A] font-semibold shadow-sm'
+                    : 'text-[#9898A3] hover:text-white hover:bg-white/[0.06] font-medium'
                 }`}
               >
                 <span className="flex items-center gap-3 min-w-0">
@@ -112,7 +109,11 @@ export const DesktopSidebar: React.FC<Props> = React.memo(({
                 </span>
 
                 {item.badge !== undefined && (
-                  <span className="m3e-tone-transition px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums shrink-0 bg-[var(--m3-tonal-primary,#D8EE78)] text-[#161B06]">
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums shrink-0 ${
+                      isActive ? 'bg-[#08080A] text-white' : 'bg-white text-[#08080A]'
+                    }`}
+                  >
                     {item.badge}
                   </span>
                 )}
@@ -122,8 +123,8 @@ export const DesktopSidebar: React.FC<Props> = React.memo(({
         </nav>
       </div>
 
-      {/* BOTTOM: Quiet APK Trigger + Minimal User Row with Dynamic Active Dot */}
-      <div className="space-y-2.5 pt-4 border-t border-white/[0.07]">
+      {/* BOTTOM: Quiet APK Trigger + Minimal User Row */}
+      <div className="space-y-2.5 pt-4 border-t border-white/[0.06]">
         {onOpenInstallModal && (
           <button
             type="button"
@@ -131,7 +132,7 @@ export const DesktopSidebar: React.FC<Props> = React.memo(({
               triggerHaptic(10);
               onOpenInstallModal();
             }}
-            className="w-full px-3 py-2 rounded-xl text-[#ABA79E] hover:text-white hover:bg-white/[0.045] flex items-center gap-2.5 text-xs font-medium transition cursor-pointer"
+            className="w-full px-3 py-2 rounded-full text-[#9898A3] hover:text-white hover:bg-white/[0.06] flex items-center gap-2.5 text-xs font-medium transition cursor-pointer"
           >
             <Smartphone className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
             <span className="truncate">Mobil / APK</span>
@@ -149,10 +150,10 @@ export const DesktopSidebar: React.FC<Props> = React.memo(({
             }
           }}
           title="Ayarlar & Hesap"
-          className="w-full px-2 py-1.5 rounded-xl hover:bg-white/[0.045] flex items-center justify-between gap-2.5 text-left active:scale-[0.98] transition cursor-pointer group"
+          className="w-full px-2 py-1.5 rounded-full hover:bg-white/[0.06] flex items-center justify-between gap-2.5 text-left active:scale-[0.98] transition cursor-pointer group"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 ring-1 ring-white/20 bg-[#272522]">
+            <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 bg-[#18181D]">
               {userProfile.avatarUrl ? (
                 <img
                   src={userProfile.avatarUrl}
@@ -165,18 +166,14 @@ export const DesktopSidebar: React.FC<Props> = React.memo(({
                 </div>
               )}
             </div>
-            <span className="text-[13px] font-medium text-[#F6F5F1]/85 group-hover:text-white truncate">
+            <span className="text-[13px] font-medium text-white/85 group-hover:text-white truncate">
               {(userProfile.youtubeAccount?.name || userProfile.name).split(' ')[0]}
             </span>
           </div>
 
           <span
             aria-hidden="true"
-            className="m3e-tone-transition w-2 h-2 rounded-full shrink-0"
-            style={{
-              backgroundColor: 'var(--m3-tonal-primary, #D8EE78)',
-              boxShadow: '0 0 8px rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.72)',
-            }}
+            className="w-2 h-2 rounded-full shrink-0 bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]"
           />
         </button>
       </div>

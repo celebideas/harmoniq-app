@@ -7,38 +7,38 @@
     --font-heading: 'Roboto Flex', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     --font-display: 'Roboto Flex', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-editorial: 'Roboto Flex', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --font-mono: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-    /* Olgun Kinetik M3E — Warm Espresso Obsidian & Refined Citrus-Gold Anchor */
-    --bg-primary: #121210;
-    --bg-card: #1E1D1A;
-    --bg-elevated: #272522;
-    --text-primary: #F6F5F1;
-    --text-secondary: #ABA79E;
-    --border-subtle: rgba(255, 255, 255, 0.09);
+    /* Lisphere Obsidian Studio × Vinyl Index */
+    --bg-primary: #08080A;
+    --bg-card: #111115;
+    --bg-elevated: #18181D;
+    --text-primary: #FFFFFF;
+    --text-secondary: #9898A3;
+    --border-subtle: rgba(255, 255, 255, 0.065);
 
-    /* Semantic Live & Signature Brand Anchor */
+    /* Semantic Live & Ambient Anchor */
     --semantic-live: #22C55E;
-    --semantic-warm: #D8EE78;
+    --semantic-warm: #FFFFFF;
 
-    /* Primary Dynamic / Citrus-Gold Action Accent */
+    /* Primary Dynamic Ambient Color Tokens (drives velvety light & glow, never dusty beige buttons) */
     --theme-accent: #D8EE78;
     --theme-accent-secondary: #A8C278;
     --theme-accent-rgb: 216, 238, 120;
-    --theme-accent-glow: rgba(216, 238, 120, 0.24);
-    --theme-accent-subtle: rgba(216, 238, 120, 0.13);
-    --theme-accent-text: #161B06;
-    --dynamic-track-color: #D8EE78;
+    --theme-accent-glow: rgba(216, 238, 120, 0.26);
+    --theme-accent-subtle: rgba(216, 238, 120, 0.14);
+    --theme-accent-text: #08080A;
+    --dynamic-track-color: #FFFFFF;
 
-    /* Material 3 Expressive Tonal Roles (dynamically updated per album art) */
+    /* Dynamic Tonal Atmosphere Roles (updated per album art) */
     --m3-tonal-primary: #D8EE78;
     --m3-tonal-primary-rgb: 216, 238, 120;
-    --m3-on-tonal-primary: #161B06;
+    --m3-on-tonal-primary: #08080A;
     --m3-tonal-secondary: #A8C278;
     --m3-tonal-secondary-rgb: 168, 194, 120;
-    --m3-tonal-container: rgba(216, 238, 120, 0.15);
-    --m3-on-tonal-container: #F2F8D8;
-    --m3-tonal-surface-tint: rgba(216, 238, 120, 0.08);
+    --m3-tonal-container: rgba(216, 238, 120, 0.16);
+    --m3-on-tonal-container: #FFFFFF;
+    --m3-tonal-surface-tint: rgba(216, 238, 120, 0.10);
     --m3-spring-morph: cubic-bezier(0.22, 1.35, 0.36, 1);
     --m3-spring-snappy: cubic-bezier(0.34, 1.56, 0.64, 1);
     --m3-tone-wash-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -48,7 +48,7 @@
     height: auto;
     overflow-y: auto;
     color-scheme: dark;
-    background-color: #121210;
+    background-color: #08080A;
   }
 
   body {
@@ -89,19 +89,19 @@
     letter-spacing: -0.025em;
   }
 
-  /* Safety fallback: keep numeric alignment in Plus Jakarta Sans */
+  /* Crisp editorial monospace for live clocks, room indices (01, 02) & timecodes (02:53) */
   .font-mono {
-    font-family: var(--font-sans);
+    font-family: var(--font-mono) !important;
     font-variant-numeric: tabular-nums;
   }
 }
 
-/* Roboto Flex Expressive Display Typography (calm #F6F5F1 off-white, emphasized variable width/weight) */
+/* Roboto Flex Expressive Display Typography (crisp pure white, bold editorial rhythm) */
 .font-editorial {
   font-family: var(--font-editorial);
-  font-weight: 760;
-  font-variation-settings: 'wdth' 106, 'wght' 760, 'opsz' 48;
-  letter-spacing: -0.026em;
+  font-weight: 780;
+  font-variation-settings: 'wdth' 104, 'wght' 780, 'opsz' 48;
+  letter-spacing: -0.03em;
 }
 
 /* Slow 2.0s Full-Page Dynamic Tone Wash (GPU opacity + subtle radial scale bloom, zero overshoot) */
@@ -166,7 +166,7 @@
   will-change: transform;
 }
 
-/* Soft 1.4s tonal color dissolve across buttons, pills, wavy scrubber, and highlights */
+/* Soft 1.4s tonal color dissolve across atmospheric highlights, waveforms, and ambient halos */
 .m3e-tone-transition {
   transition:
     background-color 1400ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -177,72 +177,106 @@
     box-shadow 1400ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Keyboard focus ring: crisp dynamic primary only for keyboard navigation */
+/* Keyboard focus ring: crisp pure white glow for keyboard navigation */
 :where(button, a, input, textarea, select, [role="slider"], [tabindex]):focus-visible {
-  outline: 2px solid rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.72);
+  outline: 2px solid rgba(255, 255, 255, 0.72);
   outline-offset: 2px;
 }
 
 .ls-grain {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
-  opacity: 0.035;
+  opacity: 0.032;
   mix-blend-mode: overlay;
   pointer-events: none;
 }
 
-/* M3E Tonal Espresso Charcoal Surface with Soft Top Wash Rim */
+/* Glossy Vinyl Disc Peek (Signature analog touch behind hero & stage covers) */
+@keyframes ls-vinyl-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ls-vinyl-disc {
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 50% 50%, #141418 0%, #141418 11%, rgba(255, 255, 255, 0.22) 11.5%, #1c1c22 13%, #09090c 27%, #14141a 28%, #07070a 38%, #121218 40%, #07070a 52%, #131319 54%, #060608 66%, #14141a 68%, #07070a 80%, #18181f 82%, #050507 100%),
+    conic-gradient(from 40deg, rgba(255, 255, 255, 0.14) 0deg, transparent 55deg, transparent 160deg, rgba(255, 255, 255, 0.10) 215deg, transparent 275deg, rgba(255, 255, 255, 0.14) 360deg);
+  background-blend-mode: screen;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.09),
+    0 18px 40px rgba(0, 0, 0, 0.72);
+  animation: ls-vinyl-spin 22s linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+
+.ls-vinyl-disc[data-playing="true"] {
+  animation-play-state: running;
+}
+
+/* Obsidian Studio Frosted Surfaces (Borderless tonal depth — zero harsh 1px wireframes) */
 .ls-hero-stage,
 .ls-vinyl-glass {
   background:
-    radial-gradient(ellipse 75% 42% at 50% 0%, rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.10) 0%, transparent 65%),
-    linear-gradient(175deg, rgba(32, 31, 28, 0.80) 0%, rgba(22, 21, 19, 0.88) 100%);
-  backdrop-filter: blur(16px) saturate(118%);
-  -webkit-backdrop-filter: blur(16px) saturate(118%);
-  border: 1px solid rgba(255, 255, 255, 0.095);
+    radial-gradient(ellipse 80% 45% at 50% 0%, rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.13) 0%, transparent 66%),
+    linear-gradient(180deg, rgba(20, 20, 25, 0.76) 0%, rgba(12, 12, 16, 0.86) 100%);
+  backdrop-filter: blur(20px) saturate(125%);
+  -webkit-backdrop-filter: blur(20px) saturate(125%);
+  border: 1px solid rgba(255, 255, 255, 0.065);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.09),
-    0 24px 60px -18px rgba(0, 0, 0, 0.66);
-  transition: border-color 400ms ease, background 1400ms cubic-bezier(0.22, 1, 0.36, 1);
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 24px 64px -18px rgba(0, 0, 0, 0.78);
+  transition: border-color 360ms ease, background 1400ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ls-glass-panel {
   background:
-    radial-gradient(ellipse 68% 36% at 50% 0%, rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.075) 0%, transparent 60%),
-    linear-gradient(175deg, rgba(30, 29, 26, 0.80) 0%, rgba(20, 19, 17, 0.88) 100%);
-  backdrop-filter: blur(14px) saturate(115%);
-  -webkit-backdrop-filter: blur(14px) saturate(115%);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+    radial-gradient(ellipse 70% 35% at 50% 0%, rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.06) 0%, transparent 62%),
+    linear-gradient(180deg, rgba(18, 18, 22, 0.78) 0%, rgba(12, 12, 15, 0.86) 100%);
+  backdrop-filter: blur(18px) saturate(120%);
+  -webkit-backdrop-filter: blur(18px) saturate(120%);
+  border: 1px solid rgba(255, 255, 255, 0.055);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 20px 50px -18px rgba(0, 0, 0, 0.6);
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 18px 48px -18px rgba(0, 0, 0, 0.72);
 }
 
 .ls-glass-chip {
-  background: rgba(255, 255, 255, 0.065);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .ls-glass-chip:hover {
-  background: rgba(255, 255, 255, 0.11);
-  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 255, 255, 0.15);
 }
 
+/* Cover-tinted translucent floating dock & mini-player */
 .ls-pill-dock {
-  background: #171613;
-  border: 1px solid rgba(255, 255, 255, 0.13);
+  background:
+    linear-gradient(120deg, rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.14) 0%, rgba(14, 14, 18, 0.90) 48%, rgba(10, 10, 14, 0.94) 100%);
+  backdrop-filter: blur(22px) saturate(135%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
   box-shadow:
-    0 20px 48px rgba(0, 0, 0, 0.86),
-    inset 0 1px 0 rgba(255, 255, 255, 0.11);
+    0 20px 48px rgba(0, 0, 0, 0.84),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
 }
 
-/* M3E Connected Media Control Button (2px seam neighbors, tactile spring press) */
+/* Studio Transport Control Button (Obsidian glass — borderless feel) */
 .m3e-connected-btn {
-  background: rgba(39, 37, 34, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  color: rgba(246, 245, 241, 0.88);
+  background: rgba(255, 255, 255, 0.075);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   transition:
     background-color 220ms ease,
     border-color 220ms ease,
@@ -252,8 +286,8 @@
 }
 
 .m3e-connected-btn:hover {
-  background: rgba(54, 51, 47, 0.94);
-  border-color: rgba(255, 255, 255, 0.17);
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.14);
   color: #FFFFFF;
 }
 
@@ -264,22 +298,24 @@
 @media (min-width: 1024px) {
   .ls-hero-stage,
   .ls-vinyl-glass {
-    backdrop-filter: blur(26px) saturate(120%);
-    -webkit-backdrop-filter: blur(26px) saturate(120%);
+    backdrop-filter: blur(28px) saturate(130%);
+    -webkit-backdrop-filter: blur(28px) saturate(130%);
   }
 
   .ls-glass-panel {
-    backdrop-filter: blur(24px) saturate(118%);
-    -webkit-backdrop-filter: blur(24px) saturate(118%);
+    backdrop-filter: blur(24px) saturate(125%);
+    -webkit-backdrop-filter: blur(24px) saturate(125%);
   }
 }
 
+/* Crisp Luminous White Progress Rail with subtle ambient color trail */
 .ls-rail-gradient {
   background: linear-gradient(
     90deg,
-    rgba(var(--m3-tonal-secondary-rgb, 168, 194, 120), 0.92) 0%,
-    var(--m3-tonal-primary, #D8EE78) 100%
+    rgba(255, 255, 255, 0.72) 0%,
+    #FFFFFF 100%
   );
+  box-shadow: 0 0 10px rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.35);
 }
 
 .ls-scroll-fade-r {
@@ -287,21 +323,23 @@
   mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
 }
 
-/* Quiet M3E Tonal Action Pill (Katıl) */
+/* Quiet Action Pill (Katıl / Senkronla) */
 .ls-vinyl-join-btn {
-  background: rgba(255, 255, 255, 0.065);
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  color: rgba(246, 245, 241, 0.92);
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease, transform 140ms ease;
 }
 
 .ls-vinyl-join-btn:hover {
-  background: rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.18);
-  border-color: rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.42);
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.24);
   color: #FFFFFF;
 }
 
-/* M3E Sinusoidal Wavy Scrubber GPU Flow Animation (period = 32px) */
+/* Sinusoidal Wavy Scrubber GPU Flow Animation (period = 32px) */
 @keyframes m3e-wave-flow {
   from {
     transform: translate3d(0, 0, 0);
@@ -453,13 +491,13 @@
   animation: heart-pulse-pop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Material 3 Expressive Typography & Tonal Controls (1.4s slow tonal dissolve + snappy spatial spring) */
+/* Editorial Display Typography & Pure-White Studio CTA */
 .m3-display-title {
   font-family: var(--font-display);
-  font-variation-settings: 'wdth' 106, 'wght' 760, 'opsz' 48;
-  letter-spacing: -0.028em;
-  line-height: 1.12;
-  font-weight: 760;
+  font-variation-settings: 'wdth' 104, 'wght' 780, 'opsz' 48;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-weight: 780;
 }
 
 .m3-aura-metric {
@@ -470,26 +508,30 @@
   font-weight: 740;
 }
 
+/* Crisp Pure-White Primary Action CTA with Subtle Dynamic Cover Halo */
 .m3-tonal-cta {
-  background-color: var(--m3-tonal-primary);
-  color: var(--m3-on-tonal-primary);
+  background-color: #FFFFFF;
+  color: #08080A;
+  box-shadow:
+    0 6px 22px rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.16),
+    0 2px 10px rgba(0, 0, 0, 0.38);
   transition:
-    background-color 1400ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 1400ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms ease,
+    color 220ms ease,
     box-shadow 1400ms cubic-bezier(0.22, 1, 0.36, 1),
     transform 200ms var(--m3-spring-snappy),
     border-radius 260ms var(--m3-spring-morph);
 }
 
 .m3-tonal-cta:hover {
-  filter: brightness(0.94);
+  background-color: #F2F2F5;
 }
 
 .m3-morph-btn {
   transition:
     border-radius 320ms var(--m3-spring-morph),
-    background-color 1400ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 1400ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 240ms ease,
+    color 240ms ease,
     box-shadow 1400ms cubic-bezier(0.22, 1, 0.36, 1),
     transform 200ms var(--m3-spring-snappy);
 }
@@ -528,6 +570,7 @@
   .m3e-drift-primary,
   .m3e-drift-secondary,
   .m3e-drift-cover,
+  .ls-vinyl-disc,
   .lisphere-user-pulse-ring,
   .ls-tab-enter,
   .ls-modal-enter,

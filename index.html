@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr" class="dark" data-theme="dark" style="background-color:#121210;color-scheme:dark;">
+<html lang="tr" class="dark" data-theme="dark" style="background-color:#08080A;color-scheme:dark;">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -13,10 +13,10 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="format-detection" content="telephone=no" />
-    <meta name="msapplication-TileColor" content="#121210" />
-    <meta name="msapplication-navbutton-color" content="#121210" />
+    <meta name="msapplication-TileColor" content="#08080A" />
+    <meta name="msapplication-navbutton-color" content="#08080A" />
     <meta name="msapplication-tap-highlight" content="no" />
-    <meta name="theme-color" content="#121210" />
+    <meta name="theme-color" content="#08080A" />
 
     <!-- Web App Manifest & App Icons -->
     <link rel="manifest" href="/manifest.json" />
@@ -27,7 +27,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png" />
     <link rel="apple-touch-icon" sizes="512x512" href="/icon-512.png" />
-    <link rel="mask-icon" href="/icon.svg" color="#D8EE78" />
+    <link rel="mask-icon" href="/icon.svg" color="#FFFFFF" />
 
     <!-- Open Graph & Social Cards -->
     <meta property="og:site_name" content="Lisphere" />
@@ -38,11 +38,11 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://harmoniq-app-fawn.vercel.app/icon-512.png" />
 
-    <!-- Google Fonts: Roboto Flex (M3 Expressive Variable Display) + Plus Jakarta Sans (UI/Body) -->
+    <!-- Google Fonts: Roboto Flex (Display) + Plus Jakarta Sans (UI) + JetBrains Mono (Live Timecodes) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto+Flex:opsz,wdth,wght@8..144,85..125,400..900&display=swap" rel="stylesheet" />
-    <!-- Permanent Espresso Obsidian Dark Mode Lock (Zero FOUC) -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto+Flex:opsz,wdth,wght@8..144,85..125,400..900&display=swap" rel="stylesheet" />
+    <!-- Permanent Deep Obsidian Dark Mode Lock (Zero FOUC) -->
     <script>
       (function () {
         try {
@@ -51,12 +51,12 @@
           root.classList.add('dark');
           root.setAttribute('data-theme', 'dark');
           root.style.colorScheme = 'dark';
-          root.style.backgroundColor = '#121210';
+          root.style.backgroundColor = '#08080A';
         } catch (e) {}
       })();
     </script>
   </head>
-  <body class="bg-[#121210] text-[#F6F5F1] selection:bg-[#D8EE78]/25 selection:text-white antialiased">
+  <body class="bg-[#08080A] text-white selection:bg-white/20 selection:text-white antialiased">
     <div id="root"></div>
     <script async src="https://www.youtube.com/iframe_api"></script>
     <script type="module" src="/src/main.tsx"></script>

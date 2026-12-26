@@ -77,7 +77,7 @@ export const InstallAppModal: React.FC<Props> = ({
       width: 260,
       margin: 2,
       color: {
-        dark: '#121210',
+        dark: '#08080A',
         light: '#FFFDF8',
       },
       errorCorrectionLevel: 'M',
@@ -116,7 +116,7 @@ export const InstallAppModal: React.FC<Props> = ({
       }}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md ls-modal-enter"
     >
-      <div className="relative w-full max-w-lg ls-vinyl-glass rounded-3xl p-6 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto no-scrollbar text-[#F6F5F1]">
+      <div className="relative w-full max-w-lg ls-vinyl-glass rounded-3xl p-6 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto no-scrollbar text-[#FFFFFF]">
         {/* Close Button */}
         <button
           type="button"
@@ -136,13 +136,13 @@ export const InstallAppModal: React.FC<Props> = ({
             <LisphereLogo className="w-6 h-6" />
           </div>
           <div>
-            <h3 className="text-lg font-editorial text-[#F6F5F1] tracking-tight flex items-center gap-2 flex-wrap">
+            <h3 className="text-lg font-editorial text-[#FFFFFF] tracking-tight flex items-center gap-2 flex-wrap">
               <span>Telefona Yükle</span>
               <span className="px-2.5 py-0.5 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.28)] text-[var(--m3-tonal-primary,#D8EE78)] text-[11px] font-sans font-semibold">
                 Mobil Uygulama
               </span>
             </h3>
-            <p className="text-xs text-[#ABA79E] mt-0.5">
+            <p className="text-xs text-[#9898A3] mt-0.5">
               Lisphere'i telefonunda tam ekran, reklamsız ve bağımsız uygulama olarak kullan.
             </p>
           </div>
@@ -295,7 +295,7 @@ export const InstallAppModal: React.FC<Props> = ({
               </span>
               <ol className="space-y-2.5 text-white/65">
                 <li className="flex items-start gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)] text-[#161B06] font-bold flex items-center justify-center shrink-0 text-[11px]">
+                  <span className="w-5 h-5 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)] text-[#08080A] font-bold flex items-center justify-center shrink-0 text-[11px]">
                     1
                   </span>
                   <span>
@@ -304,7 +304,7 @@ export const InstallAppModal: React.FC<Props> = ({
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)] text-[#161B06] font-bold flex items-center justify-center shrink-0 text-[11px]">
+                  <span className="w-5 h-5 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)] text-[#08080A] font-bold flex items-center justify-center shrink-0 text-[11px]">
                     2
                   </span>
                   <span>
@@ -330,7 +330,7 @@ export const InstallAppModal: React.FC<Props> = ({
               </span>
               <ol className="space-y-2.5 text-white/65">
                 <li className="flex items-start gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)] text-[#161B06] font-bold flex items-center justify-center shrink-0 text-[11px]">
+                  <span className="w-5 h-5 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)] text-[#08080A] font-bold flex items-center justify-center shrink-0 text-[11px]">
                     1
                   </span>
                   <span className="flex items-center gap-1.5 flex-wrap">
@@ -343,7 +343,7 @@ export const InstallAppModal: React.FC<Props> = ({
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)] text-[#161B06] font-bold flex items-center justify-center shrink-0 text-[11px]">
+                  <span className="w-5 h-5 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)] text-[#08080A] font-bold flex items-center justify-center shrink-0 text-[11px]">
                     2
                   </span>
                   <span className="flex items-center gap-1.5 flex-wrap">
