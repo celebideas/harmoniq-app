@@ -79,7 +79,7 @@ const DesktopPlayerScrubber = React.memo<{
 
   return (
     <div className="w-full flex items-center gap-3">
-      <span className="text-[11px] tabular-nums w-9 text-right shrink-0 text-white/45">
+      <span className="font-mono text-[11px] tabular-nums w-9 text-right shrink-0 text-[#9898A3]">
         {formatTime(displaySecond)}
       </span>
 
@@ -119,26 +119,24 @@ const DesktopPlayerScrubber = React.memo<{
         aria-valuemax={duration}
         aria-valuenow={displaySecond}
       >
-        <div className="h-[3.5px] w-full rounded-full relative bg-white/[0.15]">
+        <div className="h-[3.5px] w-full rounded-full relative bg-white/[0.14]">
           <div
-            className="m3e-tone-transition h-full w-full rounded-full origin-left will-change-transform"
+            className="h-full w-full rounded-full origin-left will-change-transform bg-white"
             style={{
               transform: `scaleX(${progressRatio})`,
-              backgroundColor: 'var(--m3-tonal-primary, #D8EE78)',
             }}
           />
           <div
-            className="m3e-tone-transition absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-[3.5px] h-3.5 rounded-full pointer-events-none transition-transform group-hover:scale-y-125"
+            className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-[3.5px] h-3.5 rounded-full pointer-events-none transition-transform group-hover:scale-y-125 bg-white"
             style={{
               left: `${progressPct}%`,
-              backgroundColor: 'var(--m3-tonal-primary, #D8EE78)',
-              boxShadow: '0 0 10px rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.85)',
+              boxShadow: '0 0 10px rgba(255, 255, 255, 0.72)',
             }}
           />
         </div>
       </div>
 
-      <span className="text-[11px] tabular-nums w-9 shrink-0 text-white/45">
+      <span className="font-mono text-[11px] tabular-nums w-9 shrink-0 text-[#9898A3]">
         {formatTime(duration)}
       </span>
     </div>
@@ -240,16 +238,16 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
         </div>
       )}
 
-      {/* M3E FLOATING TONAL GLASS PLAYER BAR */}
+      {/* OBSIDIAN STUDIO FLOATING GLASS PLAYER BAR */}
       <footer
         aria-label="Masaüstü Medya Çubuğu"
-        className="hidden lg:flex items-center justify-between fixed bottom-3.5 left-4 right-4 h-[74px] px-5 z-40 rounded-[24px] ls-vinyl-glass text-[#FFFFFF] select-none"
+        className="hidden lg:flex items-center justify-between fixed bottom-3.5 left-4 right-4 h-[74px] px-5 z-40 rounded-[24px] ls-vinyl-glass text-white select-none"
       >
         {/* LEFT (w-[28%]): Cover + Title + Artist + Subtle Heart */}
         <div className="w-[28%] min-w-0 flex items-center gap-3.5">
           <div
             onClick={onOpenNowPlaying}
-            className="relative w-11 h-11 aspect-square rounded-[12px] overflow-hidden bg-[#19191F] shrink-0 ring-1 ring-white/15 cursor-pointer group"
+            className="relative w-11 h-11 aspect-square rounded-[12px] overflow-hidden bg-[#18181D] shrink-0 ring-1 ring-white/15 cursor-pointer group"
             title="Tam Ekran Oynatıcıyı Aç"
           >
             {currentSong.coverUrl ? (
@@ -269,7 +267,7 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
             <button
               type="button"
               onClick={onOpenNowPlaying}
-              className="text-[13px] font-semibold hover:opacity-80 transition truncate block max-w-full text-left cursor-pointer text-[#FFFFFF]"
+              className="text-[13px] font-semibold hover:opacity-80 transition truncate block max-w-full text-left cursor-pointer text-white"
               title={currentSong.title}
             >
               {currentSong.title}
@@ -288,9 +286,9 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
               window.setTimeout(() => setIsHeartPopping(false), 220);
               onToggleFavorite(currentSong);
             }}
-            className={`m3e-tone-transition p-2 rounded-full active:scale-[0.95] cursor-pointer shrink-0 ${
+            className={`p-2 rounded-full active:scale-[0.95] transition cursor-pointer shrink-0 ${
               isFavorite
-                ? 'text-[var(--m3-tonal-primary,#D8EE78)]'
+                ? 'text-rose-400'
                 : 'text-white/45 hover:text-white'
             }`}
             aria-label={isFavorite ? 'Favorilerden çıkar' : 'Favorilere ekle'}
@@ -304,7 +302,7 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
           </button>
         </div>
 
-        {/* CENTER (w-[44%] max-w-xl): Minimal Transport + M3E Tonal Scrubber */}
+        {/* CENTER (w-[44%] max-w-xl): Minimal Transport + Obsidian Studio Scrubber */}
         <div className="w-[44%] max-w-xl flex flex-col items-center justify-center gap-1 px-4">
           <div className="flex items-center gap-4">
             <button
@@ -377,8 +375,7 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
               value={volume}
               onChange={(e) => handleVolumeChange(Number(e.target.value))}
               aria-label="Ses seviyesi"
-              style={{ accentColor: 'var(--m3-tonal-primary, #D8EE78)' }}
-              className="w-full h-1 cursor-pointer rounded-full"
+              className="w-full h-1 cursor-pointer rounded-full accent-white"
             />
           </div>
 
@@ -416,10 +413,10 @@ export const DesktopPlayerBar: React.FC<Props> = React.memo(({
               triggerHaptic(10);
               onOpenRoomListeners?.();
             }}
-            className="m3e-tone-transition hidden xl:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.10)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.28)] text-[var(--m3-tonal-primary,#D8EE78)] text-[11px] font-medium cursor-pointer hover:bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.18)] shrink-0"
+            className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.07] hover:bg-white/[0.13] border border-white/[0.08] text-white font-mono text-[11px] font-medium cursor-pointer transition shrink-0"
             title="Canlı Senkron Sahne"
           >
-            <AudioLines className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
+            <AudioLines className="w-3.5 h-3.5 shrink-0 text-emerald-400" strokeWidth={1.8} />
             <span>Canlı Senkron</span>
           </button>
         </div>

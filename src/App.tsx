@@ -3314,7 +3314,7 @@ export default function App() {
 
   return (
     <>
-      <div className="min-h-screen bg-[#08080A] text-[#FFFFFF] flex flex-col font-sans selection:bg-[#D8EE78]/25 selection:text-white relative overflow-x-clip">
+      <div className="min-h-screen bg-[#08080A] text-[#FFFFFF] flex flex-col font-sans selection:bg-white/20 selection:text-white relative overflow-x-clip">
         <AmbientBackdrop
           coverUrl={currentSong?.coverUrl}
           songId={currentSong?.id}
@@ -3351,23 +3351,23 @@ export default function App() {
                   .padStart(2, '0')}`;
                 return (
                   <div className="px-4 sm:px-6 lg:px-8 pt-3 max-w-xl lg:max-w-6xl mx-auto w-full">
-                    <div className="px-3.5 py-2.5 rounded-2xl bg-white dark:bg-[#121216] border border-[#E6E4DF] dark:border-white/[0.12] shadow-[0_2px_12px_rgba(17,17,19,0.04)] dark:shadow-none flex flex-wrap items-center justify-between gap-2.5">
-                      <div className="flex items-start gap-2.5 min-w-0 flex-1 text-xs text-[#111113] dark:text-[#FFFFFF]">
-                        <span className="w-2 h-2 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)] mt-1.5 shrink-0" />
+                    <div className="px-4 py-3 rounded-2xl ls-vinyl-glass flex flex-wrap items-center justify-between gap-2.5">
+                      <div className="flex items-start gap-2.5 min-w-0 flex-1 text-xs text-[#FFFFFF]">
+                        <span className="w-2 h-2 rounded-full bg-emerald-400 mt-1.5 shrink-0" />
                         <div className="min-w-0">
                           <div className="truncate font-semibold">
                             {deepLinkInvite.song.artist} — {deepLinkInvite.song.title}{' '}
-                            <span className="tabular-nums font-bold text-[#111113] dark:text-[var(--m3-tonal-primary,#D8EE78)]">
+                            <span className="font-mono tabular-nums font-semibold text-white/85">
                               @{formattedSec}
                             </span>
                           </div>
                           {deepLinkInvite.note ? (
-                            <div className="text-[11px] italic text-[#63636B] dark:text-[#9898A3] truncate mt-0.5">
+                            <div className="text-[11px] italic text-[#9898A3] truncate mt-0.5">
                               “{deepLinkInvite.note}”
                             </div>
                           ) : (
-                            <div className="text-[11px] text-[#63636B] dark:text-[#9898A3] truncate mt-0.5">
-                              Paylaşılan {formattedSec} anına davet edildin
+                            <div className="text-[11px] text-[#9898A3] truncate mt-0.5">
+                              Paylaşılan <span className="font-mono">{formattedSec}</span> anına davet edildin
                             </div>
                           )}
                         </div>
@@ -3377,15 +3377,15 @@ export default function App() {
                         <button
                           type="button"
                           onClick={acceptDeepLinkInvite}
-                          className="m3-tonal-cta px-3 py-1.5 rounded-full text-xs font-semibold shadow-sm flex items-center gap-1.5 active:scale-[0.97] transition cursor-pointer"
+                          className="m3-tonal-cta px-3.5 py-1.5 rounded-full text-xs font-semibold shadow-sm flex items-center gap-1.5 active:scale-[0.97] transition cursor-pointer"
                         >
                           <Play className="w-3.5 h-3.5 fill-current" strokeWidth={1.85} />
-                          <span className="tabular-nums">{formattedSec}'den Dinle</span>
+                          <span className="font-mono tabular-nums">{formattedSec}'den Dinle</span>
                         </button>
                         <button
                           type="button"
                           onClick={dismissDeepLinkInvite}
-                          className="w-7 h-7 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-[#63636B] dark:text-[#9898A3] flex items-center justify-center transition cursor-pointer"
+                          className="w-8 h-8 rounded-full bg-white/[0.05] hover:bg-white/[0.12] text-[#9898A3] hover:text-[#FFFFFF] flex items-center justify-center transition cursor-pointer"
                           aria-label="Daveti kapat"
                         >
                           <X className="w-3.5 h-3.5" />
@@ -3592,12 +3592,12 @@ export default function App() {
           </main>
 
           {pwa.isUpdateAvailable && (
-            <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-[#121216] border border-white/15 text-white px-4 py-2.5 rounded-2xl shadow-2xl flex items-center gap-3 max-w-sm w-11/12">
-              <RefreshCw className="w-4 h-4 text-[var(--m3-tonal-primary,#D8EE78)] shrink-0" />
+            <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 ls-vinyl-glass text-white px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-3 max-w-sm w-11/12">
+              <RefreshCw className="w-4 h-4 text-white shrink-0" />
               <div className="text-xs flex-1 min-w-0 truncate">Yeni sürüm hazır.</div>
               <button
                 onClick={pwa.applyUpdate}
-                className="m3-tonal-cta px-3 py-1 rounded-full font-semibold text-xs shrink-0"
+                className="m3-tonal-cta px-3.5 py-1 rounded-full font-semibold text-xs shrink-0 cursor-pointer"
               >
                 Yenile
               </button>
@@ -3614,13 +3614,14 @@ export default function App() {
 
           {toastMessage && (
             <div className="fixed top-16 lg:top-5 left-1/2 -translate-x-1/2 z-[130] pointer-events-none ls-vinyl-glass text-[#FFFFFF] px-4 py-2 rounded-full shadow-2xl text-xs font-medium flex items-center gap-2 ls-toast-enter max-w-[90vw]">
-              <span className="m3e-tone-transition w-1.5 h-1.5 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)] shrink-0" />
+              <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0" />
               <span className="truncate">{toastMessage}</span>
             </div>
           )}
 
           {silentSyncNotice && !toastMessage && (
-            <div className="fixed top-16 lg:bottom-28 lg:top-auto right-4 z-[130] pointer-events-none bg-[#121216]/95 backdrop-blur-md border border-[#22C55E]/35 text-[#22C55E] px-3.5 py-2 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 ls-toast-enter">
+            <div className="fixed top-16 lg:bottom-28 lg:top-auto right-4 z-[130] pointer-events-none ls-vinyl-glass border-emerald-400/25 text-emerald-400 px-3.5 py-2 rounded-full shadow-xl text-xs font-semibold flex items-center gap-2 ls-toast-enter">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
               <span>{silentSyncNotice}</span>
             </div>
           )}

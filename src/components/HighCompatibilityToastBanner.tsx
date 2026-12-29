@@ -147,10 +147,10 @@ export function HighCompatibilityToastBanner({
       }}
       className="fixed top-[64px] left-3 right-3 lg:top-auto lg:bottom-[100px] lg:left-auto lg:right-6 z-[130] max-w-md lg:w-[390px] mx-auto lg:mx-0 pointer-events-auto animate-in fade-in slide-in-from-top-3 lg:slide-in-from-bottom-3 duration-300"
     >
-      <div className="relative rounded-[24px] ls-vinyl-glass text-[#FFFFFF] shadow-2xl p-3 sm:p-3.5 flex items-center justify-between gap-3 overflow-hidden">
+      <div className="relative rounded-[24px] ls-vinyl-glass text-white shadow-2xl p-3 sm:p-3.5 flex items-center justify-between gap-3 overflow-hidden">
         <div className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-white/10 overflow-hidden">
           <div
-            className="m3e-tone-transition h-full bg-[var(--m3-tonal-primary,#D8EE78)] origin-left"
+            className="h-full bg-white origin-left"
             style={{
               animation: 'toastProgress 5s linear forwards',
             }}
@@ -167,7 +167,7 @@ export function HighCompatibilityToastBanner({
             className="relative cursor-pointer shrink-0 group/av"
             title="Profili Gör"
           >
-            <div className="w-11 h-11 rounded-full overflow-hidden ring-[1.5px] ring-[var(--m3-tonal-primary,#D8EE78)]/80 ring-offset-2 ring-offset-[#121216]">
+            <div className="w-11 h-11 rounded-full overflow-hidden ring-[1.5px] ring-white/80 ring-offset-2 ring-offset-[#121216]">
               {match.user.avatarUrl ? (
                 <img
                   src={match.user.avatarUrl}
@@ -186,10 +186,10 @@ export function HighCompatibilityToastBanner({
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-xs font-bold text-[#FFFFFF] truncate">
+              <span className="text-xs font-bold text-white truncate">
                 {match.user.name}
               </span>
-              <span className="m3-aura-metric m3e-tone-transition text-xs font-semibold px-2 py-0.5 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.15)] text-[var(--m3-tonal-primary,#D8EE78)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.32)] flex items-center gap-1 shrink-0">
+              <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/[0.11] text-white flex items-center gap-1 shrink-0">
                 <Zap className="w-2.5 h-2.5 fill-current" />
                 <span>%{match.score} Uyum</span>
               </span>
@@ -231,7 +231,7 @@ export function HighCompatibilityToastBanner({
               triggerHaptic(10);
               dismissBanner();
             }}
-            className="p-1 rounded-lg text-[#63636B] dark:text-[#8E8E98] hover:text-[#111113] dark:hover:text-white hover:bg-[#F1EFEA] dark:hover:bg-white/[0.06] transition cursor-pointer"
+            className="p-1.5 rounded-full text-[#9898A3] hover:text-white hover:bg-white/[0.08] transition cursor-pointer"
             aria-label="Kapat"
           >
             <X className="w-4 h-4" />

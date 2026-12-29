@@ -39,13 +39,13 @@ export const LegalDocumentModal: React.FC<Props> = ({ docType, onChangeDocType, 
         className="w-full max-w-xl max-h-[86dvh] ls-vinyl-glass rounded-[28px] shadow-2xl flex flex-col overflow-hidden animate-modal-enter"
       >
         {/* Header */}
-        <div className="px-4 sm:px-5 pt-4 sm:pt-5 pb-3.5 border-b border-white/[0.08] flex items-center justify-between gap-2.5 shrink-0">
+        <div className="px-4 sm:px-5 pt-4 sm:pt-5 pb-3.5 border-b border-white/[0.06] flex items-center justify-between gap-2.5 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="m3e-tone-transition w-8 h-8 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] text-[var(--m3-tonal-primary,#D8EE78)] flex items-center justify-center shrink-0">
+            <span className="w-8 h-8 rounded-full bg-white/[0.08] text-white flex items-center justify-center shrink-0">
               {isPrivacy ? <Shield className="w-4 h-4" /> : <FileText className="w-4 h-4" />}
             </span>
             <div className="min-w-0">
-              <h2 className="text-[13.5px] sm:text-sm font-bold text-[#FFFFFF] leading-tight">
+              <h2 className="text-[13.5px] sm:text-sm font-bold text-white leading-tight">
                 {isPrivacy ? 'Gizlilik Politikası' : 'Kullanım Koşulları'}
               </h2>
               <p className="text-[11px] text-[#9898A3]">KVKK &amp; Güncel Metin · Aralık 2026</p>

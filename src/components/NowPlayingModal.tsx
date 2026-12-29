@@ -71,21 +71,46 @@ interface ModernSeekBarProps {
   progressSeconds: number;
   durationSeconds: number;
   onSeek: (seconds: number) => void;
+  seed?: string;
+  isPlaying?: boolean;
 }
 
 type DesktopPanelTab = 'lyrics' | 'queue' | 'radio' | 'listeners';
 type MobileBottomTab = 'queue' | 'radio' | 'listeners';
 
+const NP_WAVE_BAR_COUNT = 44;
+
+function buildNowPlayingWaveHeights(seed: string): number[] {
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) {
+    h ^= seed.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  const bars: number[] = [];
+  for (let i = 0; i < NP_WAVE_BAR_COUNT; i++) {
+    h ^= i + 0x9e3779b9;
+    h = Math.imul(h, 2246822519);
+    const n = ((h >>> 0) % 1000) / 1000;
+    const envelope = Math.sin(((i + 0.5) / NP_WAVE_BAR_COUNT) * Math.PI);
+    const height = Math.round(20 + (0.28 + 0.72 * envelope) * (24 + n * 56));
+    bars.push(Math.min(96, Math.max(18, height)));
+  }
+  return bars;
+}
+
 const ModernSeekBar: React.FC<ModernSeekBarProps> = ({
   progressSeconds,
   durationSeconds,
   onSeek,
+  seed = 'lisphere-now-playing',
+  isPlaying = false,
 }) => {
   const trackRef = useRef<HTMLDivElement>(null);
   const isDraggingRef = useRef<boolean>(false);
   const [dragPercent, setDragPercent] = useState<number | null>(null);
   const [isDragging, setIsDragging] = useState<boolean>(false);
 
+  const bars = useMemo(() => buildNowPlayingWaveHeights(seed), [seed]);
   const safeDuration = Math.max(1, durationSeconds || 1);
   const livePercent = Math.min(100, Math.max(0, (progressSeconds / safeDuration) * 100));
   const activePercent = dragPercent !== null ? dragPercent : livePercent;
@@ -155,50 +180,38 @@ const ModernSeekBar: React.FC<ModernSeekBarProps> = ({
       className="py-2 select-none touch-none cursor-pointer group"
       title="Sarmak için dokun veya sürükle"
     >
-      <div className="relative h-[30px] w-full flex items-center">
-        {/* Remaining straight M3E track */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 flex items-center pointer-events-none"
-          style={{ clipPath: `inset(0 0 0 ${Math.min(100, activePercent + 0.6)}%)` }}
-        >
-          <div className="w-full h-[4px] rounded-full bg-white/[0.17]" />
-        </div>
-
-        {/* Played sinusoidal wavy track */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 flex items-center overflow-hidden pointer-events-none"
-          style={{ clipPath: `inset(0 ${Math.max(0, 100 - activePercent)}% 0 0)` }}
-        >
-          <svg
-            width={640}
-            height={24}
-            viewBox="0 0 640 24"
-            fill="none"
-            className="h-[24px] w-[640px] shrink-0"
-          >
-            <path
-              d="M 0 12 Q 8 3, 16 12 T 32 12 T 48 12 T 64 12 T 80 12 T 96 12 T 112 12 T 128 12 T 144 12 T 160 12 T 176 12 T 192 12 T 208 12 T 224 12 T 240 12 T 256 12 T 272 12 T 288 12 T 304 12 T 320 12 T 336 12 T 352 12 T 368 12 T 384 12 T 400 12 T 416 12 T 432 12 T 448 12 T 464 12 T 480 12 T 496 12 T 512 12 T 528 12 T 544 12 T 560 12 T 576 12 T 592 12 T 608 12 T 624 12 T 640 12"
-              stroke="var(--m3-tonal-primary, #D8EE78)"
-              strokeWidth="3.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="m3e-tone-transition"
+      <div className="relative h-[40px] w-full flex items-center gap-[2.5px]">
+        {bars.map((barHeight, i) => {
+          const barPct = ((i + 0.5) / bars.length) * 100;
+          const isPlayed = barPct <= activePercent;
+          const isPlayheadBar = Math.abs(barPct - activePercent) <= 100 / bars.length;
+          return (
+            <div
+              key={i}
+              className="flex-1 rounded-full transition-[background-color,transform] duration-150"
+              style={{
+                height: `${barHeight}%`,
+                backgroundColor: isPlayed ? '#FFFFFF' : 'rgba(255, 255, 255, 0.16)',
+                boxShadow:
+                  isPlayheadBar && isPlaying
+                    ? '0 0 12px rgba(255, 255, 255, 0.85)'
+                    : isPlayed
+                    ? '0 0 8px rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.22)'
+                    : 'none',
+                transform: isPlayheadBar && (isPlaying || isDragging) ? 'scaleY(1.12)' : undefined,
+              }}
             />
-          </svg>
-        </div>
+          );
+        })}
 
-        {/* M3E Vertical Capsule Thumb */}
+        {/* Crisp Playhead Needle */}
         <div
-          className={`m3e-tone-transition absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-[4px] h-[20px] rounded-full pointer-events-none transition-transform duration-150 ${
-            isDragging ? 'scale-y-125 scale-x-115' : 'group-hover:scale-y-115'
+          className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-[3px] h-[36px] rounded-full bg-white pointer-events-none transition-transform duration-150 ${
+            isDragging ? 'scale-y-115 scale-x-125' : 'group-hover:scale-y-110'
           }`}
           style={{
             left: `${activePercent}%`,
-            backgroundColor: 'var(--m3-tonal-primary, #D8EE78)',
-            boxShadow:
-              '0 0 0 3px rgba(18, 18, 16, 0.78), 0 0 12px rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.7)',
+            boxShadow: '0 0 12px rgba(255, 255, 255, 0.9)',
           }}
         />
       </div>
@@ -593,11 +606,11 @@ const NowPlayingModalInner: React.FC<Props> = ({
     if (isLoadingLyrics) {
       return (
         <div className="flex-1 flex flex-col items-center justify-center gap-2.5 px-6 py-10 text-center">
-          <Loader2 className="w-5 h-5 text-[#111113] dark:text-[#FFFFFF] animate-spin" />
-          <span className="text-xs font-semibold text-[#111113] dark:text-[#FFFFFF]">
+          <Loader2 className="w-5 h-5 text-white animate-spin" />
+          <span className="text-xs font-semibold text-white">
             Şarkı sözleri getiriliyor...
           </span>
-          <span className="text-xs text-[#63636B] dark:text-[#9898A3] truncate max-w-full">
+          <span className="text-xs text-[#9898A3] truncate max-w-full">
             {song.artist} — {song.title}
           </span>
         </div>
@@ -634,19 +647,19 @@ const NowPlayingModalInner: React.FC<Props> = ({
                 }}
                 className={`cursor-pointer transition-colors duration-200 py-1.5 select-none leading-snug break-words ${
                   isActive
-                    ? `active-lyric-line text-[#111113] dark:text-[#FFFFFF] ${
+                    ? `active-lyric-line text-white ${
                         compact
                           ? 'text-lg justify-center items-center'
                           : 'text-xl lg:text-2xl justify-start items-start'
                       } font-bold flex gap-2.5`
                     : `${
                         compact ? 'text-sm' : 'text-base'
-                      } font-medium text-[#63636B]/55 dark:text-white/35 hover:text-[#111113] dark:hover:text-white/80`
+                      } font-medium text-white/35 hover:text-white/80`
                 }`}
               >
                 {isActive && (
                   <span
-                    className={`m3e-tone-transition w-2 h-2 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)] shrink-0 ${
+                    className={`w-2 h-2 rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.85)] shrink-0 ${
                       compact ? '' : 'mt-2.5'
                     }`}
                   />
@@ -667,7 +680,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
             compact ? 'py-5 px-4 text-center space-y-2.5' : 'py-6 px-6 text-left space-y-3'
           }`}
         >
-          <div className="tabular-nums text-xs font-semibold uppercase tracking-wider text-[#63636B] dark:text-[#9898A3] pb-1">
+          <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#9898A3] pb-1">
             Şarkı Sözleri
           </div>
           {lyricsData.plainLines.map((line, idx) => (
@@ -675,7 +688,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
               key={idx}
               className={`${
                 compact ? 'text-sm' : 'text-[15px]'
-              } font-medium text-[#111113] dark:text-[#FFFFFF] leading-relaxed`}
+              } font-medium text-white/90 leading-relaxed`}
             >
               {line}
             </p>
@@ -686,17 +699,17 @@ const NowPlayingModalInner: React.FC<Props> = ({
 
     return (
       <div className="flex-1 flex flex-col items-center justify-center gap-3 px-6 py-10 text-center">
-        <div className="w-12 h-12 rounded-2xl bg-[#F1EFEA] dark:bg-[#19191F] border border-[#E6E4DF] dark:border-white/[0.08] flex items-center justify-center text-[#63636B] dark:text-[#9898A3]">
+        <div className="w-12 h-12 rounded-full bg-white/[0.06] flex items-center justify-center text-[#9898A3]">
           <Mic2 className="w-5 h-5" strokeWidth={1.75} />
         </div>
-        <p className="text-xs sm:text-sm font-semibold text-[#111113] dark:text-[#FFFFFF] max-w-xs">
+        <p className="text-xs sm:text-sm font-semibold text-white max-w-xs">
           Bu parça için senkronize şarkı sözü bulunamadı.
         </p>
         <a
           href={getGoogleLyricsSearchUrl(song.artist, song.title)}
           target="_blank"
           rel="noopener noreferrer"
-          className="m3-tonal-cta inline-flex items-center gap-1.5 px-4 py-2 rounded-xl shadow-sm text-xs font-semibold transition active:scale-95"
+          className="m3-tonal-cta inline-flex items-center gap-1.5 px-4 py-2 rounded-full shadow-sm text-xs font-semibold transition active:scale-95"
         >
           <span>Sözleri Web&apos;de Ara</span>
           <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.75} />
@@ -708,20 +721,20 @@ const NowPlayingModalInner: React.FC<Props> = ({
   // Reusable Queue List Renderer
   const renderQueueList = () => (
     <div className="space-y-2.5">
-      <div className="flex items-center justify-between text-xs px-1 text-[#63636B] dark:text-[#9898A3]">
-        <span className="font-semibold text-[#111113] dark:text-[#FFFFFF]">
-          Sırada ({queueSongs.length} parça)
+      <div className="flex items-center justify-between text-xs px-1 text-[#9898A3]">
+        <span className="font-semibold text-white">
+          Sırada <span className="font-mono text-[#9898A3]">({queueSongs.length})</span>
         </span>
         <span className="text-xs">Dokunup anında çal</span>
       </div>
 
       {queueSongs.length === 0 ? (
-        <div className="py-10 text-center text-xs text-[#63636B] dark:text-[#9898A3] space-y-2">
+        <div className="py-10 text-center text-xs text-[#9898A3] space-y-2.5">
           <p>Sırada başka parça yok.</p>
           <button
             type="button"
             onClick={onOpenSongPicker}
-            className="m3-tonal-cta px-4 py-2 rounded-xl font-semibold text-xs cursor-pointer"
+            className="m3-tonal-cta px-4 py-2 rounded-full font-semibold text-xs cursor-pointer"
           >
             Şarkı Ekle / Ara
           </button>
@@ -737,13 +750,13 @@ const NowPlayingModalInner: React.FC<Props> = ({
                 onSelectSong(nextSong);
                 onShowToast(`Şimdi çalıyor: ${nextSong.title} - ${nextSong.artist}`);
               }}
-              className="w-full p-2.5 rounded-xl bg-white dark:bg-[#19191F]/75 hover:bg-[#F1EFEA] dark:hover:bg-[#19191F] border border-[#E6E4DF] dark:border-white/[0.06] active:scale-[0.98] transition-colors flex items-center justify-between text-left group cursor-pointer"
+              className="w-full p-2.5 rounded-2xl bg-white/[0.035] hover:bg-white/[0.07] active:scale-[0.98] transition-colors flex items-center justify-between text-left group cursor-pointer"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <span className="text-xs text-[#63636B] dark:text-[#9898A3] w-5 text-center tabular-nums shrink-0">
-                  {idx + 1}
+                <span className="font-mono text-[11px] text-[#9898A3] w-5 text-center tabular-nums shrink-0">
+                  {String(idx + 1).padStart(2, '0')}
                 </span>
-                <div className="w-10 h-10 rounded-lg overflow-hidden bg-zinc-900 border border-[#E6E4DF] dark:border-white/[0.08] shrink-0">
+                <div className="w-10 h-10 rounded-xl overflow-hidden bg-[#18181D] shrink-0">
                   {nextSong.coverUrl ? (
                     <img
                       src={nextSong.coverUrl}
@@ -759,10 +772,10 @@ const NowPlayingModalInner: React.FC<Props> = ({
                   )}
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-[#111113] dark:text-[#FFFFFF] truncate">
+                  <div className="text-xs font-semibold text-white truncate">
                     {nextSong.title}
                   </div>
-                  <div className="text-xs text-[#63636B] dark:text-[#9898A3] truncate">
+                  <div className="text-xs text-[#9898A3] truncate">
                     {nextSong.artist}
                     {nextSong.genre ? ` · ${localizeGenreLabel(nextSong.genre)}` : ''}
                   </div>
@@ -770,10 +783,10 @@ const NowPlayingModalInner: React.FC<Props> = ({
               </div>
 
               <div className="flex items-center gap-2 shrink-0 ml-2">
-                <span className="text-xs text-[#63636B] dark:text-[#9898A3] tabular-nums">
+                <span className="font-mono text-[11px] text-[#9898A3] tabular-nums">
                   {formatTime(nextSong.durationSeconds)}
                 </span>
-                <span className="px-2 py-0.5 rounded-md bg-[#F1EFEA] dark:bg-white/[0.08] text-xs text-[#111113] dark:text-[#FFFFFF] font-semibold">
+                <span className="px-2.5 py-0.5 rounded-full bg-white/[0.08] text-xs text-white font-semibold">
                   Çal
                 </span>
               </div>
@@ -788,28 +801,28 @@ const NowPlayingModalInner: React.FC<Props> = ({
   const renderRadioList = () => (
     <div className="space-y-3">
       {isLoadingRadio ? (
-        <div className="py-12 flex flex-col items-center justify-center gap-2 text-center text-xs text-[#63636B] dark:text-[#9898A3]">
-          <Loader2 className="w-5 h-5 text-[#111113] dark:text-[#FFFFFF] animate-spin" />
-          <span className="font-medium text-[#111113] dark:text-[#FFFFFF]">
+        <div className="py-12 flex flex-col items-center justify-center gap-2 text-center text-xs text-[#9898A3]">
+          <Loader2 className="w-5 h-5 text-white animate-spin" />
+          <span className="font-medium text-white">
             {song.artist} Radyosu Hazırlanıyor...
           </span>
         </div>
       ) : radioStation ? (
         <>
-          <div className="flex items-start justify-between gap-3 p-3.5 rounded-xl bg-[#F1EFEA] dark:bg-[#19191F] border border-[#E2DFD9] dark:border-white/[0.06]">
+          <div className="flex items-start justify-between gap-3 p-3.5 rounded-2xl bg-white/[0.04]">
             <div className="space-y-1 min-w-0">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-[#111113] dark:text-[#FFFFFF]">
-                <Radio className="w-3.5 h-3.5 text-[#16A34A] dark:text-[#22C55E] shrink-0" strokeWidth={1.75} />
+              <div className="flex items-center gap-1.5 text-xs font-bold text-white">
+                <Radio className="w-3.5 h-3.5 text-emerald-400 shrink-0" strokeWidth={1.75} />
                 <span className="truncate">{radioStation.stationName}</span>
               </div>
-              <p className="text-xs text-[#63636B] dark:text-[#9898A3] leading-relaxed">
+              <p className="text-xs text-[#9898A3] leading-relaxed">
                 {radioStation.description}
               </p>
             </div>
             <button
               type="button"
               onClick={handleStartRadio}
-              className="m3-tonal-cta px-3 py-1.5 rounded-xl shadow-sm text-xs font-semibold shrink-0 active:scale-[0.96] transition-transform duration-100 ease-out flex items-center gap-1 min-h-[34px] cursor-pointer"
+              className="m3-tonal-cta px-3.5 py-1.5 rounded-full shadow-sm text-xs font-semibold shrink-0 active:scale-[0.96] transition-transform duration-100 ease-out flex items-center gap-1 min-h-[34px] cursor-pointer"
             >
               <span>Yenile</span>
             </button>
@@ -827,14 +840,14 @@ const NowPlayingModalInner: React.FC<Props> = ({
                     onSelectSong(rTrack);
                     onShowToast(`Radyo: ${rTrack.title} çalınıyor`);
                   }}
-                  className={`w-full p-2.5 rounded-xl border active:scale-[0.98] transition-colors flex items-center justify-between text-left group min-h-[44px] cursor-pointer ${
+                  className={`w-full p-2.5 rounded-2xl active:scale-[0.98] transition-colors flex items-center justify-between text-left group min-h-[44px] cursor-pointer ${
                     isCurrent
-                      ? 'bg-[#F1EFEA] dark:bg-[#19191F] border-[#16A34A]/40 dark:border-[#22C55E]/40'
-                      : 'bg-white dark:bg-[#19191F]/60 border-[#E6E4DF] dark:border-white/[0.06] hover:bg-[#F1EFEA] dark:hover:bg-[#19191F]'
+                      ? 'bg-white/[0.10] ring-1 ring-white/25'
+                      : 'bg-white/[0.035] hover:bg-white/[0.07]'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-lg overflow-hidden shrink-0 border border-[#E6E4DF] dark:border-white/[0.08] bg-zinc-900">
+                    <div className="w-9 h-9 rounded-xl overflow-hidden shrink-0 bg-[#18181D]">
                       {rTrack.coverUrl ? (
                         <img
                           src={rTrack.coverUrl}
@@ -850,20 +863,20 @@ const NowPlayingModalInner: React.FC<Props> = ({
                       )}
                     </div>
                     <div className="min-w-0">
-                      <div className="text-xs font-semibold text-[#111113] dark:text-[#FFFFFF] truncate flex items-center gap-1.5">
+                      <div className="text-xs font-semibold text-white truncate flex items-center gap-1.5">
                         <span className="truncate">{rTrack.title}</span>
                         {isCurrent && (
-                          <span className="text-[#16A34A] dark:text-[#22C55E] font-medium shrink-0">
+                          <span className="text-emerald-400 font-medium shrink-0">
                             · Çalıyor
                           </span>
                         )}
                       </div>
-                      <div className="text-xs text-[#63636B] dark:text-[#9898A3] truncate mt-0.5">
+                      <div className="text-xs text-[#9898A3] truncate mt-0.5">
                         {rTrack.artist} {rTrack.album ? `· ${rTrack.album}` : ''}
                       </div>
                     </div>
                   </div>
-                  <span className="text-xs text-[#63636B] dark:text-[#9898A3] tabular-nums shrink-0 ml-2">
+                  <span className="font-mono text-[11px] text-[#9898A3] tabular-nums shrink-0 ml-2">
                     {formatTime(rTrack.durationSeconds)}
                   </span>
                 </button>
@@ -881,19 +894,19 @@ const NowPlayingModalInner: React.FC<Props> = ({
       {/* Search & Filter Row */}
       <div className="space-y-2">
         <div className="relative">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#63636B] dark:text-[#9898A3]" />
+          <Search className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9898A3]" />
           <input
             type="text"
             value={listenerSearchQuery}
             onChange={(e) => setListenerSearchQuery(e.target.value)}
             placeholder="Dinleyici adı veya şehir ara..."
-            className="w-full pl-8 pr-7 py-2 rounded-xl bg-[#FAF9F6] dark:bg-[#19191F] border border-[#E6E4DF] dark:border-white/[0.08] text-xs text-[#111113] dark:text-[#FFFFFF] placeholder-[#63636B] dark:placeholder-[#9898A3] focus:outline-none focus:border-[#111113]/40 dark:focus:border-white/30"
+            className="w-full pl-9 pr-7 py-2 rounded-full bg-white/[0.05] border border-white/[0.08] text-xs text-white placeholder-[#9898A3] focus:outline-none focus:border-white/30 transition"
           />
           {listenerSearchQuery && (
             <button
               type="button"
               onClick={() => setListenerSearchQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#63636B] dark:text-[#9898A3] hover:text-[#111113] dark:hover:text-[#FFFFFF] text-xs cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9898A3] hover:text-white text-xs cursor-pointer"
               aria-label="Aramayı temizle"
             >
               ×
@@ -905,10 +918,10 @@ const NowPlayingModalInner: React.FC<Props> = ({
           <button
             type="button"
             onClick={() => setListenerFilter('all')}
-            className={`px-2.5 py-1 rounded-lg font-medium transition shrink-0 border cursor-pointer ${
+            className={`px-3 py-1 rounded-full font-medium transition shrink-0 cursor-pointer ${
               listenerFilter === 'all'
-                ? 'bg-[#111113]/[0.08] dark:bg-white/[0.10] text-[#111113] dark:text-white border-[#111113]/15 dark:border-white/20 font-semibold'
-                : 'bg-white dark:bg-[#19191F] text-[#63636B] dark:text-[#9898A3] hover:text-[#111113] dark:hover:text-[#FFFFFF] border-[#E6E4DF] dark:border-white/[0.06]'
+                ? 'm3-tonal-cta font-semibold'
+                : 'bg-white/[0.05] text-[#9898A3] hover:text-white hover:bg-white/[0.10]'
             }`}
           >
             Tümü ({activeRoomListeners.length})
@@ -916,10 +929,10 @@ const NowPlayingModalInner: React.FC<Props> = ({
           <button
             type="button"
             onClick={() => setListenerFilter('synced')}
-            className={`px-2.5 py-1 rounded-lg font-medium transition shrink-0 flex items-center gap-1 border cursor-pointer ${
+            className={`px-3 py-1 rounded-full font-medium transition shrink-0 flex items-center gap-1 cursor-pointer ${
               listenerFilter === 'synced'
-                ? 'bg-[#111113]/[0.08] dark:bg-white/[0.10] text-[#111113] dark:text-white border-[#111113]/15 dark:border-white/20 font-semibold'
-                : 'bg-white dark:bg-[#19191F] text-[#63636B] dark:text-[#9898A3] hover:text-[#111113] dark:hover:text-[#FFFFFF] border-[#E6E4DF] dark:border-white/[0.06]'
+                ? 'm3-tonal-cta font-semibold'
+                : 'bg-white/[0.05] text-[#9898A3] hover:text-white hover:bg-white/[0.10]'
             }`}
           >
             <Zap className="w-3 h-3" />
@@ -931,15 +944,15 @@ const NowPlayingModalInner: React.FC<Props> = ({
       {/* Fixed Summary Row */}
       <div className="flex items-center justify-between gap-2 px-1 pt-0.5 text-xs">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="m3e-tone-transition w-2 h-2 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)] shrink-0" />
-          <span className="font-semibold text-[#FFFFFF] truncate">
+          <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
+          <span className="font-semibold text-white truncate">
             {filteredListeners.length > 0
               ? `${filteredListeners.length} kişi şu an bu parçada`
               : 'Bu parçada şu an yalnızca sen varsın'}
           </span>
         </div>
         {filteredListeners.length > 0 && (
-          <span className="text-xs font-medium text-[#9898A3] shrink-0">
+          <span className="font-mono text-[11px] font-medium text-[#9898A3] shrink-0">
             Sırala: Saniye
           </span>
         )}
@@ -948,7 +961,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
       {/* Symmetric Studio Listener Rows or Honest Invite Empty State */}
       <div className="space-y-2">
         {filteredListeners.length === 0 ? (
-          <div className="py-9 px-5 rounded-2xl bg-white/[0.03] border border-white/[0.06] text-center space-y-3">
+          <div className="py-9 px-5 rounded-[22px] bg-white/[0.03] text-center space-y-3">
             <p className="text-xs text-[#9898A3] leading-relaxed">
               {activeRoomListeners.length === 0
                 ? 'Bu parçada şu an başka canlı dinleyici yok. Bulunduğun saniyenin bağlantısını arkadaşına gönderip birlikte dinleyebilirsin.'
@@ -969,7 +982,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
           filteredListeners.map((user) => (
             <div
               key={user.id}
-              className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#19191F]/60 border border-white/[0.05] transition hover:bg-[#19191F]"
+              className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/[0.035] transition hover:bg-white/[0.07]"
             >
               {/* Left: Thin Emerald Live Ring Avatar + Name + City, District */}
               <button
@@ -982,11 +995,11 @@ const NowPlayingModalInner: React.FC<Props> = ({
                     <img
                       src={user.avatarUrl}
                       alt={user.name}
-                      className="w-9 h-9 rounded-full object-cover ring-[1.5px] ring-emerald-500/80 ring-offset-2 ring-offset-[#19191F]"
+                      className="w-9 h-9 rounded-full object-cover ring-[1.5px] ring-emerald-400/85 ring-offset-2 ring-offset-[#121216]"
                     />
                   ) : (
                     <div
-                      className={`avatar-circle w-9 h-9 rounded-full bg-gradient-to-tr ${user.avatarGradient} flex items-center justify-center text-white text-xs font-bold ring-[1.5px] ring-emerald-500/80 ring-offset-2 ring-offset-[#19191F]`}
+                      className={`avatar-circle w-9 h-9 rounded-full bg-gradient-to-tr ${user.avatarGradient} flex items-center justify-center text-white text-xs font-bold ring-[1.5px] ring-emerald-400/85 ring-offset-2 ring-offset-[#121216]`}
                     >
                       {user.avatarSeed || user.name.slice(0, 2).toUpperCase()}
                     </div>
@@ -994,10 +1007,10 @@ const NowPlayingModalInner: React.FC<Props> = ({
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-semibold text-[#FFFFFF] truncate">
+                  <div className="text-sm font-semibold text-white truncate">
                     {user.name}
                   </div>
-                  <div className="text-xs text-zinc-400 truncate">
+                  <div className="text-xs text-[#9898A3] truncate">
                     {user.city}
                   </div>
                 </div>
@@ -1005,7 +1018,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
 
               {/* Middle/Right: Monospace Second Badge + Compact Equal Katıl & MessageCircle */}
               <div className="flex items-center gap-2 shrink-0">
-                <span className="text-xs tabular-nums px-2 py-1 rounded-lg bg-white/[0.06] text-[#FFFFFF]">
+                <span className="font-mono text-[11px] tabular-nums px-2 py-1 rounded-full bg-white/[0.07] text-white">
                   {formatTime(user.currentSecond)}
                 </span>
 
@@ -1022,7 +1035,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
                       );
                     }
                   }}
-                  className="m3-tonal-cta h-8 px-3 rounded-lg text-xs font-semibold transition active:scale-95 cursor-pointer"
+                  className="m3-tonal-cta h-8 px-3.5 rounded-full text-xs font-semibold transition active:scale-95 cursor-pointer"
                   title={`${user.name} ile birlikte dinle`}
                 >
                   Katıl
@@ -1032,7 +1045,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => onStartChatWithUser(user)}
-                    className="w-8 h-8 rounded-lg bg-[#121216] hover:bg-white/10 border border-white/[0.08] text-[#FFFFFF] flex items-center justify-center transition active:scale-95 cursor-pointer"
+                    className="w-8 h-8 rounded-full bg-white/[0.07] hover:bg-white/[0.14] text-white flex items-center justify-center transition active:scale-95 cursor-pointer"
                     title={`${user.name} ile sohbet et`}
                     aria-label={`${user.name} ile sohbet et`}
                   >
@@ -1051,11 +1064,11 @@ const NowPlayingModalInner: React.FC<Props> = ({
   const renderTrackMeta = () => (
     <div className="flex items-center justify-between gap-3 w-full">
       <div className="min-w-0 flex-1">
-        <h2 className="m3-display-title text-xl sm:text-2xl text-[#111113] dark:text-[#FFFFFF] truncate">
+        <h2 className="m3-display-title text-xl sm:text-2xl text-white truncate">
           {song.title}
         </h2>
-        <div className="flex flex-wrap items-center gap-1.5 text-xs sm:text-[13px] text-[#63636B] dark:text-[#9898A3] mt-1">
-          <span className="font-semibold text-[#111113] dark:text-[#FFFFFF] truncate">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs sm:text-[13px] text-[#9898A3] mt-1">
+          <span className="font-semibold text-white/90 truncate">
             {song.artist}
           </span>
           {song.album && (
@@ -1067,7 +1080,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
           {song.releaseYear && (
             <>
               <span>·</span>
-              <span className="tabular-nums">{song.releaseYear}</span>
+              <span className="font-mono tabular-nums">{song.releaseYear}</span>
             </>
           )}
           {song.genre && (
@@ -1083,10 +1096,10 @@ const NowPlayingModalInner: React.FC<Props> = ({
       <button
         type="button"
         onClick={handleToggleLike}
-        className={`m3e-tone-transition p-2.5 rounded-2xl border active:scale-[0.96] flex flex-col items-center gap-0.5 min-w-[52px] shrink-0 cursor-pointer ${
+        className={`p-2.5 rounded-2xl active:scale-[0.96] transition flex flex-col items-center gap-0.5 min-w-[52px] shrink-0 cursor-pointer ${
           effectiveIsLiked
-            ? 'bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.34)] text-[var(--m3-tonal-primary,#D8EE78)]'
-            : 'bg-[#121216]/85 border-white/[0.09] text-[#9898A3] hover:text-[#FFFFFF]'
+            ? 'bg-rose-500/15 ring-1 ring-rose-400/30 text-rose-400'
+            : 'bg-white/[0.06] hover:bg-white/[0.11] text-[#9898A3] hover:text-white'
         }`}
         title="Şarkıyı Beğen"
         aria-label="Şarkıyı Beğen"
@@ -1098,7 +1111,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
           strokeWidth={1.8}
         />
         {honestLikeCount > 0 ? (
-          <span className="text-xs font-semibold tabular-nums">{honestLikeCount}</span>
+          <span className="font-mono text-[11px] font-semibold tabular-nums">{honestLikeCount}</span>
         ) : (
           <span className="text-[10px] font-medium leading-tight">Favori</span>
         )}
@@ -1113,20 +1126,22 @@ const NowPlayingModalInner: React.FC<Props> = ({
         progressSeconds={progressSeconds}
         durationSeconds={song.durationSeconds || 1}
         onSeek={onSeek}
+        seed={`${song.id || ''}:${song.artist}:${song.title}`}
+        isPlaying={isPlaying}
       />
-      <div className="flex items-center justify-between text-xs tabular-nums text-[#9898A3] -mt-1.5">
-        <span className="text-[#FFFFFF]/85">{formatTime(progressSeconds)}</span>
+      <div className="flex items-center justify-between font-mono text-[11px] tabular-nums text-[#9898A3] -mt-1">
+        <span className="text-white/85">{formatTime(progressSeconds)}</span>
         <span>{formatTime(song.durationSeconds)}</span>
       </div>
     </div>
   );
 
-  // Reusable M3E Connected Transport Controls (Shuffle | Prev | Big Morph Play | Next | Repeat)
+  // Reusable Obsidian Studio Transport Controls (Shuffle | Prev | Big Morph Play | Next | Repeat)
   const renderTransportControls = () => (
     <div
       role="group"
       aria-label="Tam ekran oynatma kontrolleri"
-      className="w-full flex items-center justify-center gap-[3px]"
+      className="w-full flex items-center justify-center gap-[4px]"
     >
       <button
         type="button"
@@ -1139,13 +1154,16 @@ const NowPlayingModalInner: React.FC<Props> = ({
           setLocalShuffle(!isShuffle);
           onShowToast(!isShuffle ? 'Karışık çalma açık' : 'Karışık çalma kapalı');
         }}
-        className={`m3e-connected-btn m3e-tone-transition h-[52px] w-[48px] rounded-l-[26px] rounded-r-[8px] flex items-center justify-center cursor-pointer ${
-          isShuffle ? '!text-[var(--m3-tonal-primary,#D8EE78)]' : ''
+        className={`relative m3e-connected-btn h-[52px] w-[48px] rounded-l-[26px] rounded-r-[10px] flex items-center justify-center cursor-pointer ${
+          isShuffle ? '!bg-white/[0.18] !text-white' : ''
         }`}
         title="Karışık Çal"
         aria-label="Karışık Çal"
       >
         <Shuffle className="w-[18px] h-[18px]" strokeWidth={1.85} />
+        {isShuffle && (
+          <span className="absolute bottom-2 w-1 h-1 rounded-full bg-white" />
+        )}
       </button>
 
       <button
@@ -1154,7 +1172,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
           triggerHaptic(14);
           onPrevSong();
         }}
-        className="m3e-connected-btn h-[52px] w-[52px] rounded-[8px] flex items-center justify-center cursor-pointer"
+        className="m3e-connected-btn h-[52px] w-[52px] rounded-[10px] flex items-center justify-center cursor-pointer"
         title="Önceki Şarkı"
         aria-label="Önceki Şarkı"
       >
@@ -1180,7 +1198,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
           triggerHaptic(14);
           onNextSong();
         }}
-        className="m3e-connected-btn h-[52px] w-[52px] rounded-[8px] flex items-center justify-center cursor-pointer"
+        className="m3e-connected-btn h-[52px] w-[52px] rounded-[10px] flex items-center justify-center cursor-pointer"
         title="Sonraki Şarkı"
         aria-label="Sonraki Şarkı"
       >
@@ -1190,8 +1208,8 @@ const NowPlayingModalInner: React.FC<Props> = ({
       <button
         type="button"
         onClick={handleToggleRepeat}
-        className={`m3e-connected-btn m3e-tone-transition h-[52px] w-[48px] rounded-l-[8px] rounded-r-[26px] flex items-center justify-center cursor-pointer ${
-          repeatMode !== 'off' ? '!text-[var(--m3-tonal-primary,#D8EE78)]' : ''
+        className={`relative m3e-connected-btn h-[52px] w-[48px] rounded-l-[10px] rounded-r-[26px] flex items-center justify-center cursor-pointer ${
+          repeatMode !== 'off' ? '!bg-white/[0.18] !text-white' : ''
         }`}
         title="Tekrar Modu"
         aria-label="Tekrar Modu"
@@ -1200,6 +1218,9 @@ const NowPlayingModalInner: React.FC<Props> = ({
           <Repeat1 className="w-[18px] h-[18px]" strokeWidth={1.85} />
         ) : (
           <Repeat className="w-[18px] h-[18px]" strokeWidth={1.85} />
+        )}
+        {repeatMode !== 'off' && (
+          <span className="absolute bottom-2 w-1 h-1 rounded-full bg-white" />
         )}
       </button>
     </div>
@@ -1210,7 +1231,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Tam Ekran Müzik Oynatıcı"
-      className="fixed inset-0 z-[120] h-[100dvh] w-full flex flex-col bg-[#08080A] text-[#FFFFFF] overflow-hidden"
+      className="fixed inset-0 z-[120] h-[100dvh] w-full flex flex-col bg-[#08080A] text-white overflow-hidden"
     >
       {/* GPU-Friendly Blurred Album Cover + Calm Drifting Dynamic Tone Wash */}
       <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
@@ -1219,7 +1240,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
           className="m3e-tone-transition m3e-drift-primary absolute -inset-12 transform-gpu"
           style={{
             background:
-              'radial-gradient(ellipse 76% 54% at 38% 18%, rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.22) 0%, rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.06) 46%, transparent 74%)',
+              'radial-gradient(ellipse 76% 54% at 38% 18%, rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.24) 0%, rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.06) 46%, transparent 74%)',
           }}
         />
         <div
@@ -1246,13 +1267,13 @@ const NowPlayingModalInner: React.FC<Props> = ({
       </div>
 
       {/* TOP STUDIO HEADER BAR */}
-      <header className="relative z-20 shrink-0 w-full border-b border-white/[0.06] bg-[#08080A]/85 backdrop-blur-md">
+      <header className="relative z-20 shrink-0 w-full border-b border-white/[0.06] bg-[#08080A]/80 backdrop-blur-md">
         <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 pt-[max(0.65rem,env(safe-area-inset-top))] pb-2.5 flex items-center justify-between gap-2">
           {/* Left: Close Button */}
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[42px] px-3 py-2 rounded-full text-[#FFFFFF] hover:bg-white/[0.08] transition-transform duration-100 ease-out active:scale-[0.96] flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[42px] px-3 py-2 rounded-full text-white hover:bg-white/[0.08] transition-transform duration-100 ease-out active:scale-[0.96] flex items-center gap-1.5 cursor-pointer"
             title="Kapat / Simge Durumuna Küçült"
             aria-label="Kapat"
           >
@@ -1261,8 +1282,8 @@ const NowPlayingModalInner: React.FC<Props> = ({
           </button>
 
           {/* Center: Passive Source Info Label */}
-          <div className="flex items-center gap-1.5 text-xs text-[#9898A3] font-medium truncate max-w-[160px] sm:max-w-xs">
-            <Music2 className="m3e-tone-transition w-3.5 h-3.5 shrink-0 text-[var(--m3-tonal-primary,#D8EE78)]" strokeWidth={1.75} />
+          <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#9898A3] font-medium truncate max-w-[170px] sm:max-w-xs">
+            <Music2 className="w-3.5 h-3.5 shrink-0 text-white/80" strokeWidth={1.75} />
             <span className="truncate">
               {activePlatform === 'youtube_music'
                 ? 'YouTube Music'
@@ -1279,9 +1300,9 @@ const NowPlayingModalInner: React.FC<Props> = ({
                 <div
                   role="status"
                   aria-live="polite"
-                  className="absolute right-full mr-2 top-1/2 -translate-y-1/2 z-[130] whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold bg-[#19191F] text-[#FFFFFF] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.35)] shadow-lg flex items-center gap-1.5 pointer-events-none"
+                  className="absolute right-full mr-2 top-1/2 -translate-y-1/2 z-[130] whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold bg-[#141418]/95 text-white border border-white/15 shadow-lg flex items-center gap-1.5 pointer-events-none"
                 >
-                  <Check className="w-3 h-3 text-[var(--m3-tonal-primary,#D8EE78)] shrink-0" strokeWidth={2.5} />
+                  <Check className="w-3 h-3 text-emerald-400 shrink-0" strokeWidth={2.5} />
                   <span>Lisphere an bağlantısı kopyalandı</span>
                 </div>
               )}
@@ -1290,8 +1311,8 @@ const NowPlayingModalInner: React.FC<Props> = ({
                 onClick={handleShare}
                 className={`min-h-[42px] min-w-[42px] p-2 rounded-full transition-transform duration-100 ease-out active:scale-[0.96] flex items-center justify-center cursor-pointer ${
                   shareCopied
-                    ? 'bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.16)] text-[var(--m3-tonal-primary,#D8EE78)]'
-                    : 'text-[#9898A3] hover:text-[#FFFFFF] hover:bg-white/[0.08]'
+                    ? 'bg-emerald-500/18 text-emerald-400'
+                    : 'text-[#9898A3] hover:text-white hover:bg-white/[0.08]'
                 }`}
                 title={shareCopied ? 'Lisphere an bağlantısı kopyalandı' : 'Lisphere Anını Paylaş'}
                 aria-label="Lisphere Anını Paylaş"
@@ -1310,7 +1331,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
                 triggerHaptic(12);
                 onOpenSongPicker();
               }}
-              className="min-h-[42px] px-3 py-2 rounded-full text-[#9898A3] hover:text-[#FFFFFF] hover:bg-white/[0.08] transition-transform duration-100 ease-out active:scale-[0.96] flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[42px] px-3 py-2 rounded-full text-[#9898A3] hover:text-white hover:bg-white/[0.08] transition-transform duration-100 ease-out active:scale-[0.96] flex items-center gap-1.5 cursor-pointer"
               title="Şarkı Değiştir / Sıra"
               aria-label="Şarkı Değiştir"
             >
@@ -1322,30 +1343,38 @@ const NowPlayingModalInner: React.FC<Props> = ({
       </header>
 
       {/* =====================================================================
-          DESKTOP LAYOUT (>= 1024px): 2-Column Wide Full-Screen M3E Stage
+          DESKTOP LAYOUT (>= 1024px): 2-Column Wide Full-Screen Obsidian Studio Stage
          ===================================================================== */}
       {isDesktop ? (
       <main className="grid relative z-10 flex-1 min-h-0 max-w-5xl mx-auto w-full grid-cols-12 gap-8 lg:gap-12 items-start px-6 py-6 overflow-y-auto no-scrollbar">
-        {/* LEFT COLUMN: Unclipped 28px Squircle Album Cover + Metadata + Seek + Connected Controls */}
+        {/* LEFT COLUMN: Square Cover + Spinning Vinyl Peek + Metadata + Waveform + Controls */}
         <section className="lg:col-span-6 flex flex-col items-center w-full max-w-[380px] mx-auto space-y-5">
-          <div className="w-full max-w-[320px] aspect-square rounded-[28px] overflow-hidden shadow-2xl border border-white/[0.11] bg-[#121216] shrink-0 group">
-            {song.coverUrl && !coverError ? (
-              <img
-                src={song.coverUrl}
-                alt={song.album || song.title}
-                referrerPolicy="no-referrer"
-                onError={() => setCoverError(true)}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-              />
-            ) : (
-              <div
-                className={`w-full h-full bg-gradient-to-br ${
-                  song.coverGradient || 'from-zinc-700 to-zinc-900'
-                } flex items-center justify-center text-white/80`}
-              >
-                <Music className="w-20 h-20" strokeWidth={1.5} />
-              </div>
-            )}
+          <div className="relative w-full max-w-[292px] aspect-square shrink-0 mr-6 group">
+            {/* Glossy Spinning Vinyl Peek */}
+            <div
+              aria-hidden="true"
+              className="ls-vinyl-disc absolute top-1/2 -translate-y-1/2 -right-9 w-[86%] h-[86%] z-0 pointer-events-none"
+              data-playing={isPlaying ? 'true' : 'false'}
+            />
+            <div className="relative z-10 w-full h-full rounded-[24px] overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.75)] ring-1 ring-white/[0.12] bg-[#121216]">
+              {song.coverUrl && !coverError ? (
+                <img
+                  src={song.coverUrl}
+                  alt={song.album || song.title}
+                  referrerPolicy="no-referrer"
+                  onError={() => setCoverError(true)}
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                />
+              ) : (
+                <div
+                  className={`w-full h-full bg-gradient-to-br ${
+                    song.coverGradient || 'from-zinc-700 to-zinc-900'
+                  } flex items-center justify-center text-white/80`}
+                >
+                  <Music className="w-20 h-20" strokeWidth={1.5} />
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Metadata + Heart */}
@@ -1359,12 +1388,12 @@ const NowPlayingModalInner: React.FC<Props> = ({
                 triggerHaptic(12);
                 setDesktopTab('listeners');
               }}
-              className="m3e-tone-transition text-xs font-medium text-[var(--m3-tonal-primary,#D8EE78)] hover:underline underline-offset-2 flex items-center gap-1.5 transition cursor-pointer"
+              className="text-xs font-medium text-white/80 hover:text-white hover:underline underline-offset-2 flex items-center gap-1.5 transition cursor-pointer"
             >
-              <span className="m3e-tone-transition w-1.5 h-1.5 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
               {activeRoomListeners.length > 0 ? (
                 <>
-                  <span className="tabular-nums">{activeRoomListeners.length}</span>
+                  <span className="font-mono tabular-nums">{activeRoomListeners.length}</span>
                   <span>kişi şu an bu odada</span>
                 </>
               ) : (
@@ -1386,7 +1415,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-white/[0.10] border border-white/[0.08] text-[11px] font-medium text-[#9898A3] hover:text-[#FFFFFF] transition"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-white/[0.10] border border-white/[0.07] text-[11px] font-medium text-[#9898A3] hover:text-white transition"
                 >
                   <span>{link.shortLabel}</span>
                   <ExternalLink className="w-2.5 h-2.5 opacity-70" />
@@ -1396,13 +1425,13 @@ const NowPlayingModalInner: React.FC<Props> = ({
           </div>
         </section>
 
-        {/* RIGHT COLUMN: Full-Height Scrollable M3E Panel (Sözler | Sıradaki | Radyo | Oda (X)) */}
+        {/* RIGHT COLUMN: Full-Height Scrollable Studio Panel (Sözler | Sıradaki | Radyo | Oda (X)) */}
         <section className="lg:col-span-6 h-[calc(100dvh-132px)] max-h-[680px] flex flex-col rounded-[28px] ls-vinyl-glass overflow-hidden">
           {/* Clean Single-Line 4-Tab Bar */}
           <div
             role="tablist"
             aria-label="Oynatıcı sekmeleri"
-            className="shrink-0 p-2.5 border-b border-white/[0.08] bg-[#08080A]/45"
+            className="shrink-0 p-2.5 border-b border-white/[0.06] bg-[#08080A]/45"
           >
             <div className="grid grid-cols-4 gap-1 w-full p-1 rounded-full bg-white/[0.04] border border-white/[0.06]">
               <button
@@ -1473,7 +1502,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
                     : 'text-[#9898A3] hover:text-white'
                 }`}
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E] shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
                 <span>Oda ({activeRoomListeners.length})</span>
               </button>
             </div>
@@ -1495,14 +1524,14 @@ const NowPlayingModalInner: React.FC<Props> = ({
       </main>
       ) : (
       /* =====================================================================
-          MOBILE & TABLET LAYOUT (< 1024px): Full-Screen Balanced M3E Vertical Stage
+          MOBILE & TABLET LAYOUT (< 1024px): Full-Screen Balanced Obsidian Studio Stage
          ===================================================================== */
       <div className="relative z-10 flex-1 min-h-0 overflow-y-auto no-scrollbar">
         <div className="min-h-full w-full max-w-md mx-auto px-5 pt-4 pb-[max(2rem,env(safe-area-inset-bottom))] flex flex-col">
-          {/* Primary Viewport Hero Block: Switcher + Cover/Lyrics + Metadata + Seek + Controls */}
+          {/* Primary Viewport Hero Block: Switcher + Cover/Vinyl/Lyrics + Metadata + Waveform + Controls */}
           <div className="flex flex-col items-center justify-center space-y-5">
             {/* Compact Hero Mode Switcher: Kapak | Sözler */}
-            <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[#121216] border border-white/[0.09]">
+            <div className="inline-flex items-center gap-1 p-1 rounded-full bg-white/[0.05] border border-white/[0.08]">
               <button
                 type="button"
                 onClick={() => {
@@ -1512,7 +1541,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
                 className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
                   mobileHeroMode === 'cover'
                     ? 'm3-tonal-cta shadow-sm'
-                    : 'text-[#9898A3] hover:text-[#FFFFFF]'
+                    : 'text-[#9898A3] hover:text-white'
                 }`}
               >
                 <Music className="w-3.5 h-3.5" strokeWidth={1.75} />
@@ -1527,7 +1556,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
                 className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
                   mobileHeroMode === 'lyrics'
                     ? 'm3-tonal-cta shadow-sm'
-                    : 'text-[#9898A3] hover:text-[#FFFFFF]'
+                    : 'text-[#9898A3] hover:text-white'
                 }`}
               >
                 <Mic2 className="w-3.5 h-3.5" strokeWidth={1.75} />
@@ -1535,26 +1564,33 @@ const NowPlayingModalInner: React.FC<Props> = ({
               </button>
             </div>
 
-            {/* Unclipped 28px Squircle Album Cover OR Synchronized Lyrics */}
+            {/* Square Album Cover + Spinning Vinyl Peek OR Synchronized Lyrics */}
             {mobileHeroMode === 'cover' ? (
-              <div className="w-[72vw] max-w-[300px] aspect-square mx-auto rounded-[28px] overflow-hidden shadow-2xl border border-white/[0.11] bg-[#121216] shrink-0">
-                {song.coverUrl && !coverError ? (
-                  <img
-                    src={song.coverUrl}
-                    alt={song.album || song.title}
-                    referrerPolicy="no-referrer"
-                    onError={() => setCoverError(true)}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div
-                    className={`w-full h-full bg-gradient-to-br ${
-                      song.coverGradient || 'from-zinc-700 to-zinc-900'
-                    } flex items-center justify-center text-white/80`}
-                  >
-                    <Music className="w-16 h-16" strokeWidth={1.5} />
-                  </div>
-                )}
+              <div className="relative w-[64vw] max-w-[260px] aspect-square mx-auto -translate-x-3 shrink-0">
+                <div
+                  aria-hidden="true"
+                  className="ls-vinyl-disc absolute top-1/2 -translate-y-1/2 -right-8 w-[86%] h-[86%] z-0 pointer-events-none"
+                  data-playing={isPlaying ? 'true' : 'false'}
+                />
+                <div className="relative z-10 w-full h-full rounded-[22px] overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.75)] ring-1 ring-white/[0.12] bg-[#121216]">
+                  {song.coverUrl && !coverError ? (
+                    <img
+                      src={song.coverUrl}
+                      alt={song.album || song.title}
+                      referrerPolicy="no-referrer"
+                      onError={() => setCoverError(true)}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div
+                      className={`w-full h-full bg-gradient-to-br ${
+                        song.coverGradient || 'from-zinc-700 to-zinc-900'
+                      } flex items-center justify-center text-white/80`}
+                    >
+                      <Music className="w-16 h-16" strokeWidth={1.5} />
+                    </div>
+                  )}
+                </div>
               </div>
             ) : (
               <div className="w-[82vw] max-w-[320px] aspect-square mx-auto rounded-[28px] ls-vinyl-glass shadow-xl flex flex-col overflow-hidden shrink-0">
@@ -1573,12 +1609,12 @@ const NowPlayingModalInner: React.FC<Props> = ({
           {/* Bottom Drawer/List Area: Sıradaki | Radyo | Oda (X) */}
           <section
             ref={mobileQueueSectionRef}
-            className="mt-7 pt-5 border-t border-white/[0.08] space-y-4"
+            className="mt-7 pt-5 border-t border-white/[0.06] space-y-4"
           >
             <div
               role="tablist"
               aria-label="Alt oynatıcı listeleri"
-              className="grid grid-cols-3 gap-1 w-full p-1 rounded-full bg-[#121216] border border-white/[0.08]"
+              className="grid grid-cols-3 gap-1 w-full p-1 rounded-full bg-white/[0.05] border border-white/[0.07]"
             >
               <button
                 type="button"
@@ -1591,7 +1627,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
                 className={`whitespace-nowrap text-xs px-2 py-2 rounded-full font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                   mobileBottomTab === 'queue'
                     ? 'm3-tonal-cta shadow-sm'
-                    : 'text-[#9898A3] hover:text-[#FFFFFF]'
+                    : 'text-[#9898A3] hover:text-white'
                 }`}
               >
                 <ListMusic className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
@@ -1609,7 +1645,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
                 className={`whitespace-nowrap text-xs px-2 py-2 rounded-full font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                   mobileBottomTab === 'radio'
                     ? 'm3-tonal-cta shadow-sm'
-                    : 'text-[#9898A3] hover:text-[#FFFFFF]'
+                    : 'text-[#9898A3] hover:text-white'
                 }`}
               >
                 <Radio className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
@@ -1627,7 +1663,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
                 className={`whitespace-nowrap text-xs px-2 py-2 rounded-full font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                   mobileBottomTab === 'listeners'
                     ? 'm3-tonal-cta shadow-sm'
-                    : 'text-[#9898A3] hover:text-[#FFFFFF]'
+                    : 'text-[#9898A3] hover:text-white'
                 }`}
               >
                 <Users className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />

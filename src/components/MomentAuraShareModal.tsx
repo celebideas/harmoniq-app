@@ -52,19 +52,34 @@ const formatTimeShort = (secs: number) => {
   return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
 };
 
-function readActiveTonalColors(): { primaryHex: string; primaryRgb: string; secondaryRgb: string } {
+function readActiveTonalColors(): { primaryRgb: string; secondaryRgb: string } {
   if (typeof window === 'undefined') {
     return {
-      primaryHex: '#D8EE78',
-      primaryRgb: '216, 238, 120',
-      secondaryRgb: '168, 194, 120',
+      primaryRgb: '210, 210, 224',
+      secondaryRgb: '150, 150, 170',
     };
   }
   const style = getComputedStyle(document.documentElement);
-  const primaryHex = style.getPropertyValue('--m3-tonal-primary').trim() || '#D8EE78';
-  const primaryRgb = style.getPropertyValue('--m3-tonal-primary-rgb').trim() || '216, 238, 120';
-  const secondaryRgb = style.getPropertyValue('--m3-tonal-secondary-rgb').trim() || '168, 194, 120';
-  return { primaryHex, primaryRgb, secondaryRgb };
+  const primaryRgb = style.getPropertyValue('--m3-tonal-primary-rgb').trim() || '210, 210, 224';
+  const secondaryRgb = style.getPropertyValue('--m3-tonal-secondary-rgb').trim() || '150, 150, 170';
+  return { primaryRgb, secondaryRgb };
+}
+
+function generateWaveformHeights(seedText: string, count: number): number[] {
+  let seed = 2166136261;
+  for (let i = 0; i < seedText.length; i += 1) {
+    seed ^= seedText.charCodeAt(i);
+    seed = Math.imul(seed, 16777619);
+  }
+  const heights: number[] = [];
+  for (let i = 0; i < count; i += 1) {
+    seed ^= i * 2654435761;
+    seed = Math.imul(seed, 1597334677);
+    const norm = ((seed >>> 0) % 1000) / 1000;
+    const envelope = Math.sin((i / (count - 1)) * Math.PI) * 0.45 + 0.55;
+    heights.push(Math.max(0.22, Math.min(1, (0.28 + norm * 0.72) * envelope)));
+  }
+  return heights;
 }
 
 function drawRoundedRect(
@@ -151,83 +166,83 @@ async function renderStoryCardToBlob(params: {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  const { primaryHex, primaryRgb, secondaryRgb } = readActiveTonalColors();
+  const { primaryRgb, secondaryRgb } = readActiveTonalColors();
 
-  // 1. Warm Espresso Obsidian Base
+  // 1. Deep Obsidian Base
   ctx.fillStyle = '#08080A';
   ctx.fillRect(0, 0, 1080, 1920);
 
-  // 2. Calm M3E Tonal Atmospheric Pools
+  // 2. Dynamic Album Cover Atmospheric Pools
   const gradA = ctx.createRadialGradient(340, 420, 40, 340, 420, 820);
-  gradA.addColorStop(0, `rgba(${primaryRgb}, 0.34)`);
-  gradA.addColorStop(0.5, `rgba(${primaryRgb}, 0.11)`);
-  gradA.addColorStop(1, 'rgba(18, 18, 16, 0)');
+  gradA.addColorStop(0, `rgba(${primaryRgb}, 0.30)`);
+  gradA.addColorStop(0.5, `rgba(${primaryRgb}, 0.10)`);
+  gradA.addColorStop(1, 'rgba(8, 8, 10, 0)');
   ctx.fillStyle = gradA;
   ctx.fillRect(0, 0, 1080, 1920);
 
   const gradB = ctx.createRadialGradient(800, 1380, 40, 800, 1380, 760);
-  gradB.addColorStop(0, `rgba(${secondaryRgb}, 0.24)`);
-  gradB.addColorStop(0.55, `rgba(${secondaryRgb}, 0.06)`);
-  gradB.addColorStop(1, 'rgba(18, 18, 16, 0)');
+  gradB.addColorStop(0, `rgba(${secondaryRgb}, 0.22)`);
+  gradB.addColorStop(0.55, `rgba(${secondaryRgb}, 0.05)`);
+  gradB.addColorStop(1, 'rgba(8, 8, 10, 0)');
   ctx.fillStyle = gradB;
   ctx.fillRect(0, 0, 1080, 1920);
 
-  // 3. Outer Framing Card
+  // 3. Outer Obsidian Framing Card
   drawRoundedRect(ctx, 72, 112, 936, 1696, 68);
-  ctx.fillStyle = 'rgba(30, 29, 26, 0.72)';
+  ctx.fillStyle = 'rgba(17, 17, 21, 0.78)';
   ctx.fill();
   ctx.lineWidth = 2.5;
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)';
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
   ctx.stroke();
 
   // 4. Top Brand Header
-  ctx.fillStyle = primaryHex;
-  ctx.font = '700 32px "Roboto Flex", system-ui, sans-serif';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 32px "Plus Jakarta Sans", system-ui, sans-serif';
   ctx.fillText('LISPHERE', 136, 206);
 
-  ctx.fillStyle = 'rgba(246, 245, 241, 0.58)';
-  ctx.font = '500 28px "Roboto Flex", system-ui, sans-serif';
+  ctx.fillStyle = '#9898A3';
+  ctx.font = '500 26px "JetBrains Mono", ui-monospace, monospace';
   const badgeLabel =
     params.mode === 'moment'
       ? params.momentData?.isDailyDrop
         ? 'BUGÜNÜN SANİYESİ'
         : 'SANİYE İZİ'
       : 'HAFTALIK MÜZİKAL AURA';
-  ctx.fillText(badgeLabel, 136, 248);
+  ctx.fillText(badgeLabel, 136, 250);
 
   if (params.mode === 'moment' && params.momentData) {
     const { song, second, moodLabel, authorName } = params.momentData;
     const duration = Math.max(1, song.durationSeconds || 210);
     const ratio = Math.min(1, Math.max(0, second / duration));
 
-    // Cover Art Squircle (580x580)
+    // Cover Art Frame (580x580)
     const coverX = 250;
     const coverY = 320;
     const coverSize = 580;
     const img = await loadImageSafe(song.coverUrl);
 
     ctx.save();
-    drawRoundedRect(ctx, coverX, coverY, coverSize, coverSize, 64);
+    drawRoundedRect(ctx, coverX, coverY, coverSize, coverSize, 56);
     ctx.clip();
     if (img) {
       ctx.drawImage(img, coverX, coverY, coverSize, coverSize);
     } else {
       const cGrad = ctx.createLinearGradient(coverX, coverY, coverX + coverSize, coverY + coverSize);
-      cGrad.addColorStop(0, `rgba(${primaryRgb}, 0.45)`);
-      cGrad.addColorStop(1, '#121216');
+      cGrad.addColorStop(0, `rgba(${primaryRgb}, 0.42)`);
+      cGrad.addColorStop(1, '#111115');
       ctx.fillStyle = cGrad;
       ctx.fillRect(coverX, coverY, coverSize, coverSize);
     }
     ctx.restore();
 
-    drawRoundedRect(ctx, coverX, coverY, coverSize, coverSize, 64);
+    drawRoundedRect(ctx, coverX, coverY, coverSize, coverSize, 56);
     ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
     ctx.stroke();
 
     // Track Title & Artist
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '800 58px "Roboto Flex", system-ui, sans-serif';
+    ctx.font = '800 58px "Plus Jakarta Sans", system-ui, sans-serif';
     const titleLines = wrapCanvasText(ctx, song.title, 800, 2);
     titleLines.forEach((line, i) => {
       ctx.fillText(line, 136, 1004 + i * 68);
@@ -235,103 +250,96 @@ async function renderStoryCardToBlob(params: {
 
     const artistY = 1004 + titleLines.length * 68 + 8;
     ctx.fillStyle = '#9898A3';
-    ctx.font = '500 34px "Roboto Flex", system-ui, sans-serif';
+    ctx.font = '500 34px "Plus Jakarta Sans", system-ui, sans-serif';
     ctx.fillText(song.artist, 136, artistY);
 
-    // Sinusoidal M3E Wavy Scrubber with Pinned Moment Marker
-    const waveY = artistY + 96;
+    // Obsidian Studio 36-Bar Waveform Scrubber with Pinned Moment Marker
+    const waveY = artistY + 92;
     const waveStartX = 136;
     const waveWidth = 808;
+    const barCount = 36;
+    const gap = 10;
+    const barWidth = (waveWidth - gap * (barCount - 1)) / barCount;
+    const maxBarHeight = 64;
+    const bars = generateWaveformHeights(`${song.id}-${song.title}`, barCount);
+
+    bars.forEach((hNorm, i) => {
+      const bx = waveStartX + i * (barWidth + gap);
+      const bh = Math.max(12, Math.round(hNorm * maxBarHeight));
+      const by = waveY - bh / 2;
+      const barRatio = (i + 0.5) / barCount;
+      drawRoundedRect(ctx, bx, by, barWidth, bh, barWidth / 2);
+      ctx.fillStyle = barRatio <= ratio ? '#FFFFFF' : 'rgba(255, 255, 255, 0.22)';
+      ctx.fill();
+    });
+
+    // Crisp Vertical Playhead Marker
     const activeEndX = waveStartX + waveWidth * ratio;
-
-    // Inactive rail
-    ctx.beginPath();
-    ctx.moveTo(activeEndX, waveY);
-    ctx.lineTo(waveStartX + waveWidth, waveY);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-    ctx.lineWidth = 8;
-    ctx.lineCap = 'round';
-    ctx.stroke();
-
-    // Active wavy path
-    ctx.beginPath();
-    const step = 12;
-    for (let x = waveStartX; x <= activeEndX; x += step) {
-      const dy = Math.sin((x - waveStartX) * 0.095) * 14;
-      if (x === waveStartX) ctx.moveTo(x, waveY + dy);
-      else ctx.lineTo(x, waveY + dy);
-    }
-    ctx.strokeStyle = primaryHex;
-    ctx.lineWidth = 9;
-    ctx.lineCap = 'round';
-    ctx.stroke();
-
-    // Vertical Capsule Thumb
-    drawRoundedRect(ctx, activeEndX - 6, waveY - 26, 12, 52, 6);
-    ctx.fillStyle = primaryHex;
+    drawRoundedRect(ctx, activeEndX - 4, waveY - 38, 8, 76, 4);
+    ctx.fillStyle = '#FFFFFF';
     ctx.fill();
 
-    // Timestamp Pill + Mood Tag
-    const pillY = waveY + 46;
+    // Timestamp Pill (Monochrome White + JetBrains Mono) + Mood Tag
+    const pillY = waveY + 52;
     drawRoundedRect(ctx, 136, pillY, 174, 56, 28);
-    ctx.fillStyle = `rgba(${primaryRgb}, 0.18)`;
+    ctx.fillStyle = '#FFFFFF';
     ctx.fill();
-    ctx.fillStyle = primaryHex;
-    ctx.font = '700 30px "Roboto Flex", system-ui, sans-serif';
-    ctx.fillText(formatTimeShort(second), 182, pillY + 39);
+    ctx.fillStyle = '#08080A';
+    ctx.font = '700 30px "JetBrains Mono", ui-monospace, monospace';
+    ctx.fillText(formatTimeShort(second), 178, pillY + 39);
 
     if (moodLabel) {
-      drawRoundedRect(ctx, 326, pillY, 170, 56, 28);
+      drawRoundedRect(ctx, 326, pillY, 176, 56, 28);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
       ctx.fill();
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = '600 28px "Roboto Flex", system-ui, sans-serif';
+      ctx.font = '600 28px "Plus Jakarta Sans", system-ui, sans-serif';
       ctx.fillText(moodLabel, 368, pillY + 38);
     }
 
     // Moment Quote Card
     const quoteText = params.captionOverride.trim() || 'Bu saniye her şeyin durduğu yer.';
-    const quoteBoxY = pillY + 92;
+    const quoteBoxY = pillY + 88;
     drawRoundedRect(ctx, 136, quoteBoxY, 808, 250, 36);
-    ctx.fillStyle = 'rgba(18, 18, 16, 0.56)';
+    ctx.fillStyle = 'rgba(8, 8, 10, 0.58)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
     ctx.lineWidth = 2;
     ctx.stroke();
 
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'italic 500 38px "Roboto Flex", system-ui, sans-serif';
+    ctx.font = 'italic 500 38px "Plus Jakarta Sans", system-ui, sans-serif';
     const quoteLines = wrapCanvasText(ctx, `“${quoteText}”`, 728, 3);
     quoteLines.forEach((line, i) => {
       ctx.fillText(line, 176, quoteBoxY + 84 + i * 54);
     });
 
     ctx.fillStyle = '#9898A3';
-    ctx.font = '600 26px "Roboto Flex", system-ui, sans-serif';
+    ctx.font = '600 26px "Plus Jakarta Sans", system-ui, sans-serif';
     ctx.fillText(`— ${authorName}`, 176, quoteBoxY + 216);
   } else if (params.auraData) {
     const aura = params.auraData;
 
     // Aura Headline
-    ctx.fillStyle = primaryHex;
-    ctx.font = '700 32px "Roboto Flex", system-ui, sans-serif';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '700 32px "Plus Jakarta Sans", system-ui, sans-serif';
     ctx.fillText(aura.userName, 136, 390);
     if (aura.userHandle) {
       ctx.fillStyle = '#9898A3';
-      ctx.font = '500 28px "Roboto Flex", system-ui, sans-serif';
+      ctx.font = '500 26px "JetBrains Mono", ui-monospace, monospace';
       ctx.fillText(aura.userHandle, 136, 434);
     }
 
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '800 74px "Roboto Flex", system-ui, sans-serif';
+    ctx.font = '800 74px "Plus Jakarta Sans", system-ui, sans-serif';
     const titleLines = wrapCanvasText(ctx, aura.auraTitle, 808, 3);
     titleLines.forEach((line, i) => {
       ctx.fillText(line, 136, 580 + i * 86);
     });
 
     const descStart = 580 + titleLines.length * 86 + 24;
-    ctx.fillStyle = '#D6D3CB';
-    ctx.font = '400 34px "Roboto Flex", system-ui, sans-serif';
+    ctx.fillStyle = '#D4D4DC';
+    ctx.font = '400 34px "Plus Jakarta Sans", system-ui, sans-serif';
     const descLines = wrapCanvasText(ctx, aura.auraDesc, 808, 3);
     descLines.forEach((line, i) => {
       ctx.fillText(line, 136, descStart + i * 48);
@@ -346,32 +354,32 @@ async function renderStoryCardToBlob(params: {
     stats.forEach((st, idx) => {
       const bx = 136 + idx * 416;
       drawRoundedRect(ctx, bx, statsY, 392, 180, 36);
-      ctx.fillStyle = 'rgba(18, 18, 16, 0.56)';
+      ctx.fillStyle = 'rgba(8, 8, 10, 0.58)';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
       ctx.lineWidth = 2;
       ctx.stroke();
 
       ctx.fillStyle = '#9898A3';
-      ctx.font = '600 26px "Roboto Flex", system-ui, sans-serif';
+      ctx.font = '600 26px "Plus Jakarta Sans", system-ui, sans-serif';
       ctx.fillText(st.label, bx + 36, statsY + 62);
 
-      ctx.fillStyle = primaryHex;
-      ctx.font = '800 54px "Roboto Flex", system-ui, sans-serif';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 52px "JetBrains Mono", ui-monospace, monospace';
       ctx.fillText(st.value, bx + 36, statsY + 136);
     });
 
     // Top Artists / Genres Box
     const listY = 1244;
     drawRoundedRect(ctx, 136, listY, 808, 360, 40);
-    ctx.fillStyle = 'rgba(18, 18, 16, 0.52)';
+    ctx.fillStyle = 'rgba(8, 8, 10, 0.56)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
     ctx.lineWidth = 2;
     ctx.stroke();
 
     ctx.fillStyle = '#9898A3';
-    ctx.font = '700 26px "Roboto Flex", system-ui, sans-serif';
+    ctx.font = '600 24px "JetBrains Mono", ui-monospace, monospace';
     ctx.fillText('ÖNE ÇIKAN FREKANSLAR', 176, listY + 64);
 
     const highlights = (
@@ -381,16 +389,20 @@ async function renderStoryCardToBlob(params: {
     ).slice(0, 4);
     (highlights.length > 0 ? highlights : ['Alternatif', 'Türkçe Rock', 'Gece Akışı']).forEach(
       (item, idx) => {
-        ctx.fillStyle = idx === 0 ? primaryHex : '#FFFFFF';
-        ctx.font = '700 38px "Roboto Flex", system-ui, sans-serif';
-        ctx.fillText(`0${idx + 1}  ${item}`, 176, listY + 132 + idx * 60);
+        ctx.fillStyle = idx === 0 ? '#FFFFFF' : 'rgba(255, 255, 255, 0.45)';
+        ctx.font = '600 32px "JetBrains Mono", ui-monospace, monospace';
+        ctx.fillText(`0${idx + 1}`, 176, listY + 132 + idx * 60);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 38px "Plus Jakarta Sans", system-ui, sans-serif';
+        ctx.fillText(item, 244, listY + 132 + idx * 60);
       }
     );
   }
 
   // 5. Footer Watermark
-  ctx.fillStyle = 'rgba(246, 245, 241, 0.55)';
-  ctx.font = '600 28px "Roboto Flex", system-ui, sans-serif';
+  ctx.fillStyle = '#9898A3';
+  ctx.font = '500 26px "JetBrains Mono", ui-monospace, monospace';
   ctx.fillText('lisphere.app · Şarkıların saniyelerinde buluş', 136, 1742);
 
   return new Promise((resolve) => {
@@ -426,6 +438,13 @@ export const MomentAuraShareModal: React.FC<Props> = ({
     const dur = Math.max(1, momentData.song.durationSeconds || 210);
     return Math.min(96, Math.max(6, (momentData.second / dur) * 100));
   }, [momentData]);
+
+  const previewWaveform = useMemo(() => {
+    const seed = momentData
+      ? `${momentData.song.id}-${momentData.song.title}`
+      : 'lisphere-moment-preview';
+    return generateWaveformHeights(seed, 28);
+  }, [momentData?.song?.id, momentData?.song?.title]);
 
   if (!isOpen) return null;
 
@@ -541,7 +560,7 @@ export const MomentAuraShareModal: React.FC<Props> = ({
       aria-modal="true"
       aria-label={mode === 'moment' ? 'Saniye Kartı Paylaş' : 'Müzikal Aura Kartı'}
       onClick={onClose}
-      className="fixed inset-0 z-[135] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-backdrop-enter overflow-y-auto"
+      className="fixed inset-0 z-[135] flex items-center justify-center p-4 bg-black/80 backdrop-blur-xl animate-backdrop-enter overflow-y-auto"
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -556,28 +575,25 @@ export const MomentAuraShareModal: React.FC<Props> = ({
           <X className="w-4 h-4" />
         </button>
 
-        {/* Left: Live 9:16 M3E Story Card Preview */}
+        {/* Left: Live 9:16 Obsidian Studio Story Card Preview */}
         <div
-          className="shrink-0 w-full max-w-[260px] sm:max-w-[285px] aspect-[9/16] rounded-[28px] overflow-hidden relative border border-white/[0.14] p-5 flex flex-col justify-between text-[#FFFFFF] select-none shadow-2xl bg-[#08080A]"
+          className="shrink-0 w-full max-w-[260px] sm:max-w-[285px] aspect-[9/16] rounded-[28px] overflow-hidden relative border border-white/[0.10] p-5 flex flex-col justify-between text-[#FFFFFF] select-none shadow-2xl bg-[#08080A]"
           style={{
             backgroundImage:
-              'radial-gradient(ellipse 85% 65% at 32% 20%, rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.28) 0%, transparent 72%), radial-gradient(ellipse 75% 58% at 75% 78%, rgba(var(--m3-tonal-secondary-rgb, 168, 194, 120), 0.20) 0%, transparent 74%)',
+              'radial-gradient(ellipse 85% 65% at 32% 20%, rgba(var(--m3-tonal-primary-rgb, 210, 210, 224), 0.26) 0%, transparent 72%), radial-gradient(ellipse 75% 58% at 75% 78%, rgba(var(--m3-tonal-secondary-rgb, 150, 150, 170), 0.18) 0%, transparent 74%)',
           }}
         >
           {/* Header */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
-              <span
-                className="m3e-tone-transition w-4 h-4 flex items-center justify-center"
-                style={{ color: 'var(--m3-tonal-primary, #D8EE78)' }}
-              >
+              <span className="w-4 h-4 flex items-center justify-center text-[#FFFFFF]">
                 <LisphereLogo className="w-4 h-4" />
               </span>
-              <span className="text-[11px] font-extrabold tracking-wider text-[var(--m3-tonal-primary,#D8EE78)]">
+              <span className="text-[11px] font-extrabold tracking-wider text-[#FFFFFF]">
                 LISPHERE
               </span>
             </div>
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#9898A3]">
+            <span className="text-[9px] font-mono uppercase tracking-[0.14em] text-[#9898A3]">
               {mode === 'moment'
                 ? momentData?.isDailyDrop
                   ? 'Bugünün Saniyesi'
@@ -588,7 +604,7 @@ export const MomentAuraShareModal: React.FC<Props> = ({
 
           {mode === 'moment' && momentData ? (
             <div className="space-y-3 my-auto py-2">
-              <div className="w-40 h-40 mx-auto rounded-[22px] overflow-hidden ring-1 ring-white/15 shadow-xl bg-[#121216]">
+              <div className="w-40 h-40 mx-auto rounded-[20px] overflow-hidden ring-1 ring-white/15 shadow-xl bg-[#111115]">
                 {momentData.song.coverUrl ? (
                   <img
                     src={momentData.song.coverUrl}
@@ -611,27 +627,36 @@ export const MomentAuraShareModal: React.FC<Props> = ({
                 <div className="text-xs text-[#9898A3] truncate">{momentData.song.artist}</div>
               </div>
 
-              {/* Mini Scrubber Marker */}
-              <div className="space-y-1.5 px-1">
-                <div className="relative h-1.5 rounded-full bg-white/15 overflow-hidden">
-                  <div
-                    className="m3e-tone-transition h-full rounded-full bg-[var(--m3-tonal-primary,#D8EE78)]"
-                    style={{ width: `${progressPct}%` }}
-                  />
+              {/* Mini Studio Waveform Scrubber */}
+              <div className="space-y-2 px-1">
+                <div className="flex items-center justify-between gap-[2px] h-5">
+                  {previewWaveform.map((hNorm, i) => {
+                    const barPct = ((i + 0.5) / previewWaveform.length) * 100;
+                    const played = barPct <= progressPct;
+                    return (
+                      <span
+                        key={i}
+                        className={`flex-1 rounded-full ${
+                          played ? 'bg-white' : 'bg-white/20'
+                        }`}
+                        style={{ height: `${Math.round(hNorm * 100)}%` }}
+                      />
+                    );
+                  })}
                 </div>
                 <div className="flex items-center justify-center gap-1.5">
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.18)] text-[var(--m3-tonal-primary,#D8EE78)]">
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold tabular-nums bg-white text-[#08080A]">
                     {formatTimeShort(momentData.second)}
                   </span>
                   {momentData.moodLabel && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/[0.08] text-[#FFFFFF]">
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-white/[0.08] text-[#FFFFFF]">
                       {momentData.moodLabel}
                     </span>
                   )}
                 </div>
               </div>
 
-              <div className="p-3 rounded-2xl bg-[#08080A]/60 border border-white/[0.08] space-y-1">
+              <div className="p-3 rounded-2xl bg-[#08080A]/65 border border-white/[0.07] space-y-1">
                 <p className="text-xs italic text-[#FFFFFF]/90 leading-relaxed line-clamp-3">
                   “{caption.trim() || 'Bu saniye her şeyin durduğu yer.'}”
                 </p>
@@ -642,7 +667,7 @@ export const MomentAuraShareModal: React.FC<Props> = ({
             </div>
           ) : (
             <div className="space-y-3.5 my-auto py-2">
-              <div className="flex items-center gap-2.5 p-2.5 rounded-2xl bg-white/[0.05] border border-white/[0.08]">
+              <div className="flex items-center gap-2.5 p-2.5 rounded-2xl bg-white/[0.05]">
                 <div className="m3-tonal-cta w-9 h-9 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0">
                   {(auraData?.userName || 'LS').slice(0, 2).toUpperCase()}
                 </div>
@@ -650,14 +675,14 @@ export const MomentAuraShareModal: React.FC<Props> = ({
                   <div className="text-xs font-bold text-[#FFFFFF] truncate">
                     {auraData?.userName || 'Dinleyici'}
                   </div>
-                  <div className="text-[11px] text-[#9898A3] truncate">
+                  <div className="text-[11px] font-mono text-[#9898A3] truncate">
                     {auraData?.userHandle || '@lisphere'}
                   </div>
                 </div>
               </div>
 
               <div className="space-y-1">
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.16)] text-[var(--m3-tonal-primary,#D8EE78)] text-[10px] font-bold">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/[0.08] text-white/90 text-[10px] font-semibold">
                   <Sparkles className="w-2.5 h-2.5" />
                   <span>Haftalık Kimlik</span>
                 </span>
@@ -670,30 +695,30 @@ export const MomentAuraShareModal: React.FC<Props> = ({
               </div>
 
               <div className="grid grid-cols-2 gap-2">
-                <div className="p-2.5 rounded-2xl bg-[#08080A]/55 border border-white/[0.08]">
+                <div className="p-2.5 rounded-2xl bg-[#08080A]/60 border border-white/[0.07]">
                   <div className="text-[10px] text-[#9898A3]">Dinleme</div>
-                  <div className="text-sm font-extrabold tabular-nums text-[var(--m3-tonal-primary,#D8EE78)]">
+                  <div className="text-sm font-mono font-bold tabular-nums text-[#FFFFFF]">
                     {auraData?.weeklyMinutes ?? 0} dk
                   </div>
                 </div>
-                <div className="p-2.5 rounded-2xl bg-[#08080A]/55 border border-white/[0.08]">
+                <div className="p-2.5 rounded-2xl bg-[#08080A]/60 border border-white/[0.07]">
                   <div className="text-[10px] text-[#9898A3]">Saniye İzi</div>
-                  <div className="text-sm font-extrabold tabular-nums text-[var(--m3-tonal-primary,#D8EE78)]">
+                  <div className="text-sm font-mono font-bold tabular-nums text-[#FFFFFF]">
                     {auraData?.momentsCount ?? 0} anı
                   </div>
                 </div>
               </div>
 
               {auraData && (auraData.topArtists.length > 0 || auraData.topGenres.length > 0) && (
-                <div className="p-3 rounded-2xl bg-[#08080A]/50 border border-white/[0.07] space-y-1">
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-[#9898A3]">
+                <div className="p-3 rounded-2xl bg-[#08080A]/55 border border-white/[0.07] space-y-1">
+                  <div className="text-[9px] font-mono uppercase tracking-[0.14em] text-[#9898A3]">
                     Öne Çıkanlar
                   </div>
                   {(auraData.topArtists.length > 0 ? auraData.topArtists : auraData.topGenres)
                     .slice(0, 3)
                     .map((item, idx) => (
                       <div key={idx} className="text-xs font-semibold text-[#FFFFFF] truncate">
-                        <span className="text-[var(--m3-tonal-primary,#D8EE78)] mr-1.5 tabular-nums">
+                        <span className="font-mono text-white/45 mr-1.5 tabular-nums">
                           0{idx + 1}
                         </span>
                         {item}
@@ -705,9 +730,9 @@ export const MomentAuraShareModal: React.FC<Props> = ({
           )}
 
           {/* Footer */}
-          <div className="flex items-center justify-between text-[10px] text-[#9898A3] pt-2 border-t border-white/[0.08]">
+          <div className="flex items-center justify-between text-[10px] font-mono text-[#9898A3] pt-2 border-t border-white/[0.08]">
             <span className="inline-flex items-center gap-1">
-              <Headphones className="w-3 h-3 text-[var(--m3-tonal-primary,#D8EE78)]" />
+              <Headphones className="w-3 h-3 text-white/80" />
               <span>lisphere.app</span>
             </span>
             <span>9:16 Story</span>
@@ -741,9 +766,9 @@ export const MomentAuraShareModal: React.FC<Props> = ({
                 value={caption}
                 onChange={(e) => setCaption(e.target.value)}
                 placeholder="Bu saniyede ne hissettin?"
-                className="w-full px-3.5 py-2.5 rounded-2xl bg-[#08080A]/75 border border-white/[0.10] text-xs text-[#FFFFFF] placeholder-[#9898A3]/70 focus:outline-none focus:border-[var(--m3-tonal-primary,#D8EE78)] resize-none"
+                className="w-full px-3.5 py-2.5 rounded-2xl bg-white/[0.05] focus:bg-white/[0.08] border border-transparent focus:border-white/25 text-xs text-[#FFFFFF] placeholder-[#9898A3]/70 focus:outline-none resize-none transition"
               />
-              <div className="text-[11px] text-[#9898A3] text-right tabular-nums">
+              <div className="text-[11px] font-mono text-[#9898A3] text-right tabular-nums">
                 {caption.length}/140
               </div>
             </div>
@@ -768,11 +793,11 @@ export const MomentAuraShareModal: React.FC<Props> = ({
               type="button"
               disabled={isExporting}
               onClick={handleShareNative}
-              className="w-full min-h-[44px] px-4 py-2.5 rounded-full ls-vinyl-join-btn text-xs font-semibold text-[#FFFFFF] flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer disabled:opacity-60"
+              className="w-full min-h-[44px] px-4 py-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-xs font-semibold text-[#FFFFFF] flex items-center justify-center gap-2 transition active:scale-[0.98] cursor-pointer disabled:opacity-60"
             >
               {copiedLink ? (
                 <>
-                  <Check className="w-4 h-4 text-[var(--m3-tonal-primary,#D8EE78)]" />
+                  <Check className="w-4 h-4 text-emerald-400" />
                   <span>Bağlantı Kopyalandı</span>
                 </>
               ) : (

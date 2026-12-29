@@ -318,20 +318,20 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
     >
       {/* Active Sync Lock Pill */}
       {syncedUser && (
-        <div className="m3e-tone-transition flex items-center justify-between px-3.5 py-1.5 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.28)] text-xs text-[#FFFFFF]">
+        <div className="flex items-center justify-between px-3.5 py-1.5 rounded-full bg-white/[0.10] border border-white/20 text-xs text-white backdrop-blur-md">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="m3e-tone-transition w-1.5 h-1.5 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)] shrink-0" />
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
             <span className="font-medium truncate">
               {syncedUser.name} ile senkronize
             </span>
-            <span className="text-xs tabular-nums opacity-75">
+            <span className="font-mono text-[11px] tabular-nums text-white/75">
               {formatTime(syncedUser.currentSecond)}
             </span>
           </div>
           <button
             type="button"
             onClick={handleBreakSync}
-            className="text-xs font-semibold px-2 py-0.5 rounded-full hover:bg-white/10 transition cursor-pointer shrink-0 flex items-center gap-1"
+            className="text-xs font-semibold px-2.5 py-0.5 rounded-full hover:bg-white/15 transition cursor-pointer shrink-0 flex items-center gap-1"
           >
             <span>Ayır</span>
             <X className="w-3 h-3" strokeWidth={1.75} />
@@ -339,7 +339,7 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
         </div>
       )}
 
-      {/* 1. FLOATING CIRCULAR LISTENER PORTRAITS ABOVE WAVY TIMELINE */}
+      {/* 1. FLOATING CIRCULAR LISTENER PORTRAITS ABOVE WAVEFORM */}
       {positionedClusters.length > 0 && (
         <div className="relative h-10 sm:h-11 w-full">
           {positionedClusters.map(({ cluster, displayLeftPct }) => {
@@ -365,7 +365,7 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
                 <div
                   className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full overflow-hidden transition-[box-shadow,opacity] duration-300 ${
                     isHighlighted
-                      ? 'ring-2 ring-[var(--m3-tonal-primary,#D8EE78)] shadow-[0_0_18px_rgba(var(--m3-tonal-primary-rgb,216,238,120),0.52)]'
+                      ? 'ring-2 ring-white shadow-[0_0_18px_rgba(255,255,255,0.45)]'
                       : 'ring-1 ring-white/25 opacity-90 group-hover/pin:opacity-100 group-hover/pin:ring-white/55'
                   }`}
                 >
@@ -389,7 +389,7 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
                 </div>
 
                 {extraCount > 0 && (
-                  <span className="absolute -bottom-1 -right-1.5 px-1 py-0.5 rounded-full bg-[#121216]/95 border border-white/20 text-[9px] font-semibold leading-none text-white/90 tabular-nums shadow">
+                  <span className="absolute -bottom-1 -right-1.5 px-1 py-0.5 rounded-full bg-[#121216]/95 border border-white/20 font-mono text-[9px] font-semibold leading-none text-white/90 tabular-nums shadow">
                     +{extraCount}
                   </span>
                 )}
@@ -397,9 +397,9 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
 
               <span
                 aria-hidden="true"
-                className={`m3e-tone-transition w-1.5 h-1.5 rounded-full ${
+                className={`w-1.5 h-1.5 rounded-full ${
                   isHighlighted
-                    ? 'opacity-100 bg-[var(--m3-tonal-primary,#D8EE78)] shadow-[0_0_8px_rgba(var(--m3-tonal-primary-rgb,216,238,120),0.85)]'
+                    ? 'opacity-100 bg-white shadow-[0_0_8px_rgba(255,255,255,0.85)]'
                     : 'opacity-35 bg-white/60 group-hover/pin:opacity-80'
                 }`}
               />
@@ -541,14 +541,14 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
               <div className="flex items-center gap-1.5 font-semibold text-white">
                 <Users className="w-3.5 h-3.5 text-white/55" strokeWidth={1.75} />
                 <span>
-                  <span className="tabular-nums">{formatTime(activeCluster.centerSecond)}</span> anında{' '}
+                  <span className="font-mono tabular-nums">{formatTime(activeCluster.centerSecond)}</span> anında{' '}
                   {activeCluster.users.length} dinleyici
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveClusterId(null)}
-                className="text-white/50 hover:text-white p-1 rounded-lg cursor-pointer"
+                className="text-white/50 hover:text-white p-1 rounded-full cursor-pointer"
                 aria-label="Kapat"
               >
                 <X className="w-3.5 h-3.5" strokeWidth={1.75} />
@@ -590,8 +590,8 @@ export const TimelineTrack: React.FC<Props> = React.memo(({
                         <span className="text-sm font-semibold text-white group-hover/u:opacity-80 transition">
                           {user.name}, {user.age}
                         </span>
-                        <span className="px-2 py-0.5 rounded-full bg-white/[0.07] text-white/75 text-[11px] font-medium flex items-center gap-0.5 shrink-0 tabular-nums">
-                          <Zap className="w-2.5 h-2.5 text-[var(--m3-tonal-primary,#D8EE78)]" strokeWidth={2} />
+                        <span className="font-mono px-2 py-0.5 rounded-full bg-white/[0.08] text-white/85 text-[11px] font-medium flex items-center gap-0.5 shrink-0 tabular-nums">
+                          <Zap className="w-2.5 h-2.5 text-white" strokeWidth={2} />
                           <span>%{user.compatibilityScore || 94}</span>
                         </span>
                       </div>

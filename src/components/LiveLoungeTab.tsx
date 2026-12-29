@@ -136,11 +136,11 @@ const KlipControlStrip: React.FC<KlipControlStripProps> = React.memo(
             onChange={(e) => handleVideoSeek(Number(e.target.value))}
             aria-label="Video ilerleme çubuğu"
             style={{
-              background: `linear-gradient(to right, var(--m3-tonal-primary, #D8EE78) 0%, var(--m3-tonal-primary, #D8EE78) ${progressPct}%, rgba(255,255,255,0.16) ${progressPct}%, rgba(255,255,255,0.16) 100%)`,
+              background: `linear-gradient(to right, #FFFFFF 0%, #FFFFFF ${progressPct}%, rgba(255,255,255,0.16) ${progressPct}%, rgba(255,255,255,0.16) 100%)`,
             }}
-            className="flex-1 h-1.5 rounded-full appearance-none cursor-pointer accent-[var(--m3-tonal-primary,#D8EE78)] focus:outline-none"
+            className="flex-1 h-1.5 rounded-full appearance-none cursor-pointer accent-white focus:outline-none"
           />
-          <span className="text-xs tabular-nums font-medium text-white/65 shrink-0">
+          <span className="font-mono text-xs tabular-nums font-medium text-white/65 shrink-0">
             {formatTimeShort(clampedSec)} / {formatTimeShort(totalDur)}
           </span>
         </div>
@@ -157,7 +157,7 @@ const KlipControlStrip: React.FC<KlipControlStripProps> = React.memo(
               title="10 saniye geri sar"
             >
               <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.8} />
-              <span className="tabular-nums">-10 sn</span>
+              <span className="font-mono tabular-nums">-10 sn</span>
             </button>
 
             <button
@@ -188,7 +188,7 @@ const KlipControlStrip: React.FC<KlipControlStripProps> = React.memo(
               title="10 saniye ileri sar"
             >
               <RotateCw className="w-3.5 h-3.5" strokeWidth={1.8} />
-              <span className="tabular-nums">+10 sn</span>
+              <span className="font-mono tabular-nums">+10 sn</span>
             </button>
           </div>
 
@@ -352,11 +352,11 @@ const QuietReactionStrip: React.FC<{ song: Song; senderName?: string }> = React.
               className="animate-reaction-burst absolute bottom-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#121216]/95 border border-white/15 text-xs text-white whitespace-nowrap shadow-lg"
             >
               {b.key === 'bolt' ? (
-                <Zap className="w-3 h-3 text-[var(--m3-tonal-primary,#D8EE78)] fill-[var(--m3-tonal-primary,#D8EE78)]" />
+                <Zap className="w-3 h-3 text-white fill-white" />
               ) : (
                 <span>{b.emoji}</span>
               )}
-              <span className="tabular-nums text-[10px] text-white/75">
+              <span className="font-mono tabular-nums text-[10px] text-white/75">
                 {formatTimeShort(b.second)}
               </span>
             </div>
@@ -373,18 +373,18 @@ const QuietReactionStrip: React.FC<{ song: Song; senderName?: string }> = React.
               onClick={() => handleTriggerReaction(item, idx)}
               aria-label={`${item.label} tepkisi gönder${count > 0 ? ` (${count})` : ''}`}
               aria-pressed={hasTap}
-              className={`m3e-tone-transition inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer active:scale-95 border ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer active:scale-95 transition border ${
                 hasTap || activeBurstKey === item.key
-                  ? 'bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.16)] border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.36)] text-[#FFFFFF]'
-                  : 'bg-white/[0.045] hover:bg-white/[0.09] border-white/[0.08] text-white/65 hover:text-white'
+                  ? 'bg-white/[0.14] border-white/25 text-white'
+                  : 'bg-white/[0.045] hover:bg-white/[0.09] border-white/[0.07] text-white/65 hover:text-white'
               }`}
             >
               {item.key === 'bolt' ? (
-                <Zap className="w-3 h-3 text-[var(--m3-tonal-primary,#D8EE78)] fill-[var(--m3-tonal-primary,#D8EE78)] shrink-0" />
+                <Zap className="w-3 h-3 text-white fill-white shrink-0" />
               ) : (
                 <span className="text-xs leading-none">{item.emoji}</span>
               )}
-              {count > 0 && <span className="tabular-nums">{count}</span>}
+              {count > 0 && <span className="font-mono tabular-nums">{count}</span>}
             </button>
           );
         })}
@@ -405,7 +405,7 @@ const MomentDropComposer: React.FC<{
   const activeSec = Math.floor(currentTime);
 
   return (
-    <form onSubmit={onSubmitDrop} className="space-y-2.5 pt-2.5 border-t border-white/[0.07]">
+    <form onSubmit={onSubmitDrop} className="space-y-2.5 pt-2.5 border-t border-white/[0.06]">
       {/* Compact Mood Chips */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
@@ -422,7 +422,7 @@ const MomentDropComposer: React.FC<{
                 className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition cursor-pointer shrink-0 ${
                   active
                     ? 'm3-tonal-cta shadow-sm'
-                    : 'bg-white/[0.04] hover:bg-white/[0.09] text-[#9898A3] hover:text-[#FFFFFF] border border-white/[0.07]'
+                    : 'bg-white/[0.05] hover:bg-white/[0.10] text-[#9898A3] hover:text-white'
                 }`}
               >
                 {tag.label}
@@ -430,7 +430,7 @@ const MomentDropComposer: React.FC<{
             );
           })}
         </div>
-        <span className="m3e-tone-transition text-[11px] font-bold tabular-nums text-[var(--m3-tonal-primary,#D8EE78)] shrink-0">
+        <span className="font-mono text-[11px] font-semibold tabular-nums text-white/80 shrink-0">
           @{formatTimeShort(activeSec)}
         </span>
       </div>
@@ -442,7 +442,7 @@ const MomentDropComposer: React.FC<{
           onChange={(e) => onChangeNoteText(e.target.value)}
           placeholder={`${formatTimeShort(activeSec)} anına bir saniye izi bırak...`}
           maxLength={160}
-          className="flex-1 min-w-0 h-10 px-3.5 rounded-full bg-[#08080A]/65 border border-white/[0.10] focus:border-[var(--m3-tonal-primary,#D8EE78)] text-xs text-white placeholder:text-white/40 focus:outline-none transition"
+          className="flex-1 min-w-0 h-10 px-4 rounded-full bg-white/[0.05] border border-white/[0.08] focus:border-white/30 text-xs text-white placeholder:text-white/40 focus:outline-none transition"
         />
         <button
           type="submit"
@@ -678,7 +678,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
       authorName,
       authorInitials,
       authorAvatarUrl: userProfile?.avatarUrl || undefined,
-      authorGradient: userProfile?.avatarGradient || 'from-[#D8EE78] to-[#98B84E]',
+      authorGradient: userProfile?.avatarGradient || 'from-zinc-700 to-zinc-900',
     });
     if (!created) return;
 
@@ -830,14 +830,13 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
         >
           <div className="w-20 h-20 rounded-[26px] ls-vinyl-glass flex items-center justify-center shadow-[0_24px_60px_rgba(0,0,0,0.6)]">
             <Disc3
-              className="m3e-tone-transition w-9 h-9"
-              style={{ color: 'var(--m3-tonal-primary, #D8EE78)' }}
+              className="w-9 h-9 text-white"
               strokeWidth={1.55}
             />
           </div>
 
           <div className="space-y-2.5 max-w-lg">
-            <h1 className="font-editorial text-3xl sm:text-5xl text-[#FFFFFF] leading-[1.08]">
+            <h1 className="font-editorial text-3xl sm:text-5xl text-white leading-[1.08]">
               Şarkıların Saniyelerinde Buluş
             </h1>
             <p className="text-sm text-[#9898A3] leading-relaxed">
@@ -852,7 +851,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                 triggerHaptic(15);
                 onOpenSongPicker();
               }}
-              className="m3-tonal-cta w-full sm:w-auto min-h-[48px] px-7 py-2.5 rounded-full font-semibold text-sm active:scale-[0.97] transition cursor-pointer flex items-center justify-center gap-2 shadow-[0_10px_32px_rgba(var(--m3-tonal-primary-rgb,216,238,120),0.22)]"
+              className="m3-tonal-cta w-full sm:w-auto min-h-[48px] px-7 py-2.5 rounded-full font-semibold text-sm active:scale-[0.97] transition cursor-pointer flex items-center justify-center gap-2 shadow-lg"
             >
               <Search className="w-4 h-4" strokeWidth={2} />
               <span>Şarkı Ara ve İz Bırak</span>
@@ -875,7 +874,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
         </section>
 
         <section aria-label="Hızlı Başlat" className="space-y-3.5">
-          <div className="text-xs uppercase tracking-[0.14em] text-[#9898A3]/75 font-semibold text-center sm:text-left">
+          <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#9898A3]/80 font-semibold text-center sm:text-left">
             Hemen Bir Parça Aç
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
@@ -901,7 +900,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                   )}
                 </div>
                 <div className="px-0.5 min-w-0">
-                  <div className="text-xs font-semibold text-[#FFFFFF]/90 group-hover:text-white truncate">
+                  <div className="text-xs font-semibold text-white/90 group-hover:text-white truncate">
                     {track.title}
                   </div>
                   <div className="text-[11px] text-[#9898A3] truncate">{track.artist}</div>
@@ -919,9 +918,9 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
   const renderMomentDropsList = () => (
     <div className="space-y-2">
       {visibleMomentDrops.length === 0 ? (
-        <div className="rounded-2xl bg-white/[0.025] border border-dashed border-white/[0.10] p-3.5 text-center space-y-2.5">
+        <div className="rounded-2xl bg-white/[0.03] border border-dashed border-white/[0.10] p-3.5 text-center space-y-2.5">
           <div className="space-y-1">
-            <p className="text-xs font-medium text-[#FFFFFF]/85">
+            <p className="text-xs font-medium text-white/85">
               Bu parçada henüz saniye izi yok.
             </p>
             <p className="text-[11px] text-[#9898A3] leading-relaxed">
@@ -944,7 +943,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                   setSelectedMood(starter.mood);
                   setCustomNoteText(starter.text);
                 }}
-                className="px-2.5 py-1 rounded-full bg-white/[0.05] hover:bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] border border-white/[0.09] hover:border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.35)] text-[11px] text-[#FFFFFF]/85 hover:text-[var(--m3-tonal-primary,#D8EE78)] transition cursor-pointer active:scale-95"
+                className="px-3 py-1 rounded-full bg-white/[0.05] hover:bg-white/[0.13] border border-white/[0.08] text-[11px] text-white/85 hover:text-white transition cursor-pointer active:scale-95"
               >
                 {starter.text}
               </button>
@@ -956,7 +955,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
           {visibleMomentDrops.map((drop) => (
             <div
               key={drop.id}
-              className="px-3 py-2.5 rounded-[16px] bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.06] transition-colors space-y-1.5"
+              className="px-3 py-2.5 rounded-[18px] bg-white/[0.035] hover:bg-white/[0.065] transition-colors space-y-1.5"
             >
               <div className="flex items-start justify-between gap-2">
                 <button
@@ -968,10 +967,10 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                   }}
                   className="flex items-baseline gap-2 text-left min-w-0 flex-1 cursor-pointer group"
                 >
-                  <span className="m3e-tone-transition px-2 py-0.5 rounded-full text-[11px] tabular-nums font-bold bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.15)] text-[var(--m3-tonal-primary,#D8EE78)] shrink-0">
+                  <span className="font-mono px-2 py-0.5 rounded-full text-[11px] tabular-nums font-semibold bg-white/[0.12] text-white shrink-0">
                     {formatTimeShort(drop.second)}
                   </span>
-                  <p className="text-[12.5px] text-[#FFFFFF]/90 group-hover:text-white leading-snug break-words">
+                  <p className="text-[12.5px] text-white/90 group-hover:text-white leading-snug break-words">
                     “{drop.text}”
                   </p>
                 </button>
@@ -979,11 +978,11 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
 
               <div className="flex items-center justify-between gap-2 pl-0.5 text-[11px] text-[#9898A3]">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="font-medium text-[#FFFFFF]/75 truncate">
+                  <span className="font-medium text-white/75 truncate">
                     {drop.authorName}
                   </span>
                   <span>·</span>
-                  <span className="px-1.5 py-0.5 rounded-md bg-white/[0.05] text-[10px]">
+                  <span className="px-2 py-0.5 rounded-full bg-white/[0.05] text-[10px]">
                     {getMoodLabel(drop.moodTag)}
                   </span>
                 </div>
@@ -994,14 +993,14 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                     onClick={() => handleToggleDropLike(drop)}
                     className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full transition cursor-pointer ${
                       drop.likedByMe
-                        ? 'text-[var(--m3-tonal-primary,#D8EE78)] bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)]'
+                        ? 'text-rose-400 bg-rose-500/15'
                         : 'text-[#9898A3] hover:text-white hover:bg-white/[0.06]'
                     }`}
                     aria-label="İzi beğen"
                   >
                     <Heart className={`w-3 h-3 ${drop.likedByMe ? 'fill-current' : ''}`} />
                     {drop.likesCount > 0 && (
-                      <span className="tabular-nums text-[10px] font-semibold">
+                      <span className="font-mono tabular-nums text-[10px] font-semibold">
                         {drop.likesCount}
                       </span>
                     )}
@@ -1043,34 +1042,34 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
       className={
         standalone
           ? 'w-full rounded-[24px] ls-vinyl-glass p-4 space-y-2.5'
-          : 'pt-4 border-t border-white/[0.08] space-y-2.5'
+          : 'pt-4 border-t border-white/[0.06] space-y-2.5'
       }
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
-          <Sparkles className="w-3.5 h-3.5 text-[var(--m3-tonal-primary,#D8EE78)]" />
-          <h2 className="text-[13px] font-semibold text-[#FFFFFF] tracking-tight">
+          <Sparkles className="w-3.5 h-3.5 text-white/85" />
+          <h2 className="text-[13px] font-semibold text-white tracking-tight">
             Bugünün Saniyesi
           </h2>
         </div>
         {dailyStreak > 0 && (
-          <span className="m3e-tone-transition inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] text-[var(--m3-tonal-primary,#D8EE78)]">
-            <Flame className="w-3 h-3" />
+          <span className="font-mono inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold tabular-nums bg-white/[0.10] text-white">
+            <Flame className="w-3 h-3 text-amber-400" />
             <span>{dailyStreak} gün seri</span>
           </span>
         )}
       </div>
 
       {todayDailyDrop ? (
-        <div className="p-3 rounded-2xl bg-[#08080A]/55 border border-white/[0.07] space-y-2">
+        <div className="p-3 rounded-2xl bg-white/[0.04] space-y-2">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <div className="text-xs font-semibold text-[#FFFFFF] truncate">
+              <div className="text-xs font-semibold text-white truncate">
                 {todayDailyDrop.title}
               </div>
               <div className="text-[11px] text-[#9898A3] truncate">
                 {todayDailyDrop.artist} ·{' '}
-                <span className="tabular-nums text-[var(--m3-tonal-primary,#D8EE78)] font-semibold">
+                <span className="font-mono tabular-nums text-white/85 font-semibold">
                   {formatTimeShort(todayDailyDrop.second)}
                 </span>
               </div>
@@ -1084,7 +1083,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
               <span>Paylaş</span>
             </button>
           </div>
-          <p className="text-[11.5px] italic text-[#FFFFFF]/80 line-clamp-2">
+          <p className="text-[11.5px] italic text-white/80 line-clamp-2">
             “{todayDailyDrop.note}”
           </p>
         </div>
@@ -1092,10 +1091,10 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
         <button
           type="button"
           onClick={handleLockTodayDailyDrop}
-          className="w-full p-3 rounded-2xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.08] flex items-center justify-between gap-2.5 text-left transition cursor-pointer group"
+          className="w-full p-3 rounded-2xl bg-white/[0.035] hover:bg-white/[0.07] flex items-center justify-between gap-2.5 text-left transition cursor-pointer group"
         >
           <div className="min-w-0">
-            <div className="text-xs font-semibold text-[#FFFFFF]">
+            <div className="text-xs font-semibold text-white">
               Günün vurucu saniyesini sabitle
             </div>
             <div className="text-[11px] text-[#9898A3] truncate">
@@ -1279,7 +1278,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
       {activeCoListen && (
         <div className="mb-4 px-4 py-2 rounded-full ls-vinyl-glass flex items-center justify-between gap-3 max-w-2xl mx-auto lg:mx-0 w-full">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="m3e-tone-transition w-1.5 h-1.5 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)] animate-pulse shrink-0" />
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
             <span className="text-xs font-medium text-white/90 truncate">
               {activeCoListen.partnerName} ile aynı saniyede dinliyorsun
             </span>
@@ -1730,7 +1729,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                         href={link.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[var(--m3-tonal-primary,#D8EE78)] hover:underline font-semibold inline-flex items-center gap-1"
+                        className="text-white hover:underline font-semibold inline-flex items-center gap-1"
                       >
                         <span>{link.shortLabel}</span>
                         <ExternalLink className="w-3 h-3" />
@@ -1739,7 +1738,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                   </div>
                 )}
 
-                {/* M3E Connected Transport Group + Connected Secondary Actions */}
+                {/* Obsidian Studio Connected Transport Group + Secondary Actions */}
                 <div className="pt-3 flex items-center gap-3 flex-wrap">
                   <div
                     role="group"
@@ -1765,7 +1764,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                         triggerHaptic(18);
                         onTogglePlay();
                       }}
-                      className={`m3-tonal-cta h-12 px-7 font-semibold text-sm flex items-center gap-2 shadow-[0_10px_30px_rgba(var(--m3-tonal-primary-rgb,216,238,120),0.24)] active:scale-95 cursor-pointer ${
+                      className={`m3-tonal-cta h-12 px-7 font-semibold text-sm flex items-center gap-2 shadow-lg active:scale-95 cursor-pointer ${
                         isPlaying ? 'rounded-[16px]' : 'rounded-full'
                       }`}
                       aria-label={isPlaying ? 'Şarkıyı duraklat' : 'Şarkıyı oynat'}
@@ -1818,12 +1817,12 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                         triggerHaptic(14);
                         onToggleFavorite?.(currentSong);
                       }}
-                      className={`m3e-connected-btn m3e-tone-transition h-11 w-11 ${
+                      className={`m3e-connected-btn h-11 w-11 ${
                         currentSong.youtubeVideoId || onOpenRoomListeners
                           ? 'rounded-[8px]'
                           : 'rounded-l-[8px] rounded-r-[22px]'
                       } flex items-center justify-center cursor-pointer ${
-                        isFavorite ? '!text-[var(--m3-tonal-primary,#D8EE78)]' : ''
+                        isFavorite ? '!text-rose-400 !bg-rose-500/15' : ''
                       }`}
                       title={isFavorite ? 'Favorilerden çıkar' : 'Favorilere ekle'}
                       aria-label={isFavorite ? 'Favorilerden çıkar' : 'Favorilere ekle'}
@@ -1841,10 +1840,10 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                           triggerHaptic(10);
                           setShowKlipMode((prev) => !prev);
                         }}
-                        className={`m3e-connected-btn m3e-tone-transition h-11 w-11 ${
+                        className={`m3e-connected-btn h-11 w-11 ${
                           onOpenRoomListeners ? 'rounded-[8px]' : 'rounded-l-[8px] rounded-r-[22px]'
                         } flex items-center justify-center cursor-pointer ${
-                          showKlipMode ? '!text-[var(--m3-tonal-primary,#D8EE78)]' : ''
+                          showKlipMode ? '!bg-white/[0.18] !text-white' : ''
                         }`}
                         title={showKlipMode ? 'Klip görünümünü kapat' : 'Video klip görünümü'}
                         aria-label="Video klip görünümü"
@@ -1872,7 +1871,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
               </div>
             </div>
 
-            {/* Centerpiece: Full-Width M3E Sinusoidal Wavy Scrubber with Clickable Moment Drop Pins */}
+            {/* Centerpiece: Full-Width Obsidian Studio Waveform Scrubber with Clickable Moment Drop Pins */}
             <div className="mt-9 xl:mt-11">
               <TimelineTrack
                 song={currentSong}
@@ -1902,7 +1901,7 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.035] hover:bg-white/[0.09] border border-white/[0.07] text-[11px] font-medium text-[#9898A3] hover:text-[#FFFFFF] transition"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-white/[0.10] border border-white/[0.07] text-[11px] font-medium text-[#9898A3] hover:text-white transition"
                     >
                       <span>{link.shortLabel}</span>
                       <ExternalLink className="w-2.5 h-2.5 opacity-65" />
@@ -1914,19 +1913,19 @@ export const LiveLoungeTab: React.FC<Props> = React.memo(({
               <div className="flex items-center gap-3 text-xs text-[#9898A3] min-w-0">
                 {nextRadioSong && (
                   <span className="truncate max-w-[190px]">
-                    Sıradaki: <span className="text-[#FFFFFF]/85">{nextRadioSong.title}</span>
+                    Sıradaki: <span className="text-white/85">{nextRadioSong.title}</span>
                   </span>
                 )}
                 <button
                   type="button"
                   onClick={() => onToggleAutoRadio?.(!autoRadioEnabled)}
-                  className={`m3e-tone-transition inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium border cursor-pointer shrink-0 ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium border transition cursor-pointer shrink-0 ${
                     autoRadioEnabled
-                      ? 'bg-white/[0.05] text-[var(--m3-tonal-primary,#D8EE78)] border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.28)]'
+                      ? 'bg-white/[0.10] text-white border-white/20'
                       : 'bg-white/[0.03] text-white/45 border-white/[0.08]'
                   }`}
                 >
-                  <Radio className="w-3 h-3" />
+                  <Radio className={`w-3 h-3 ${autoRadioEnabled ? 'text-emerald-400' : ''}`} />
                   <span>{autoRadioEnabled ? 'Radyo Açık' : 'Radyo Kapalı'}</span>
                 </button>
               </div>
