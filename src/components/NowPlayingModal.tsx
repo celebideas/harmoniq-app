@@ -196,7 +196,7 @@ const ModernSeekBar: React.FC<ModernSeekBarProps> = ({
                   isPlayheadBar && isPlaying
                     ? '0 0 12px rgba(255, 255, 255, 0.85)'
                     : isPlayed
-                    ? '0 0 8px rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.22)'
+                    ? '0 0 8px rgba(var(--m3-tonal-primary-rgb, 196, 200, 214), 0.22)'
                     : 'none',
                 transform: isPlayheadBar && (isPlaying || isDragging) ? 'scaleY(1.12)' : undefined,
               }}
@@ -1240,7 +1240,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
           className="m3e-tone-transition m3e-drift-primary absolute -inset-12 transform-gpu"
           style={{
             background:
-              'radial-gradient(ellipse 76% 54% at 38% 18%, rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.24) 0%, rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.06) 46%, transparent 74%)',
+              'radial-gradient(ellipse 76% 54% at 38% 18%, rgba(var(--m3-tonal-primary-rgb, 196, 200, 214), 0.24) 0%, rgba(var(--m3-tonal-primary-rgb, 196, 200, 214), 0.06) 46%, transparent 74%)',
           }}
         />
         <div
@@ -1248,7 +1248,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
           className="m3e-tone-transition m3e-drift-secondary absolute -inset-12 transform-gpu"
           style={{
             background:
-              'radial-gradient(ellipse 68% 52% at 68% 66%, rgba(var(--m3-tonal-secondary-rgb, 168, 194, 120), 0.14) 0%, transparent 72%)',
+              'radial-gradient(ellipse 68% 52% at 68% 66%, rgba(var(--m3-tonal-secondary-rgb, 138, 144, 164), 0.14) 0%, transparent 72%)',
           }}
         />
         <div className="relative max-w-3xl mx-auto h-96">
@@ -1282,7 +1282,7 @@ const NowPlayingModalInner: React.FC<Props> = ({
           </button>
 
           {/* Center: Passive Source Info Label */}
-          <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#9898A3] font-medium truncate max-w-[170px] sm:max-w-xs">
+          <div className="flex items-center gap-1.5 font-mono text-[11px] tracking-[0.06em] text-[#9898A3] font-medium truncate max-w-[170px] sm:max-w-xs">
             <Music2 className="w-3.5 h-3.5 shrink-0 text-white/80" strokeWidth={1.75} />
             <span className="truncate">
               {activePlatform === 'youtube_music'

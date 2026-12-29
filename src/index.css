@@ -21,24 +21,24 @@
     --semantic-live: #22C55E;
     --semantic-warm: #FFFFFF;
 
-    /* Primary Dynamic Ambient Color Tokens (drives velvety light & glow, never dusty beige buttons) */
-    --theme-accent: #D8EE78;
-    --theme-accent-secondary: #A8C278;
-    --theme-accent-rgb: 216, 238, 120;
-    --theme-accent-glow: rgba(216, 238, 120, 0.26);
-    --theme-accent-subtle: rgba(216, 238, 120, 0.14);
+    /* Primary Dynamic Ambient Color Tokens (neutral obsidian-silver before a track plays) */
+    --theme-accent: #C4C8D6;
+    --theme-accent-secondary: #8A90A4;
+    --theme-accent-rgb: 196, 200, 214;
+    --theme-accent-glow: rgba(196, 200, 214, 0.20);
+    --theme-accent-subtle: rgba(196, 200, 214, 0.10);
     --theme-accent-text: #08080A;
     --dynamic-track-color: #FFFFFF;
 
     /* Dynamic Tonal Atmosphere Roles (updated per album art) */
-    --m3-tonal-primary: #D8EE78;
-    --m3-tonal-primary-rgb: 216, 238, 120;
+    --m3-tonal-primary: #C4C8D6;
+    --m3-tonal-primary-rgb: 196, 200, 214;
     --m3-on-tonal-primary: #08080A;
-    --m3-tonal-secondary: #A8C278;
-    --m3-tonal-secondary-rgb: 168, 194, 120;
-    --m3-tonal-container: rgba(216, 238, 120, 0.16);
+    --m3-tonal-secondary: #8A90A4;
+    --m3-tonal-secondary-rgb: 138, 144, 164;
+    --m3-tonal-container: rgba(196, 200, 214, 0.12);
     --m3-on-tonal-container: #FFFFFF;
-    --m3-tonal-surface-tint: rgba(216, 238, 120, 0.10);
+    --m3-tonal-surface-tint: rgba(196, 200, 214, 0.08);
     --m3-spring-morph: cubic-bezier(0.22, 1.35, 0.36, 1);
     --m3-spring-snappy: cubic-bezier(0.34, 1.56, 0.64, 1);
     --m3-tone-wash-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -222,7 +222,7 @@
 .ls-hero-stage,
 .ls-vinyl-glass {
   background:
-    radial-gradient(ellipse 80% 45% at 50% 0%, rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.13) 0%, transparent 66%),
+    radial-gradient(ellipse 80% 45% at 50% 0%, rgba(var(--m3-tonal-primary-rgb, 196, 200, 214), 0.13) 0%, transparent 66%),
     linear-gradient(180deg, rgba(20, 20, 25, 0.76) 0%, rgba(12, 12, 16, 0.86) 100%);
   backdrop-filter: blur(20px) saturate(125%);
   -webkit-backdrop-filter: blur(20px) saturate(125%);
@@ -235,7 +235,7 @@
 
 .ls-glass-panel {
   background:
-    radial-gradient(ellipse 70% 35% at 50% 0%, rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.06) 0%, transparent 62%),
+    radial-gradient(ellipse 70% 35% at 50% 0%, rgba(var(--m3-tonal-primary-rgb, 196, 200, 214), 0.06) 0%, transparent 62%),
     linear-gradient(180deg, rgba(18, 18, 22, 0.78) 0%, rgba(12, 12, 15, 0.86) 100%);
   backdrop-filter: blur(18px) saturate(120%);
   -webkit-backdrop-filter: blur(18px) saturate(120%);
@@ -260,8 +260,9 @@
 
 /* Cover-tinted translucent floating dock & mini-player */
 .ls-pill-dock {
-  background:
-    linear-gradient(120deg, rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.14) 0%, rgba(12, 12, 16, 0.96) 44%, rgba(9, 9, 13, 0.97) 100%);
+  background-color: rgba(11, 11, 15, 0.94);
+  background-image:
+    linear-gradient(120deg, rgba(var(--m3-tonal-primary-rgb, 196, 200, 214), 0.14) 0%, rgba(14, 14, 18, 0.92) 48%, rgba(10, 10, 14, 0.96) 100%);
   backdrop-filter: blur(24px) saturate(135%);
   -webkit-backdrop-filter: blur(24px) saturate(135%);
   border: 1px solid rgba(255, 255, 255, 0.09);
@@ -315,7 +316,7 @@
     rgba(255, 255, 255, 0.72) 0%,
     #FFFFFF 100%
   );
-  box-shadow: 0 0 10px rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.35);
+  box-shadow: 0 0 10px rgba(var(--m3-tonal-primary-rgb, 196, 200, 214), 0.35);
 }
 
 .ls-scroll-fade-r {
@@ -513,7 +514,7 @@
   background-color: #FFFFFF;
   color: #08080A;
   box-shadow:
-    0 6px 22px rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.16),
+    0 6px 22px rgba(var(--m3-tonal-primary-rgb, 196, 200, 214), 0.16),
     0 2px 10px rgba(0, 0, 0, 0.38);
   transition:
     background-color 220ms ease,
