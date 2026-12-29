@@ -79,8 +79,8 @@ export const MorphPlayButton: React.FC<MorphPlayButtonProps> = React.memo(
           backgroundColor: '#FFFFFF',
           color: '#08080A',
           boxShadow: isPlaying
-            ? '0 0 36px rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.34), 0 10px 26px rgba(0, 0, 0, 0.56)'
-            : '0 0 22px rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.18), 0 8px 20px rgba(0, 0, 0, 0.48)',
+            ? '0 0 36px rgba(var(--m3-tonal-primary-rgb, 196, 200, 214), 0.34), 0 10px 26px rgba(0, 0, 0, 0.56)'
+            : '0 0 22px rgba(var(--m3-tonal-primary-rgb, 196, 200, 214), 0.18), 0 8px 20px rgba(0, 0, 0, 0.48)',
         }}
         className={`m3-morph-btn relative inline-flex items-center justify-center shrink-0 cursor-pointer active:scale-[0.93] hover:bg-[#F2F2F5] ${
           s.box

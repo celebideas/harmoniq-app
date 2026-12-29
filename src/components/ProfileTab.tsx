@@ -2775,7 +2775,10 @@ export const ProfileTab: React.FC<Props> = React.memo(({
             </div>
 
             {/* Scrollable Body (extra pb-10 prevents clipping above sticky footer on 712px viewports) */}
-            <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-6 pt-5 pb-10 space-y-5 text-xs">
+            <div
+              key={settingsTab}
+              className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-6 pt-5 pb-10 space-y-5 text-xs"
+            >
               {settingsTab === 'profile' ? (
                 <>
                   {/* Clean Uploadable Avatar Area (Zero Preset Stock Photos, Auto 256x256 Compression) */}

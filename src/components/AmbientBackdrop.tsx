@@ -18,9 +18,9 @@ interface WashLayer {
   entering: boolean;
 }
 
-const DEFAULT_PRIMARY_RGB = '216, 238, 120';
-const DEFAULT_SECONDARY_RGB = '168, 194, 120';
-const DEFAULT_ACCENT_HEX = '#D8EE78';
+const DEFAULT_PRIMARY_RGB = '196, 200, 214';
+const DEFAULT_SECONDARY_RGB = '138, 144, 164';
+const DEFAULT_ACCENT_HEX = '#C4C8D6';
 
 /**
  * Material 3 Expressive Slow Full-Page Dynamic Tone Wash (~2.0s GPU crossfade)
@@ -38,13 +38,18 @@ export const AmbientBackdrop: React.FC<AmbientBackdropProps> = React.memo(
     tonalSecondaryRgb,
     dynamicToneEnabled = true,
   }) => {
-    const normalizedCover = dynamicToneEnabled ? coverUrl?.trim() || null : null;
+    const hasActiveSong = Boolean(songId);
+    const normalizedCover = dynamicToneEnabled && hasActiveSong ? coverUrl?.trim() || null : null;
     const targetPrimaryRgb =
-      dynamicToneEnabled && tonalPrimaryRgb ? tonalPrimaryRgb : DEFAULT_PRIMARY_RGB;
+      dynamicToneEnabled && hasActiveSong && tonalPrimaryRgb
+        ? tonalPrimaryRgb
+        : DEFAULT_PRIMARY_RGB;
     const targetSecondaryRgb =
-      dynamicToneEnabled && tonalSecondaryRgb ? tonalSecondaryRgb : DEFAULT_SECONDARY_RGB;
+      dynamicToneEnabled && hasActiveSong && tonalSecondaryRgb
+        ? tonalSecondaryRgb
+        : DEFAULT_SECONDARY_RGB;
     const targetAccentHex =
-      dynamicToneEnabled && extractedColor ? extractedColor : DEFAULT_ACCENT_HEX;
+      dynamicToneEnabled && hasActiveSong && extractedColor ? extractedColor : DEFAULT_ACCENT_HEX;
 
     const layerCounterRef = useRef(1);
     const [layers, setLayers] = useState<{ active: WashLayer; prev: WashLayer | null }>(() => ({

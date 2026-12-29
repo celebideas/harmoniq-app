@@ -207,15 +207,36 @@ export default function App() {
     initialPlaybackRef.current = resolveInitialPlaybackFromStorage();
   }
 
+  const obsidianNeutralPalette = useMemo<ExtractedPalette>(
+    () => ({
+      ...DEFAULT_PALETTE,
+      hex: '#C4C8D6',
+      rgb: [196, 200, 214],
+      rgbString: '196, 200, 214',
+      muted: 'rgba(196, 200, 214, 0.12)',
+      glow: 'rgba(196, 200, 214, 0.20)',
+      border: 'rgba(196, 200, 214, 0.24)',
+      subtleBg: 'rgba(196, 200, 214, 0.06)',
+      tonalPrimary: '#C4C8D6',
+      tonalPrimaryRgb: '196, 200, 214',
+      tonalSecondary: '#8A90A4',
+      tonalSecondaryRgb: '138, 144, 164',
+      tonalContainer: 'rgba(196, 200, 214, 0.12)',
+      onTonalContainer: '#FFFFFF',
+      tonalSurfaceTint: 'rgba(196, 200, 214, 0.08)',
+    }),
+    []
+  );
+
   const [currentSong, setCurrentSong] = useState<Song | null>(initialPlaybackRef.current.song);
-  const [activeTheme, setActiveTheme] = useState<ExtractedPalette>(DEFAULT_PALETTE);
+  const [activeTheme, setActiveTheme] = useState<ExtractedPalette>(obsidianNeutralPalette);
 
   // Dynamic Color Theme Engine: Extracts refined M3E tonal palette from album artwork when track changes
   const lastExtractedSongRef = useRef<string>('');
   useEffect(() => {
     if (!currentSong) {
       lastExtractedSongRef.current = '';
-      setActiveTheme(DEFAULT_PALETTE);
+      setActiveTheme(obsidianNeutralPalette);
       return;
     }
     const key = `${currentSong.id}::${currentSong.coverUrl || ''}`;
@@ -232,9 +253,16 @@ export default function App() {
     return () => {
       isCancelled = true;
     };
-  }, [currentSong?.id, currentSong?.coverUrl, currentSong?.artist, currentSong?.title]);
+  }, [
+    currentSong?.id,
+    currentSong?.coverUrl,
+    currentSong?.artist,
+    currentSong?.title,
+    obsidianNeutralPalette,
+  ]);
 
-  const effectivePalette = dynamicToneEnabled ? activeTheme : DEFAULT_PALETTE;
+  const effectivePalette =
+    dynamicToneEnabled && currentSong ? activeTheme : obsidianNeutralPalette;
 
   useEffect(() => {
     applyThemeToDocument(effectivePalette, effectiveTheme);
