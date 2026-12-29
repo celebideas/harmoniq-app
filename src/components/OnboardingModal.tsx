@@ -151,17 +151,17 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Frekans Kimliğini Oluştur"
-      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md ls-modal-enter text-[#FFFFFF]"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md ls-modal-enter text-white"
     >
       <div className="relative w-full max-w-lg ls-vinyl-glass rounded-[28px] p-5 sm:p-7 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto no-scrollbar">
         {/* Top Header & Guest Pass */}
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-1.5">
-            <div className="m3e-tone-transition inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.30)] text-[var(--m3-tonal-primary,#D8EE78)] text-xs font-semibold">
-              <Sparkles className="w-3.5 h-3.5" />
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.08] text-white/90 text-xs font-semibold">
+              <Sparkles className="w-3.5 h-3.5 text-white" />
               <span>Hoş Geldin · Hızlı Frekans Kurulumu</span>
             </div>
-            <h2 className="font-editorial text-xl sm:text-2xl text-[#FFFFFF] tracking-tight">
+            <h2 className="font-editorial text-xl sm:text-2xl text-white tracking-tight">
               Frekans Kimliğini Oluştur
             </h2>
             <p className="text-xs text-[#9898A3]">
@@ -172,24 +172,24 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
           <button
             type="button"
             onClick={onSkipAsGuest}
-            className="text-xs text-[#9898A3] hover:text-white px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] transition border border-white/[0.10] shrink-0 cursor-pointer font-medium"
+            className="text-xs text-[#9898A3] hover:text-white px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] transition shrink-0 cursor-pointer font-medium"
           >
             Misafir Olarak Geç
           </button>
         </div>
 
         {/* ADIM 1: Rumuz ve Avatar Seçimi */}
-        <div className="space-y-3 p-4 rounded-[22px] bg-[#121216]/85 border border-white/[0.08]">
+        <div className="space-y-3 p-4 rounded-[22px] bg-white/[0.035]">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-[#FFFFFF] flex items-center gap-1.5">
-              <Headphones className="m3e-tone-transition w-3.5 h-3.5 text-[var(--m3-tonal-primary,#D8EE78)]" />
+            <span className="font-semibold text-white flex items-center gap-1.5">
+              <Headphones className="w-3.5 h-3.5 text-white/85" />
               1. Rumuzun ve Avatarın
             </span>
-            <span className="text-xs text-[#9898A3] tabular-nums">Adım 1/3</span>
+            <span className="font-mono text-[11px] text-[#9898A3] tabular-nums">01/03</span>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="m3e-tone-transition relative w-13 h-13 rounded-[18px] overflow-hidden shrink-0 border-2 border-[var(--m3-tonal-primary,#D8EE78)] shadow-md">
+            <div className="relative w-13 h-13 rounded-[18px] overflow-hidden shrink-0 ring-2 ring-white/80 shadow-md">
               <img
                 src={activeAvatarObj.url}
                 alt={activeAvatarObj.name}
@@ -197,7 +197,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               />
             </div>
             <div className="flex-1 min-w-0">
-              <label className="text-[11px] uppercase font-semibold text-[#9898A3] tracking-wider">
+              <label className="font-mono text-[10px] uppercase font-semibold text-[#9898A3] tracking-[0.14em]">
                 Görünecek Adın / Rumuzun
               </label>
               <input
@@ -206,7 +206,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Örn: Gece Yolcusu, Melodi Sever"
                 maxLength={24}
-                className="w-full mt-1 px-3.5 py-2 rounded-xl bg-[#08080A]/70 border border-white/[0.10] text-[#FFFFFF] placeholder:text-[#9898A3]/60 text-sm focus:outline-none focus:border-[var(--m3-tonal-primary,#D8EE78)] transition"
+                className="w-full mt-1 px-3.5 py-2 rounded-2xl bg-white/[0.05] border border-white/[0.08] text-white placeholder:text-[#9898A3]/60 text-sm focus:outline-none focus:border-white/30 transition"
               />
             </div>
           </div>
@@ -222,16 +222,16 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                     key={av.id}
                     type="button"
                     onClick={() => setSelectedAvatarId(av.id)}
-                    className={`m3e-tone-transition relative aspect-square rounded-[16px] overflow-hidden border-2 transition cursor-pointer group ${
+                    className={`relative aspect-square rounded-[16px] overflow-hidden border-2 transition cursor-pointer group ${
                       isSelected
-                        ? 'border-[var(--m3-tonal-primary,#D8EE78)] ring-2 ring-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.35)] scale-105'
-                        : 'border-white/[0.10] hover:border-white/30 opacity-80 hover:opacity-100'
+                        ? 'border-white ring-2 ring-white/30 scale-105'
+                        : 'border-white/[0.08] hover:border-white/30 opacity-80 hover:opacity-100'
                     }`}
                   >
                     <img src={av.url} alt={av.name} className="w-full h-full object-cover" />
                     {isSelected && (
                       <div className="absolute inset-0 bg-[#08080A]/45 flex items-center justify-center">
-                        <span className="w-6 h-6 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)] text-[#08080A] flex items-center justify-center shadow">
+                        <span className="w-6 h-6 rounded-full bg-white text-[#08080A] flex items-center justify-center shadow">
                           <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
                         </span>
                       </div>
@@ -244,13 +244,13 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
         </div>
 
         {/* ADIM 2: Müzik Türleri Seçimi (En fazla 3) */}
-        <div className="space-y-2.5 p-4 rounded-[22px] bg-[#121216]/85 border border-white/[0.08]">
+        <div className="space-y-2.5 p-4 rounded-[22px] bg-white/[0.035]">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-[#FFFFFF] flex items-center gap-1.5">
-              <Music className="m3e-tone-transition w-3.5 h-3.5 text-[var(--m3-tonal-primary,#D8EE78)]" />
+            <span className="font-semibold text-white flex items-center gap-1.5">
+              <Music className="w-3.5 h-3.5 text-white/85" />
               2. En Çok Dinlediğin Türler ({selectedGenres.length}/3)
             </span>
-            <span className="text-xs text-[#9898A3] tabular-nums">Adım 2/3</span>
+            <span className="font-mono text-[11px] text-[#9898A3] tabular-nums">02/03</span>
           </div>
 
           <div className="flex flex-wrap gap-2">
@@ -261,10 +261,10 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   key={g}
                   type="button"
                   onClick={() => toggleGenre(g)}
-                  className={`m3e-tone-transition text-xs px-3 py-1.5 rounded-full border cursor-pointer flex items-center gap-1.5 ${
+                  className={`text-xs px-3 py-1.5 rounded-full transition cursor-pointer flex items-center gap-1.5 ${
                     isSelected
-                      ? 'bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.16)] border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.45)] text-[var(--m3-tonal-primary,#D8EE78)] font-semibold shadow-sm'
-                      : 'bg-white/[0.04] border-white/[0.09] text-[#9898A3] hover:text-white hover:border-white/25'
+                      ? 'm3-tonal-cta font-semibold shadow-sm'
+                      : 'bg-white/[0.05] text-[#9898A3] hover:text-white hover:bg-white/[0.10]'
                   }`}
                 >
                   {isSelected && <Check className="w-3 h-3" strokeWidth={2.25} />}
@@ -276,17 +276,17 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
         </div>
 
         {/* ADIM 3: Şehir ve Konum Seçimi */}
-        <div className="space-y-2.5 p-4 rounded-[22px] bg-[#121216]/85 border border-white/[0.08]">
+        <div className="space-y-2.5 p-4 rounded-[22px] bg-white/[0.035]">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-[#FFFFFF] flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-[#22C55E]" />
+            <span className="font-semibold text-white flex items-center gap-1.5">
+              <MapPin className="w-3.5 h-3.5 text-emerald-400" />
               3. Müzik Frekansı Şehrin
             </span>
             <button
               type="button"
               onClick={handleGpsDetect}
               disabled={isDetectingGps}
-              className="m3e-tone-transition text-xs text-[var(--m3-tonal-primary,#D8EE78)] hover:opacity-85 font-semibold flex items-center gap-1 cursor-pointer transition disabled:opacity-50"
+              className="text-xs text-white/80 hover:text-white font-semibold flex items-center gap-1 cursor-pointer transition disabled:opacity-50"
             >
               <Compass className={`w-3 h-3 ${isDetectingGps ? 'animate-spin' : ''}`} />
               <span>{isDetectingGps ? 'Öneriliyor...' : 'Şehir Öner'}</span>
@@ -298,7 +298,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             value={city}
             onChange={(e) => setCity(e.target.value)}
             placeholder="Örn: İstanbul, Kadıköy veya İzmir"
-            className="w-full px-3.5 py-2 rounded-xl bg-[#08080A]/70 border border-white/[0.10] text-[#FFFFFF] placeholder:text-[#9898A3]/60 text-sm focus:outline-none focus:border-[var(--m3-tonal-primary,#D8EE78)] transition"
+            className="w-full px-3.5 py-2 rounded-2xl bg-white/[0.05] border border-white/[0.08] text-white placeholder:text-[#9898A3]/60 text-sm focus:outline-none focus:border-white/30 transition"
           />
 
           <div className="flex flex-wrap gap-1.5 pt-1">
@@ -307,10 +307,10 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 key={c}
                 type="button"
                 onClick={() => setCity(`${c}, Merkez`)}
-                className={`m3e-tone-transition text-xs px-3 py-1 rounded-full border cursor-pointer ${
+                className={`text-xs px-3 py-1 rounded-full transition cursor-pointer ${
                   city.includes(c)
-                    ? 'bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.16)] border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.45)] text-[var(--m3-tonal-primary,#D8EE78)] font-semibold'
-                    : 'bg-white/[0.04] border-white/[0.09] text-[#9898A3] hover:text-white'
+                    ? 'm3-tonal-cta font-semibold'
+                    : 'bg-white/[0.05] text-[#9898A3] hover:text-white hover:bg-white/[0.10]'
                 }`}
               >
                 {c}
@@ -319,11 +319,11 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
           </div>
         </div>
 
-        {/* M3E TONAL CTA BUTONU */}
+        {/* PRIMARY STUDIO CTA */}
         <button
           type="button"
           onClick={handleFinish}
-          className="m3-tonal-cta w-full py-3.5 rounded-full font-bold text-sm tracking-wide shadow-[0_12px_32px_rgba(var(--m3-tonal-primary-rgb,216,238,120),0.26)] active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2"
+          className="m3-tonal-cta w-full py-3.5 rounded-full font-bold text-sm tracking-wide shadow-lg active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2"
         >
           <span>Frekansa Bağlan</span>
           <ArrowRight className="w-4 h-4" strokeWidth={2.2} />

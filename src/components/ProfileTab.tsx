@@ -154,10 +154,10 @@ const PlaylistRowItem = React.memo<{
 }>(({ playlist, isPlaying = false, onView, onPlay, onDelete }) => (
   <div
     onClick={() => onView(playlist)}
-    className={`p-3.5 flex flex-col justify-between group cursor-pointer rounded-2xl transition border ${
+    className={`p-3.5 flex flex-col justify-between group cursor-pointer rounded-[22px] transition ${
       isPlaying
-        ? 'bg-[#111113]/[0.05] dark:bg-white/[0.06] border-[#111113]/25 dark:border-white/25 shadow-sm'
-        : 'bg-white dark:bg-[#121216] border-[#E6E4DF] dark:border-white/[0.08] hover:border-[#111113]/25 dark:hover:border-white/25 hover:bg-[#FAF9F6] dark:hover:bg-[#19191F] shadow-[0_4px_20px_rgba(17,17,19,0.04)] dark:shadow-none'
+        ? 'bg-white/[0.09] ring-1 ring-white/15'
+        : 'bg-white/[0.035] hover:bg-white/[0.065]'
     }`}
   >
     {/* Top Row: Cover + Full Readable Playlist Name & Count */}
@@ -172,14 +172,12 @@ const PlaylistRowItem = React.memo<{
           onError={(e) => {
             e.currentTarget.style.display = 'none';
           }}
-          className={`w-11 h-11 rounded-xl object-cover shrink-0 bg-[#19191F] border ${
-            isPlaying ? 'border-[#D8EE78]/35' : 'border-white/[0.08]'
-          }`}
+          className="w-12 h-12 rounded-[13px] object-cover shrink-0 bg-[#141418] shadow-md"
         />
       ) : (
         <div
-          className={`w-11 h-11 rounded-xl shrink-0 bg-gradient-to-br from-[#27231E] to-[#121216] border flex items-center justify-center ${
-            isPlaying ? 'border-[#D8EE78]/35 text-[#D8EE78]' : 'border-white/[0.08] text-white/45'
+          className={`w-12 h-12 rounded-[13px] shrink-0 bg-[#18181E] flex items-center justify-center ${
+            isPlaying ? 'text-white' : 'text-white/45'
           }`}
           aria-hidden="true"
         >
@@ -187,17 +185,17 @@ const PlaylistRowItem = React.memo<{
         </div>
       )}
       <div className="min-w-0 flex-1">
-        <h4 className="font-semibold text-sm text-[#111113] dark:text-[#FFFFFF] line-clamp-1 leading-snug">
+        <h4 className="font-semibold text-sm text-white line-clamp-1 leading-snug">
           {playlist.title}
         </h4>
-        <p className="text-xs text-[#63636B] dark:text-[#9898A3] truncate mt-0.5 tabular-nums">
+        <p className="text-xs text-[#9898A3] truncate mt-0.5 font-mono">
           {playlist.tracks?.length || playlist.trackCount} parça · {playlist.duration}
         </p>
       </div>
     </div>
 
     {/* Bottom Row: Action & Delete */}
-    <div className="pt-2.5 mt-2.5 border-t border-[#E6E4DF] dark:border-white/[0.06] flex items-center justify-between gap-2">
+    <div className="pt-2.5 mt-2.5 border-t border-white/[0.06] flex items-center justify-between gap-2">
       <div className="flex items-center gap-2">
         {isPlaying ? (
           <button
@@ -206,9 +204,9 @@ const PlaylistRowItem = React.memo<{
               e.stopPropagation();
               onPlay && onPlay(playlist);
             }}
-            className="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-[#16A34A] dark:text-[#22C55E] border border-emerald-500/30 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
             <span>Aktif</span>
           </button>
         ) : (
@@ -219,7 +217,7 @@ const PlaylistRowItem = React.memo<{
                 e.stopPropagation();
                 onPlay(playlist);
               }}
-              className="px-3 py-1.5 rounded-lg bg-[#F1EFEA] dark:bg-[#19191F] hover:bg-[#111113] dark:hover:bg-white hover:text-white dark:hover:text-[#08080A] text-[#111113] dark:text-[#FFFFFF] font-semibold text-xs inline-flex items-center gap-1.5 transition cursor-pointer"
+              className="px-3.5 py-1.5 rounded-full bg-white/[0.08] hover:bg-white hover:text-[#08080A] text-white font-semibold text-xs inline-flex items-center gap-1.5 transition cursor-pointer"
             >
               <Play className="w-3 h-3 fill-current" />
               <span>Çal</span>
@@ -235,7 +233,7 @@ const PlaylistRowItem = React.memo<{
             e.stopPropagation();
             onDelete(playlist.id);
           }}
-          className="p-1.5 rounded-lg text-[#63636B] dark:text-[#9898A3] hover:text-rose-500 hover:bg-rose-500/10 transition cursor-pointer"
+          className="p-1.5 rounded-full text-[#9898A3] hover:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer"
           title="Listeyi Kaldır"
           aria-label="Listeyi Kaldır"
         >
@@ -254,7 +252,7 @@ const FavoriteSongRowItem = React.memo<{
 }>(({ song, formattedDuration, onPlay, onToggleFavorite }) => (
   <div
     onClick={() => onPlay && onPlay(song)}
-    className="p-2.5 flex items-center justify-between gap-3 group cursor-pointer rounded-2xl bg-white dark:bg-[#121216] border border-[#E6E4DF] dark:border-white/[0.08] hover:border-[#111113]/25 dark:hover:border-white/25 hover:bg-[#FAF9F6] dark:hover:bg-[#19191F] shadow-[0_4px_20px_rgba(17,17,19,0.04)] dark:shadow-none transition"
+    className="p-2.5 flex items-center justify-between gap-3 group cursor-pointer rounded-[18px] bg-white/[0.03] hover:bg-white/[0.065] transition"
   >
     <div className="flex items-center gap-3 min-w-0">
       {song.coverUrl ? (
@@ -263,25 +261,25 @@ const FavoriteSongRowItem = React.memo<{
           alt={song.title}
           loading="lazy"
           decoding="async"
-          className="w-11 h-11 rounded-xl object-cover shrink-0 bg-[#F1EFEA] dark:bg-[#19191F] border border-[#E6E4DF] dark:border-white/[0.08]"
+          className="w-11 h-11 rounded-[12px] object-cover shrink-0 bg-[#141418] shadow-sm"
         />
       ) : (
-        <div className="w-11 h-11 rounded-xl bg-[#F1EFEA] dark:bg-[#19191F] flex items-center justify-center text-[#63636B] dark:text-[#9898A3] shrink-0 border border-[#E6E4DF] dark:border-white/[0.08]">
+        <div className="w-11 h-11 rounded-[12px] bg-[#18181E] flex items-center justify-center text-[#9898A3] shrink-0">
           <Music className="w-4 h-4" />
         </div>
       )}
       <div className="min-w-0">
-        <div className="text-sm font-semibold text-[#111113] dark:text-[#FFFFFF] truncate group-hover:text-[#111113] dark:group-hover:text-[#FFFFFF] transition">
+        <div className="text-sm font-semibold text-white truncate">
           {song.title}
         </div>
-        <div className="text-xs text-[#63636B] dark:text-[#9898A3] truncate mt-0.5">
+        <div className="text-xs text-[#9898A3] truncate mt-0.5">
           {song.artist} {song.album ? `· ${song.album}` : ''}
         </div>
       </div>
     </div>
 
     <div className="flex items-center gap-2 shrink-0">
-      <span className="text-xs text-[#63636B] dark:text-[#9898A3] tabular-nums">
+      <span className="text-xs text-[#9898A3] font-mono">
         {formattedDuration}
       </span>
       {onToggleFavorite && (
@@ -291,7 +289,7 @@ const FavoriteSongRowItem = React.memo<{
             e.stopPropagation();
             onToggleFavorite(song);
           }}
-          className="p-2 text-rose-500 hover:text-rose-400 transition cursor-pointer"
+          className="p-2 text-rose-400 hover:text-rose-300 transition cursor-pointer"
           title="Favorilerden Çıkar"
         >
           <Heart className="w-4 h-4 fill-current" />
@@ -307,7 +305,7 @@ const FavoriteArtistRowItem = React.memo<{
   onStartRadio?: (name: string) => void;
   onToggleFavorite?: (name: string) => void;
 }>(({ artistName, avatarInfo, onStartRadio, onToggleFavorite }) => (
-  <div className="p-2.5 flex items-center justify-between gap-3 group rounded-2xl bg-white dark:bg-[#121216] border border-[#E6E4DF] dark:border-white/[0.08] hover:border-[#111113]/25 dark:hover:border-white/25 shadow-[0_4px_20px_rgba(17,17,19,0.04)] dark:shadow-none transition">
+  <div className="p-2.5 flex items-center justify-between gap-3 group rounded-[18px] bg-white/[0.03] hover:bg-white/[0.065] transition">
     <div className="flex items-center gap-3 min-w-0">
       {avatarInfo.url ? (
         <img
@@ -315,21 +313,21 @@ const FavoriteArtistRowItem = React.memo<{
           alt={artistName}
           loading="lazy"
           decoding="async"
-          className="w-11 h-11 rounded-xl object-cover shrink-0 ring-1 ring-[#E6E4DF] dark:ring-white/10 bg-[#F1EFEA] dark:bg-[#19191F]"
+          className="w-11 h-11 rounded-[12px] object-cover shrink-0 bg-[#141418] shadow-sm"
         />
       ) : (
         <div
-          className={`avatar-circle w-11 h-11 rounded-xl bg-gradient-to-tr ${avatarInfo.gradient || 'from-zinc-700 to-zinc-900'} flex items-center justify-center text-white font-bold text-xs shrink-0 border border-white/15 relative overflow-hidden`}
+          className={`avatar-circle w-11 h-11 rounded-[12px] bg-gradient-to-tr ${avatarInfo.gradient || 'from-zinc-700 to-zinc-900'} flex items-center justify-center text-white font-bold text-xs shrink-0 relative overflow-hidden`}
         >
           <span className="relative z-10">{avatarInfo.initials}</span>
         </div>
       )}
       <div className="min-w-0">
-        <div className="text-sm font-semibold text-[#111113] dark:text-[#FFFFFF] truncate flex items-center gap-1.5">
+        <div className="text-sm font-semibold text-white truncate flex items-center gap-1.5">
           <span className="truncate">{artistName}</span>
-          <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A] dark:bg-[#22C55E] shrink-0" title="Doğrulanmış Sanatçı" />
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" title="Doğrulanmış Sanatçı" />
         </div>
-        <div className="text-xs text-[#63636B] dark:text-[#9898A3] truncate mt-0.5">
+        <div className="text-xs text-[#9898A3] truncate mt-0.5">
           Kişisel Radyo Hazır
         </div>
       </div>
@@ -340,7 +338,7 @@ const FavoriteArtistRowItem = React.memo<{
         <button
           type="button"
           onClick={() => onStartRadio(artistName)}
-          className="px-3 py-1.5 min-h-[36px] rounded-xl bg-[#F1EFEA] dark:bg-[#19191F] hover:bg-[#111113] dark:hover:bg-white dark:hover:text-[#08080A] text-[#111113] dark:text-[#FFFFFF] hover:text-white text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer active:scale-95"
+          className="px-3 py-1.5 min-h-[34px] rounded-full bg-white/[0.08] hover:bg-white hover:text-[#08080A] text-white text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer active:scale-95"
         >
           <Radio className="w-3.5 h-3.5" />
           <span>Radyo</span>
@@ -350,7 +348,7 @@ const FavoriteArtistRowItem = React.memo<{
         <button
           type="button"
           onClick={() => onToggleFavorite(artistName)}
-          className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center text-[#63636B] dark:text-[#9898A3] hover:text-rose-500 transition cursor-pointer active:scale-95"
+          className="p-2 min-h-[34px] min-w-[34px] rounded-full flex items-center justify-center text-[#9898A3] hover:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer active:scale-95"
           title="Kaldır"
         >
           <X className="w-4 h-4" />
@@ -375,10 +373,10 @@ const SubscribedChannelRowItem = React.memo<{
           alt={channel.name}
           loading="lazy"
           decoding="async"
-          className="w-10 h-10 rounded-full object-cover shrink-0 bg-zinc-900 border border-white/[0.08]"
+          className="w-10 h-10 rounded-full object-cover shrink-0 bg-[#141418]"
         />
       ) : (
-        <div className="w-10 h-10 rounded-full bg-white/[0.06] border border-white/[0.08] flex items-center justify-center text-white font-semibold text-sm shrink-0">
+        <div className="w-10 h-10 rounded-full bg-white/[0.07] flex items-center justify-center text-white font-semibold text-sm shrink-0">
           {channel.name.charAt(0).toUpperCase()}
         </div>
       )}
@@ -387,7 +385,7 @@ const SubscribedChannelRowItem = React.memo<{
         <div className="text-sm font-medium text-white truncate">
           {channel.name}
         </div>
-        <div className="text-xs text-zinc-500 truncate mt-0.5">
+        <div className="text-xs text-[#9898A3] truncate mt-0.5">
           {channel.isMusicArtist ? 'Müzik Sanatçısı' : 'Kanal'} · {channel.reason}
         </div>
       </div>
@@ -398,7 +396,7 @@ const SubscribedChannelRowItem = React.memo<{
         <button
           type="button"
           onClick={() => onStartRadio(channel.name)}
-          className="px-3 py-1.5 min-h-[36px] rounded-xl bg-white/[0.05] hover:bg-[var(--m3-tonal-primary,#D8EE78)] text-[#FFFFFF] hover:text-[#08080A] text-xs font-medium transition flex items-center gap-1.5 cursor-pointer active:scale-95"
+          className="px-3 py-1.5 min-h-[34px] rounded-full bg-white/[0.07] hover:bg-white text-white hover:text-[#08080A] text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer active:scale-95"
         >
           <Radio className="w-3.5 h-3.5" />
           <span>Radyo</span>
@@ -409,7 +407,7 @@ const SubscribedChannelRowItem = React.memo<{
         <button
           type="button"
           onClick={() => onToggleFavorite && onToggleFavorite(channel.name)}
-          className="px-2.5 py-1.5 min-h-[36px] rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/20 text-xs font-medium transition cursor-pointer active:scale-95"
+          className="px-3 py-1.5 min-h-[34px] rounded-full bg-rose-500/12 hover:bg-rose-500/20 text-rose-300 text-xs font-semibold transition cursor-pointer active:scale-95"
           title="Sanatçılarımdan Kaldır"
         >
           Listede Ekli
@@ -418,7 +416,7 @@ const SubscribedChannelRowItem = React.memo<{
         <button
           type="button"
           onClick={() => onAddFavorite && onAddFavorite(channel.name)}
-          className="px-2.5 py-1.5 min-h-[36px] rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-zinc-300 hover:text-white border border-white/[0.08] text-xs font-medium transition cursor-pointer active:scale-95"
+          className="px-3 py-1.5 min-h-[34px] rounded-full bg-white/[0.08] hover:bg-white text-white hover:text-[#08080A] text-xs font-semibold transition cursor-pointer active:scale-95"
           title="Sanatçılarıma Ekle"
         >
           + Ekle
@@ -952,9 +950,9 @@ export const ProfileTab: React.FC<Props> = React.memo(({
       {
         bar: 'bg-amber-300',
         glow: 'shadow-[0_0_12px_rgba(251,191,36,0.35)]',
-        text: 'text-[#D8EE78]',
+        text: 'text-amber-300',
         dot: 'bg-amber-300',
-        badge: 'bg-amber-300/10 text-[#D8EE78] border-amber-300/20',
+        badge: 'bg-amber-300/10 text-amber-300 border-amber-300/20',
       },
       {
         bar: 'bg-rose-400',
@@ -1394,22 +1392,19 @@ export const ProfileTab: React.FC<Props> = React.memo(({
     subscribedChannels.length === 0;
 
   const STUDIO_GENRE_BARS = [
-    {
-      bar: 'm3e-tone-transition bg-[#111113] dark:bg-[var(--m3-tonal-primary,#D8EE78)]',
-      dot: 'm3e-tone-transition bg-[#111113] dark:bg-[var(--m3-tonal-primary,#D8EE78)]',
-    },
-    { bar: 'bg-[#16A34A] dark:bg-[#22C55E]', dot: 'bg-[#16A34A] dark:bg-[#22C55E]' },
-    { bar: 'bg-[#52525B] dark:bg-zinc-400', dot: 'bg-[#52525B] dark:bg-zinc-400' },
-    { bar: 'bg-[#9898A3] dark:bg-zinc-500', dot: 'bg-[#9898A3] dark:bg-zinc-500' },
-    { bar: 'bg-[#B4B4BC] dark:bg-zinc-600', dot: 'bg-[#B4B4BC] dark:bg-zinc-600' },
+    { bar: 'bg-white', dot: 'bg-white' },
+    { bar: 'bg-white/75', dot: 'bg-white/75' },
+    { bar: 'bg-white/52', dot: 'bg-white/52' },
+    { bar: 'bg-white/34', dot: 'bg-white/34' },
+    { bar: 'bg-white/20', dot: 'bg-white/20' },
   ];
 
   return (
-    <div className="flex-1 flex flex-col px-4 sm:px-6 lg:px-8 pt-4 sm:pt-5 pb-28 space-y-5 max-w-4xl lg:max-w-6xl mx-auto w-full relative">
+    <div className="flex-1 flex flex-col px-4 sm:px-6 lg:px-8 pt-3 sm:pt-5 pb-28 space-y-5 max-w-4xl lg:max-w-6xl mx-auto w-full relative">
       {/* Toast Notice Banner */}
       {toastNotice && (
-        <div className="fixed bottom-36 lg:bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-white dark:bg-[#121216] border border-[#E6E4DF] dark:border-white/[0.12] text-[#111113] dark:text-[#FFFFFF] text-xs font-medium shadow-xl flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2">
-          <CheckCircle2 className="w-3.5 h-3.5 text-[#16A34A] dark:text-[#22C55E] shrink-0" strokeWidth={1.75} />
+        <div className="fixed bottom-36 lg:bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#121216]/95 backdrop-blur-xl border border-white/[0.10] text-white text-xs font-medium shadow-2xl flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2">
+          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" strokeWidth={1.75} />
           <span>{toastNotice}</span>
         </div>
       )}
@@ -1420,10 +1415,10 @@ export const ProfileTab: React.FC<Props> = React.memo(({
             LEFT 5 COLS ON DESKTOP: PROFILE CARD + WEEKLY LISTENING SUMMARY
            =================================================================== */}
         <div className="lg:col-span-5 space-y-5 min-w-0">
-          {/* 1. YÖN 3 ATMOSPHERIC PROFILE HERO CARD */}
+          {/* 1. OBSIDIAN STUDIO PROFILE HERO CARD */}
           <section className="rounded-[28px] ls-hero-stage p-5 sm:p-6">
             <div className="flex items-start gap-4 min-w-0">
-              {/* Left: Uploadable Avatar Circle (Empty dashed state when no photo) */}
+              {/* Left: Uploadable Avatar Circle */}
               <button
                 type="button"
                 onClick={() => openSettingsModal('profile')}
@@ -1435,14 +1430,14 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                   <img
                     src={activeProfileAvatar}
                     alt={userProfile.name}
-                    className="w-[72px] h-[72px] rounded-full object-cover object-top ring-2 ring-white/20 group-hover:opacity-90 transition shadow-md"
+                    className="w-[72px] h-[72px] rounded-full object-cover object-top ring-2 ring-white/15 group-hover:opacity-90 transition shadow-lg"
                   />
                 ) : (
-                  <div className="w-[72px] h-[72px] rounded-full border-2 border-dashed border-white/25 bg-white/[0.06] flex items-center justify-center text-white/60 group-hover:border-white/50 transition">
+                  <div className="w-[72px] h-[72px] rounded-full border-2 border-dashed border-white/20 bg-white/[0.05] flex items-center justify-center text-white/60 group-hover:border-white/45 transition">
                     <UserIcon className="w-6 h-6 opacity-60" strokeWidth={1.5} />
                   </div>
                 )}
-                <span className="m3-tonal-cta absolute -bottom-0.5 -right-0.5 h-6 px-1.5 rounded-full border-2 border-[#171820] flex items-center justify-center gap-0.5 shadow-sm">
+                <span className="m3-tonal-cta absolute -bottom-0.5 -right-0.5 h-6 px-1.5 rounded-full border-2 border-[#08080A] flex items-center justify-center gap-0.5">
                   <Camera className="w-3 h-3" strokeWidth={2} />
                   <Plus className="w-2.5 h-2.5" strokeWidth={2.5} />
                 </span>
@@ -1450,12 +1445,12 @@ export const ProfileTab: React.FC<Props> = React.memo(({
 
               {/* Middle: Bold Name, @handle · City */}
               <div className="min-w-0 flex-1 space-y-1.5">
-                <h1 className="m3-display-title text-xl sm:text-2xl text-white tracking-tight truncate leading-snug">
+                <h1 className="font-editorial text-xl sm:text-2xl text-white tracking-tight truncate leading-snug">
                   {userProfile.youtubeAccount?.name || userProfile.name}
                 </h1>
 
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 tabular-nums text-xs text-white/60">
-                  <span className="truncate max-w-[160px]">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#9898A3]">
+                  <span className="font-mono truncate max-w-[160px]">
                     {userProfile.youtubeAccount?.handle || '@muziksever'}
                   </span>
                   <button
@@ -1467,7 +1462,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                     className="inline-flex items-center gap-1 text-white/85 hover:text-white hover:underline underline-offset-2 cursor-pointer"
                     title="Şehri güncelle"
                   >
-                    <MapPin className="w-3.5 h-3.5 text-[var(--m3-tonal-primary,#D8EE78)]/80 shrink-0" strokeWidth={1.75} />
+                    <MapPin className="w-3.5 h-3.5 text-white/70 shrink-0" strokeWidth={1.75} />
                     <span className="truncate">{userProfile.city}</span>
                   </button>
                 </div>
@@ -1479,11 +1474,11 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                 )}
               </div>
 
-              {/* Top-right: Single Settings Icon Button */}
+              {/* Top-right: Borderless Glass Settings Icon */}
               <button
                 type="button"
                 onClick={() => openSettingsModal('profile')}
-                className="w-10 h-10 rounded-full ls-glass-chip text-white flex items-center justify-center transition cursor-pointer shrink-0 active:scale-95"
+                className="w-10 h-10 rounded-full bg-white/[0.07] hover:bg-white/[0.14] text-white flex items-center justify-center transition cursor-pointer shrink-0 active:scale-95"
                 title="Profil ve Hesap Ayarları"
                 aria-label="Ayarlar"
               >
@@ -1493,17 +1488,17 @@ export const ProfileTab: React.FC<Props> = React.memo(({
           </section>
 
           {/* MOBILE-ONLY SEGMENTED SWITCHER (Hidden on desktop where both columns show together) */}
-          <div className="lg:hidden grid grid-cols-2 gap-1 p-1 rounded-full ls-glass-panel">
+          <div className="lg:hidden grid grid-cols-2 gap-1 p-1 rounded-full bg-white/[0.05]">
             <button
               type="button"
               onClick={() => {
                 triggerHaptic(10);
                 setProfileSection('library');
               }}
-              className={`min-h-[40px] py-2 px-3 rounded-full text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
+              className={`min-h-[38px] py-2 px-3 rounded-full text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
                 profileSection === 'library'
-                  ? 'm3-tonal-cta shadow-sm'
-                  : 'text-white/60 hover:text-white'
+                  ? 'bg-white text-[#08080A] shadow-sm'
+                  : 'text-[#9898A3] hover:text-white'
               }`}
             >
               Kütüphanem
@@ -1514,10 +1509,10 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                 triggerHaptic(10);
                 setProfileSection('insights');
               }}
-              className={`min-h-[40px] py-2 px-3 rounded-full text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
+              className={`min-h-[38px] py-2 px-3 rounded-full text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
                 profileSection === 'insights'
-                  ? 'm3-tonal-cta shadow-sm'
-                  : 'text-white/60 hover:text-white'
+                  ? 'bg-white text-[#08080A] shadow-sm'
+                  : 'text-[#9898A3] hover:text-white'
               }`}
             >
               Haftalık Özet
@@ -1529,17 +1524,17 @@ export const ProfileTab: React.FC<Props> = React.memo(({
             <section className="rounded-[26px] ls-glass-panel p-5 space-y-5">
               {!hasRealListeningData ? (
                 <div className="py-7 px-3 text-center flex flex-col items-center justify-center space-y-3.5">
-                  <div className="w-12 h-12 rounded-2xl bg-[#F1EFEA] dark:bg-[#19191F] border border-[#E2DFD9] dark:border-white/[0.08] flex items-center justify-center text-[#111113] dark:text-[#FFFFFF]">
+                  <div className="w-12 h-12 rounded-full bg-white/[0.07] flex items-center justify-center text-white">
                     <Headphones className="w-5 h-5" strokeWidth={1.75} />
                   </div>
                   <div className="space-y-1 max-w-sm">
-                    <div className="tabular-nums text-xs uppercase tracking-wider text-[#63636B] dark:text-[#9898A3]">
+                    <div className="font-mono text-[11px] uppercase tracking-wider text-[#9898A3]">
                       Haftalık Dinleme Özeti
                     </div>
-                    <h2 className="text-base font-bold text-[#111113] dark:text-[#FFFFFF]">
+                    <h2 className="text-base font-bold text-white">
                       Henüz dinleme verisi yok
                     </h2>
-                    <p className="text-xs text-[#63636B] dark:text-[#9898A3] leading-relaxed">
+                    <p className="text-xs text-[#9898A3] leading-relaxed">
                       İlk parçanı açtığında gerçek dinleme süren ve tür dağılımın burada oluşmaya başlayacak.
                     </p>
                   </div>
@@ -1547,7 +1542,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                     <button
                       type="button"
                       onClick={() => onOpenSongPicker()}
-                      className="m3-tonal-cta px-4 py-2.5 min-h-[42px] rounded-xl shadow-sm text-xs font-semibold transition active:scale-95 flex items-center gap-2 cursor-pointer"
+                      className="m3-tonal-cta px-5 py-2.5 min-h-[42px] rounded-full text-xs font-semibold transition active:scale-95 flex items-center gap-2 cursor-pointer"
                     >
                       <Play className="w-3.5 h-3.5 fill-current" />
                       <span>İlk Parçayı Başlat</span>
@@ -1559,10 +1554,10 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                   {/* Header + Prominent Mono Listening Duration */}
                   <div className="flex items-start justify-between gap-3">
                     <div className="space-y-1">
-                      <div className="tabular-nums text-xs uppercase tracking-wider text-[#63636B] dark:text-[#9898A3]">
+                      <div className="font-mono text-[11px] uppercase tracking-wider text-[#9898A3]">
                         Haftalık Dinleme Özeti
                       </div>
-                      <div className="m3-aura-metric text-3xl text-[#111113] dark:text-[#FFFFFF] inline-flex items-baseline gap-1.5">
+                      <div className="m3-aura-metric font-mono text-3xl text-white inline-flex items-baseline gap-1.5">
                         {weeklyHours > 0 ? (
                           <>
                             <span>{weeklyHours}s</span>
@@ -1579,7 +1574,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                           <span>0dk</span>
                         )}
                       </div>
-                      <p className="text-xs text-[#63636B] dark:text-[#9898A3] tabular-nums">
+                      <p className="text-xs text-[#9898A3]">
                         {weeklyScrobbleCount > 0
                           ? `${weeklyScrobbleCount} parça · ${weeklyPersona}`
                           : weeklyPersona}
@@ -1589,7 +1584,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                     <button
                       type="button"
                       onClick={() => setShowStoryCardModal(true)}
-                      className="px-3 py-2 rounded-xl bg-[#F1EFEA] dark:bg-[#19191F] hover:bg-[#E6E4DF] dark:hover:bg-white/[0.1] text-[#111113] dark:text-[#FFFFFF] transition flex items-center gap-1.5 text-xs font-medium cursor-pointer shrink-0 active:scale-95"
+                      className="px-3.5 py-2 rounded-full bg-white/[0.07] hover:bg-white hover:text-[#08080A] text-white transition flex items-center gap-1.5 text-xs font-semibold cursor-pointer shrink-0 active:scale-95"
                       title="Dinleme özetini kart olarak paylaş"
                     >
                       <Share2 className="w-3.5 h-3.5" strokeWidth={1.75} />
@@ -1597,8 +1592,8 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                     </button>
                   </div>
 
-                  {/* Clean Warm Filter Segmented Control */}
-                  <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#F1EFEA] dark:bg-[#19191F] text-xs">
+                  {/* Clean Pill Filter Control */}
+                  <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-white/[0.05] text-xs">
                     {[
                       { id: 'all' as const, label: 'Genel' },
                       { id: 'genres' as const, label: 'Türler' },
@@ -1608,10 +1603,10 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                         key={tab.id}
                         type="button"
                         onClick={() => setWeeklyFilter(tab.id)}
-                        className={`py-1.5 rounded-lg font-semibold transition cursor-pointer border ${
+                        className={`py-1.5 rounded-full font-semibold transition cursor-pointer ${
                           weeklyFilter === tab.id
-                            ? 'bg-[#111113]/[0.08] dark:bg-white/[0.10] text-[#111113] dark:text-[#FFFFFF] border-[#111113]/15 dark:border-white/15'
-                            : 'text-[#63636B] dark:text-[#9898A3] hover:text-[#111113] dark:hover:text-[#FFFFFF] border-transparent'
+                            ? 'bg-white text-[#08080A] shadow-sm'
+                            : 'text-[#9898A3] hover:text-white'
                         }`}
                       >
                         {tab.label}
@@ -1619,42 +1614,42 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                     ))}
                   </div>
 
-                  {/* Compact Secondary Metrics */}
+                  {/* Compact Borderless Metrics */}
                   <div className="grid grid-cols-2 gap-2.5">
-                    <div className="p-3 rounded-xl bg-[#FAF9F6] dark:bg-[#19191F]/70 border border-[#E8E6E1] dark:border-white/[0.06] space-y-0.5">
-                      <div className="text-xs text-[#63636B] dark:text-[#9898A3]">
+                    <div className="p-3.5 rounded-[18px] bg-white/[0.04] space-y-0.5">
+                      <div className="text-[11px] text-[#9898A3]">
                         Zirvedeki Sanatçı
                       </div>
-                      <div className="text-sm font-bold text-[#141416] dark:text-[#FFFFFF] truncate">
+                      <div className="text-sm font-bold text-white truncate">
                         {topArtistName}
                       </div>
                     </div>
-                    <div className="p-3 rounded-xl bg-[#FAF9F6] dark:bg-[#19191F]/70 border border-[#E8E6E1] dark:border-white/[0.06] space-y-0.5">
-                      <div className="text-xs text-[#63636B] dark:text-[#9898A3]">
+                    <div className="p-3.5 rounded-[18px] bg-white/[0.04] space-y-0.5">
+                      <div className="text-[11px] text-[#9898A3]">
                         Baskın Tür
                       </div>
                       <div
                         title={topGenreName}
-                        className="text-xs sm:text-sm leading-snug font-bold text-[#141416] dark:text-[#FFFFFF] line-clamp-2"
+                        className="text-xs sm:text-sm leading-snug font-bold text-white line-clamp-2"
                       >
                         {topGenreName}
                       </div>
                     </div>
                   </div>
 
-                  {/* Calm Studio Genre Distribution Bar */}
+                  {/* Monochrome Studio Genre Distribution Bar */}
                   {(weeklyFilter === 'all' || weeklyFilter === 'genres') && sortedWeeklyGenres.length > 0 && (
-                    <div className="space-y-3 pt-3 border-t border-[#E8E6E1] dark:border-white/[0.06]">
+                    <div className="space-y-3 pt-3 border-t border-white/[0.06]">
                       <div className="flex items-center justify-between">
-                        <h3 className="text-xs font-semibold text-[#141416] dark:text-[#FFFFFF]">
+                        <h3 className="text-xs font-semibold text-white">
                           Tür Dağılımı
                         </h3>
-                        <span className="text-xs text-[#63636B] dark:text-[#9898A3] tabular-nums">
+                        <span className="text-xs text-[#9898A3] font-mono">
                           {sortedWeeklyGenres.length} tür
                         </span>
                       </div>
 
-                      <div className="flex h-2 w-full rounded-full overflow-hidden bg-[#F1EFEA] dark:bg-white/[0.08] gap-0.5">
+                      <div className="flex h-2 w-full rounded-full overflow-hidden bg-white/[0.08] gap-0.5">
                         {sortedWeeklyGenres.map((item, idx) => {
                           const tone = STUDIO_GENRE_BARS[idx % STUDIO_GENRE_BARS.length];
                           return (
@@ -1678,15 +1673,15 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                           return (
                             <div
                               key={idx}
-                              className="px-3 py-2 rounded-xl bg-[#FAF9F6] dark:bg-[#19191F]/60 border border-[#E6E4DF] dark:border-white/[0.06] flex items-center justify-between gap-2.5"
+                              className="px-3 py-2 rounded-[14px] bg-white/[0.035] flex items-center justify-between gap-2.5"
                             >
                               <div className="flex items-center gap-2 flex-1 min-w-0">
                                 <span className={`w-2 h-2 rounded-full ${tone.dot} shrink-0`} />
-                                <span className="text-xs font-medium text-[#111113] dark:text-[#FFFFFF] leading-snug break-words">
+                                <span className="text-xs font-medium text-white leading-snug break-words">
                                   {localizeGenreLabel(item.genre) || item.genre}
                                 </span>
                               </div>
-                              <span className="text-xs font-semibold text-[#63636B] dark:text-[#9898A3] tabular-nums shrink-0">
+                              <span className="text-xs font-semibold text-[#9898A3] font-mono shrink-0">
                                 %{item.percentage}
                               </span>
                             </div>
@@ -1698,34 +1693,32 @@ export const ProfileTab: React.FC<Props> = React.memo(({
 
                   {/* Top Artists List */}
                   {(weeklyFilter === 'all' || weeklyFilter === 'artists') && sortedWeeklyArtists.length > 0 && (
-                    <div className="space-y-2.5 pt-3 border-t border-[#E8E6E1] dark:border-white/[0.06]">
+                    <div className="space-y-2.5 pt-3 border-t border-white/[0.06]">
                       <div className="flex items-center justify-between">
-                        <h3 className="text-xs font-semibold text-[#141416] dark:text-[#FFFFFF]">
+                        <h3 className="text-xs font-semibold text-white">
                           Zirvedeki Sanatçılar
                         </h3>
-                        <span className="text-xs text-[#63636B] dark:text-[#9898A3]">
+                        <span className="text-[11px] text-[#9898A3]">
                           Gerçek veri
                         </span>
                       </div>
 
-                      <div className="space-y-2">
+                      <div className="divide-y divide-white/[0.06]">
                         {sortedWeeklyArtists.map((artist) => {
                           const isFirst = artist.rank === 1;
                           const avatarInfo = getArtistAvatarInfo(artist.name);
                           return (
                             <div
                               key={artist.name}
-                              className="flex items-center justify-between p-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#19191F]/60 border border-[#E8E6E1] dark:border-white/[0.06] transition group"
+                              className="flex items-center justify-between py-2.5 transition group"
                             >
                               <div className="flex items-center gap-3 min-w-0">
                                 <span
-                                  className={`w-6 text-center text-xs font-semibold tabular-nums shrink-0 ${
-                                    isFirst
-                                      ? 'text-[#141416] dark:text-[#FFFFFF]'
-                                      : 'text-[#63636B] dark:text-[#9898A3]'
+                                  className={`w-6 text-center text-xs font-mono shrink-0 ${
+                                    isFirst ? 'text-white font-semibold' : 'text-white/40'
                                   }`}
                                 >
-                                  #{artist.rank}
+                                  {String(artist.rank).padStart(2, '0')}
                                 </span>
 
                                 {avatarInfo.url ? (
@@ -1734,21 +1727,21 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                                     alt={artist.name}
                                     loading="lazy"
                                     decoding="async"
-                                    className="w-10 h-10 rounded-lg object-cover shrink-0 bg-zinc-900 border border-[#E8E6E1] dark:border-white/[0.08]"
+                                    className="w-10 h-10 rounded-[11px] object-cover shrink-0 bg-[#141418]"
                                   />
                                 ) : (
-                                  <div className="w-10 h-10 rounded-lg flex items-center justify-center tabular-nums font-semibold text-xs shrink-0 bg-[#F1EFEA] dark:bg-white/[0.08] text-[#141416] dark:text-[#FFFFFF]">
+                                  <div className="w-10 h-10 rounded-[11px] flex items-center justify-center font-mono font-semibold text-xs shrink-0 bg-white/[0.08] text-white">
                                     {avatarInfo.initials}
                                   </div>
                                 )}
 
                                 <div className="min-w-0">
-                                  <div className="text-xs sm:text-sm font-semibold text-[#141416] dark:text-[#FFFFFF] truncate">
+                                  <div className="text-xs sm:text-sm font-semibold text-white truncate">
                                     {artist.name}
                                   </div>
-                                  <div className="text-xs text-[#63636B] dark:text-[#9898A3] tabular-nums">
+                                  <div className="text-xs text-[#9898A3] font-mono">
                                     {artist.playedSeconds > 0
-                                      ? `${Math.max(1, Math.round(artist.playedSeconds / 60))} dk dinlendi`
+                                      ? `${Math.max(1, Math.round(artist.playedSeconds / 60))} dk`
                                       : `${artist.tracksCount} parça`}
                                   </div>
                                 </div>
@@ -1758,7 +1751,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                                 <button
                                   type="button"
                                   onClick={() => onStartArtistRadio(artist.name)}
-                                  className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#121216] hover:bg-[#F1EFEA] dark:hover:bg-white/[0.1] border border-[#E8E6E1] dark:border-white/[0.08] text-[#141416] dark:text-[#FFFFFF] text-xs font-medium flex items-center gap-1.5 transition cursor-pointer min-h-[34px] shrink-0"
+                                  className="px-3 py-1.5 rounded-full bg-white/[0.07] hover:bg-white hover:text-[#08080A] text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer min-h-[34px] shrink-0"
                                   title={`${artist.name} radyosunu başlat`}
                                 >
                                   <Radio className="w-3.5 h-3.5" strokeWidth={1.75} />
@@ -1774,10 +1767,10 @@ export const ProfileTab: React.FC<Props> = React.memo(({
 
                   {/* Highlight: Weekly Anthem */}
                   {weeklyFilter === 'all' && weeklyAnthemSong && (
-                    <div className="pt-3 border-t border-[#E8E6E1] dark:border-white/[0.06]">
-                      <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#FAF9F6] dark:bg-[#19191F]/60 border border-[#E8E6E1] dark:border-white/[0.06]">
+                    <div className="pt-3 border-t border-white/[0.06]">
+                      <div className="flex items-center justify-between gap-3 p-3 rounded-[18px] bg-white/[0.04]">
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-11 h-11 rounded-lg overflow-hidden bg-zinc-900 border border-[#E8E6E1] dark:border-white/[0.08] shrink-0">
+                          <div className="w-11 h-11 rounded-[11px] overflow-hidden bg-[#141418] shrink-0">
                             {weeklyAnthemSong.coverUrl ? (
                               <img
                                 src={weeklyAnthemSong.coverUrl}
@@ -1790,13 +1783,13 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                           </div>
 
                           <div className="min-w-0">
-                            <div className="tabular-nums text-xs uppercase tracking-wider text-[#63636B] dark:text-[#9898A3]">
+                            <div className="font-mono text-[10.5px] uppercase tracking-wider text-[#9898A3]">
                               Haftanın Parçası
                             </div>
-                            <div className="text-xs sm:text-sm font-bold text-[#141416] dark:text-[#FFFFFF] truncate">
+                            <div className="text-xs sm:text-sm font-bold text-white truncate">
                               {weeklyAnthemSong.title}
                             </div>
-                            <div className="text-xs text-[#63636B] dark:text-[#9898A3] truncate">
+                            <div className="text-xs text-[#9898A3] truncate">
                               {weeklyAnthemSong.artist}
                             </div>
                           </div>
@@ -1806,7 +1799,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                           <button
                             type="button"
                             onClick={() => onPlaySong(weeklyAnthemSong)}
-                            className="m3-tonal-cta px-3.5 py-2 rounded-xl shadow-sm font-semibold text-xs flex items-center gap-1.5 transition cursor-pointer shrink-0 min-h-[36px] active:scale-95"
+                            className="m3-tonal-cta px-4 py-2 rounded-full font-semibold text-xs flex items-center gap-1.5 transition cursor-pointer shrink-0 min-h-[36px] active:scale-95"
                           >
                             <Play className="w-3.5 h-3.5 fill-current" />
                             <span>Çal</span>
@@ -1825,13 +1818,13 @@ export const ProfileTab: React.FC<Props> = React.memo(({
             RIGHT 7 COLS ON DESKTOP: İMZA 4 PARÇAM + KÜTÜPHANEM
            =================================================================== */}
         <div className={`lg:col-span-7 space-y-6 min-w-0 ${profileSection === 'library' ? 'block' : 'hidden lg:block'}`}>
-          {/* 3. İMZA 4 PARÇAM (4-COLUMN VERTICAL SHOWCASE — ZERO MOBILE OVERFLOW) */}
+          {/* 3. İMZA 4 PARÇAM (BORDERLESS FULL-BLEED COVER TILES) */}
           <section className="space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm sm:text-base font-semibold text-[#FFFFFF] tracking-tight">
+              <h2 className="font-editorial text-base sm:text-lg text-white tracking-tight">
                 İmza 4 Parçam
               </h2>
-              <span className="text-xs text-[#63636B] dark:text-[#9898A3]">
+              <span className="text-xs text-[#9898A3]">
                 Çalmak için dokun
               </span>
             </div>
@@ -1853,14 +1846,14 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                           setTop4SearchQuery('');
                         }
                       }}
-                      className="aspect-[3/4] rounded-xl border-2 border-dashed border-[#9898A3]/45 dark:border-white/20 hover:border-[#111113]/40 dark:hover:border-white/40 bg-[#FAF9F6] dark:bg-[#121216]/70 hover:bg-[#F1EFEA] dark:hover:bg-[#19191F] flex flex-col items-center justify-center gap-1.5 p-2 text-center cursor-pointer active:scale-[0.96] transition-colors group"
+                      className="aspect-[3/4] rounded-[16px] border border-dashed border-white/15 hover:border-white/35 bg-white/[0.03] hover:bg-white/[0.06] flex flex-col items-center justify-center gap-1.5 p-2 text-center cursor-pointer active:scale-[0.96] transition group"
                       title={`#${rank} İmza Parçanı Ekle`}
                       aria-label={`#${rank} imza parçası ekle`}
                     >
-                      <div className="w-8 h-8 rounded-full bg-[#111113]/[0.08] dark:bg-white/[0.10] border border-[#111113]/15 dark:border-white/15 flex items-center justify-center text-[#111113] dark:text-[#FFFFFF] group-hover:scale-105 transition-transform">
+                      <div className="w-8 h-8 rounded-full bg-white/[0.08] flex items-center justify-center text-white group-hover:scale-105 transition-transform">
                         <Plus className="w-4 h-4" strokeWidth={2} />
                       </div>
-                      <span className="text-xs font-semibold text-[#63636B] dark:text-[#9898A3] group-hover:text-[#111113] dark:group-hover:text-[#FFFFFF] leading-tight">
+                      <span className="text-[11px] font-semibold text-[#9898A3] group-hover:text-white leading-tight">
                         Parça Ekle
                       </span>
                     </button>
@@ -1875,10 +1868,8 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                       triggerHaptic(15);
                       if (onPlaySong) onPlaySong(track);
                     }}
-                    className={`keep-white-on-media aspect-[3/4] rounded-xl overflow-hidden relative border group cursor-pointer transition-transform duration-150 active:scale-95 ${
-                      isCurrentlyPlaying
-                        ? 'border-[#16A34A] dark:border-[#22C55E] ring-1 ring-[#16A34A]/40 dark:ring-[#22C55E]/40'
-                        : 'border-[#E8E6E1] dark:border-white/[0.08]'
+                    className={`keep-white-on-media aspect-[3/4] rounded-[16px] overflow-hidden relative group cursor-pointer transition-transform duration-150 active:scale-95 shadow-[0_14px_30px_rgba(0,0,0,0.65)] ${
+                      isCurrentlyPlaying ? 'ring-2 ring-white' : ''
                     }`}
                     title={`${track.title} - ${track.artist} (Çalmak için dokun)`}
                   >
@@ -1891,13 +1882,13 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                     ) : (
-                      <div className="w-full h-full bg-[#19191F] flex items-center justify-center">
+                      <div className="w-full h-full bg-[#16161C] flex items-center justify-center">
                         <Music className="w-5 h-5 text-white/50" strokeWidth={1.75} />
                       </div>
                     )}
 
                     {/* Clean bottom dark gradient scrim */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent" />
 
                     {/* Subtle Edit Slot Button */}
                     <button
@@ -1912,7 +1903,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                           setTop4SearchQuery('');
                         }
                       }}
-                      className="absolute top-1.5 right-1.5 w-6 h-6 rounded-lg bg-black/60 hover:bg-black/80 text-white flex items-center justify-center transition active:scale-95 border border-white/15 z-20 cursor-pointer"
+                      className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/60 backdrop-blur-md hover:bg-black/85 text-white flex items-center justify-center transition active:scale-95 z-20 cursor-pointer"
                       title={`#${rank} İmza Parçasını Değiştir`}
                       aria-label={`İmza parça ${rank} değiştir`}
                     >
@@ -1932,28 +1923,28 @@ export const ProfileTab: React.FC<Props> = React.memo(({
           </section>
 
           {/* 4. KÜTÜPHANEM */}
-          <section className="space-y-4">
-            <div className="flex items-center justify-between gap-2">
+          <section className="space-y-4 pt-2 border-t border-white/[0.06]">
+            <div className="flex items-center justify-between gap-2 pt-1">
               <div>
-                <h2 className="text-sm sm:text-base font-semibold text-[#FFFFFF] tracking-tight">
+                <h2 className="font-editorial text-base sm:text-lg text-white tracking-tight">
                   Kütüphanem
                 </h2>
-                <p className="text-xs text-[#63636B] dark:text-[#9898A3] mt-0.5">
+                <p className="text-xs text-[#9898A3] mt-0.5">
                   Listelerin · Favori parçaların · Sanatçıların
                 </p>
               </div>
             </div>
 
             {isLibraryCompletelyEmpty ? (
-              <div className="py-9 px-5 sm:px-8 rounded-2xl bg-white dark:bg-[#121216] border border-[#E6E4DF] dark:border-white/[0.08] text-center space-y-4 shadow-[0_4px_20px_rgba(17,17,19,0.04)] dark:shadow-none">
-                <div className="mx-auto w-12 h-12 rounded-2xl bg-[#F1EFEA] dark:bg-[#19191F] border border-[#E2DFD9] dark:border-white/[0.08] flex items-center justify-center text-[#111113] dark:text-[#FFFFFF]">
+              <div className="py-9 px-5 sm:px-8 rounded-[24px] bg-white/[0.03] text-center space-y-4">
+                <div className="mx-auto w-12 h-12 rounded-full bg-white/[0.07] flex items-center justify-center text-white">
                   <Library className="w-5 h-5" strokeWidth={1.75} />
                 </div>
                 <div className="space-y-1.5">
-                  <h3 className="text-base font-bold text-[#111113] dark:text-[#FFFFFF] tracking-tight">
+                  <h3 className="text-base font-bold text-white tracking-tight">
                     Kütüphaneni Oluştur
                   </h3>
-                  <p className="text-xs text-[#63636B] dark:text-[#9898A3] max-w-md mx-auto leading-relaxed">
+                  <p className="text-xs text-[#9898A3] max-w-md mx-auto leading-relaxed">
                     Hesap bağlamadan çalma listesi linki yapıştırıp parçalarını ekle ya da örnek koleksiyonla hemen başla.
                   </p>
                 </div>
@@ -1964,7 +1955,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                       setSettingsTab('account');
                       setShowSettingsModal(true);
                     }}
-                    className="w-full sm:w-auto min-h-[42px] px-4 py-2.5 rounded-xl bg-[#F1EFEA] dark:bg-[#19191F] hover:bg-[#E6E4DF] dark:hover:bg-white/[0.1] border border-[#E2DFD9] dark:border-white/[0.08] text-[#111113] dark:text-[#FFFFFF] font-semibold text-xs transition cursor-pointer flex items-center justify-center gap-2 active:scale-95"
+                    className="w-full sm:w-auto min-h-[42px] px-4 py-2.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] text-white font-semibold text-xs transition cursor-pointer flex items-center justify-center gap-2 active:scale-95"
                   >
                     <Link2 className="w-4 h-4" strokeWidth={1.75} />
                     <span>Liste Linki Ekle</span>
@@ -1972,7 +1963,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                   <button
                     type="button"
                     onClick={handleLoadPopularCollection}
-                    className="m3-tonal-cta w-full sm:w-auto min-h-[42px] px-4 py-2.5 rounded-xl shadow-sm font-semibold text-xs transition cursor-pointer flex items-center justify-center gap-2 active:scale-95"
+                    className="m3-tonal-cta w-full sm:w-auto min-h-[42px] px-5 py-2.5 rounded-full font-semibold text-xs transition cursor-pointer flex items-center justify-center gap-2 active:scale-95"
                   >
                     <Music className="w-4 h-4" strokeWidth={1.75} />
                     <span>Örnek Koleksiyonu Yükle</span>
@@ -1981,8 +1972,8 @@ export const ProfileTab: React.FC<Props> = React.memo(({
               </div>
             ) : (
               <>
-                {/* Clean Studio Segmented Control (Listeler | Favoriler | Sanatçılar) */}
-                <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#F1EFEA] dark:bg-[#19191F] border border-[#E2DFD9] dark:border-white/[0.06]">
+                {/* Clean Obsidian Pill Segmented Control (Listeler | Favoriler | Sanatçılar) */}
+                <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-white/[0.05]">
                   {[
                     { id: 'playlists' as const, label: 'Listeler', count: syncedPlaylists.length },
                     { id: 'favorites' as const, label: 'Favoriler', count: favoriteSongs.length },
@@ -1997,14 +1988,14 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                           setActiveLibraryTab(tab.id);
                           setLibrarySearchQuery('');
                         }}
-                        className={`px-2.5 py-2 text-xs font-semibold rounded-lg min-h-[38px] whitespace-nowrap transition cursor-pointer flex items-center justify-center gap-1.5 border ${
+                        className={`px-2.5 py-2 text-xs font-semibold rounded-full min-h-[38px] whitespace-nowrap transition cursor-pointer flex items-center justify-center gap-1.5 ${
                           isActive
-                            ? 'bg-[#111113]/[0.08] dark:bg-white/[0.10] text-[#111113] dark:text-[#FFFFFF] border-[#111113]/15 dark:border-white/15'
-                            : 'text-[#63636B] dark:text-[#9898A3] hover:text-[#111113] dark:hover:text-[#FFFFFF] border-transparent'
+                            ? 'bg-white text-[#08080A] shadow-sm'
+                            : 'text-[#9898A3] hover:text-white'
                         }`}
                       >
                         <span>{tab.label}</span>
-                        <span className="text-xs opacity-75 tabular-nums">
+                        <span className="text-[11px] opacity-75 font-mono">
                           {tab.count}
                         </span>
                       </button>
@@ -2014,7 +2005,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
 
                 {/* Search Input for the active tab */}
                 <div className="relative">
-                  <Search className="w-4 h-4 text-[#63636B] dark:text-[#9898A3] absolute left-3.5 top-1/2 -translate-y-1/2" strokeWidth={1.75} />
+                  <Search className="w-4 h-4 text-[#9898A3] absolute left-3.5 top-1/2 -translate-y-1/2" strokeWidth={1.75} />
                   <input
                     type="text"
                     value={librarySearchQuery}
@@ -2026,13 +2017,13 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                         ? 'Favori parçalarda ara...'
                         : 'Sanatçılarda ara...'
                     }
-                    className="w-full pl-10 pr-8 py-2.5 min-h-[42px] bg-white dark:bg-[#121216] border border-[#E6E4DF] dark:border-white/[0.08] rounded-xl text-xs text-[#111113] dark:text-[#FFFFFF] placeholder:text-[#63636B] dark:placeholder:text-[#9898A3] focus:outline-none focus:border-[#111113]/30 dark:border-white/30 transition"
+                    className="w-full pl-10 pr-8 py-2.5 min-h-[42px] bg-white/[0.05] border border-white/[0.08] focus:border-white/25 rounded-full text-xs text-white placeholder:text-[#9898A3] focus:outline-none transition"
                   />
                   {librarySearchQuery && (
                     <button
                       type="button"
                       onClick={() => setLibrarySearchQuery('')}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#63636B] hover:text-[#111113] dark:text-[#9898A3] dark:hover:text-[#FFFFFF] cursor-pointer"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9898A3] hover:text-white cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" strokeWidth={1.75} />
                     </button>
@@ -2053,8 +2044,8 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                   return (
                     <div className="space-y-4">
                       {syncedPlaylists.length === 0 ? (
-                        <div className="py-8 px-4 rounded-2xl bg-[#FAF9F6] dark:bg-[#121216] border border-[#E6E4DF] dark:border-white/[0.08] text-center space-y-2.5">
-                          <p className="text-xs text-[#63636B] dark:text-[#9898A3]">
+                        <div className="py-8 px-4 rounded-[22px] bg-white/[0.03] text-center space-y-2.5">
+                          <p className="text-xs text-[#9898A3]">
                             Henüz çalma listen yok. Hesap bağlamadan çalma listesi linki yapıştırıp ekleyebilirsin.
                           </p>
                           <button
@@ -2063,13 +2054,13 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                               setSettingsTab('account');
                               setShowSettingsModal(true);
                             }}
-                            className="m3-tonal-cta px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer"
+                            className="m3-tonal-cta px-4 py-2 rounded-full text-xs font-semibold transition cursor-pointer"
                           >
                             Liste Linki Ekle
                           </button>
                         </div>
                       ) : filteredPlaylists.length === 0 ? (
-                        <div className="py-8 text-center text-xs text-zinc-500">
+                        <div className="py-8 text-center text-xs text-[#9898A3]">
                           Aramanızla eşleşen çalma listesi bulunamadı.
                         </div>
                       ) : (
@@ -2109,7 +2100,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                             <button
                               type="button"
                               onClick={() => setVisiblePlaylistsLimit((prev) => prev + 15)}
-                              className="w-full py-2.5 rounded-xl bg-zinc-100 dark:bg-white/[0.04] hover:bg-zinc-200/80 dark:hover:bg-white/[0.08] border border-zinc-200 dark:border-white/[0.06] text-xs font-semibold text-zinc-700 dark:text-zinc-300 transition cursor-pointer flex items-center justify-center gap-1.5"
+                              className="w-full py-2.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] text-xs font-semibold text-white/80 hover:text-white transition cursor-pointer flex items-center justify-center gap-1.5"
                             >
                               <span>Daha Fazla Liste Göster (+{Math.min(15, remainingPlaylists)})</span>
                               <ChevronDown className="w-3.5 h-3.5" />
@@ -2137,22 +2128,22 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                     <div className="space-y-4">
                       {favoriteSongs.length > 0 && onPlaySongsList && (
                         <div className="flex items-center justify-between">
-                          <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                          <span className="font-mono text-xs text-[#9898A3] tabular-nums">
                             {favoriteSongs.length} şarkı
                           </span>
                           <div className="flex items-center gap-2">
                             <button
                               type="button"
                               onClick={() => onPlaySongsList(favoriteSongs, true)}
-                              className="px-3 py-1.5 min-h-[36px] rounded-xl bg-[#F1EFEA] dark:bg-[#19191F] hover:bg-[#E6E4DF] dark:hover:bg-white/[0.1] text-[#111113] dark:text-[#FFFFFF] text-xs font-medium flex items-center gap-1.5 transition cursor-pointer"
+                              className="px-3.5 py-1.5 min-h-[36px] rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-white text-xs font-medium flex items-center gap-1.5 transition cursor-pointer"
                             >
-                              <Shuffle className="w-3.5 h-3.5 text-[#111113] dark:text-[#FFFFFF]" />
+                              <Shuffle className="w-3.5 h-3.5 text-white" />
                               <span>Karışık</span>
                             </button>
                             <button
                               type="button"
                               onClick={() => onPlaySongsList(favoriteSongs, false)}
-                              className="m3-tonal-cta px-3.5 py-1.5 min-h-[36px] rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-sm"
+                              className="m3-tonal-cta px-3.5 py-1.5 min-h-[36px] rounded-full text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-sm"
                             >
                               <Play className="w-3.5 h-3.5 fill-current" />
                               <span>Tümünü Çal</span>
@@ -2162,13 +2153,13 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                       )}
 
                       {favoriteSongs.length === 0 ? (
-                        <div className="py-8 px-4 rounded-2xl bg-zinc-50 dark:bg-white/[0.02] border border-zinc-200/80 dark:border-white/[0.06] text-center space-y-2">
-                          <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                        <div className="py-8 px-4 rounded-[22px] bg-white/[0.03] text-center space-y-2">
+                          <p className="text-xs text-[#9898A3]">
                             Henüz favori parçan yok. Dinlerken kalp ikonuna dokunarak anında ekleyebilirsin.
                           </p>
                         </div>
                       ) : filteredSongs.length === 0 ? (
-                        <div className="py-8 text-center text-xs text-zinc-500">
+                        <div className="py-8 text-center text-xs text-[#9898A3]">
                           Aramanızla eşleşen parça bulunamadı.
                         </div>
                       ) : (
@@ -2189,7 +2180,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                             <button
                               type="button"
                               onClick={() => setVisibleFavoritesLimit((prev) => prev + 15)}
-                              className="w-full py-2.5 rounded-xl bg-zinc-100 dark:bg-white/[0.04] hover:bg-zinc-200/80 dark:hover:bg-white/[0.08] border border-zinc-200 dark:border-white/[0.06] text-xs font-semibold text-zinc-700 dark:text-zinc-300 transition cursor-pointer flex items-center justify-center gap-1.5"
+                              className="w-full py-2.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] text-xs font-semibold text-white/80 hover:text-white transition cursor-pointer flex items-center justify-center gap-1.5"
                             >
                               <span>Daha Fazla Parça Göster (+{Math.min(15, remainingSongs)})</span>
                               <ChevronDown className="w-3.5 h-3.5" />
@@ -2205,7 +2196,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                 {activeLibraryTab === 'artists' && (
                   <div className="space-y-4">
                     {subscribedChannels.length > 0 && (
-                      <div className="flex items-center gap-1.5 p-1 rounded-full bg-white/[0.04] border border-white/[0.08]">
+                      <div className="flex items-center gap-1.5 p-1 rounded-full bg-white/[0.04] border border-white/[0.06]">
                         <button
                           type="button"
                           onClick={() => setArtistFilterMode('music_only')}
@@ -2216,7 +2207,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                           }`}
                         >
                           <span>Müzik Sanatçıları</span>
-                          <span className="text-xs px-1.5 py-0.5 rounded-full bg-black/15 font-bold tabular-nums">
+                          <span className="font-mono text-[11px] px-1.5 py-0.5 rounded-full bg-black/15 font-bold tabular-nums">
                             {sanitizedFavoriteArtists.length}
                           </span>
                         </button>
@@ -2231,7 +2222,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                           }`}
                         >
                           <span>Tüm YouTube Kanalları</span>
-                          <span className="text-xs px-1.5 py-0.5 rounded-full bg-black/15 font-bold tabular-nums">
+                          <span className="font-mono text-[11px] px-1.5 py-0.5 rounded-full bg-black/15 font-bold tabular-nums">
                             {subscribedChannels.length}
                           </span>
                         </button>
@@ -2254,7 +2245,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                         value={newArtistName}
                         onChange={(e) => setNewArtistName(e.target.value)}
                         placeholder="Özel sanatçı ekle (örn: Daft Punk, Duman)..."
-                        className="flex-1 px-3.5 py-2.5 min-h-[42px] bg-[#121216] border border-white/[0.09] rounded-full text-xs text-[#FFFFFF] placeholder-[#9898A3]/70 focus:outline-none focus:border-[var(--m3-tonal-primary,#D8EE78)]/60"
+                        className="flex-1 px-4 py-2.5 min-h-[42px] bg-white/[0.05] border border-white/[0.08] rounded-full text-xs text-white placeholder-[#9898A3]/70 focus:outline-none focus:border-white/25 transition"
                       />
                       <button
                         type="submit"
@@ -2274,13 +2265,13 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                       return (
                         <>
                           {sanitizedFavoriteArtists.length === 0 ? (
-                            <div className="py-8 px-4 rounded-2xl bg-zinc-50 dark:bg-white/[0.02] border border-zinc-200/80 dark:border-white/[0.06] text-center">
-                              <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-sm mx-auto">
+                            <div className="py-8 px-4 rounded-[22px] bg-white/[0.03] text-center">
+                              <p className="text-xs text-[#9898A3] max-w-sm mx-auto">
                                 Yukarıdan sevdiğin sanatçıları hemen ekleyebilir veya Ayarlar & Hesap üzerinden hesabını senkronize edebilirsin.
                               </p>
                             </div>
                           ) : filteredArtists.length === 0 ? (
-                            <div className="py-8 text-center text-xs text-zinc-500">
+                            <div className="py-8 text-center text-xs text-[#9898A3]">
                               Aramanızla eşleşen müzik sanatçısı bulunamadı.
                             </div>
                           ) : (
@@ -2304,7 +2295,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                                 <button
                                   type="button"
                                   onClick={() => setVisibleArtistsLimit((prev) => prev + 15)}
-                                  className="w-full py-2.5 rounded-xl bg-zinc-100 dark:bg-white/[0.04] hover:bg-zinc-200/80 dark:hover:bg-white/[0.08] border border-zinc-200 dark:border-white/[0.06] text-xs font-semibold text-zinc-700 dark:text-zinc-300 transition cursor-pointer flex items-center justify-center gap-1.5"
+                                  className="w-full py-2.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] text-xs font-semibold text-white/80 hover:text-white transition cursor-pointer flex items-center justify-center gap-1.5"
                                 >
                                   <span>Daha Fazla Sanatçı Göster (+{Math.min(15, remainingArtists)})</span>
                                   <ChevronDown className="w-3.5 h-3.5" />
@@ -2324,17 +2315,17 @@ export const ProfileTab: React.FC<Props> = React.memo(({
 
                       return (
                         <div className="space-y-3">
-                          <div className="text-xs text-zinc-500 dark:text-zinc-400 px-1">
+                          <div className="text-xs text-[#9898A3] px-1">
                             YouTube hesabınızda abone olduğunuz tüm kanallar ({subscribedChannels.length} kanal):
                           </div>
 
                           {filteredChannels.length === 0 ? (
-                            <div className="py-8 text-center text-xs text-zinc-500">
+                            <div className="py-8 text-center text-xs text-[#9898A3]">
                               Aramanızla eşleşen YouTube kanalı bulunamadı.
                             </div>
                           ) : (
                             <>
-                              <div className="divide-y divide-zinc-200 dark:divide-white/[0.06] border-y border-zinc-200 dark:border-white/[0.06]">
+                              <div className="divide-y divide-white/[0.06] border-y border-white/[0.06]">
                                 {visibleChannels.map((ch, idx) => {
                                   const isAlreadyInFavorites = favoriteArtists.some(
                                     (a) => a.toLowerCase() === ch.name.toLowerCase()
@@ -2357,7 +2348,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                                 <button
                                   type="button"
                                   onClick={() => setVisibleChannelsLimit((prev) => prev + 15)}
-                                  className="w-full py-2.5 rounded-xl bg-zinc-100 dark:bg-white/[0.04] hover:bg-zinc-200/80 dark:hover:bg-white/[0.08] border border-zinc-200 dark:border-white/[0.06] text-xs font-semibold text-zinc-700 dark:text-zinc-300 transition cursor-pointer flex items-center justify-center gap-1.5"
+                                  className="w-full py-2.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] text-xs font-semibold text-white/80 hover:text-white transition cursor-pointer flex items-center justify-center gap-1.5"
                                 >
                                   <span>Daha Fazla Kanal Göster (+{Math.min(15, remainingChannels)})</span>
                                   <ChevronDown className="w-3.5 h-3.5" />
@@ -2392,8 +2383,8 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                 }}
                 className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md ls-modal-enter"
               >
-          <div className="relative w-full max-w-lg ls-vinyl-glass rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[86vh] flex flex-col">
-            <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+          <div className="relative w-full max-w-lg ls-vinyl-glass rounded-[28px] p-5 sm:p-6 shadow-2xl space-y-4 max-h-[86vh] flex flex-col">
+            <div className="flex items-center justify-between pb-3 border-b border-white/[0.06]">
               <div className="flex items-center gap-3.5 min-w-0">
                 {viewingPlaylist.coverUrl ? (
                   <img
@@ -2402,10 +2393,10 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                     onError={(e) => {
                       e.currentTarget.style.display = 'none';
                     }}
-                    className="w-14 h-14 rounded-2xl object-cover shrink-0 bg-zinc-900"
+                    className="w-14 h-14 rounded-2xl object-cover shrink-0 bg-[#18181D]"
                   />
                 ) : (
-                  <div className="w-14 h-14 rounded-2xl shrink-0 bg-gradient-to-br from-[#27231E] to-[#121216] border border-white/10 flex items-center justify-center text-[#D8EE78]/75">
+                  <div className="w-14 h-14 rounded-2xl shrink-0 bg-[#18181D] border border-white/[0.08] flex items-center justify-center text-white/75">
                     <Music className="w-6 h-6" />
                   </div>
                 )}
@@ -2413,7 +2404,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                   <h3 className="text-base font-heading font-bold text-white truncate">
                     {viewingPlaylist.title}
                   </h3>
-                  <div className="text-xs text-zinc-400 mt-0.5">
+                  <div className="font-mono text-[11px] text-[#9898A3] mt-0.5 tabular-nums">
                     {viewingPlaylist.tracks.length} parça · {viewingPlaylist.duration}
                   </div>
                 </div>
@@ -2422,26 +2413,27 @@ export const ProfileTab: React.FC<Props> = React.memo(({
               <button
                 type="button"
                 onClick={() => setViewingPlaylist(null)}
-                className="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.06] transition cursor-pointer"
+                className="w-9 h-9 rounded-full text-[#9898A3] hover:text-white hover:bg-white/[0.08] flex items-center justify-center transition cursor-pointer"
+                aria-label="Kapat"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-[#9898A3] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={playlistModalSearch}
                 onChange={(e) => setPlaylistModalSearch(e.target.value)}
                 placeholder={`${viewingPlaylist.tracks.length} şarkı içinde ara...`}
-                className="w-full pl-9 pr-8 py-2 bg-white/[0.03] border border-white/[0.08] rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/20"
+                className="w-full pl-9 pr-8 py-2.5 bg-white/[0.05] border border-white/[0.08] rounded-full text-xs text-white placeholder-[#9898A3] focus:outline-none focus:border-white/25 transition"
               />
               {playlistModalSearch && (
                 <button
                   type="button"
                   onClick={() => setPlaylistModalSearch('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9898A3] hover:text-white cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -2466,24 +2458,24 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                     <div
                       key={track.id || idx}
                       onClick={() => onPlaySong && onPlaySong(track)}
-                      className="py-2.5 flex items-center justify-between gap-3 group cursor-pointer hover:bg-white/[0.02] px-2 rounded-xl transition"
+                      className="py-2.5 flex items-center justify-between gap-3 group cursor-pointer hover:bg-white/[0.04] px-2.5 rounded-xl transition"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <span className="w-6 text-xs text-zinc-500 tabular-nums shrink-0">
-                          {idx + 1}
+                        <span className="font-mono w-6 text-[11px] text-[#9898A3] tabular-nums shrink-0">
+                          {String(idx + 1).padStart(2, '0')}
                         </span>
                         <div className="min-w-0">
-                          <div className="text-xs sm:text-sm font-medium text-white truncate group-hover:text-[var(--m3-tonal-primary,#D8EE78)] transition">
+                          <div className="text-xs sm:text-sm font-medium text-white truncate transition">
                             {track.title}
                           </div>
-                          <div className="text-xs text-zinc-500 truncate">
+                          <div className="text-xs text-[#9898A3] truncate">
                             {track.artist}
                           </div>
                         </div>
                       </div>
 
                       <div className="flex items-center gap-2.5 shrink-0">
-                        <span className="text-xs text-zinc-500 tabular-nums">
+                        <span className="font-mono text-[11px] text-[#9898A3] tabular-nums">
                           {formatDuration(track.durationSeconds)}
                         </span>
                         {onToggleFavoriteSong && (
@@ -2494,7 +2486,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                               onToggleFavoriteSong(track);
                             }}
                             className={`p-1.5 transition cursor-pointer ${
-                              isTrackFavorited ? 'text-rose-500' : 'text-zinc-600 hover:text-rose-400'
+                              isTrackFavorited ? 'text-rose-500' : 'text-[#9898A3]/60 hover:text-rose-400'
                             }`}
                           >
                             <Heart className={`w-3.5 h-3.5 ${isTrackFavorited ? 'fill-current' : ''}`} />
@@ -2516,9 +2508,9 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                       setViewingPlaylist(null);
                       onPlayPlaylist(pl, true);
                     }}
-                    className="flex-1 py-2.5 rounded-full ls-vinyl-join-btn font-medium text-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
+                    className="flex-1 py-2.5 rounded-full bg-white/[0.07] hover:bg-white/[0.13] text-white font-medium text-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
                   >
-                    <Shuffle className="m3e-tone-transition w-3.5 h-3.5 text-[var(--m3-tonal-primary,#D8EE78)]" />
+                    <Shuffle className="w-3.5 h-3.5 text-white" />
                     <span>Karışık Çal</span>
                   </button>
                   <button
@@ -2544,22 +2536,28 @@ export const ProfileTab: React.FC<Props> = React.memo(({
 
       {/* Quick Location Settings Modal */}
       {showLocationModal && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#121216] border border-[#E6E4DF] dark:border-white/[0.1] rounded-2xl w-full max-w-md p-5 text-xs text-[#63636B] dark:text-[#9898A3] shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-2 border-b border-[#E6E4DF] dark:border-white/[0.08]">
-              <div className="flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-[#111113]/[0.08] dark:bg-white/[0.10] text-[#111113] dark:text-[#FFFFFF]">
+        <div
+          onClick={() => setShowLocationModal(false)}
+          className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="ls-vinyl-glass rounded-[28px] w-full max-w-md p-5 text-xs text-[#9898A3] shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150"
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-white/[0.06]">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-full bg-white/[0.07] border border-white/[0.10] text-white flex items-center justify-center">
                   <MapPin className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="font-heading font-semibold text-[#111113] dark:text-[#FFFFFF] text-sm">Şehir Ayarları</h3>
-                  <p className="text-xs text-[#63636B] dark:text-[#9898A3]">Elle şehir seçimi veya şebeke önerisi (GPS kullanılmaz)</p>
+                  <h3 className="font-heading font-semibold text-white text-sm">Şehir Ayarları</h3>
+                  <p className="text-xs text-[#9898A3]">Elle şehir seçimi veya şebeke önerisi (GPS kullanılmaz)</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setShowLocationModal(false)}
-                className="w-8 h-8 rounded-full bg-[#F1EFEA] dark:bg-[#19191F] hover:bg-[#E6E4DF] dark:hover:bg-white/[0.1] text-[#63636B] dark:text-[#9898A3] hover:text-[#111113] dark:hover:text-[#FFFFFF] flex items-center justify-center cursor-pointer"
+                className="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#9898A3] hover:text-white flex items-center justify-center cursor-pointer transition"
                 aria-label="Kapat"
               >
                 <X className="w-4 h-4" />
@@ -2567,19 +2565,19 @@ export const ProfileTab: React.FC<Props> = React.memo(({
             </div>
 
             {/* Current Status Box */}
-            <div className="p-3.5 rounded-xl bg-[#FAF9F6] dark:bg-[#19191F] border border-[#E6E4DF] dark:border-white/[0.07] flex items-center justify-between">
+            <div className="p-3.5 rounded-2xl bg-white/[0.04] flex items-center justify-between">
               <div>
-                <div className="text-xs text-[#63636B] dark:text-[#9898A3]">Mevcut Seçili Şehir</div>
-                <div className="text-sm font-semibold text-[#111113] dark:text-[#FFFFFF] flex items-center gap-2 mt-0.5">
-                  <span className="w-2 h-2 rounded-full bg-[#16A34A] dark:bg-[#22C55E]" />
+                <div className="text-[11px] text-[#9898A3]">Mevcut Seçili Şehir</div>
+                <div className="text-sm font-semibold text-white flex items-center gap-2 mt-0.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400" />
                   <span>{userProfile.city || 'Belirtilmedi'}</span>
                 </div>
               </div>
               <div className="flex flex-col items-end gap-1">
-                <span className="text-xs px-2 py-0.5 rounded-full font-semibold bg-emerald-500/15 text-[#16A34A] dark:text-[#22C55E] border border-emerald-500/30">
+                <span className="text-[11px] px-2.5 py-0.5 rounded-full font-semibold bg-emerald-500/15 text-emerald-400">
                   GPS Kapalı
                 </span>
-                <span className="text-xs text-[#63636B] dark:text-[#9898A3]">
+                <span className="text-[11px] text-[#9898A3]">
                   {isAutoLocation ? 'Şebeke Önerisi' : 'Elle Seçildi'}
                 </span>
               </div>
@@ -2593,7 +2591,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                 onClick={async () => {
                   await handleDetectIpLocation();
                 }}
-                className="m3-tonal-cta w-full py-3 px-4 rounded-xl font-semibold flex items-center justify-center gap-2 cursor-pointer transition shadow-sm disabled:opacity-50"
+                className="m3-tonal-cta w-full py-3 px-4 rounded-full font-semibold flex items-center justify-center gap-2 cursor-pointer transition shadow-sm disabled:opacity-50"
               >
                 <Globe className={`w-4 h-4 ${isDetectingLocation ? 'animate-spin' : ''}`} />
                 <span>
@@ -2603,39 +2601,39 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                 </span>
               </button>
 
-              <p className="text-xs text-[#63636B] dark:text-[#9898A3] text-center">
+              <p className="text-[11px] text-[#9898A3] text-center leading-relaxed">
                 Lisphere gizliliğin için hiçbir zaman cihaz GPS konumu istemez; yalnızca profilinde görünecek şehir etiketini seçebilirsin.
               </p>
             </div>
 
             {/* Permission Troubleshooting Helper Box */}
-            <div className="p-3 rounded-xl bg-[#111113]/[0.05] dark:bg-white/[0.06] border border-[#111113]/15 dark:border-white/15 text-[#63636B] dark:text-[#9898A3] space-y-1">
-              <div className="text-xs font-semibold text-[#111113] dark:text-[#FFFFFF] flex items-center gap-1.5">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+            <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.06] text-[#9898A3] space-y-1.5">
+              <div className="text-xs font-semibold text-white flex items-center gap-1.5">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0 text-white/80" />
                 <span>Tarayıcı 'Konum İzni Reddedildi' Uyarısı Verirse:</span>
               </div>
-              <ul className="text-xs text-[#63636B] dark:text-[#9898A3] list-disc list-inside space-y-0.5 leading-relaxed">
+              <ul className="text-[11px] text-[#9898A3] list-disc list-inside space-y-0.5 leading-relaxed">
                 <li>
-                  <strong className="text-[#111113] dark:text-[#FFFFFF]">Chrome:</strong> Adres çubuğundaki sol kilit simgesine dokunun → <strong className="text-[#111113] dark:text-[#FFFFFF]">İzinler</strong> → <strong className="text-[#111113] dark:text-[#FFFFFF]">Konum</strong> → <strong className="text-[#111113] dark:text-[#FFFFFF]">İzin Ver</strong>.
+                  <strong className="text-white">Chrome:</strong> Adres çubuğundaki sol kilit simgesine dokunun → <strong className="text-white">İzinler</strong> → <strong className="text-white">Konum</strong> → <strong className="text-white">İzin Ver</strong>.
                 </li>
                 <li>
-                  <strong className="text-[#111113] dark:text-[#FFFFFF]">Safari (iOS):</strong> Adres çubuğundaki <strong className="text-[#111113] dark:text-[#FFFFFF]">aA</strong> → <strong className="text-[#111113] dark:text-[#FFFFFF]">Web Sitesi Ayarları</strong> → <strong className="text-[#111113] dark:text-[#FFFFFF]">Konum: İzin Ver</strong>.
+                  <strong className="text-white">Safari (iOS):</strong> Adres çubuğundaki <strong className="text-white">aA</strong> → <strong className="text-white">Web Sitesi Ayarları</strong> → <strong className="text-white">Konum: İzin Ver</strong>.
                 </li>
                 <li>
-                  Veya yukarıdaki <strong className="text-[#111113] dark:text-[#FFFFFF]">"Şebeke / IP ile Otomatik Bul"</strong> butonuna dokunarak izin vermeden doğrudan bağlanabilirsiniz.
+                  Veya yukarıdaki <strong className="text-white">"Şebeke / IP ile Otomatik Bul"</strong> butonuna dokunarak izin vermeden doğrudan bağlanabilirsiniz.
                 </li>
               </ul>
             </div>
 
             {/* Divider */}
             <div className="flex items-center gap-3 py-0.5">
-              <div className="flex-1 h-px bg-[#E6E4DF] dark:bg-white/10" />
-              <span className="text-xs text-[#63636B] dark:text-[#9898A3] uppercase tracking-wider font-semibold">veya Elle Yazın</span>
-              <div className="flex-1 h-px bg-[#E6E4DF] dark:bg-white/10" />
+              <div className="flex-1 h-px bg-white/[0.08]" />
+              <span className="font-mono text-[10px] text-[#9898A3] uppercase tracking-[0.16em]">veya Elle Yazın</span>
+              <div className="flex-1 h-px bg-white/[0.08]" />
             </div>
 
             {/* Manual Form */}
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               <div className="flex gap-2">
                 <input
                   type="text"
@@ -2648,20 +2646,20 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                     }
                   }}
                   placeholder="Örn: Kadıköy, İstanbul veya İzmir"
-                  className="flex-1 px-3.5 py-2.5 bg-[#FAF9F6] dark:bg-[#19191F] border border-[#E6E4DF] dark:border-white/[0.08] rounded-xl text-xs text-[#111113] dark:text-[#FFFFFF] placeholder:text-[#63636B] dark:placeholder:text-[#9898A3] focus:outline-none focus:border-[#111113]/30 dark:border-white/30"
+                  className="flex-1 px-4 py-2.5 bg-white/[0.05] border border-white/[0.08] rounded-full text-xs text-white placeholder:text-[#9898A3] focus:outline-none focus:border-white/25 transition"
                 />
                 <button
                   type="button"
                   onClick={() => handleSaveManualLocation(manualCityInput)}
-                  className="px-4 py-2.5 bg-[#F1EFEA] dark:bg-[#19191F] hover:bg-[#111113] dark:hover:bg-white dark:hover:text-[#08080A] text-[#111113] dark:text-[#FFFFFF] hover:text-white font-medium rounded-xl cursor-pointer transition"
+                  className="px-4 py-2.5 bg-white/[0.08] hover:bg-white hover:text-[#08080A] text-white font-semibold rounded-full cursor-pointer transition"
                 >
                   Uygula
                 </button>
               </div>
 
               {/* Quick suggestions */}
-              <div className="space-y-1">
-                <span className="text-xs text-[#63636B] dark:text-[#9898A3] font-medium">Hızlı Şehir Seçenekleri:</span>
+              <div className="space-y-1.5">
+                <span className="text-[11px] text-[#9898A3] font-medium">Hızlı Şehir Seçenekleri:</span>
                 <div className="flex flex-wrap gap-1.5 pt-0.5">
                   {[
                     'Selçuk, İzmir',
@@ -2677,7 +2675,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                       key={cityOption}
                       type="button"
                       onClick={() => handleSaveManualLocation(cityOption)}
-                      className="px-2.5 py-1 rounded-lg bg-[#F1EFEA] dark:bg-[#19191F] hover:bg-[#111113]/[0.08] dark:bg-white/[0.10] text-[#111113] dark:text-[#FFFFFF] hover:text-[#111113] dark:hover:text-white border border-[#E2DFD9] dark:border-white/[0.06] text-xs cursor-pointer transition"
+                      className="px-3 py-1 rounded-full bg-white/[0.05] hover:bg-white/[0.12] text-white/85 hover:text-white border border-white/[0.06] text-xs cursor-pointer transition"
                     >
                       {cityOption}
                     </button>
@@ -2688,8 +2686,8 @@ export const ProfileTab: React.FC<Props> = React.memo(({
 
             {/* Status Feedback Message */}
             {locationStatusMessage && (
-              <div className="p-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#19191F] border border-[#E6E4DF] dark:border-white/[0.06] text-xs text-[#111113] dark:text-[#FFFFFF] flex items-center gap-2">
-                <MapPin className="w-3.5 h-3.5 text-[#111113] dark:text-[#FFFFFF] shrink-0" />
+              <div className="p-3 rounded-2xl bg-white/[0.05] border border-white/[0.08] text-xs text-white flex items-center gap-2">
+                <MapPin className="w-3.5 h-3.5 text-white shrink-0" />
                 <span>{locationStatusMessage}</span>
               </div>
             )}
@@ -2709,21 +2707,21 @@ export const ProfileTab: React.FC<Props> = React.memo(({
           onClick={() => setShowSettingsModal(false)}
         >
           <div
-            className="relative w-full max-w-lg rounded-3xl shadow-2xl flex flex-col max-h-[88vh] overflow-hidden ls-vinyl-glass text-[#FFFFFF] animate-modal-enter"
+            className="relative w-full max-w-lg rounded-[28px] shadow-2xl flex flex-col max-h-[88vh] overflow-hidden ls-vinyl-glass text-white animate-modal-enter"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Fixed Modal Header + 2-Tab Switcher */}
-            <div className="px-6 pt-5 pb-4 border-b border-white/[0.08] space-y-4 shrink-0">
+            <div className="px-6 pt-5 pb-4 border-b border-white/[0.06] space-y-4 shrink-0">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.26)] flex items-center justify-center text-[var(--m3-tonal-primary,#D8EE78)]">
-                    <Settings className="w-5 h-5" />
+                  <div className="w-9 h-9 rounded-full bg-white/[0.07] border border-white/[0.10] flex items-center justify-center text-white">
+                    <Settings className="w-4.5 h-4.5" strokeWidth={1.75} />
                   </div>
                   <div>
                     <h3 className="text-base font-heading font-bold text-white">
                       Ayarlar &amp; Hesap
                     </h3>
-                    <p className="text-xs text-white/55">
+                    <p className="text-xs text-[#9898A3]">
                       Profil bilgilerin, konum, bulut hesap ve gizlilik
                     </p>
                   </div>
@@ -2732,28 +2730,28 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                 <button
                   type="button"
                   onClick={() => setShowSettingsModal(false)}
-                  className="p-2 rounded-xl active:scale-[0.96] transition-transform duration-100 ease-out cursor-pointer text-white/55 hover:text-white hover:bg-white/[0.08]"
+                  className="w-9 h-9 rounded-full active:scale-[0.96] transition cursor-pointer text-[#9898A3] hover:text-white hover:bg-white/[0.08] flex items-center justify-center"
                   aria-label="Kapat"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              {/* Clean 2-Tab Selector (Yön 1 Smoked Champagne Tabs) */}
+              {/* Clean 2-Tab Pill Switcher */}
               <div
                 role="tablist"
                 aria-label="Ayarlar sekmeleri"
-                className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl border bg-white/[0.04] border-white/[0.08]"
+                className="grid grid-cols-2 gap-1 p-1 rounded-full bg-white/[0.04] border border-white/[0.06]"
               >
                 <button
                   type="button"
                   role="tab"
                   aria-selected={settingsTab === 'profile'}
                   onClick={() => setSettingsTab('profile')}
-                  className={`py-2 px-3 rounded-xl text-xs transition-[transform,background-color,color] duration-150 active:scale-[0.96] cursor-pointer flex items-center justify-center gap-1.5 border ${
+                  className={`py-2 px-3 rounded-full text-xs transition-[transform,background-color,color] duration-150 active:scale-[0.96] cursor-pointer flex items-center justify-center gap-1.5 ${
                     settingsTab === 'profile'
-                      ? 'm3-tonal-cta font-semibold border-transparent shadow-sm'
-                      : 'bg-transparent border-transparent font-medium text-white/55 hover:text-white'
+                      ? 'm3-tonal-cta font-semibold shadow-sm'
+                      : 'bg-transparent font-medium text-[#9898A3] hover:text-white'
                   }`}
                 >
                   <UserIcon className="w-3.5 h-3.5" />
@@ -2764,10 +2762,10 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                   role="tab"
                   aria-selected={settingsTab === 'account'}
                   onClick={() => setSettingsTab('account')}
-                  className={`py-2 px-3 rounded-xl text-xs transition-[transform,background-color,color] duration-150 active:scale-[0.96] cursor-pointer flex items-center justify-center gap-1.5 border ${
+                  className={`py-2 px-3 rounded-full text-xs transition-[transform,background-color,color] duration-150 active:scale-[0.96] cursor-pointer flex items-center justify-center gap-1.5 ${
                     settingsTab === 'account'
-                      ? 'm3-tonal-cta font-semibold border-transparent shadow-sm'
-                      : 'bg-transparent border-transparent font-medium text-white/55 hover:text-white'
+                      ? 'm3-tonal-cta font-semibold shadow-sm'
+                      : 'bg-transparent font-medium text-[#9898A3] hover:text-white'
                   }`}
                 >
                   <Shield className="w-3.5 h-3.5" />
@@ -2795,7 +2793,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                       className="relative group cursor-pointer focus:outline-none"
                       title="Cihazından profil fotoğrafı yükle"
                     >
-                      <div className="w-24 h-24 rounded-full border-2 border-dashed border-white/25 p-1 group-hover:border-white/45 transition flex items-center justify-center bg-[#19191F]">
+                      <div className="w-24 h-24 rounded-full border-2 border-dashed border-white/20 p-1 group-hover:border-white/45 transition flex items-center justify-center bg-[#18181D]">
                         {tempAvatarUrl ? (
                           <img
                             src={tempAvatarUrl}
@@ -2817,9 +2815,9 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="px-3.5 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-[#FFFFFF] font-semibold flex items-center gap-1.5 cursor-pointer transition"
+                        className="px-3.5 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-white font-semibold flex items-center gap-1.5 cursor-pointer transition"
                       >
-                        <Upload className="w-3.5 h-3.5 text-[#FFFFFF]" />
+                        <Upload className="w-3.5 h-3.5 text-white" />
                         <span>Fotoğraf Yükle</span>
                       </button>
 
@@ -2840,7 +2838,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1.5">
                       <label className="text-[#9898A3] font-semibold flex items-center gap-1.5">
-                        <UserIcon className="w-3.5 h-3.5 text-[#FFFFFF]" />
+                        <UserIcon className="w-3.5 h-3.5 text-white/80" />
                         <span>Görünen İsim</span>
                       </label>
                       <input
@@ -2848,13 +2846,13 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                         value={tempName}
                         onChange={(e) => setTempName(e.target.value)}
                         placeholder="İsminiz"
-                        className="w-full px-3.5 py-2.5 bg-[#08080A]/75 border border-white/[0.09] rounded-xl text-xs text-[#FFFFFF] placeholder:text-[#9898A3]/60 focus:outline-none focus:border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.45)]"
+                        className="w-full px-3.5 py-2.5 bg-white/[0.05] border border-white/[0.08] rounded-2xl text-xs text-white placeholder:text-[#9898A3]/60 focus:outline-none focus:border-white/30 transition"
                       />
                     </div>
 
                     <div className="space-y-1.5">
                       <label className="text-[#9898A3] font-semibold flex items-center gap-1.5">
-                        <AtSign className="w-3.5 h-3.5 text-[#FFFFFF]" />
+                        <AtSign className="w-3.5 h-3.5 text-white/80" />
                         <span>Kullanıcı Adı</span>
                       </label>
                       <input
@@ -2862,7 +2860,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                         value={tempHandle}
                         onChange={(e) => setTempHandle(e.target.value)}
                         placeholder="@kullaniciadi"
-                        className="w-full px-3.5 py-2.5 bg-[#08080A]/75 border border-white/[0.09] rounded-xl text-xs text-[#FFFFFF] placeholder:text-[#9898A3]/60 focus:outline-none focus:border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.45)]"
+                        className="w-full px-3.5 py-2.5 bg-white/[0.05] border border-white/[0.08] rounded-2xl text-xs text-white placeholder:text-[#9898A3]/60 focus:outline-none focus:border-white/30 transition"
                       />
                     </div>
                   </div>
@@ -2876,14 +2874,14 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                       value={tempBio}
                       onChange={(e) => setTempBio(e.target.value)}
                       placeholder="Müzik zevkinden veya favori türlerinden kısaca bahset..."
-                      className="w-full p-3 bg-[#08080A]/75 border border-white/[0.09] rounded-xl text-xs text-[#FFFFFF] placeholder:text-[#9898A3]/60 focus:outline-none focus:border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.45)] resize-none"
+                      className="w-full p-3.5 bg-white/[0.05] border border-white/[0.08] rounded-2xl text-xs text-white placeholder:text-[#9898A3]/60 focus:outline-none focus:border-white/30 resize-none transition"
                     />
                   </div>
 
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
                       <label className="text-[#9898A3] font-semibold flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-[#FFFFFF]" />
+                        <MapPin className="w-3.5 h-3.5 text-white/80" />
                         <span>Şehir / Konum</span>
                       </label>
                       <button
@@ -2895,7 +2893,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                             setTempCity(loc.fullLocation);
                           }
                         }}
-                        className="text-xs text-[var(--m3-tonal-primary,#D8EE78)] hover:underline font-semibold flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                        className="text-xs text-white/85 hover:text-white hover:underline font-semibold flex items-center gap-1 cursor-pointer disabled:opacity-50"
                       >
                         <Globe className={`w-3 h-3 ${isDetectingLocation ? 'animate-spin' : ''}`} />
                         <span>{isDetectingLocation ? 'Öneriliyor...' : 'Şehir Öner (IP)'}</span>
@@ -2906,7 +2904,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                       value={tempCity}
                       onChange={(e) => setTempCity(e.target.value)}
                       placeholder="Örn: İstanbul, Kadıköy"
-                      className="w-full px-3.5 py-2.5 bg-[#08080A]/75 border border-white/[0.09] rounded-xl text-xs text-[#FFFFFF] placeholder:text-[#9898A3]/60 focus:outline-none focus:border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.45)]"
+                      className="w-full px-3.5 py-2.5 bg-white/[0.05] border border-white/[0.08] rounded-2xl text-xs text-white placeholder:text-[#9898A3]/60 focus:outline-none focus:border-white/30 transition"
                     />
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       {[
@@ -2920,7 +2918,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                           key={opt.label}
                           type="button"
                           onClick={() => setTempCity(opt.value)}
-                          className="px-3 py-1 rounded-full bg-white/[0.05] hover:bg-white/[0.11] border border-white/[0.08] text-xs text-[#FFFFFF]/90 transition cursor-pointer"
+                          className="px-3 py-1 rounded-full bg-white/[0.05] hover:bg-white/[0.12] border border-white/[0.06] text-xs text-white/85 hover:text-white transition cursor-pointer"
                         >
                           {opt.label}
                         </button>
@@ -2933,19 +2931,19 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                     )}
                   </div>
 
-                  {/* Görünüm & Atmosfer — Dinamik Müzik Tonu (M3E 2s Slow Full-Page Wash Toggle) */}
+                  {/* Görünüm & Atmosfer — Dinamik Müzik Tonu */}
                   {onToggleDynamicTone && (
-                    <div className="pt-3 border-t border-white/[0.08]">
-                      <div className="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.09] flex items-center justify-between gap-3">
+                    <div className="pt-3 border-t border-white/[0.06]">
+                      <div className="p-3.5 rounded-2xl bg-white/[0.04] flex items-center justify-between gap-3">
                         <div className="min-w-0 space-y-1">
-                          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#FFFFFF]">
-                            <Sparkles className="m3e-tone-transition w-3.5 h-3.5 text-[var(--m3-tonal-primary,#D8EE78)] shrink-0" />
+                          <div className="flex items-center gap-1.5 text-xs font-semibold text-white">
+                            <Sparkles className="w-3.5 h-3.5 text-white/85 shrink-0" />
                             <span>Dinamik Müzik Tonu</span>
                           </div>
                           <p className="text-[11px] text-[#9898A3] leading-relaxed">
                             {dynamicToneEnabled
-                              ? 'Şarkı değiştikçe albüm kapağının renk tonu ~2 saniyede yumuşakça sayfayı kaplar.'
-                              : 'Sabit Lisphere Narenciye-Altın imza tonu aktif.'}
+                              ? 'Şarkı değiştikçe albüm kapağının ışığı yavaşça arkaplana yayılır.'
+                              : 'Sabit Obsidian Studio monokrom atmosferi aktif.'}
                           </p>
                         </div>
 
@@ -2958,17 +2956,17 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                             triggerHaptic(14);
                             onToggleDynamicTone(!dynamicToneEnabled);
                           }}
-                          className={`m3e-tone-transition relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition cursor-pointer active:scale-95 ${
+                          className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition cursor-pointer active:scale-95 ${
                             dynamicToneEnabled
-                              ? 'bg-[var(--m3-tonal-primary,#D8EE78)] border-transparent'
-                              : 'bg-white/[0.12] border-white/[0.16]'
+                              ? 'bg-white border-transparent'
+                              : 'bg-white/[0.12] border-white/[0.14]'
                           }`}
                         >
                           <span
                             className={`inline-block h-5 w-5 rounded-full shadow-sm transition-transform duration-200 ${
                               dynamicToneEnabled
                                 ? 'translate-x-6 bg-[#08080A]'
-                                : 'translate-x-1 bg-[#FFFFFF]'
+                                : 'translate-x-1 bg-white'
                             }`}
                           />
                         </button>
@@ -2982,14 +2980,14 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <div>
-                        <h4 className="text-sm font-semibold text-[#FFFFFF]">
+                        <h4 className="text-sm font-semibold text-white">
                           Frekans Görünürlüğü
                         </h4>
                         <p className="text-xs font-normal text-[#9898A3]">
                           Seni canlı şarkı odalarında ve zaman rayında kimlerin görebileceğini seç
                         </p>
                       </div>
-                      <span className="text-xs font-medium px-2.5 py-0.5 rounded-lg bg-[#19191F] border border-white/[0.08] text-[#FFFFFF] shrink-0">
+                      <span className="font-mono text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/[0.06] text-white shrink-0">
                         {userProfile.privacyMode === 'private'
                           ? 'Hayalet Mod'
                           : userProfile.privacyMode === 'friends_only'
@@ -3005,19 +3003,19 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                             id: 'public' as const,
                             label: 'Herkese Açık',
                             desc: 'Tüm canlı odalarda görünür',
-                            icon: <Globe className="w-4 h-4 text-[#16A34A] dark:text-[#22C55E]" />,
+                            icon: <Globe className="w-4 h-4 text-emerald-400" />,
                           },
                           {
                             id: 'friends_only' as const,
                             label: 'Sadece Arkadaşlar',
                             desc: 'Yalnızca arkadaşların görür',
-                            icon: <Users className="w-4 h-4 text-[#111113] dark:text-[#FFFFFF]" />,
+                            icon: <Users className="w-4 h-4 text-white" />,
                           },
                           {
                             id: 'private' as const,
                             label: 'Hayalet Mod',
                             desc: 'Odada tamamen görünmez',
-                            icon: <EyeOff className="w-4 h-4 text-[#63636B] dark:text-[#9898A3]" />,
+                            icon: <EyeOff className="w-4 h-4 text-[#9898A3]" />,
                           },
                         ] as const
                       ).map((modeOpt) => {
@@ -3030,24 +3028,22 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                               triggerHaptic(15);
                               onUpdatePrivacyMode(modeOpt.id);
                             }}
-                            className={`p-3 rounded-xl border text-center transition cursor-pointer flex flex-col items-center gap-1.5 active:scale-95 ${
+                            className={`p-3 rounded-2xl text-center transition cursor-pointer flex flex-col items-center gap-1.5 active:scale-95 ${
                               isSelected
-                                ? 'bg-[#111113]/[0.08] dark:bg-white/[0.10] border-[#111113]/35 dark:border-white/35 text-[#111113] dark:text-[#FFFFFF] shadow-sm ring-1 ring-[#111113]/20 dark:ring-white/25'
-                                : 'bg-[#FAF9F6] dark:bg-[#19191F] border-[#E6E4DF] dark:border-white/[0.06] text-[#63636B] dark:text-[#9898A3] hover:text-[#111113] dark:hover:text-[#FFFFFF]'
+                                ? 'bg-white/[0.11] text-white shadow-sm ring-1 ring-white/30'
+                                : 'bg-white/[0.035] hover:bg-white/[0.07] text-[#9898A3] hover:text-white'
                             }`}
                           >
                             {modeOpt.icon}
                             <div className="min-w-0">
                               <div
                                 className={`text-xs font-semibold leading-tight ${
-                                  isSelected
-                                    ? 'text-[#111113] dark:text-[#FFFFFF]'
-                                    : 'text-[#63636B] dark:text-[#9898A3]'
+                                  isSelected ? 'text-white' : 'text-[#9898A3]'
                                 }`}
                               >
                                 {modeOpt.label}
                               </div>
-                              <div className="text-xs text-[#63636B] dark:text-[#9898A3] hidden sm:block mt-0.5">
+                              <div className="text-[11px] text-[#9898A3] hidden sm:block mt-0.5">
                                 {modeOpt.desc}
                               </div>
                             </div>
@@ -3058,11 +3054,11 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                   </div>
 
                   {/* Section 2: Lisphere Hesabı & Bulut Senkron (Google Kimliği) */}
-                  <div className="space-y-3 pt-4 border-t border-white/[0.08]">
+                  <div className="space-y-3 pt-4 border-t border-white/[0.06]">
                     <div className="flex items-center justify-between gap-2">
                       <div className="space-y-0.5 min-w-0">
-                        <h4 className="text-xs font-semibold text-[#FFFFFF] flex items-center gap-2">
-                          <UserIcon className="w-4 h-4 text-[var(--m3-tonal-primary,#D8EE78)] shrink-0" />
+                        <h4 className="text-xs font-semibold text-white flex items-center gap-2">
+                          <UserIcon className="w-4 h-4 text-white/85 shrink-0" />
                           <span>Lisphere Hesabı &amp; Bulut Senkron</span>
                         </h4>
                         <p className="text-xs text-[#9898A3]">
@@ -3080,7 +3076,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                       </span>
                     </div>
 
-                    <div className="p-3.5 rounded-2xl bg-white/[0.025] border border-white/[0.07] space-y-3">
+                    <div className="p-3.5 rounded-2xl bg-white/[0.035] space-y-3">
                       <div className="flex items-center gap-3 min-w-0">
                         {isGoogleAuthenticated && googleUser?.photoUrl ? (
                           <img
@@ -3089,12 +3085,12 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                             className="w-10 h-10 rounded-full object-cover ring-1 ring-white/15 shrink-0"
                           />
                         ) : (
-                          <div className="w-10 h-10 rounded-full bg-white/[0.05] border border-white/[0.09] flex items-center justify-center text-[#9898A3] shrink-0">
+                          <div className="w-10 h-10 rounded-full bg-white/[0.06] flex items-center justify-center text-[#9898A3] shrink-0">
                             <UserIcon className="w-4 h-4" />
                           </div>
                         )}
                         <div className="min-w-0 flex-1">
-                          <div className="text-xs font-semibold text-[#FFFFFF] truncate">
+                          <div className="text-xs font-semibold text-white truncate">
                             {isGoogleAuthenticated && googleUser?.name
                               ? googleUser.name
                               : userProfile.youtubeAccount?.name || userProfile.name}
@@ -3117,13 +3113,11 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                                 type="button"
                                 disabled={isGoogleLoading || isSyncingNow}
                                 onClick={handleSyncYouTubeLibrary}
-                                className="flex-1 py-2 px-3 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#FFFFFF] font-semibold text-xs flex items-center justify-center gap-2 transition cursor-pointer min-h-[38px]"
+                                className="flex-1 py-2 px-3 rounded-full bg-white/[0.07] hover:bg-white/[0.13] text-white font-semibold text-xs flex items-center justify-center gap-2 transition cursor-pointer min-h-[38px]"
                               >
                                 <RefreshCw
                                   className={`w-3.5 h-3.5 ${
-                                    isSyncingNow
-                                      ? 'animate-spin text-[var(--m3-tonal-primary,#D8EE78)]'
-                                      : ''
+                                    isSyncingNow ? 'animate-spin text-white' : ''
                                   }`}
                                 />
                                 <span>{isSyncingNow ? 'Yenileniyor...' : 'Kütüphaneyi Yenile'}</span>
@@ -3134,7 +3128,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                               type="button"
                               disabled={isGoogleLoading || isSyncingNow}
                               onClick={onGoogleSignIn}
-                              className="flex-1 py-2 px-3 rounded-full bg-white/[0.05] hover:bg-white/[0.10] text-[#FFFFFF]/85 text-xs font-medium transition cursor-pointer min-h-[38px]"
+                              className="flex-1 py-2 px-3 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-white/85 hover:text-white text-xs font-medium transition cursor-pointer min-h-[38px]"
                             >
                               Hesap Değiştir
                             </button>
@@ -3191,13 +3185,13 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                     </div>
 
                     {syncDiagnosticError && (
-                      <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-300 flex items-center justify-between gap-2">
+                      <div className="p-2.5 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-300 flex items-center justify-between gap-2">
                         <span>{syncDiagnosticError}</span>
                         {onClearSyncError && (
                           <button
                             type="button"
                             onClick={onClearSyncError}
-                            className="text-zinc-400 hover:text-white cursor-pointer"
+                            className="text-[#9898A3] hover:text-white cursor-pointer"
                             aria-label="Hata mesajını kapat"
                           >
                             <X className="w-3.5 h-3.5" />
@@ -3209,10 +3203,10 @@ export const ProfileTab: React.FC<Props> = React.memo(({
 
                   {/* Section 2.2: Sıfır OAuth Çalma Listesi Linki İçe Aktar */}
                   {onImportPlaylist && (
-                    <div className="space-y-2.5 pt-4 border-t border-white/[0.08]">
+                    <div className="space-y-2.5 pt-4 border-t border-white/[0.06]">
                       <div className="space-y-0.5">
-                        <h4 className="text-xs font-semibold text-[#FFFFFF] flex items-center gap-2">
-                          <Link2 className="w-4 h-4 text-[var(--m3-tonal-primary,#D8EE78)] shrink-0" />
+                        <h4 className="text-xs font-semibold text-white flex items-center gap-2">
+                          <Link2 className="w-4 h-4 text-white/85 shrink-0" />
                           <span>Çalma Listesi Linki İçe Aktar</span>
                         </h4>
                         <p className="text-[11px] text-[#9898A3] leading-relaxed">
@@ -3229,7 +3223,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                             if (playlistImportError) setPlaylistImportError(null);
                           }}
                           placeholder="https://music.youtube.com/playlist?list=..."
-                          className="flex-1 min-w-0 px-3.5 py-2.5 rounded-full bg-[#08080A]/75 border border-white/[0.10] text-xs text-[#FFFFFF] placeholder:text-[#9898A3]/60 focus:outline-none focus:border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.45)]"
+                          className="flex-1 min-w-0 px-3.5 py-2.5 rounded-full bg-white/[0.05] border border-white/[0.08] text-xs text-white placeholder:text-[#9898A3]/60 focus:outline-none focus:border-white/30 transition"
                         />
                         <button
                           type="submit"
@@ -3253,7 +3247,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
 
                   {/* Section 2.5: Canlı Dış Oynatıcı Senkronu (Yalnızca aktif/yapılandırılmış bir kanal varsa gösterilir) */}
                   {showExternalSyncSection && (
-                    <div className="space-y-3 pt-4 border-t border-white/[0.08]">
+                    <div className="space-y-3 pt-4 border-t border-white/[0.06]">
                       <div className="flex items-center justify-between gap-2">
                         <div className="space-y-0.5 min-w-0">
                           <h4 className="text-xs font-semibold text-white flex items-center gap-2">
@@ -3265,18 +3259,18 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                           </p>
                         </div>
                         {externalChannels.externalPlaybackActive && (
-                          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 shrink-0">
+                          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 shrink-0">
                             Senkron Aktif
                           </span>
                         )}
                       </div>
 
-                      <div className="rounded-2xl bg-white/[0.025] border border-white/[0.06] divide-y divide-white/[0.06]">
+                      <div className="rounded-2xl bg-white/[0.035] divide-y divide-white/[0.06]">
                         {(externalChannels.spotifyConnected || hasConfiguredSpotifyOAuth) && (
                           <div className="p-3.5 space-y-2.5">
                             <div className="flex items-center justify-between gap-3">
                               <div className="flex items-center gap-3 min-w-0">
-                                <div className="w-9 h-9 rounded-xl bg-emerald-500/12 border border-emerald-500/25 flex items-center justify-center text-emerald-400 shrink-0">
+                                <div className="w-9 h-9 rounded-full bg-emerald-500/12 flex items-center justify-center text-emerald-400 shrink-0">
                                   <Disc3 className="w-4 h-4" />
                                 </div>
                                 <div className="min-w-0">
@@ -3296,14 +3290,14 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                               <div className="flex items-center gap-1.5 shrink-0">
                                 {externalChannels.spotifyConnected ? (
                                   <>
-                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/25 text-emerald-400 text-xs font-semibold">
+                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-semibold">
                                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                                       <span>Bağlı</span>
                                     </span>
                                     <button
                                       type="button"
                                       onClick={handleDisconnectSpotify}
-                                      className="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-medium transition cursor-pointer"
+                                      className="px-2.5 py-1 rounded-full bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-medium transition cursor-pointer"
                                     >
                                       Kes
                                     </button>
@@ -3313,7 +3307,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                                     type="button"
                                     disabled={spotifyConnecting}
                                     onClick={handleConnectSpotify}
-                                    className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs flex items-center gap-1.5 transition cursor-pointer disabled:opacity-60"
+                                    className="px-3.5 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-[#08080A] font-semibold text-xs flex items-center gap-1.5 transition cursor-pointer disabled:opacity-60"
                                   >
                                     {spotifyConnecting ? (
                                       <>
@@ -3329,12 +3323,12 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                             </div>
 
                             {spotifyError && (
-                              <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-[11px] text-[#9898A3] flex items-center justify-between gap-2">
+                              <div className="p-2.5 rounded-xl bg-white/[0.04] text-[11px] text-[#9898A3] flex items-center justify-between gap-2">
                                 <span>{spotifyError}</span>
                                 <button
                                   type="button"
                                   onClick={() => setSpotifyError(null)}
-                                  className="text-zinc-400 hover:text-white cursor-pointer shrink-0"
+                                  className="text-[#9898A3] hover:text-white cursor-pointer shrink-0"
                                 >
                                   <X className="w-3 h-3" />
                                 </button>
@@ -3346,7 +3340,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                         {externalChannels.chromeExtensionConnected && (
                           <div className="p-3.5 flex items-center justify-between gap-3">
                             <div className="flex items-center gap-3 min-w-0">
-                              <div className="w-9 h-9 rounded-xl bg-rose-500/12 border border-rose-500/25 flex items-center justify-center text-rose-400 shrink-0">
+                              <div className="w-9 h-9 rounded-full bg-rose-500/12 flex items-center justify-center text-rose-400 shrink-0">
                                 <Puzzle className="w-4 h-4" />
                               </div>
                               <div className="min-w-0">
@@ -3359,7 +3353,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                               </div>
                             </div>
 
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/25 text-emerald-400 text-xs font-semibold shrink-0">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-semibold shrink-0">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                               <span>Bağlı</span>
                             </span>
@@ -3369,7 +3363,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                         {externalChannels.mobileBridgeLive && (
                           <div className="p-3.5 flex items-center justify-between gap-3">
                             <div className="flex items-center gap-3 min-w-0">
-                              <div className="w-9 h-9 rounded-xl bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.28)] flex items-center justify-center text-[var(--m3-tonal-primary,#D8EE78)] shrink-0">
+                              <div className="w-9 h-9 rounded-full bg-white/[0.08] flex items-center justify-center text-white shrink-0">
                                 <Smartphone className="w-4 h-4" />
                               </div>
                               <div className="min-w-0">
@@ -3382,7 +3376,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                               </div>
                             </div>
 
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/25 text-emerald-400 text-xs font-semibold shrink-0">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-semibold shrink-0">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                               <span>Bağlı</span>
                             </span>
@@ -3393,13 +3387,13 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                   )}
 
                   {/* Section 3: Güvenlik, Engellenenler & KVKK (Store Compliance) */}
-                  <div className="space-y-3 pt-4 border-t border-white/[0.08]">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-[#FFFFFF]">
-                      <Shield className="w-4 h-4 text-[var(--m3-tonal-primary,#D8EE78)]" />
+                  <div className="space-y-3 pt-4 border-t border-white/[0.06]">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-white">
+                      <Shield className="w-4 h-4 text-white/85" />
                       <span>Güvenlik, Engellenenler &amp; Gizlilik</span>
                     </div>
 
-                    <div className="rounded-2xl bg-white/[0.03] border border-white/[0.08] p-3.5 space-y-3">
+                    <div className="rounded-2xl bg-white/[0.035] p-3.5 space-y-3">
                       <p className="text-[11px] text-[#9898A3] leading-relaxed">
                         Lisphere hassas GPS konum takibi yapmaz; profil görünürlüğün ve saniye
                         izlerin tamamen kendi kontrolündedir. İstediğin kişiyi engelleyebilir veya
@@ -3408,16 +3402,16 @@ export const ProfileTab: React.FC<Props> = React.memo(({
 
                       {/* Legal & Policy Links (KVKK / Store Compliance) */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                        <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 min-h-[40px] rounded-full bg-[#08080A]/65 border border-white/[0.08]">
+                        <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 min-h-[40px] rounded-full bg-white/[0.05] hover:bg-white/[0.08] transition">
                           <button
                             type="button"
                             onClick={() => {
                               triggerHaptic(12);
                               setActiveLegalDoc('privacy');
                             }}
-                            className="flex-1 flex items-center gap-2 min-w-0 text-left text-xs font-semibold text-[#FFFFFF] hover:text-[var(--m3-tonal-primary,#D8EE78)] transition cursor-pointer"
+                            className="flex-1 flex items-center gap-2 min-w-0 text-left text-xs font-semibold text-white transition cursor-pointer"
                           >
-                            <Shield className="w-3.5 h-3.5 text-[var(--m3-tonal-primary,#D8EE78)] shrink-0" />
+                            <Shield className="w-3.5 h-3.5 text-white/75 shrink-0" />
                             <span>Gizlilik Politikası</span>
                           </button>
                           <a
@@ -3431,16 +3425,16 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                           </a>
                         </div>
 
-                        <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 min-h-[40px] rounded-full bg-[#08080A]/65 border border-white/[0.08]">
+                        <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 min-h-[40px] rounded-full bg-white/[0.05] hover:bg-white/[0.08] transition">
                           <button
                             type="button"
                             onClick={() => {
                               triggerHaptic(12);
                               setActiveLegalDoc('terms');
                             }}
-                            className="flex-1 flex items-center gap-2 min-w-0 text-left text-xs font-semibold text-[#FFFFFF] hover:text-[var(--m3-tonal-primary,#D8EE78)] transition cursor-pointer"
+                            className="flex-1 flex items-center gap-2 min-w-0 text-left text-xs font-semibold text-white transition cursor-pointer"
                           >
-                            <FileText className="w-3.5 h-3.5 text-[var(--m3-tonal-primary,#D8EE78)] shrink-0" />
+                            <FileText className="w-3.5 h-3.5 text-white/75 shrink-0" />
                             <span>Kullanım Koşulları</span>
                           </button>
                           <a
@@ -3458,11 +3452,11 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                       {/* Blocked Users Management */}
                       <div className="pt-2 border-t border-white/[0.06] space-y-2">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-medium text-[#FFFFFF] flex items-center gap-1.5">
+                          <span className="font-medium text-white flex items-center gap-1.5">
                             <Ban className="w-3.5 h-3.5 text-[#9898A3]" />
                             <span>Engellenen Kullanıcılar</span>
                           </span>
-                          <span className="text-[#9898A3] tabular-nums">
+                          <span className="font-mono text-[11px] text-[#9898A3] tabular-nums">
                             {blockedUserIds.length} kişi
                           </span>
                         </div>
@@ -3476,16 +3470,16 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                             {blockedUserIds.map((blockedId) => (
                               <div
                                 key={blockedId}
-                                className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[#08080A]/60 border border-white/[0.06]"
+                                className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-white/[0.04]"
                               >
-                                <span className="text-xs text-[#FFFFFF] truncate">
+                                <span className="font-mono text-xs text-white truncate">
                                   Kullanıcı ({blockedId.slice(0, 12)})
                                 </span>
                                 {onUnblockUser && (
                                   <button
                                     type="button"
                                     onClick={() => onUnblockUser(blockedId)}
-                                    className="text-[11px] font-semibold text-[var(--m3-tonal-primary,#D8EE78)] hover:underline cursor-pointer shrink-0"
+                                    className="text-[11px] font-semibold text-white/85 hover:text-white hover:underline cursor-pointer shrink-0"
                                   >
                                     Engeli Kaldır
                                   </button>
@@ -3500,14 +3494,14 @@ export const ProfileTab: React.FC<Props> = React.memo(({
 
                   {/* Section 3.5: Uygulamayı Cihaza Kur (PWA / Android APK) */}
                   {onOpenInstallModal && (
-                    <div className="pt-4 border-t border-white/[0.08]">
-                      <div className="p-3.5 rounded-[20px] bg-white/[0.03] border border-white/[0.08] flex items-center justify-between gap-3">
+                    <div className="pt-4 border-t border-white/[0.06]">
+                      <div className="p-3.5 rounded-[22px] bg-white/[0.035] flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-9 h-9 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.28)] flex items-center justify-center text-[var(--m3-tonal-primary,#D8EE78)] shrink-0">
+                          <div className="w-9 h-9 rounded-full bg-white/[0.08] flex items-center justify-center text-white shrink-0">
                             <Download className="w-4 h-4" />
                           </div>
                           <div className="min-w-0">
-                            <div className="text-xs font-semibold text-[#FFFFFF]">
+                            <div className="text-xs font-semibold text-white">
                               Uygulamayı Cihaza Kur
                             </div>
                             <div className="text-[11px] text-[#9898A3] leading-snug mt-0.5">
@@ -3522,7 +3516,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                             setShowSettingsModal(false);
                             onOpenInstallModal();
                           }}
-                          className="m3-tonal-cta px-3.5 py-2 rounded-full text-xs font-semibold shrink-0 cursor-pointer active:scale-95 transition min-h-[36px]"
+                          className="m3-tonal-cta px-4 py-2 rounded-full text-xs font-semibold shrink-0 cursor-pointer active:scale-95 transition min-h-[36px]"
                         >
                           Kur
                         </button>
@@ -3531,7 +3525,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                   )}
 
                   {/* Section 4: Account Sign-Out & Permanent Deletion (Apple 5.1.1v / Google Play Data Deletion) */}
-                  <div className="pt-4 border-t border-white/[0.08] space-y-2.5">
+                  <div className="pt-4 border-t border-white/[0.06] space-y-2.5">
                     {onLogout && (
                       <button
                         type="button"
@@ -3540,7 +3534,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                           setShowSettingsModal(false);
                           onLogout();
                         }}
-                        className="w-full min-h-[44px] py-2.5 px-4 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.1] text-[#FFFFFF] font-semibold text-xs flex items-center justify-center gap-2 transition active:scale-[0.98] cursor-pointer"
+                        className="w-full min-h-[44px] py-2.5 px-4 rounded-full bg-white/[0.07] hover:bg-white/[0.12] text-white font-semibold text-xs flex items-center justify-center gap-2 transition active:scale-[0.98] cursor-pointer"
                       >
                         <LogOut className="w-4 h-4" />
                         <span>Çıkış Yap</span>
@@ -3558,7 +3552,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                               setDeleteConfirmText('');
                               setDeleteAccountError(null);
                             }}
-                            className="w-full min-h-[42px] py-2.5 px-4 rounded-full bg-rose-500/10 hover:bg-rose-500/18 border border-rose-500/25 text-rose-400 font-semibold text-xs flex items-center justify-center gap-2 transition cursor-pointer"
+                            className="w-full min-h-[42px] py-2.5 px-4 rounded-full bg-rose-500/10 hover:bg-rose-500/18 border border-rose-500/20 text-rose-400 font-semibold text-xs flex items-center justify-center gap-2 transition cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" />
                             <span>Hesabımı ve Tüm Verilerimi Kalıcı Olarak Sil</span>
@@ -3566,7 +3560,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                         ) : (
                           <div
                             ref={deleteConfirmRef}
-                            className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 space-y-2.5"
+                            className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/25 space-y-2.5"
                           >
                             <div className="text-xs font-bold text-rose-300">
                               Hesabını kalıcı olarak silmek istediğine emin misin?
@@ -3580,7 +3574,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                               value={deleteConfirmText}
                               onChange={(e) => setDeleteConfirmText(e.target.value)}
                               placeholder="Onaylamak için SIL yaz..."
-                              className="w-full px-3 py-2 rounded-xl bg-[#08080A] border border-rose-500/35 text-xs text-white placeholder:text-zinc-500 focus:outline-none"
+                              className="w-full px-3.5 py-2.5 rounded-full bg-[#08080A] border border-rose-500/35 text-xs text-white placeholder:text-[#9898A3] focus:outline-none"
                             />
                             {deleteAccountError && (
                               <p className="text-[11px] text-rose-300">{deleteAccountError}</p>
@@ -3589,7 +3583,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                               <button
                                 type="button"
                                 onClick={() => setDeleteConfirmOpen(false)}
-                                className="flex-1 py-2 rounded-full bg-white/[0.08] text-xs font-semibold text-white cursor-pointer"
+                                className="flex-1 py-2.5 rounded-full bg-white/[0.08] text-xs font-semibold text-white cursor-pointer"
                               >
                                 Vazgeç
                               </button>
@@ -3600,7 +3594,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                                   deleteConfirmText.trim().toUpperCase() !== 'SIL'
                                 }
                                 onClick={handleConfirmDeleteAccount}
-                                className="flex-1 py-2 rounded-full bg-rose-500 hover:bg-rose-400 disabled:opacity-40 text-xs font-bold text-white cursor-pointer flex items-center justify-center gap-1.5"
+                                className="flex-1 py-2.5 rounded-full bg-rose-500 hover:bg-rose-400 disabled:opacity-40 text-xs font-bold text-white cursor-pointer flex items-center justify-center gap-1.5"
                               >
                                 {isDeletingAccount ? (
                                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -3621,11 +3615,11 @@ export const ProfileTab: React.FC<Props> = React.memo(({
 
             {/* Sticky Bottom Footer: yalnızca Profil Bilgileri düzenleme sekmesinde gösterilir */}
             {settingsTab === 'profile' && (
-              <div className="sticky bottom-0 px-6 py-3.5 bg-[#121216]/95 backdrop-blur-md border-t border-white/[0.08] flex items-center gap-2.5 shrink-0 z-20">
+              <div className="sticky bottom-0 px-6 py-3.5 bg-[#111115]/95 backdrop-blur-md border-t border-white/[0.06] flex items-center gap-2.5 shrink-0 z-20">
                 <button
                   type="button"
                   onClick={() => setShowSettingsModal(false)}
-                  className="px-4 min-h-[44px] py-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.08] text-white/80 hover:text-white font-semibold text-xs transition cursor-pointer"
+                  className="px-4 min-h-[44px] py-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-white/80 hover:text-white font-semibold text-xs transition cursor-pointer"
                 >
                   İptal
                 </button>
@@ -3643,7 +3637,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
       )}
 
       {/* =====================================================================
-          MODAL: M3E MÜZİKAL AURA & FREKANS KİMLİK KARTI (9:16 PNG STORY)
+          MODAL: MÜZİKAL AURA & FREKANS KİMLİK KARTI (9:16 PNG STORY)
          ===================================================================== */}
       <MomentAuraShareModal
         isOpen={showStoryCardModal}
@@ -3670,16 +3664,16 @@ export const ProfileTab: React.FC<Props> = React.memo(({
          ===================================================================== */}
       {editingTop4Slot !== null && (
         <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200"
+          className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200"
           onClick={() => setEditingTop4Slot(null)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-md ls-vinyl-glass rounded-[28px] p-5 space-y-4 shadow-2xl max-h-[85vh] flex flex-col"
           >
-            <div className="flex items-center justify-between pb-2.5 border-b border-white/[0.08]">
+            <div className="flex items-center justify-between pb-2.5 border-b border-white/[0.06]">
               <div>
-                <h3 className="m3-display-title text-base font-extrabold text-[#FFFFFF] flex items-center gap-2">
+                <h3 className="m3-display-title text-base font-extrabold text-white flex items-center gap-2">
                   <span>Vitrin #{editingTop4Slot + 1} İçin Parça Seç</span>
                 </h3>
                 <p className="text-xs text-[#9898A3] mt-0.5">
@@ -3689,7 +3683,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
               <button
                 type="button"
                 onClick={() => setEditingTop4Slot(null)}
-                className="w-8 h-8 rounded-full hover:bg-white/10 text-[#9898A3] hover:text-[#FFFFFF] flex items-center justify-center transition cursor-pointer"
+                className="w-8 h-8 rounded-full hover:bg-white/10 text-[#9898A3] hover:text-white flex items-center justify-center transition cursor-pointer"
                 aria-label="Kapat"
               >
                 <X className="w-4 h-4" />
@@ -3704,7 +3698,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                 value={top4SearchQuery}
                 onChange={(e) => setTop4SearchQuery(e.target.value)}
                 placeholder="Şarkı veya sanatçı adı ara..."
-                className="w-full pl-10 pr-3.5 py-2.5 rounded-full bg-[#08080A]/70 border border-white/[0.10] text-xs text-[#FFFFFF] placeholder-[#9898A3]/70 focus:outline-none focus:border-[var(--m3-tonal-primary,#D8EE78)]"
+                className="w-full pl-10 pr-3.5 py-2.5 rounded-full bg-white/[0.05] border border-white/[0.08] text-xs text-white placeholder-[#9898A3]/70 focus:outline-none focus:border-white/30 transition"
                 autoFocus
               />
             </div>
@@ -3727,18 +3721,18 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                     <div
                       key={`${song.id}-${idx}`}
                       onClick={() => handleAssignSongToTop4Slot(song, editingTop4Slot)}
-                      className={`m3e-tone-transition pt-2.5 pb-2.5 px-3 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition ${
+                      className={`pt-2.5 pb-2.5 px-3 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition ${
                         isSelected
-                          ? 'bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.36)] text-[var(--m3-tonal-primary,#D8EE78)]'
-                          : 'hover:bg-white/[0.06] text-[#FFFFFF]'
+                          ? 'bg-white/[0.11] ring-1 ring-white/25 text-white'
+                          : 'hover:bg-white/[0.06] text-white'
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-10 h-10 rounded-xl overflow-hidden bg-[#19191F] shrink-0 relative">
+                        <div className="w-10 h-10 rounded-xl overflow-hidden bg-[#18181D] shrink-0 relative">
                           {song.coverUrl ? (
                             <img src={song.coverUrl} alt={song.title} className="w-full h-full object-cover" />
                           ) : (
-                            <div className={`w-full h-full bg-gradient-to-br ${song.coverGradient || 'from-stone-800 to-black'} flex items-center justify-center`}>
+                            <div className={`w-full h-full bg-gradient-to-br ${song.coverGradient || 'from-zinc-800 to-black'} flex items-center justify-center`}>
                               <Music className="w-4 h-4 text-white/60" />
                             </div>
                           )}
@@ -3755,7 +3749,7 @@ export const ProfileTab: React.FC<Props> = React.memo(({
                             Seçili
                           </span>
                         ) : (
-                          <span className="m3e-tone-transition text-xs font-semibold text-[var(--m3-tonal-primary,#D8EE78)] hover:underline">
+                          <span className="text-xs font-semibold text-white/80 hover:text-white hover:underline">
                             Ata +
                           </span>
                         )}

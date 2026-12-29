@@ -65,7 +65,7 @@ export class FirebaseErrorBoundary extends React.Component<
                 <p className="text-xs text-[#9898A3]">Lisphere Bulut Senkronizasyonu</p>
               </div>
             </div>
-            <p className="text-sm text-[#D6D3CB] leading-relaxed">{this.state.errorMessage}</p>
+            <p className="text-sm text-white/75 leading-relaxed">{this.state.errorMessage}</p>
             <div className="flex items-center gap-2.5 pt-2">
               <button
                 type="button"

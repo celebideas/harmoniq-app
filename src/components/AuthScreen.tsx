@@ -264,14 +264,14 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   };
 
   return (
-    <div className="keep-dark fixed inset-0 z-[100] min-h-screen w-full overflow-y-auto bg-[#08080A] text-[#FFFFFF] flex flex-col items-center px-4 py-6 sm:py-8 sm:px-6 selection:bg-[#D8EE78]/25">
-      {/* Olgun Kinetik M3E Signature Citrus-Gold Atmospheric Halo */}
+    <div className="keep-dark fixed inset-0 z-[100] min-h-screen w-full overflow-y-auto bg-[#08080A] text-white flex flex-col items-center px-4 py-6 sm:py-8 sm:px-6 selection:bg-white/25">
+      {/* Obsidian Studio Subtle Atmospheric Spotlight */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
         <div
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(ellipse 62% 48% at 50% 18%, rgba(216, 238, 120, 0.16) 0%, rgba(168, 194, 120, 0.06) 44%, transparent 74%)',
+              'radial-gradient(ellipse 62% 48% at 50% 16%, rgba(255, 255, 255, 0.08) 0%, rgba(152, 152, 163, 0.03) 44%, transparent 74%)',
           }}
         />
         <div className="ls-grain absolute inset-0" />
@@ -281,15 +281,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       <div className="relative z-10 w-full max-w-md space-y-5 my-auto">
         {/* Top Brand & Editorial Value Proposition */}
         <div className="flex flex-col items-center text-center space-y-3.5">
-          <div
-            className="w-14 h-14 rounded-[20px] ls-vinyl-glass flex items-center justify-center shadow-lg"
-            style={{ color: 'var(--m3-tonal-primary, #D8EE78)' }}
-          >
+          <div className="w-14 h-14 rounded-[20px] ls-vinyl-glass flex items-center justify-center shadow-lg text-white">
             <LisphereLogo className="w-7 h-7" />
           </div>
 
           <div className="space-y-1.5">
-            <h1 className="font-editorial text-3xl sm:text-4xl text-[#FFFFFF]">
+            <h1 className="font-editorial text-3xl sm:text-4xl text-white">
               Lisphere
             </h1>
             <p className="text-sm sm:text-[15px] text-[#9898A3] leading-relaxed max-w-xs mx-auto [text-wrap:balance]">
@@ -298,13 +295,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           </div>
         </div>
 
-        {/* M3E Atmospheric Auth Card */}
+        {/* Obsidian Studio Auth Card */}
         <div className="rounded-[28px] ls-hero-stage p-5 sm:p-6 space-y-4">
           {/* Segmented Tab Switcher */}
           <div
             role="tablist"
             aria-label="Hesap işlemleri"
-            className="grid grid-cols-2 gap-1 p-1 rounded-full bg-black/35 border border-white/[0.08]"
+            className="grid grid-cols-2 gap-1 p-1 rounded-full bg-white/[0.04] border border-white/[0.07]"
           >
             <button
               type="button"
@@ -314,7 +311,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               className={`min-h-[40px] rounded-full text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${
                 mode === 'login'
                   ? 'm3-tonal-cta shadow-sm'
-                  : 'text-white/60 hover:text-white'
+                  : 'text-[#9898A3] hover:text-white'
               }`}
             >
               Giriş Yap
@@ -327,7 +324,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               className={`min-h-[40px] rounded-full text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${
                 mode === 'signup'
                   ? 'm3-tonal-cta shadow-sm'
-                  : 'text-white/60 hover:text-white'
+                  : 'text-[#9898A3] hover:text-white'
               }`}
             >
               Kayıt Ol
@@ -365,7 +362,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     }}
                     placeholder="Örn: Deniz, Gece Dinleyicisi..."
                     maxLength={32}
-                    className="w-full min-h-[46px] pl-10 pr-4 rounded-2xl bg-black/35 border border-white/[0.10] focus:border-white/30 text-sm text-white placeholder:text-white/35 outline-none transition"
+                    className="w-full min-h-[46px] pl-10 pr-4 rounded-2xl bg-white/[0.05] border border-white/[0.08] focus:border-white/30 text-sm text-white placeholder:text-white/35 outline-none transition"
                   />
                 </div>
               </div>
@@ -387,7 +384,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     if (error) setError(null);
                   }}
                   placeholder="ornek@eposta.com"
-                  className="w-full min-h-[46px] pl-10 pr-4 rounded-2xl bg-black/35 border border-white/[0.10] focus:border-white/30 text-sm text-white placeholder:text-white/35 outline-none transition"
+                  className="w-full min-h-[46px] pl-10 pr-4 rounded-2xl bg-white/[0.05] border border-white/[0.08] focus:border-white/30 text-sm text-white placeholder:text-white/35 outline-none transition"
                 />
               </div>
             </div>
@@ -408,7 +405,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     type="button"
                     disabled={isResettingPassword || isSubmitting}
                     onClick={handlePasswordReset}
-                    className="text-[11px] font-medium text-[var(--m3-tonal-primary,#D8EE78)] hover:underline disabled:opacity-50 cursor-pointer"
+                    className="text-[11px] font-medium text-white/75 hover:text-white hover:underline disabled:opacity-50 cursor-pointer transition"
                   >
                     {isResettingPassword ? 'Gönderiliyor...' : 'Şifremi unuttum'}
                   </button>
@@ -426,7 +423,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     if (error) setError(null);
                   }}
                   placeholder={mode === 'signup' ? 'En az 6 karakter' : 'Şifreni gir'}
-                  className="w-full min-h-[46px] pl-10 pr-12 rounded-2xl bg-black/35 border border-white/[0.10] focus:border-white/30 text-sm text-white placeholder:text-white/35 outline-none transition"
+                  className="w-full min-h-[46px] pl-10 pr-12 rounded-2xl bg-white/[0.05] border border-white/[0.08] focus:border-white/30 text-sm text-white placeholder:text-white/35 outline-none transition"
                 />
                 <button
                   type="button"
@@ -460,9 +457,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
           {/* Divider */}
           <div className="relative flex items-center justify-center py-0.5">
-            <div className="w-full border-t border-white/[0.08]" />
+            <div className="w-full border-t border-white/[0.07]" />
             <span className="px-3 text-xs text-white/45 shrink-0">veya</span>
-            <div className="w-full border-t border-white/[0.08]" />
+            <div className="w-full border-t border-white/[0.07]" />
           </div>
 
           {/* Social & Guest Buttons */}
@@ -507,7 +504,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               type="button"
               onClick={handleGuestContinue}
               disabled={isSubmitting || isGoogleLoading}
-              className="w-full min-h-[42px] px-4 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-white/75 hover:text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-[0.98] cursor-pointer"
+              className="w-full min-h-[42px] px-4 rounded-full bg-white/[0.04] hover:bg-white/[0.09] text-white/75 hover:text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-[0.98] cursor-pointer"
             >
               <Compass className="w-4 h-4" strokeWidth={1.75} />
               <span>Misafir Olarak Keşfet</span>
@@ -527,7 +524,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 triggerHaptic(10);
                 setActiveLegalDoc('privacy');
               }}
-              className="hover:text-[var(--m3-tonal-primary,#D8EE78)] underline underline-offset-2 transition cursor-pointer"
+              className="hover:text-white underline underline-offset-2 transition cursor-pointer"
             >
               Gizlilik Politikası
             </button>
@@ -538,7 +535,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 triggerHaptic(10);
                 setActiveLegalDoc('terms');
               }}
-              className="hover:text-[var(--m3-tonal-primary,#D8EE78)] underline underline-offset-2 transition cursor-pointer"
+              className="hover:text-white underline underline-offset-2 transition cursor-pointer"
             >
               Kullanım Koşulları
             </button>

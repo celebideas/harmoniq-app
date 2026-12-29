@@ -261,12 +261,12 @@
 /* Cover-tinted translucent floating dock & mini-player */
 .ls-pill-dock {
   background:
-    linear-gradient(120deg, rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.14) 0%, rgba(14, 14, 18, 0.90) 48%, rgba(10, 10, 14, 0.94) 100%);
-  backdrop-filter: blur(22px) saturate(135%);
-  -webkit-backdrop-filter: blur(22px) saturate(135%);
+    linear-gradient(120deg, rgba(var(--m3-tonal-primary-rgb, 216, 238, 120), 0.14) 0%, rgba(12, 12, 16, 0.96) 44%, rgba(9, 9, 13, 0.97) 100%);
+  backdrop-filter: blur(24px) saturate(135%);
+  -webkit-backdrop-filter: blur(24px) saturate(135%);
   border: 1px solid rgba(255, 255, 255, 0.09);
   box-shadow:
-    0 20px 48px rgba(0, 0, 0, 0.84),
+    0 20px 48px rgba(0, 0, 0, 0.86),
     inset 0 1px 0 rgba(255, 255, 255, 0.09);
 }
 

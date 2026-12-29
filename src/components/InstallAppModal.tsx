@@ -114,31 +114,28 @@ export const InstallAppModal: React.FC<Props> = ({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md ls-modal-enter"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xl ls-modal-enter"
     >
-      <div className="relative w-full max-w-lg ls-vinyl-glass rounded-3xl p-6 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto no-scrollbar text-[#FFFFFF]">
+      <div className="relative w-full max-w-lg ls-vinyl-glass rounded-[28px] p-6 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto no-scrollbar text-[#FFFFFF]">
         {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
           aria-label="Kapat"
-          className="absolute top-5 right-5 p-2 rounded-xl text-white/55 hover:text-white hover:bg-white/[0.08] transition cursor-pointer"
+          className="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/[0.05] text-[#9898A3] hover:text-white hover:bg-white/[0.10] flex items-center justify-center transition cursor-pointer"
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4" />
         </button>
 
         {/* Modal Header */}
-        <div className="flex items-center gap-3.5 pr-8">
-          <div
-            className="w-12 h-12 rounded-2xl ls-glass-panel flex items-center justify-center shadow-lg shrink-0"
-            style={{ color: 'var(--m3-tonal-primary, #D8EE78)' }}
-          >
+        <div className="flex items-center gap-3.5 pr-10">
+          <div className="w-12 h-12 rounded-2xl bg-white/[0.07] text-[#FFFFFF] flex items-center justify-center shadow-lg shrink-0">
             <LisphereLogo className="w-6 h-6" />
           </div>
           <div>
             <h3 className="text-lg font-editorial text-[#FFFFFF] tracking-tight flex items-center gap-2 flex-wrap">
               <span>Telefona Yükle</span>
-              <span className="px-2.5 py-0.5 rounded-full bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.14)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.28)] text-[var(--m3-tonal-primary,#D8EE78)] text-[11px] font-sans font-semibold">
+              <span className="px-2.5 py-0.5 rounded-full bg-white/[0.07] text-white/80 text-[10px] font-mono uppercase tracking-wider">
                 Mobil Uygulama
               </span>
             </h3>
@@ -150,8 +147,8 @@ export const InstallAppModal: React.FC<Props> = ({
 
         {/* Status: Standalone Mode */}
         {isStandalone ? (
-          <div className="p-4 rounded-2xl bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.10)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.26)] flex items-center gap-3">
-            <CheckCircle2 className="w-5 h-5 text-[var(--m3-tonal-primary,#D8EE78)] shrink-0" />
+          <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-400/20 flex items-center gap-3">
+            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
             <div className="text-xs">
               <span className="font-semibold text-white block">
                 Lisphere Zaten Ana Ekranında
@@ -175,18 +172,19 @@ export const InstallAppModal: React.FC<Props> = ({
         )}
 
         {/* Scannable QR Code & Direct Link Zone */}
-        <div className="p-4 rounded-2xl bg-black/35 border border-white/[0.08] space-y-3">
+        <div className="p-4 rounded-2xl bg-white/[0.035] space-y-3">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-white/90 font-semibold flex items-center gap-1.5">
-              <QrCode className="w-4 h-4 text-[var(--m3-tonal-primary,#D8EE78)]" />
+            <span className="text-white font-semibold flex items-center gap-1.5">
+              <QrCode className="w-4 h-4 text-white/85" />
               <span>Kamera ile Tara & Başlat</span>
             </span>
-            <span className="text-[11px] text-[var(--m3-tonal-primary,#D8EE78)] font-medium">
-              Canlı QR
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-emerald-400">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              <span>Canlı QR</span>
             </span>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center gap-4 bg-white/[0.03] p-3 rounded-2xl border border-white/[0.06]">
+          <div className="flex flex-col sm:flex-row items-center gap-4 bg-black/30 p-3.5 rounded-2xl">
             <div className="p-2 bg-[#FFFDF8] rounded-2xl shadow-xl shrink-0 flex items-center justify-center">
               {qrDataUrl ? (
                 <img
@@ -202,7 +200,7 @@ export const InstallAppModal: React.FC<Props> = ({
             </div>
 
             <div className="flex-1 space-y-2.5 text-center sm:text-left w-full">
-              <p className="text-xs text-white/70 leading-relaxed">
+              <p className="text-xs text-[#9898A3] leading-relaxed">
                 Telefonunun <strong className="text-white">kamerasını</strong> bu QR koda tut veya bağlantıyı doğrudan kopyala:
               </p>
 
@@ -225,7 +223,7 @@ export const InstallAppModal: React.FC<Props> = ({
                   )}
                 </button>
 
-                <div className="p-2 rounded-xl bg-black/45 border border-white/[0.07] text-[11px] tabular-nums text-white/55 truncate max-w-full text-left">
+                <div className="px-3 py-2 rounded-full bg-black/40 border border-white/[0.06] text-[11px] font-mono tabular-nums text-white/60 truncate max-w-full text-left">
                   {activeUrl}
                 </div>
 
@@ -233,7 +231,7 @@ export const InstallAppModal: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => setUseCustomUrl(!useCustomUrl)}
-                    className="text-[11px] text-white/50 hover:text-[var(--m3-tonal-primary,#D8EE78)] underline transition cursor-pointer"
+                    className="text-[11px] text-[#9898A3] hover:text-[#FFFFFF] underline underline-offset-2 transition cursor-pointer"
                   >
                     {useCustomUrl
                       ? 'Varsayılan Linke Dön'
@@ -247,9 +245,9 @@ export const InstallAppModal: React.FC<Props> = ({
                         placeholder="Örn: https://lisphere.app"
                         value={customUrl}
                         onChange={(e) => setCustomUrl(e.target.value)}
-                        className="w-full px-3 py-1.5 rounded-xl bg-black/50 border border-white/[0.12] text-xs text-white placeholder-white/35 focus:outline-none focus:border-[var(--m3-tonal-primary,#D8EE78)]"
+                        className="w-full px-3.5 py-2 rounded-full bg-white/[0.06] border border-transparent focus:border-white/25 text-xs text-white placeholder-[#9898A3] focus:outline-none transition"
                       />
-                      <span className="text-[11px] text-white/45 block text-left">
+                      <span className="text-[11px] text-[#9898A3] block text-left">
                         Yapıştırdığın linke göre QR kod anında yeniden üretilir.
                       </span>
                     </div>
@@ -262,14 +260,14 @@ export const InstallAppModal: React.FC<Props> = ({
 
         {/* OS Platform Installation Steps */}
         <div className="space-y-3">
-          <div className="flex rounded-full bg-black/40 p-1 border border-white/[0.08]">
+          <div className="flex rounded-full bg-white/[0.04] p-1">
             <button
               type="button"
               onClick={() => setActiveOsTab('android')}
               className={`flex-1 py-2 text-xs font-semibold rounded-full transition cursor-pointer flex items-center justify-center gap-1.5 ${
                 activeOsTab === 'android'
-                  ? 'bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.16)] text-[var(--m3-tonal-primary,#D8EE78)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.28)]'
-                  : 'text-white/55 hover:text-white border border-transparent'
+                  ? 'm3-tonal-cta shadow-sm'
+                  : 'text-[#9898A3] hover:text-white'
               }`}
             >
               <Smartphone className="w-3.5 h-3.5" />
@@ -280,8 +278,8 @@ export const InstallAppModal: React.FC<Props> = ({
               onClick={() => setActiveOsTab('ios')}
               className={`flex-1 py-2 text-xs font-semibold rounded-full transition cursor-pointer ${
                 activeOsTab === 'ios'
-                  ? 'bg-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.16)] text-[var(--m3-tonal-primary,#D8EE78)] border border-[rgba(var(--m3-tonal-primary-rgb,216,238,120),0.28)]'
-                  : 'text-white/55 hover:text-white border border-transparent'
+                  ? 'm3-tonal-cta shadow-sm'
+                  : 'text-[#9898A3] hover:text-white'
               }`}
             >
               iPhone / iPad (Safari)
@@ -289,13 +287,13 @@ export const InstallAppModal: React.FC<Props> = ({
           </div>
 
           {activeOsTab === 'android' && (
-            <div className="p-4 rounded-2xl bg-black/35 border border-white/[0.08] space-y-3 text-xs">
-              <span className="text-white/90 font-semibold block">
+            <div className="p-4 rounded-2xl bg-white/[0.035] space-y-3 text-xs">
+              <span className="text-white font-semibold block">
                 Android'de 2 Adımda Ana Ekrana Ekleme:
               </span>
-              <ol className="space-y-2.5 text-white/65">
+              <ol className="space-y-2.5 text-[#9898A3]">
                 <li className="flex items-start gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)] text-[#08080A] font-bold flex items-center justify-center shrink-0 text-[11px]">
+                  <span className="w-5 h-5 rounded-full bg-white text-[#08080A] font-mono font-bold flex items-center justify-center shrink-0 text-[11px]">
                     1
                   </span>
                   <span>
@@ -304,7 +302,7 @@ export const InstallAppModal: React.FC<Props> = ({
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)] text-[#08080A] font-bold flex items-center justify-center shrink-0 text-[11px]">
+                  <span className="w-5 h-5 rounded-full bg-white text-[#08080A] font-mono font-bold flex items-center justify-center shrink-0 text-[11px]">
                     2
                   </span>
                   <span>
@@ -314,42 +312,46 @@ export const InstallAppModal: React.FC<Props> = ({
                   </span>
                 </li>
               </ol>
-              <div className="pt-2.5 border-t border-white/[0.08] text-white/60 leading-relaxed">
-                <span className="text-white/90 font-semibold block mb-1">
+              <div className="pt-2.5 border-t border-white/[0.06] text-[#9898A3] leading-relaxed">
+                <span className="text-white font-semibold block mb-1">
                   Doğrudan Android APK Kurulumu:
                 </span>
-                İmzalı <code className="text-[var(--m3-tonal-primary,#D8EE78)]">Lisphere-v2.3.0.apk</code> dosyasını kurduğunda Spotify, YouTube Music, Apple Music ve Deezer dinlemelerini arka planda otomatik yakalamak için Android <strong className="text-white">Ayarlar → Bildirim Erişimi</strong> menüsünden <em>Lisphere Canlı Müzik Algılama</em> iznini açabilirsin.
+                İmzalı{' '}
+                <code className="font-mono text-white bg-white/[0.08] px-1.5 py-0.5 rounded">
+                  Lisphere-v2.3.0.apk
+                </code>{' '}
+                dosyasını kurduğunda Spotify, YouTube Music, Apple Music ve Deezer dinlemelerini arka planda otomatik yakalamak için Android <strong className="text-white">Ayarlar → Bildirim Erişimi</strong> menüsünden <em>Lisphere Canlı Müzik Algılama</em> iznini açabilirsin.
               </div>
             </div>
           )}
 
           {activeOsTab === 'ios' && (
-            <div className="p-4 rounded-2xl bg-black/35 border border-white/[0.08] space-y-3 text-xs">
-              <span className="text-white/90 font-semibold block">
+            <div className="p-4 rounded-2xl bg-white/[0.035] space-y-3 text-xs">
+              <span className="text-white font-semibold block">
                 iOS Safari'de 2 Adımda Ana Ekrana Ekleme:
               </span>
-              <ol className="space-y-2.5 text-white/65">
+              <ol className="space-y-2.5 text-[#9898A3]">
                 <li className="flex items-start gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)] text-[#08080A] font-bold flex items-center justify-center shrink-0 text-[11px]">
+                  <span className="w-5 h-5 rounded-full bg-white text-[#08080A] font-mono font-bold flex items-center justify-center shrink-0 text-[11px]">
                     1
                   </span>
                   <span className="flex items-center gap-1.5 flex-wrap">
                     <span>Safari'nin alt menüsündeki</span>
                     <strong className="text-white flex items-center gap-1">
-                      <Share2 className="w-3.5 h-3.5 text-[var(--m3-tonal-primary,#D8EE78)] inline" />
+                      <Share2 className="w-3.5 h-3.5 text-white inline" />
                       Paylaş
                     </strong>
                     <span>butonuna dokun.</span>
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-[var(--m3-tonal-primary,#D8EE78)] text-[#08080A] font-bold flex items-center justify-center shrink-0 text-[11px]">
+                  <span className="w-5 h-5 rounded-full bg-white text-[#08080A] font-mono font-bold flex items-center justify-center shrink-0 text-[11px]">
                     2
                   </span>
                   <span className="flex items-center gap-1.5 flex-wrap">
                     <span>Açılan menüde aşağı kaydırıp</span>
                     <strong className="text-white flex items-center gap-1">
-                      <PlusSquare className="w-3.5 h-3.5 text-[var(--m3-tonal-primary,#D8EE78)] inline" />
+                      <PlusSquare className="w-3.5 h-3.5 text-white inline" />
                       Ana Ekrana Ekle
                     </strong>
                     <span>seçeneğini seç.</span>
@@ -365,7 +367,7 @@ export const InstallAppModal: React.FC<Props> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-full py-2.5 rounded-full ls-glass-chip text-white/80 hover:text-white font-semibold text-xs transition cursor-pointer"
+            className="w-full py-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-white/85 hover:text-white font-semibold text-xs transition cursor-pointer"
           >
             Anladım, Uygulamaya Devam Et
           </button>
